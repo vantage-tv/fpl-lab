@@ -2043,7 +2043,7 @@ function viewModel(){
     <li><b>Fixture forecast.</b> Every upcoming match gets an expected-goals figure for both teams, including home advantage. Clean sheet chances come from those numbers.</li>
     <li><b>Player share.</b> A player’s expected goals and assists are his share of his team’s total when he’s on the pitch, shrunk towards his position’s average until there’s enough data.</li>
     <li><b>Style matchup.</b> Every shot is tagged by zone, body part and situation. His shot profile is crossed with what the opponent concedes in each area, moving his expected goals by up to 15%.</li>
-    <li><b>Minutes, news and rotation.</b> Expected minutes come from his last five league matches. Injury flags scale everything down, and a cup or European game either side cuts his start chance in line with how often he’s been rested before.</li>
+    <li><b>Minutes, news and rotation.</b> A model fitted on two seasons gives each player’s chance of starting, of coming off the bench and of not playing, from his recent starts and minutes, his record this season, and whether he’s just back from injury rather than dropped. Injury flags scale everything down, and a cup or European game either side cuts his start chance in line with how often he’s been rested before.</li>
     <li><b>Starting points.</b> Last season’s data gives every returning player and team a starting point, and ClubElo rates promoted sides, so early weeks and new arrivals aren’t judged on a handful of matches.</li>
     <li><b>Recent form.</b> Team ratings weight recent matches more, with a half-life of about 13 gameweeks. Tested on ${D.meta.form_test ? D.meta.form_test.matches : 370} matches, leaning harder on the last four games, or adding a separate form boost, predicted goals worse, so the projections don’t. Adjusted xP shows the what-if instead.</li>
     <li><b>Penalties.</b> A player’s share of his team’s chances leaves penalties out. Each team’s expected penalties go only to its current first-choice taker, so a player who has lost penalty duties drops straight away.</li>
@@ -4216,8 +4216,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.47";
+const APP_VERSION = "6.48";
 const WHATS_NEW = [
+  "Sharper minutes: a new model of who starts, who comes off the bench and who doesn’t play, tested on two seasons. Forecasts are about 1% closer overall, and the top projections are no longer too high",
   "Team profiles open again from anywhere, redesigned with tabs, shot maps and each team’s talisman",
   "Triple Captain options for any player, a Teams slider for recent games, and new-manager notes",
   "Shot maps for players and teams, an expected league table, Talismans and Leaders views, and visual head to head, track record and surprise runs",

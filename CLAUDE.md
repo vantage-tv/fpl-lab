@@ -92,8 +92,8 @@ The Model tab lists which sources each run actually used (`meta.sources`).
 - Bookmaker odds for the coming round are blended at the weight fitted from
   closing odds (`fit_book_weight`), currently about 90% market.
 - Future weeks are projected as if each player is fit (USE_AVAIL_DECAY =
-  False); booking-ban risk is applied (CARD_BANS, v6.31); team minutes are
-  capped at 990 (v6.30). MODEL_VERSION in the engine is shown on the Model
+  False); booking-ban risk is applied (CARD_BANS, v6.31). The 990 team
+  minutes cap (v6.30) is OFF since v6.48 (see below). MODEL_VERSION in the engine is shown on the Model
   page with the data run time and the commit.
 
 ## Writing style (Charles cares about this)
@@ -907,3 +907,60 @@ The Model tab lists which sources each run actually used (`meta.sources`).
 4. Ideas parked for later: importing his FPL Review export on-device (keep it
    out of the public repo), and a free weekly message with the captain pick,
    transfer plan and price alerts.
+
+## Changes in v6.48 (model 2026.12-a)
+
+Charles asked for the errors to come down and the lead over FPL to grow, and
+for every idea to be researched and tested first. Tests used a backtest
+harness that re-runs the engine as of each deadline (GW4-14 this season, GW4-38
+last season); its forecasts matched the saved pre-deadline ones (correlation
+0.997), so the backtest is a fair stand-in for live use. Changes were judged on
+the SAME player rows (the baseline's pool) so a change can't flatter itself by
+shifting the pool, on both MAE and RMSE, and kept only if both seasons agree.
+
+- **Minutes model (kept).** `minutes_model()` / `minutes_features()`: a
+  multinomial logit for not playing / 1-59 / 60+ minutes given the player is
+  available (injury flags still apply through `availability()`). Features: the
+  old rule's weighted shares, started last game, starts in last 3, season start
+  and play rates, sub appearances in last 3, run of zero-minute games, whether
+  he was a starter before that run, flag just lifted, minutes last game, GK,
+  FWD, games so far. `MINUTES_COEF` is fitted on both seasons (to GW14);
+  expected minutes = p60 x 85.5 + p1 x 22.3. Out of sample (fitted on one
+  season, scored on the other) it is well calibrated in every band; Brier for
+  60+ 0.113 -> 0.099 (this season), 0.112 -> 0.096 (last). Points on the same
+  rows: MAE 2.079 -> 2.059 and 2.040 -> 2.020; RMSE 2.882 -> 2.858 and 2.900 ->
+  2.852. Players who started all of their last five play 60+ about 89-91% of
+  the time and average about 81 minutes, which the old rule counted as 100% and
+  90: that, not a model fault, is why the top forecasts were too high.
+- **Team 990-minute cap switched off** (`TEAM_MINUTES_CAP = False`). With the
+  minutes model it pulled every forecast down (bias about -0.10) and squeezed
+  bigger squads more. MAE looked better WITH the cap only because forecasting
+  low suits MAE (the best MAE forecast is the median, and FPL points are
+  skewed); RMSE was the same or better without it and bias near zero. Don't
+  chase MAE by shading forecasts down: the projections feed the optimiser and
+  captaincy, which need unbiased expected points. Forecasts of 5+ were +0.60
+  and +0.80 too high before; now +0.27 and +0.09.
+- **Scaling down the highest forecasts (rejected).** A threshold-and-slope
+  shrink fitted on one season made the other slightly worse in all six tests.
+- **Retune with 14 gameweeks (no change).** GOAL_BLEND 0.15/0.35, TEAM_DECAY
+  0.92/0.97, DECAY 0.88/0.95, STYLE_WEIGHT 0/1, SHARE_PRIOR_WEIGHT 3/8,
+  TEAM_PRIOR_MATCHES 2/6: every one within 0.002 MAE of the current setting on
+  both seasons. Style matchup at 0 had no effect on error but slightly worse
+  captains, so it stays. FPL blend: lab_tuning now picks 5% on a tie at the
+  third decimal (1.773 both); harmless.
+- `site/history/backtest_2025-2026.json` was regenerated with the new model,
+  using minutes coefficients fitted on THIS season only, so last season's
+  figures stay out of sample: MAE 1.962 vs FPL 2.217, 35/35 weeks, captain 7.43
+  vs 5.09. This season to GW14 (in the run): 2.011 vs 2.251, 11/11, captain
+  7.73 vs 4.45. Refit MINUTES_COEF at the end of the season (lab script logic is
+  in this note; refit only on finished gameweeks).
+- Research notes: FPL Review's article comparing models with a simulated
+  "perfect" model (2022/23, GW1-21) put the perfect model's MAE at about 1.96
+  and the best models within a few hundredths of it, so most remaining error is
+  luck; expect small gains from here. Its xMins uses injury news, role security
+  and press-conference checks, with human overrides. Onside Arena publishes
+  graded forecasts against FPL's ep_next (60+ minute players only, so not
+  comparable with our numbers). Nobody publishes graded FPL Review or Solio
+  records, so there is no fair comparison with them yet.
+- App: APP_VERSION 6.48, What's new line, "Minutes, news and rotation" in How
+  the projections work.

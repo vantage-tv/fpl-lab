@@ -187,7 +187,7 @@ Each team gets an attack and a defence rating from expected goals (the quality o
 <details>
 <summary><b>Player roles and points</b></summary>
 
-Each player's share of his team's chances (non-penalty xG and xA) is measured from recent games and steadied towards a sensible starting point when the sample is small. Penalties go only to the current first-choice taker. Expected minutes come from his starts and minutes, cup and European games either side, and injury news. Clean sheets, goals conceded, saves, bonus, cards and **DEFCON** points are each modelled against the specific opponent. Players near a yellow-card ban (five league bookings by their club's 19th match, ten by the 32nd) have their projections lowered for the matches they might miss, using a booking rate tested on last season.
+Each player's share of his team's chances (non-penalty xG and xA) is measured from recent games and steadied towards a sensible starting point when the sample is small. Penalties go only to the current first-choice taker. Expected minutes come from a model, fitted on two seasons, of his chances of starting, coming off the bench or not playing: it uses his recent starts and minutes, his record this season and whether he's just back from injury, plus cup and European games either side and injury news. Clean sheets, goals conceded, saves, bonus, cards and **DEFCON** points are each modelled against the specific opponent. Players near a yellow-card ban (five league bookings by their club's 19th match, ten by the 32nd) have their projections lowered for the matches they might miss, using a booking rate tested on last season.
 </details>
 
 <details>
@@ -220,19 +220,21 @@ Weeks further ahead are projected as if each player stays fit. Injuries, suspens
 
 | | FPL Lab | FPL's own projections |
 |---|---|---|
-| **Average error per player, last season** (35 gameweeks) | **2.04 points** | 2.29 points |
+| **Average error per player, last season** (35 gameweeks) | **1.96 points** | 2.22 points |
 | Gameweeks where FPL Lab was more accurate | **35 of 35** | |
-| **Average error, this season** (to GW9) | **2.08 points** | 2.36 points |
-| **Captain pick, average points a week** | **7.1** | 5.1 (FPL's top pick) |
+| **Average error, this season** (GW4 to GW14) | **2.01 points** | 2.25 points |
+| Gameweeks where FPL Lab was more accurate, this season | **11 of 11** | |
+| **Captain pick, average points a week** (last season) | **7.4** | 5.1 (FPL's top pick) |
+| **Captain pick, average points a week** (this season, GW4 to GW14) | **7.7** | 4.5 (FPL's top pick) |
 
 Error by position, last season:
 
 | | Goalkeepers | Defenders | Midfielders | Forwards |
 |---|---|---|---|---|
-| FPL Lab | **1.42** | **1.99** | **1.70** | **1.89** |
-| FPL | 1.73 | 2.18 | 1.95 | 2.12 |
+| FPL Lab | **1.85** | **2.18** | **1.82** | **1.94** |
+| FPL | 2.17 | 2.39 | 2.09 | 2.19 |
 
-A live log scores the forecasts saved before each deadline against what actually happened, every gameweek.
+These are backtests: the model is re-run as it would have looked before each deadline, using only the data available then. When the minutes model was tested, it was fitted on one season and scored on the other, so the improvement isn't the model marking its own work; the live app uses a fit on both. A live log also scores the forecasts actually saved before each deadline, every gameweek.
 
 ### What was tested and rejected
 
@@ -240,11 +242,14 @@ A live log scores the forecasts saved before each deadline against what actually
 |---|---|
 | Separate home and away strength in the projections | Worse on 369 matches; kept as an optional what-if view |
 | Extra weight on the last four games | Worse on 370 matches; kept as an optional what-if view |
-| Blending in FPL's own projection | 0% beat 5% in every one of 2,000 resamples |
+| Blending in FPL's own projection | No measurable gain: 0% and 5% are within 0.001 points; tuned automatically each run |
 | A results-based Elo rating (like ClubElo) | Slightly worse than the xG-based ratings |
 | A captain bonus for goals and assists | No better than plain projected points |
 | Boosting players rested in midweek | Worse; they simply lose the rotation flag |
 | Momentum from short hot streaks | Teams beating their forecast over two games kept it up only 38% of the time |
+| Scaling down the highest forecasts | Fitted on one season, it made the other season slightly worse in all six tests; the real cause was minutes, now fixed |
+| Capping each team at 990 expected minutes (with the minutes model) | Pulled every forecast down (bias −0.1 a player) and squeezed big squads; switched off in v6.48 |
+| Retuning six settings with 14 gameweeks (real-goal weight, team and player recency, style matchup, starting-point strength) | Every change within 0.002 points on both seasons, so the settings stay as they were |
 
 ---
 

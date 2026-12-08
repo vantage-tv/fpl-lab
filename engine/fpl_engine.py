@@ -682,6 +682,78 @@ def _text(v) -> str:
     return "" if v is None or (isinstance(v, float) and math.isnan(v)) else str(v)
 
 
+# Who plays (v6.48). A fitted model of each player's chances of starting (60+ minutes) and of coming off the bench
+# (1-59), given he's available. It replaces the old rule (a recency-weighted share of the last five games), which
+# couldn't tell a player back from injury from one who'd been dropped, and over-trusted a single start or benching.
+# Multinomial logit, fitted on 2025/26 and 2026/27 to GW14 (available players only; injury flags still apply on top
+# through availability()). Tested the other way round: fitted on one season, scored on the other. See MINUTES_TEST.
+USE_MINUTES_MODEL = True
+MINUTES_FEATURES = ["const", "p60_rule", "p1_rule", "started_last", "starts_last3", "season_start", "season_play",
+                    "sub_last3", "zero_run", "starter_before_zeros", "flag_just_lifted", "mins_last", "gk", "fwd",
+                    "games_so_far"]
+MINUTES_COEF = [   # [1-59 minutes, 60+ minutes] against not playing, one per feature above
+    [-1.664, 0.045, -0.121, -0.133, 0.166, -0.398, 2.079, 0.571, -1.773, 0.305, 1.022, 0.477, -2.864, 0.412, 0.573],
+    [-2.719, 0.298, -0.419, -1.351, 0.297, 0.969, 1.851, 0.131, -2.079, 0.618, 1.303, 3.706, -0.224, 0.141, 0.629],
+]
+MINS_IF_START, MINS_IF_SUB = 85.5, 22.3       # average minutes when a player gets 60+, and when he gets 1-59
+MINUTES_TEST = dict(rows=dict(last=22230, this=7314),
+                    brier_60=dict(rule=[0.1127, 0.1124], model=[0.0991, 0.0958]),        # [this season, last season]
+                    brier_no_play=dict(rule=[0.1117, 0.1085], model=[0.0983, 0.0924]),
+                    # points, same players both ways, coefficients from the other season, team cap off:
+                    mae=dict(rule=[2.079, 2.040], model=[2.059, 2.020]), rmse=dict(rule=[2.882, 2.900], model=[2.858, 2.852]),
+                    bias_5plus=dict(rule=[0.60, 0.80], model=[0.27, 0.09]))
+
+
+def minutes_features(g, status, prev_status, pos):
+    """g: one player's finished gameweeks (event, mins, starts), oldest first."""
+    rm = g["mins"].to_numpy()[::-1][:5]
+    if not len(rm):
+        return None
+    st = (g["starts"].to_numpy()[::-1][:5] > 0) | (rm >= 60)
+    w = np.array(MINUTE_WEIGHTS[: len(rm)])
+    zero_run = 0
+    for m_ in rm:
+        if m_ > 0:
+            break
+        zero_run += 1
+    allm = g["mins"].to_numpy()[::-1]
+    before = allm[zero_run:zero_run + 5]
+    return np.array([
+        1.0, float((w * (rm >= 60)).sum() / w.sum()), float((w * ((rm > 0) & (rm < 60))).sum() / w.sum()),
+        float(st[0]), float(st[:3].mean()), float(((g["starts"] > 0) | (g["mins"] >= 60)).mean()),
+        float((g["mins"] > 0).mean()), float(((rm[:3] > 0) & (rm[:3] < 60)).mean()), min(zero_run, 5) / 5,
+        float((before >= 60).mean()) if zero_run and len(before) else 0.0,
+        float(prev_status != "a" and status == "a"), rm[0] / 90, float(pos == 1), float(pos == 4),
+        min(len(g), 10) / 10])
+
+
+def minutes_model(ds, last_gw, coef=None):
+    """{player id: (chance of 1-59 minutes, chance of 60+)} for the next match, if he's available."""
+    if not USE_MINUTES_MODEL or not len(ds.hist):
+        return {}
+    B = np.array(coef or MINUTES_COEF)
+    h = ds.hist.groupby(["element", "event"]).agg(mins=("minutes", "sum"), starts=("starts", "sum")).reset_index()
+    status = dict(zip(ds.players["id"].astype(int), ds.players.get("status", pd.Series("a", index=ds.players.index)).fillna("a").astype(str)))
+    pos = dict(zip(ds.players["id"].astype(int), ds.players["element_type"].astype(int)))
+    # the flag one step earlier: the last saved snapshot before the status in use (live runs use the API's status)
+    prev_gw = last_gw if getattr(ds, "live_ok", False) else last_gw - 1
+    snaps = ds.snaps[ds.snaps["gw"] == prev_gw] if len(ds.snaps) else ds.snaps
+    prev = dict(zip(snaps["id"].astype(int), snaps["status"].fillna("a").astype(str))) if len(snaps) else {}
+    out = {}
+    for pid, g in h.groupby("element"):
+        pid = int(pid)
+        if pid not in pos:
+            continue
+        x = minutes_features(g.sort_values("event"), status.get(pid, "a"), prev.get(pid, "a"), pos[pid])
+        if x is None:
+            continue
+        z = np.array([0.0, x @ B[0], x @ B[1]])
+        z = np.exp(z - z.max())
+        p = z / z.sum()
+        out[pid] = (float(p[1]), float(p[2]))
+    return out
+
+
 def player_model(ds, tm):
     hist, shots, players = ds.hist, ds.shots, ds.players
     last_gw = tm["last_gw"]
@@ -706,6 +778,7 @@ def player_model(ds, tm):
     pen_pf = shots[shots["pen"]].groupby(["player", "fixture"])["xg"].sum().to_dict()      # penalty xG by player and match
     pen_tf = shots[shots["pen"]].groupby(["fixture", "team"])["xg"].sum().to_dict()        # penalty xG by team and match
 
+    mm = minutes_model(ds, last_gw)
     rates = {}
     for pid, g in hist.groupby("element"):
         pos = pos_of.get(pid)
@@ -743,6 +816,9 @@ def player_model(ds, tm):
         emins = float((mw * rm).sum() / mw.sum()) if len(rm) else 0.0
         p60 = float((mw * (rm >= 60)).sum() / mw.sum()) if len(rm) else 0.0
         p1 = float((mw * ((rm > 0) & (rm < 60))).sum() / mw.sum()) if len(rm) else 0.0
+        if pid in mm:
+            p1, p60 = mm[pid]
+            emins = p60 * MINS_IF_START + p1 * MINS_IF_SUB
 
         # shot style profile (non-penalty xG by category), shrunk to the position average
         ps = by_player.get(pid)
@@ -903,7 +979,7 @@ def default_rates(pos):
                 p60=0.0, p1=0.0, profile=None, np_xg=0.0, pen_xg=0.0, season=None)
 
 
-MODEL_VERSION = "2026.11-c"   # bump when the projection model changes (not for app-only changes)
+MODEL_VERSION = "2026.12-a"   # bump when the projection model changes (not for app-only changes)
 CARD_BANS = True
 # Premier League booking bans (2026/27): five league yellows within a club's first 19 league matches = one-match
 # ban; ten up to and including match 32 = two-match ban. Served in the next league match(es); cup cards don't count.
@@ -1379,7 +1455,13 @@ def explain(item, teams, ttab, prof, pct, tm=None):
 
 
 # ============================================================ accuracy
-TEAM_MINUTES_CAP = True     # a team only has 11 x 90 = 990 minutes to share; see cap_team_minutes()
+# A team only has 11 x 90 = 990 minutes to share; see cap_team_minutes(). Needed with the old minutes rule, which gave
+# every regular starter 90 minutes. Off since v6.48: the minutes model's chances are calibrated, and on top of it the cap
+# shaded every forecast down (average bias -0.10 a player) and squeezed bigger squads more than smaller ones.
+# Tested both seasons: error per player (RMSE) the same or better without it, bias near zero, top forecasts no longer
+# too high (forecasts of 5+: +0.27 and +0.09 against +0.75 and -0.47 with it). Average error (MAE) looks better with
+# the cap only because forecasting low suits that measure, so it isn't the deciding test here.
+TEAM_MINUTES_CAP = False
 TEAM_MINUTES = 990.0
 
 
@@ -3515,7 +3597,8 @@ def sanity_checks(data):
     bad_num = sum(1 for p in ps for x in (p.get("ep") or []) if x is None or x != x or x < 0 or x > 30)
     check(bad_num == 0, "no impossible projections", f"{bad_num} impossible projections (blank, negative or over 30)")
     mc = data["meta"].get("minutes_capped") or {}
-    ok.append("every team’s expected minutes fit within 990" if not mc else
+    ok.append("expected minutes come from the minutes model (no team cap)" if not TEAM_MINUTES_CAP else
+              "every team’s expected minutes fit within 990" if not mc else
               f"{len(mc)} team{'s' if len(mc) != 1 else ''}’ expected minutes scaled down to fit 990")
     acc = (data.get("accuracy") or {}).get("summary") or {}
     if acc.get("mae") is not None:
