@@ -12,10 +12,16 @@
 <meta name="apple-mobile-web-app-title" content="FPL Lab">
 <meta name="theme-color" content="#0E1726">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<meta name="description" content="FPL Lab: free Fantasy Premier League projections, captain picks, transfer plans and mini-league insights, with every number explained in plain English.">
+<meta property="og:title" content="FPL Lab">
+<meta property="og:description" content="Free FPL projections, captain picks and transfer plans, explained in plain English. Load your own team with your FPL ID.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon-512.png">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Archivo (SIL Open Font Licence), served from this site so no visitor data goes to Google */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   color-scheme: light;
   --bg:#F4F5F7; --surface:#FFFFFF; --sunk:#EBEDF1; --ink:#0F1A2B; --muted:#5A6476; --line:#DCE0E7;
@@ -255,6 +261,19 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .health{list-style:none;margin:0;padding:0}
 .health li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .banner{background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin:10px 0;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+/* v6.49: load your FPL team, about page */
+.idbox{display:grid;gap:6px;margin:14px 0 4px;font-weight:700;font-size:14px}
+.idbox input{font:inherit;font-size:20px;font-weight:700;letter-spacing:.02em;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.idhelp{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.idhelp summary{cursor:pointer;font-weight:700}
+.idhelp ol{margin:8px 0 0;padding-left:20px;line-height:1.5}
+.connectmsg{margin:12px 0;min-height:24px}
+.connectmsg .cmbad{color:var(--down);font-weight:600;margin:0}
+.idcard{display:grid;gap:2px;border:2px solid var(--up);background:var(--up-soft);border-radius:12px;padding:12px 14px;margin:0 0 8px}
+.idcard b{font-size:18px}.idcard span{color:var(--muted);font-size:14px}
+.footlinks{margin:26px 0 8px;text-align:center;font-size:13px;color:var(--muted)}
+.footlinks a{color:inherit}
+a.optrow{display:flex;align-items:center;color:var(--ink);text-decoration:none}
 .cardrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .chipcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 .chipcard b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:24px}
@@ -471,7 +490,7 @@ nav.tabs a{font-size:10.5px}
 .tcall{font-size:12.5px;font-weight:800}
 .tcall.up{color:var(--up)}.tcall.down{color:var(--down)}.tcall.warn{color:#B7860B}
 .sortsel{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--muted);margin:4px 0}
-.sortsel select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;min-height:42px;font-size:14px;font-weight:700;color:var(--ink)}
+.sortsel select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;min-height:42px;font-size:14px;font-weight:700;color:var(--ink);min-width:0;max-width:100%;text-overflow:ellipsis}
 
 /* v6.11 */
 .twc.wide{grid-column:1 / -1;min-height:0}
@@ -1289,11 +1308,7 @@ function prep(data){
   D.players.forEach(p => { p.ep_raw = [...p.ep]; });
   applyAllMinutes();
   applyWhatIfs();
-  if (D.my && (!state.squad.ids.length || (state.squad.syncedGw || 0) < D.my.gw)){
-    const changed = state.squad.ids.length && D.my.ids.some(id => !state.squad.ids.includes(id));
-    applyMyTeam(false); state.squad.syncedGw = D.my.gw; saveSquad();
-    if (changed) setTimeout(() => toast(`Updated to your GW${D.my.gw} team from FPL`), 600);
-  }
+  syncMyTeam();
 }
 function applyMyTeam(announce = true){
   const m = D.my; if (!m) return;
@@ -1406,14 +1421,14 @@ function playerRow(p, value, label, chips = true, extra = ""){
 const seg = (name, items, cur, label) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k,l]) => `<button data-${name}="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
 
 /* ---------- views ---------- */
-const VIEWS = {future:viewFuture, week:viewWeek, players:viewPlayers, fixtures:viewFixtures, captain:() => viewCaptain(), teams:viewTeams, squad:viewSquad, model:viewModel};
+const VIEWS = {about:() => viewAbout(), future:viewFuture, week:viewWeek, players:viewPlayers, fixtures:viewFixtures, captain:() => viewCaptain(), teams:viewTeams, squad:viewSquad, model:viewModel};
 function render(){
   VERDICTS = null; PICK = null; TYPICAL = null; OUTCOME = null;
   let tab = (location.hash || "#week").slice(1);
   if (tab === "future"){ state.fxMode = "swings"; state.swMode = "trend"; tab = "fixtures"; history.replaceState(null, "", "#fixtures"); }
   const name = VIEWS[tab] ? tab : "week";
   const strip = $("#statusStrip"); if (strip) strip.innerHTML = statusStrip();
-  if (state.lastTab !== name){ if (state.lastTab) announce(`${{week: "Home", players: "Players", fixtures: "Fixtures", captain: "Captain", teams: "Teams", squad: "Squad", model: "Model and settings"}[name] || name} page`); state.lastTab = name; }
+  if (state.lastTab !== name){ if (state.lastTab) announce(`${{week: "Home", players: "Players", fixtures: "Fixtures", captain: "Captain", teams: "Teams", squad: "Squad", model: "Model and settings", about: "About"}[name] || name} page`); state.lastTab = name; }
   freshness();
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + name ? "page" : "false"));
   $("#view").innerHTML = (name === "week" ? homeCommand() : "") + VIEWS[name]();
@@ -1448,7 +1463,7 @@ const CAP_MODES = {
     p => `A haul few others will have: ${pct(haul(p))} chance of 10+, and only ${pct(own(p))} of ${ownLabel()} own him, so a big week moves you up. ${blank(p) >= 0.35 ? `Risky: ${pct(blank(p))} chance of a blank.` : ""}`],
   top500:["Top 500’s pick", p => p.el ? (eliteCaptainsKnown() ? p.el.cap * 10 + p.el.own : p.el.own) + p.ep[0] / 100 : p.own / 100 + p.ep[0] / 1000, p => pct(p.el ? (eliteCaptainsKnown() ? p.el.cap : p.el.own) : p.own / 100), "", "users",
     p => p.el ? (eliteCaptainsKnown() ? `What the best managers are doing: ${pct(p.el.cap)} of the top ${D.meta.elite.n} have captained ${esc(p.n)} this week.` : `What the best managers are backing: ${pct(p.el.own)} of the top ${D.meta.elite.n} own ${esc(p.n)}. Their actual captains appear after the deadline.`)
-      : `The most-owned strong option (${f1(p.own)}% of all managers). The top 500 sample loads with the next GitHub update.`],
+      : `The most-owned strong option (${f1(p.own)}% of all managers). The top 500 sample loads with the next data update.`],
 };
 const CAP_ICONS = {flask: "flask", shield: "shield", flame: "flame", up: "trend", users: "users"};
 const capLabel = k => k === "top500" ? (eliteCaptainsKnown() ? "of the top 500 captain him" : D.meta.elite ? "of the top 500 own him" : "of managers own him") : CAP_MODES[k][3];
@@ -1645,7 +1660,7 @@ function viewFixtures(){
     const g = GWS[0], fx = D.fixtures.filter(f => f.gw === g), withBook = fx.filter(f => f.book);
     const o = D.meta.odds || {};
     if (!withBook.length) return `<h2>Bookies vs model</h2>${modes}<div class="empty-state"><p class="name" style="margin:0 0 6px">No odds for GW${g} yet.</p>
-      <p class="lede">The free odds file from football-data.co.uk is published on Friday afternoons for weekend games and Tuesdays for midweek ones. With a free key from The Odds API in your GitHub setup, odds come in with every run instead. Until then the projections use the model alone.</p></div>`;
+      <p class="lede">The free odds file from football-data.co.uk is published on Friday afternoons for weekend games and Tuesdays for midweek ones. Until they arrive, the projections use the model alone.</p></div>`;
     const gap = f => Math.abs(f.book.lh - f.mh) + Math.abs(f.book.la - f.ma);
     const srcs = (o.source || "").match(/\((\d+) bookmakers\)/g) || [], nums = srcs.map(x => +x.match(/\d+/)[0]);
     const src = nums.length ? `The Odds API, ${Math.min(...nums)}–${Math.max(...nums)} bookmakers per match` : (o.source || "bookmakers");
@@ -1908,8 +1923,11 @@ function viewSquad(){
 function viewRivals(){
   const R = D.rivals;
   if (R && R.new) return `${leaguePicker()}<div class="empty-state"><p class="name" style="margin:0 0 6px">${esc(R.name)} starts next gameweek.</p><p class="lede">FPL only publishes standings for a league once its first gameweek is played. Rivals, threats and your edge appear after that.</p></div>`;
-  if (!R || !R.entries || !R.entries.length) return `<div class="empty-state"><p class="name" style="margin:0 0 6px">Add your mini-league to see your rivals.</p>
-    <p class="lede">In your GitHub setup, add a variable called FPL_LEAGUE_ID with your league’s number (it’s in the address when you open the league on the FPL site). Each run then pulls the top ten, the five managers either side of you, their squads, captains and chips.</p></div>`;
+  if (!D.my) return `<div class="empty-state"><p class="name" style="margin:0 0 6px">Load your FPL team to see your mini-league rivals.</p>
+    <p class="lede">Every league you’re in comes across, with the managers closest to you: their squads, captains and chips, the players they own that you don’t, and your edge.</p>${proxyUrl() ? `<button class="primary" data-connect="1">Load my FPL team</button>` : ""}</div>`;
+  if (!D.leagues || !D.leagues.length) return `<div class="empty-state"><p class="name" style="margin:0 0 6px">You’re not in any mini-leagues yet.</p><p class="lede">Join or create one on the FPL site, then tap Refresh now on the settings page (or wait for the next hourly refresh) and it appears here.</p></div>`;
+  if (R && !R.entries && R.rows && !R.failed){ if (!R.loading) loadLeagueEntries(R).then(() => render()); return `${leaguePicker()}<div class="empty-state"><p class="name" style="margin:0 0 6px">Loading ${esc(R.name)}…</p><p class="lede">Reading the squads, captains and chips of the managers closest to you.</p></div>`; }
+  if (!R || !R.entries || !R.entries.length) return `${leaguePicker()}<div class="empty-state"><p class="name" style="margin:0 0 6px">${R && R.failed ? `Couldn’t load ${esc(R.name)} just now.` : "No managers to show in this league yet."}</p><p class="lede">${R && R.failed ? esc(R.failed) : ""}</p></div>`;
   const mine = new Set(state.squad.ids), rivals = R.entries.filter(e => !e.me), n = rivals.length || 1;
   const owners = {}, caps = {};
   rivals.forEach(e => { e.ids.forEach(id => owners[id] = (owners[id] || 0) + 1); if (e.cap) caps[e.cap] = (caps[e.cap] || 0) + 1; });
@@ -1930,7 +1948,7 @@ function viewRivals(){
 function viewMine(mode = "team"){
   const squad = state.squad.ids.map(id => P[id]);
   const my = D.my ? `<div class="banner"><div><b>${esc(D.my.team)}</b><div class="sub">${esc(D.my.manager)}, ${D.my.points ?? "–"} pts, rank ${D.my.rank ? D.my.rank.toLocaleString("en-GB") : "–"}. Imported from FPL for GW${D.my.gw}.</div></div><button class="primary" data-loadmy="1">Load</button></div>` :
-    `<p class="sub">To load your team automatically, add your FPL team ID to the GitHub setup (see the README). Until then, add players below.</p>`;
+    connectBanner();
   const slots = [1,2,3,4].map(pos => {
     const have = squad.filter(p => p.pos === pos).sort((a,b) => b.ep6-a.ep6);
     const rows = have.map(p => `<div class="slot"><span class="p">${POS[pos]}</span><button class="row" style="border:0;padding:0" data-open="${p.id}"><div><div class="name">${esc(p.n)}${flag(p)}</div>
@@ -2643,7 +2661,7 @@ function ruleFor(id){
   const s = RULES.sell.find(r => r.id === id); if (s) return {kind: "sell", gw: s.gw, text: `Must be sold by GW${s.gw}`};
   return null;
 }
-/* selling prices: from your FPL history (GitHub setup) or what you enter on a player sheet */
+/* selling prices: from your FPL history (when you load your team) or what you enter on a player sheet */
 const PAID_STORE = "fpllab.paid.v1";
 let PAID = (() => { try { return JSON.parse(localStorage.getItem(PAID_STORE) || "{}"); } catch(e) { return {}; } })();
 function sellPriceOf(p){
@@ -2727,7 +2745,7 @@ function solverHtml(res){
       if (st.chip === "fh") return `<li>${head}<div class="sub" style="margin-top:6px">Free Hit XI: ${st.xi.map(p => esc(p.n)).join(", ")}</div></li>`;
       if (!pairs.length) return `<li class="roll">${head}</li>`;
       return `<li>${head}${pairs.map(([o, c]) => `<button class="mv row" data-open="${c.id}"><div><div class="sub">Sell ${dot(o.t)}${esc(o.n)} (${money(sellPriceOf(o) || o.price)})</div><div class="name">Buy ${dot(c.t)}${esc(c.n)} <span class="sub">${T[c.t].short}, ${money(c.price)}</span></div>${moveWhy(o, c, st.t, res.H)}${waitLine(c, GWS[st.t], "Check his news before you make it.")}</div></button>`).join("")}</li>`; }).join("")}</ol>
-    <p class="sub">${Object.keys(sellPrices(state.squad.ids.map(id => P[id]))).length ? "Uses your selling prices where known; current prices otherwise." : "Uses current prices. Add what you paid on player sheets (or set your team ID) to use real selling prices."}</p>`;
+    <p class="sub">${Object.keys(sellPrices(state.squad.ids.map(id => P[id]))).length ? "Uses your selling prices where known; current prices otherwise." : "Uses current prices. Add what you paid on player sheets (or load your FPL team) to use real selling prices."}</p>`;
 }
 function rulesSummary(r){
   if (!r) return "";
@@ -2825,7 +2843,7 @@ function luckHtml(){
 }
 function viewSeason(){
   const A = D.my && D.my.audit;
-  if (!A) return `<div class="empty-state"><p class="name" style="margin:0 0 6px">Your season review appears once your team ID is set.</p><p class="lede">It needs the GitHub setup to read your transfers, captains and rank from FPL. Add the FPL_TEAM_ID variable and run the workflow.</p></div>`;
+  if (!A) return `<div class="empty-state"><p class="name" style="margin:0 0 6px">${D.my ? "Your season review appears after your first gameweek." : "Load your FPL team to see your season review."}</p><p class="lede">It scores every transfer against keeping the player, every captain against the best in your XI, points left on the bench and your rank week by week, all read from FPL.</p>${D.my ? "" : `<button class="primary" data-connect="1">Load my FPL team</button>`}</div>`;
   const s = A.summary, W = A.weeks.filter(w => w.rank);
   const maxR = Math.max(...W.map(w => w.rank)), minR = Math.min(...W.map(w => w.rank));
   const ly = r => 20 + 110 * (Math.log(r) - Math.log(minR)) / Math.max(1e-6, Math.log(maxR) - Math.log(minR));
@@ -3698,7 +3716,7 @@ try { const nav = performance.getEntriesByType("navigation")[0]; if (!nav || nav
 function loadLive(){
   if (location.protocol === "file:") return;
   fetch("live.json?" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
-    if (j && j.gw){ state.live = j; render(); }
+    if (j && j.gw){ state.live = j; delete state.live.my; attachLiveMine(); render(); }
   }).catch(() => {});
 }
 // install-as-app
@@ -4173,6 +4191,7 @@ function setLeague(i){
   if (!D.leagues || !D.leagues[i]) return;
   state.leagueIdx = i; D.rivals = D.leagues[i];
   try { localStorage.setItem("fpllab.league.v1", String(D.leagues[i].id)); } catch(e) {}
+  if (!D.rivals.entries && !D.rivals.new) loadLeagueEntries(D.rivals).then(() => render());
 }
 function leaguePicker(){
   if (!D.leagues || D.leagues.length < 2) return "";
@@ -4216,8 +4235,11 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.48";
+const APP_VERSION = "6.49";
 const WHATS_NEW = [
+  "Load your own FPL team with your FPL ID: your squad, bank, free transfers, chips, every mini-league and your season review, kept on this device only",
+  "Live scores and auto-subs for your own team while a gameweek is on",
+  "New About page: where the data comes from, your privacy, and that FPL Lab isn’t connected to the Premier League",
   "Sharper minutes: a new model of who starts, who comes off the bench and who doesn’t play, tested on two seasons. Forecasts are about 1% closer overall, and the top projections are no longer too high",
   "Team profiles open again from anywhere, redesigned with tabs, shot maps and each team’s talisman",
   "Triple Captain options for any player, a Teams slider for recent games, and new-manager notes",
@@ -4352,7 +4374,7 @@ function applyAccent(){
 }
 function settingsHtml(){
   let t = 0; try { t = +localStorage.getItem(ACCENT_STORE) || 0; } catch(e) {}
-  return `<h3>App colour</h3><p class="lede">Pick a club and the app’s buttons and highlights take its colour. Everything else stays the same.</p>
+  return `${myTeamPanel()}<h3>About</h3><p class="lede">What FPL Lab is, where the data comes from, and your privacy.</p><div class="optgrid"><a class="optrow" href="#about">About FPL Lab, data and privacy</a></div><h3>App colour</h3><p class="lede">Pick a club and the app’s buttons and highlights take its colour. Everything else stays the same.</p>
     <label class="sortsel">Colour <select id="accentsel" aria-label="App colour"><option value="0">Standard</option>${[...D.teams].sort((a,b) => a.name.localeCompare(b.name)).map(x => `<option value="${x.id}" ${t === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
     <h3>Quick guide</h3><p class="lede">A three-step introduction to the signal bars, verdicts and where things are.</p><div class="optgrid"><button class="optrow" data-guide="0">Show the quick guide</button><button class="optrow" data-whatsnew="1">What’s new in this version</button></div>`;
 }
@@ -4796,6 +4818,7 @@ function leaguesHome(){
   return homeCard("users", "Your leagues", `<span class="hl"><b>${esc(R.name)}${me ? `: ${ordinal(me.rank)}` : ""}</b></span><span class="sub">${above ? `${above.total - me.total} points behind ${esc(above.team)}.` : me ? "You’re top." : ""}${rv ? ` ${esc(rv.head)}.` : ""}</span>`, `data-goto="squad" data-squadview="rivals"`);
 }
 function noTeamHome(){
+  if (!D.my && proxyUrl()) return homeCard("users", "Load your FPL team", `<span class="sub">Enter your FPL ID to get your own captain, transfers, chips, mini-leagues and season review here. No password needed, and it stays on this device.</span>`, `data-connect="1"`);
   if (state.squad.ids.length === 15) return "";
   return homeCard("users", "Add your team", `<span class="sub">Add your 15 players in Squad to get your captain, transfers and alerts here. Until then, Home shows the best picks for everyone.</span>`, `data-goto="squad" data-squadview="mine"`);
 }
@@ -4804,7 +4827,7 @@ function homeCommand(){
   const label = {live: "Live mode", review: "Review mode", deadline: "Deadline mode"}[ph];
   const decide = `${threeDecisions()}${xiGlance()}${captainHome()}${transferHome()}${alertsHome()}${chipsHome()}${leaguesHome()}`;
   const order = ph === "deadline" ? `${decide}${live}${rev}` : `${live}${rev}${decide}`;
-  return `${greeting()}<p class="modeline">${label}</p>${whatsNewBanner()}${noTeamHome()}${order}`;
+  return `${greeting()}<p class="modeline">${label}</p>${whatsNewBanner()}${noTeamHome()}${order}${aboutLink()}`;
 }
 // ---------- Squad helpers
 function openSquadFixtures(){
@@ -5968,9 +5991,406 @@ $("#sheet").addEventListener("click", e => { if (e.target === $("#sheet")) close
 $("#sheet").addEventListener("close", () => { document.body.classList.remove("sheet-open"); SHEET_KEY = null; returnFocus(); });
 document.addEventListener("click", e => { const a = e.target.closest("nav.tabs a"); if (a && a.getAttribute("href") === (location.hash || "#week")){ e.preventDefault(); window.scrollTo({top: 0, behavior: "smooth"}); } });
 
+/* ---------- v6.49: your own team, loaded on this device through the FPL proxy (worker/) ----------
+   The site is public, so nobody's team is in data.json. A visitor gives their FPL ID once; the app reads their
+   entry, history, transfers, picks and leagues from FPL's public endpoints through the Cloudflare Worker, works out
+   the same things the engine used to (team_from_api, selling_prices, season_audit, decisions_vs_luck,
+   import_all_leagues and live.py's auto_subs, ported below), and keeps the result on the device only. */
+const MYID_STORE = "fpllab.myid.v1", MYDATA_STORE = "fpllab.mydata.v1", PROXY_STORE = "fpllab.proxy.v1";
+const MY_REFRESH_MIN = 60;            // a saved import is refreshed in the background when it's older than this
+const BATCH_MAX = 16;                 // the proxy's limit for one batch request
+const CHIP_FULL = {wildcard: "Wildcard", freehit: "Free Hit", bboost: "Bench Boost", "3xc": "Triple Captain"};
+state.myLoading = false;
+function proxyUrl(){
+  let o = ""; try { o = localStorage.getItem(PROXY_STORE) || ""; } catch(e) {}
+  return (o || (D && D.meta && D.meta.proxy) || "").replace(/\/+$/, "");
+}
+function myId(){ try { return localStorage.getItem(MYID_STORE) || ""; } catch(e) { return ""; } }
+function fplError(status){
+  const e = new Error(status === 404 ? "No FPL team has that ID. Check the number and try again."
+    : status === 503 ? "FPL is updating right now (it does this around deadlines). Try again in a few minutes."
+    : status === 429 ? "FPL is busy. Try again in a minute."
+    : status === 403 ? "This site isn’t allowed to use the FPL connection yet."
+    : `FPL didn’t answer properly (${status}). Try again in a few minutes.`);
+  e.status = status; return e;
+}
+async function fplBatch(paths){
+  const base = proxyUrl(); if (!base) throw new Error("Loading your own team isn’t switched on for this site yet.");
+  const uniq = [...new Set(paths)], out = {};
+  for (let i = 0; i < uniq.length; i += BATCH_MAX){
+    const q = uniq.slice(i, i + BATCH_MAX).map(p => "p=" + encodeURIComponent(p)).join("&");
+    let r;
+    try { r = await fetch(`${base}/batch?${q}`); } catch(e) { throw new Error("Couldn’t reach FPL just now. Check your connection and try again."); }
+    if (!r.ok) throw fplError(r.status);
+    Object.assign(out, await r.json());
+  }
+  return out;
+}
+const okJson = x => x && !x.error ? x : null;
+const SH = () => D.season_hist || {last: 0, pts: {}, price: {}, proj: {}};
+const shPts = (pid, g) => { const a = SH().pts[pid]; return a && a[g - 1] != null ? a[g - 1] : 0; };
+const shPrice = (pid, g) => { const a = SH().price[pid]; return a && g >= 1 && a[g - 1] != null ? a[g - 1] : null; };
+const shProj = (pid, g) => { const a = SH().proj[pid]; return a && a[g - 1] != null ? a[g - 1] : 0; };
+const myPname = id => (P[id] ? P[id].n : String(id));
+const byEvent = (a, b) => a.event - b.event || String(a.time || "").localeCompare(String(b.time || ""));
+const chipsByGw = history => { const c = {}; (history.chips || []).forEach(x => c[x.event] = x.name); return c; };
+
+// engine: team_from_api
+function teamFromApi(id, nextGw, entry, history, pk){
+  const chips = chipsByGw(history);
+  const cur = entry.current_event || nextGw - 1;
+  const pickGw = chips[cur] === "freehit" ? cur - 1 : cur;          // a Free Hit squad reverts afterwards
+  const picks = pk[pickGw] || {}, latest = pk[cur] || picks;
+  let ft = 1;
+  (history.current || []).slice().sort((a, b) => a.event - b.event).forEach(row => {
+    const ev = row.event;
+    if (ev === 1){ ft = 1; return; }
+    if (chips[ev] !== "wildcard" && chips[ev] !== "freehit") ft = Math.max(0, ft - (+row.event_transfers || 0));
+    ft = Math.min(5, ft + 1);
+  });
+  const half = nextGw <= 19 ? [1, 19] : [20, 38];
+  const used = new Set(Object.entries(chips).filter(([ev]) => +ev >= half[0] && +ev <= half[1]).map(([, n]) => n));
+  const eh = latest.entry_history || {};
+  return {
+    id: +id, team: entry.name, manager: `${entry.player_first_name || ""} ${entry.player_last_name || ""}`.trim(),
+    first_name: entry.player_first_name || null, overall_rank: entry.summary_overall_rank,
+    ids: (picks.picks || []).slice().sort((a, b) => a.position - b.position).map(p => +p.element),
+    bank: Math.round(eh.bank != null ? eh.bank : (entry.last_deadline_bank || 0)) / 10, ft, gw: cur,
+    rank: entry.summary_overall_rank, points: entry.summary_overall_points,
+    chips: Object.fromEntries(Object.keys(CHIP_FULL).map(k => [k, !used.has(k)])), chip_names: CHIP_FULL, half_ends: half[1],
+    picks: (latest.picks || []).map(p => ({element: +p.element, position: p.position, multiplier: p.multiplier, is_captain: !!p.is_captain, is_vice_captain: !!p.is_vice_captain})),
+    active_chip: latest.active_chip || null, hits: eh.event_transfers_cost || 0,
+  };
+}
+// engine: selling_prices. What you paid plus half of any rise, rounded down to £0.1m.
+function sellingPricesJs(transfers, pk, ids){
+  const bought = {}, first = {}, out = {};
+  transfers.slice().sort(byEvent).forEach(t => bought[t.element_in] = (t.element_in_cost || 0) / 10);
+  Object.keys(pk).map(Number).sort((a, b) => a - b).forEach(g => ((pk[g] || {}).picks || []).forEach(p => { if (!(p.element in first)) first[p.element] = g; }));
+  ids.forEach(pid => {
+    const cur = P[pid] && P[pid].price; if (cur == null) return;
+    let paid = bought[pid];
+    if (paid == null && pid in first) paid = shPrice(pid, first[pid] - 1) || shPrice(pid, first[pid]);
+    if (paid == null) return;
+    const sell = cur <= paid ? cur : paid + Math.floor(Math.round((cur - paid) * 10) / 2) / 10;
+    out[pid] = Math.round(sell * 10) / 10;
+  });
+  return out;
+}
+// engine: season_audit
+function seasonAuditJs(history, transfers, pk){
+  const last = SH().last, chips = chipsByGw(history);
+  const hist = (history.current || []).slice().sort((a, b) => a.event - b.event);
+  const hits = {}; hist.forEach(r => hits[r.event] = +r.event_transfers_cost || 0);
+  const tr = transfers.slice().sort(byEvent), nBy = {};
+  tr.forEach(t => nBy[t.event] = (nBy[t.event] || 0) + 1);
+  const rows = [];
+  tr.forEach((t, k) => {
+    const gw = t.event, pin = t.element_in, pout = t.element_out;
+    if (chips[gw] === "wildcard" || chips[gw] === "freehit") return;
+    const nxt = tr.slice(k + 1).find(u => u.element_out === pin), end = nxt ? nxt.event - 1 : last;
+    const weeks = []; for (let g = gw; g <= Math.min(end, last); g++) weeks.push(g);
+    const a = weeks.reduce((s, g) => s + shPts(pin, g), 0), b = weeks.reduce((s, g) => s + shPts(pout, g), 0);
+    const cost = (hits[gw] || 0) / Math.max(1, nBy[gw] || 1);
+    rows.push({gw, inn: myPname(pin), out: myPname(pout), pin, pout, weeks: weeks.length, pts_in: a, pts_out: b, hit: Math.round(cost * 10) / 10,
+      net: Math.round((a - b - cost) * 10) / 10, price_in: (t.element_in_cost || 0) / 10, price_out: (t.element_out_cost || 0) / 10});
+  });
+  const caps = [];
+  Object.keys(pk).map(Number).sort((a, b) => a - b).forEach(gw => {
+    if (gw > last) return;
+    const picks = (pk[gw] || {}).picks || [], xi = picks.filter(p => p.multiplier > 0), cap = picks.find(p => p.is_captain);
+    if (!cap || !xi.length) return;
+    const mult = cap.multiplier || 2, cpts = shPts(cap.element, gw);
+    const best = xi.reduce((m, p) => shPts(p.element, gw) > shPts(m.element, gw) ? p : m, xi[0]), bpts = shPts(best.element, gw);
+    caps.push({gw, cap: myPname(cap.element), cap_pts: cpts, mult, best: myPname(best.element), best_pts: bpts, lost: (bpts - cpts) * (mult - 1)});
+  });
+  const weeks = hist.map(r => ({gw: r.event, pts: r.points, total: r.total_points, rank: r.overall_rank, gw_rank: r.rank, bench: r.points_on_bench,
+    hits: r.event_transfers_cost, chip: chips[r.event] || null}));
+  const done = rows.filter(r => r.weeks >= 1), ranks = weeks.map(w => w.rank).filter(Boolean);
+  return {transfers: rows, captains: caps, weeks, summary: {
+    transfers: done.length, net: Math.round(done.reduce((s, r) => s + r.net, 0) * 10) / 10, good: done.filter(r => r.net > 0).length,
+    hits: Object.values(hits).reduce((s, v) => s + v, 0), cap_best: caps.filter(c => c.lost === 0).length, cap_n: caps.length,
+    cap_lost: caps.reduce((s, c) => s + c.lost, 0), bench: weeks.reduce((s, w) => s + (w.bench || 0), 0), best_rank: ranks.length ? Math.min(...ranks) : null}};
+}
+// engine: decisions_vs_luck, using this season's backtest projections (the model rebuilt before each deadline)
+function decisionsVsLuckJs(history, transfers, pk){
+  const last = SH().last, chips = chipsByGw(history), projGws = new Set();
+  Object.values(SH().proj).forEach(a => a.forEach((v, i) => { if (v != null) projGws.add(i + 1); }));
+  if (!projGws.size) return null;
+  const weeks = [];
+  Object.keys(pk).map(Number).sort((a, b) => a - b).forEach(gw => {
+    if (gw > last || !projGws.has(gw)) return;
+    const xi = ((pk[gw] || {}).picks || []).filter(p => p.multiplier > 0); if (!xi.length) return;
+    const exp = xi.reduce((s, p) => s + shProj(p.element, gw) * p.multiplier, 0), act = xi.reduce((s, p) => s + shPts(p.element, gw) * p.multiplier, 0);
+    const row = {gw, exp: Math.round(exp * 10) / 10, act, chip: chips[gw] || null}, cap = xi.find(p => p.is_captain);
+    if (cap){
+      const extra = (cap.multiplier || 2) - 1, best = xi.reduce((m, p) => shProj(p.element, gw) > shProj(m.element, gw) ? p : m, xi[0]);
+      const ce = shProj(cap.element, gw), be = shProj(best.element, gw);
+      Object.assign(row, {cap: myPname(cap.element), cap_exp: Math.round(ce * extra * 10) / 10, cap_act: shPts(cap.element, gw) * extra, cap_best: myPname(best.element), cap_cost: Math.round((be - ce) * extra * 10) / 10});
+    }
+    weeks.push(row);
+  });
+  const trs = [], tr = transfers.slice().sort(byEvent);
+  tr.forEach((t, k) => {
+    const gw = t.event, pin = t.element_in, pout = t.element_out;
+    if (chips[gw] === "wildcard" || chips[gw] === "freehit" || !projGws.has(gw)) return;
+    const nxt = tr.slice(k + 1).find(u => u.element_out === pin), end = nxt ? nxt.event - 1 : last;
+    const span = []; for (let g = gw; g <= end; g++) if (g <= last && projGws.has(g)) span.push(g);
+    if (!span.length) return;
+    const e = span.reduce((s, g) => s + shProj(pin, g) - shProj(pout, g), 0), a = span.reduce((s, g) => s + shPts(pin, g) - shPts(pout, g), 0);
+    trs.push({gw, inn: myPname(pin), out: myPname(pout), weeks: span.length, exp: Math.round(e * 10) / 10, act: a});
+  });
+  if (!weeks.length) return null;
+  const sm = (rows, k) => Math.round(rows.reduce((s, r) => s + (r[k] || 0), 0) * 10) / 10;
+  return {weeks, transfers: trs, first_gw: weeks[0].gw, summary: {exp: sm(weeks, "exp"), act: sm(weeks, "act"), cap_exp: sm(weeks, "cap_exp"),
+    cap_act: sm(weeks, "cap_act"), cap_cost: sm(weeks, "cap_cost"), tr_exp: sm(trs, "exp"), tr_act: sm(trs, "act"), n: weeks.length, tr_n: trs.length}};
+}
+// engine: import_all_leagues. Standings for every league now; each league's managers (squads, captains, chips) only
+// when that league is opened, so a first visit asks FPL for a few dozen pages rather than hundreds.
+const LEAGUE_PAGE_SIZE = 50;
+async function loadLeaguesJs(entry, cur, me){
+  const lg = entry.leagues || {};
+  const list = [...(lg.classic || []).filter(l => l.league_type !== "s").map(l => ({...l, kind: "classic"})),
+                ...(lg.h2h || []).filter(l => l.league_type !== "s").map(l => ({...l, kind: "h2h"}))];
+  if (!list.length) return [];
+  const path = l => `leagues-${l.kind === "h2h" ? "h2h" : "classic"}/${l.id}/standings/`;
+  const got = await fplBatch(list.map(path));
+  const pages = list.map(l => {
+    const st = (okJson(got[path(l)]) || {}).standings || {}, rows = st.results || [], rank = l.entry_rank || 0;
+    return rank && rank > rows.length && st.has_next ? `${path(l)}?page_standings=${Math.floor((rank - 1) / LEAGUE_PAGE_SIZE) + 1}` : null;
+  });
+  const more = pages.some(Boolean) ? await fplBatch(pages.filter(Boolean)) : {};
+  return list.map((l, i) => {
+    const first = okJson(got[path(l)]) || {}, st = first.standings || {}, rank = l.entry_rank || 0;
+    let rows = (st.results || []).slice();
+    if (pages[i]){ const extra = ((okJson(more[pages[i]]) || {}).standings || {}).results || []; const top = rows.slice(0, 3); rows = top.concat(extra.filter(r => !top.some(t => t.entry === r.entry))); }
+    if (!rows.length) return {id: l.id, name: l.name, kind: l.kind, new: true, size: (((first.new_entries || {}).results) || []).length, my_rank: null, entries: [], gw: cur};
+    const mi = rows.findIndex(r => r.entry === me);
+    const keep = rows.length <= 25 ? rows : rows.filter((r, k) => k < 3 || (mi >= 0 && Math.abs(k - mi) <= 10));
+    return {id: l.id, name: l.name, kind: l.kind, gw: cur, size: st.has_next ? "50+" : rows.length, my_rank: rank || null, entries: null,
+      rows: keep.map(r => ({entry: r.entry, entry_name: r.entry_name, player_name: r.player_name, rank: r.rank, last_rank: r.last_rank, total: r.total, event_total: r.event_total}))};
+  });
+}
+async function loadLeagueEntries(L){
+  if (!L || L.entries || L.new || L.loading || !L.rows) return;
+  L.loading = true; L.failed = false;
+  try {
+    const pk = e => `entry/${e}/event/${L.gw}/picks/`, hs = e => `entry/${e}/history/`;
+    const got = await fplBatch(L.rows.flatMap(r => [pk(r.entry), hs(r.entry)]));
+    const me = +myId();
+    L.entries = L.rows.map(r => {
+      const picks = okJson(got[pk(r.entry)]), hist = okJson(got[hs(r.entry)]) || {};
+      if (!picks) return null;
+      const p = picks.picks || [];
+      return {id: r.entry, team: r.entry_name, manager: r.player_name, rank: r.rank, last_rank: r.last_rank, total: r.total, gw_pts: r.event_total, me: r.entry === me,
+        ids: p.slice().sort((a, b) => a.position - b.position).map(x => x.element), cap: (p.find(x => x.is_captain) || {}).element || null,
+        vice: (p.find(x => x.is_vice_captain) || {}).element || null, chip: picks.active_chip || null,
+        bank: Math.round((picks.entry_history || {}).bank || 0) / 10, chips_used: (hist.chips || []).map(c => ({name: c.name, gw: c.event}))};
+    }).filter(Boolean);
+    saveMine();
+  } catch(e) { L.failed = e.message; }
+  L.loading = false;
+}
+// engine/live.py: auto_subs and the captain rule, applied to your picks with the shared live points
+function validXiJs(xi){
+  const c = {1: 0, 2: 0, 3: 0, 4: 0}; xi.forEach(e => { if (P[e]) c[P[e].pos]++; });
+  return xi.length === 11 && c[1] >= 1 && c[2] >= 3 && c[3] >= 2 && c[4] >= 1;
+}
+function liveMine(L){
+  const m = D.my; if (!L || !L.players || !m || !m.picks || !m.picks.length || m.gw !== L.gw) return null;
+  const st = e => L.players[e] || {}, played = e => (st(e).mins || 0) > 0, tdone = L.tdone || {};
+  const pos = e => (P[e] ? P[e].pos : 0), team = e => (P[e] ? P[e].t : 0), pts = e => st(e).pts || 0;
+  const picks = m.picks.slice().sort((a, b) => a.position - b.position);
+  let xi = picks.filter(p => p.position <= 11).map(p => p.element), bench = picks.filter(p => p.position > 11).map(p => p.element);
+  const subs = [];
+  if (m.active_chip === "bboost") xi = picks.map(p => p.element);
+  else for (const out of xi.slice()){
+    if (played(out) || !tdone[team(out)]) continue;
+    for (const b of bench.slice()){
+      if (!played(b) || (pos(out) === 1) !== (pos(b) === 1)) continue;
+      const trial = xi.map(e => e === out ? b : e);
+      if (pos(out) === 1 || validXiJs(trial)){ xi = trial; subs.push({out, in: b}); bench = bench.filter(x => x !== b); break; }
+    }
+  }
+  const mult = {}; picks.forEach(p => mult[p.element] = p.multiplier);
+  let cap = (picks.find(p => p.is_captain) || {}).element || null; const vice = (picks.find(p => p.is_vice_captain) || {}).element || null;
+  if (cap && !played(cap) && tdone[team(cap)] && vice){ mult[vice] = mult[cap] || 2; mult[cap] = 0; cap = vice; }
+  const players = picks.map(p => ({id: p.element, pts: pts(p.element), mult: xi.includes(p.element) ? (mult[p.element] || 1) : 0, played: played(p.element)}));
+  const hits = m.hits || 0;
+  return {total: players.reduce((s, x) => s + x.pts * x.mult, 0) - hits, hits, captain: cap, captain_pts: cap ? pts(cap) : 0, mult: cap ? (mult[cap] || 2) : 2,
+    bonus: xi.reduce((s, e) => s + (st(e).b || 0), 0), subs, players, chip: m.active_chip};
+}
+function attachLiveMine(){ if (state.live){ state.live.my = liveMine(state.live); } }
+
+// saving and restoring
+function saveMine(){
+  if (!D.my) return;
+  try { localStorage.setItem(MYDATA_STORE, JSON.stringify({id: myId(), at: Date.now(), gw: GWS[0], my: D.my, leagues: D.leagues || []})); } catch(e) {}
+}
+function readMine(){ try { return JSON.parse(localStorage.getItem(MYDATA_STORE) || "null"); } catch(e) { return null; } }
+// before prep(): put the saved import into the data, so the rest of the app sees D.my, D.leagues and D.rivals as before
+function attachMine(data){
+  data.my = null; data.leagues = null; data.rivals = null;     // never trust personal data in the shared file
+  const s = readMine(), id = myId();
+  if (!s || !id || String(s.id) !== String(id) || !s.my) return;
+  data.my = s.my; data.leagues = s.leagues || [];
+  if (data.leagues.length){
+    let i = 0; try { const lid = localStorage.getItem("fpllab.league.v1"); const k = data.leagues.findIndex(l => String(l.id) === lid); if (k >= 0) i = k; } catch(e) {}
+    data.rivals = data.leagues[i];
+  }
+}
+function syncMyTeam(){
+  if (!D.my || !D.my.ids || D.my.ids.length !== 15) return;
+  if (state.squad.ids.length && (state.squad.syncedGw || 0) >= D.my.gw && String(state.squad.syncedId || "") === String(D.my.id)) return;
+  const changed = state.squad.ids.length && D.my.ids.some(id => !state.squad.ids.includes(id));
+  applyMyTeam(false); state.squad.syncedGw = D.my.gw; state.squad.syncedId = D.my.id; saveSquad();
+  if (changed) setTimeout(() => toast(`Updated to your GW${D.my.gw} team from FPL`), 600);
+}
+// the whole import: about a dozen requests to the proxy for most managers
+async function importMine(id, progress = () => {}){
+  const nextGw = GWS[0];
+  progress("Reading your team…");
+  const base = await fplBatch([`entry/${id}/`, `entry/${id}/history/`, `entry/${id}/transfers/`]);
+  const entry = base[`entry/${id}/`];
+  if (!entry || entry.error) throw fplError(entry ? entry.error : 0);
+  const history = okJson(base[`entry/${id}/history/`]) || {current: [], chips: []}, transfers = okJson(base[`entry/${id}/transfers/`]) || [];
+  const cur = entry.current_event || nextGw - 1, gws = new Set((history.current || []).map(r => r.event));
+  if (cur >= 1){ gws.add(cur); if (cur > 1) gws.add(cur - 1); }
+  progress("Reading your picks and transfers…");
+  const got = gws.size ? await fplBatch([...gws].sort((a, b) => a - b).map(g => `entry/${id}/event/${g}/picks/`)) : {};
+  const pk = {}; gws.forEach(g => { const v = okJson(got[`entry/${id}/event/${g}/picks/`]); if (v) pk[g] = v; });
+  const my = teamFromApi(id, nextGw, entry, history, pk);
+  my.sell = sellingPricesJs(transfers, pk, my.ids);
+  try { my.audit = seasonAuditJs(history, transfers, pk); } catch(e) { my.audit = null; }
+  try { my.luck = decisionsVsLuckJs(history, transfers, pk); } catch(e) { my.luck = null; }
+  progress("Reading your mini-leagues…");
+  let leagues = [];
+  try { leagues = await loadLeaguesJs(entry, cur, +id); } catch(e) { leagues = (D.leagues || []); }
+  try { localStorage.setItem(MYID_STORE, String(id)); } catch(e) {}
+  D.my = my; D.leagues = leagues;
+  let i = 0; try { const lid = localStorage.getItem("fpllab.league.v1"); const k = leagues.findIndex(l => String(l.id) === lid); if (k >= 0) i = k; } catch(e) {}
+  D.rivals = leagues[i] || null;
+  saveMine();
+  if (D.rivals) loadLeagueEntries(D.rivals).then(() => render());
+  syncMyTeam(); attachLiveMine();
+  return my;
+}
+function refreshMineIfStale(){
+  const id = myId(), s = readMine(); if (!id || !proxyUrl()) return;
+  const old = !s || String(s.id) !== String(id) || Date.now() - (s.at || 0) > MY_REFRESH_MIN * 60000 || (s.gw || 0) !== GWS[0];
+  if (D.rivals && !D.rivals.entries) loadLeagueEntries(D.rivals).then(() => render());
+  if (!old) return;
+  state.myLoading = true;
+  importMine(id).then(() => { state.myLoading = false; render(); }).catch(() => { state.myLoading = false; });
+}
+function forgetMine(){
+  try { [MYID_STORE, MYDATA_STORE, "fpllab.league.v1"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
+  D.my = null; D.leagues = null; D.rivals = null; state.squad.syncedGw = 0; state.squad.syncedId = null; saveSquad();
+  if (state.live) state.live.my = null;
+}
+const parseFplId = v => { v = String(v || "").trim(); const m = v.match(/entry\/(\d{1,9})/) || v.match(/^(\d{1,9})$/); return m ? m[1] : null; };
+
+// the sheet: enter your ID, check it's you, load
+function openConnect(){
+  const has = proxyUrl(), id = myId();
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Load your FPL team</h2>
+    ${has ? `<p class="lede">Your squad, chips, transfers, mini-leagues and season come straight from FPL. All it needs is your FPL ID: no password and no sign-up. It’s kept on this device only.</p>
+    <label class="idbox"><span>Your FPL ID</span><input id="myidinp" inputmode="numeric" autocomplete="off" enterkeyhint="go" placeholder="for example 1234567" value="${esc(id)}"></label>
+    <p class="sub">You can paste the address of your FPL Points page instead.</p>
+    <details class="idhelp"><summary>Where do I find my ID?</summary><ol>
+      <li>In a web browser, sign in at fantasy.premierleague.com and open <b>Points</b>.</li>
+      <li>The address looks like fantasy.premierleague.com/entry/<b>1234567</b>/event/14. The number after “entry” is your ID.</li>
+      <li>Copy that number (or the whole address) into the box above.</li></ol></details>
+    <div id="connectMsg" class="connectmsg" role="status" aria-live="polite"></div>
+    <div class="sheet-foot"><button class="ghost" data-close="1">Cancel</button><button class="primary" data-connectgo="1">Find my team</button></div>`
+    : `<p class="lede">Loading your own team isn’t switched on for this site yet. You can still add your 15 players by hand in Squad: they’re saved on this device.</p>${sheetFoot()}`}`;
+  SHEET_KEY = null; showSheet();
+  const inp = $("#myidinp"); if (inp){ setTimeout(() => inp.focus(), 60); inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); connectFind(); } }); }
+}
+async function connectFind(){
+  const msg = $("#connectMsg"), id = parseFplId(($("#myidinp") || {}).value);
+  if (!msg) return;
+  if (!id){ msg.innerHTML = `<p class="cmbad">That doesn’t look like an FPL ID. It’s a number, usually 6 to 8 digits long.</p>`; return; }
+  msg.innerHTML = `<p class="sub">Looking up team ${esc(id)}…</p>`;
+  try {
+    const got = await fplBatch([`entry/${id}/`]), e = got[`entry/${id}/`];
+    if (!e || e.error) throw fplError(e ? e.error : 0);
+    msg.innerHTML = `<div class="idcard"><b>${esc(e.name)}</b><span>${esc(`${e.player_first_name || ""} ${e.player_last_name || ""}`.trim())}${e.summary_overall_points != null ? `, ${e.summary_overall_points} points` : ""}${e.summary_overall_rank ? `, overall rank ${Number(e.summary_overall_rank).toLocaleString("en-GB")}` : ""}</span></div>
+      <p class="lede">Is this your team?</p><div class="optgrid"><button class="primary" data-connectok="${esc(id)}">Yes, load it</button><button class="ghost" data-connectno="1">No, try another ID</button></div>`;
+  } catch(err) { msg.innerHTML = `<p class="cmbad">${esc(err.message)}</p>`; }
+}
+async function connectLoad(id){
+  const msg = $("#connectMsg"), say = t => { if (msg) msg.innerHTML = `<p class="sub">${esc(t)}</p>`; };
+  try {
+    state.myLoading = true;
+    const my = await importMine(id, say);
+    state.myLoading = false; closeSheet(); render();
+    toast(`Loaded ${my.team}${D.leagues && D.leagues.length ? ` and ${D.leagues.length} league${D.leagues.length === 1 ? "" : "s"}` : ""}`);
+  } catch(err) { state.myLoading = false; if (msg) msg.innerHTML = `<p class="cmbad">${esc(err.message)}</p>`; }
+}
+// the panel on the settings page
+function myTeamPanel(){
+  const s = readMine(), id = myId();
+  if (!proxyUrl()) return `<h3>Your FPL team</h3><p class="lede">Loading your own team isn’t switched on for this site yet. Add your players by hand in Squad.</p>`;
+  if (!D.my) return `<h3>Your FPL team</h3><p class="lede">Load your team with your FPL ID to get your captain, transfers, chips, mini-leagues and season review. No password needed; it’s kept on this device.</p><div class="optgrid"><button class="optrow" data-connect="1">Load my FPL team</button></div>`;
+  return `<h3>Your FPL team</h3><p class="lede"><b>${esc(D.my.team)}</b>${D.my.manager ? ` (${esc(D.my.manager)})` : ""}, ID ${esc(id)}. ${s && s.at ? `Last loaded ${dayTime(new Date(s.at).toISOString())}.` : ""} It refreshes by itself when you open the app, at most once an hour.</p>
+    <div class="optgrid"><button class="optrow" data-myrefresh="1">${state.myLoading ? "Loading…" : "Refresh now"}</button><button class="optrow" data-connect="1">Use a different ID</button><button class="optrow" data-myforget="1">Forget my team on this device</button></div>`;
+}
+function connectBanner(){
+  if (D.my) return "";
+  return proxyUrl() ? `<div class="banner"><div><b>Load your FPL team</b><div class="sub">Enter your FPL ID and your squad, bank, free transfers and chips load straight from FPL. Or add players by hand below.</div></div><button class="primary" data-connect="1">Load</button></div>`
+    : `<p class="sub">Add your 15 players below. They’re saved on this device.</p>`;
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-connect],[data-connectgo],[data-connectok],[data-connectno],[data-myrefresh],[data-myforget]");
+  if (!el) return;
+  const d = el.dataset;
+  if (d.connect){ e.preventDefault(); openConnect(); }
+  else if (d.connectgo){ connectFind(); }
+  else if (d.connectno){ const m = $("#connectMsg"), i = $("#myidinp"); if (m) m.innerHTML = ""; if (i){ i.value = ""; i.focus(); } }
+  else if (d.connectok){ connectLoad(d.connectok); }
+  else if (d.myrefresh){ const id = myId(); if (!id || state.myLoading) return; state.myLoading = true; render();
+    importMine(id).then(() => { state.myLoading = false; render(); toast("Your team is up to date"); }).catch(err => { state.myLoading = false; render(); toast(err.message); }); }
+  else if (d.myforget){ forgetMine(); render(); toast("Your team was removed from this device"); }
+});
+
+/* ---------- v6.49: About, data and privacy ---------- */
+function viewAbout(){
+  const S = D.accuracy && D.accuracy.summary;
+  return `<h2>About FPL Lab</h2>
+  <p class="lede">FPL Lab is a free, fan-made helper for Fantasy Premier League. It projects every player’s points for the coming weeks, explains each number in plain English, and checks its own accuracy in public${S && S.mae != null ? `: this season its average error is ${f2(S.mae)} points a player against FPL’s own ${f2(S.mae_fpl)}` : ""}.</p>
+  <h3>Not affiliated with the Premier League</h3>
+  <p class="lede">FPL Lab is an independent project. It isn’t made, endorsed or supported by the Premier League, Fantasy Premier League or any club. “Premier League” and “Fantasy Premier League” are trademarks of The Football Association Premier League Limited. Club colours are used only to tell teams apart; there are no club crests or player photos.</p>
+  <h3>No guarantees</h3>
+  <p class="lede">Projections are estimates from past data, and football is full of luck: even a perfect model misses by about two points a player each week. Use FPL Lab to inform your own decisions. Nothing here is betting advice. Bookmakers’ odds are shown only because they help predict matches; FPL Lab has no links to, or deals with, any bookmaker.</p>
+  <h3>Your privacy</h3>
+  <ul class="steps">
+    <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up, no advertising and no analytics.</li>
+    <li><b>Your FPL ID stays on this device.</b> When you load your team, this device asks FPL for your team and your mini-leagues through a small relay (a Cloudflare Worker), because FPL doesn’t let other websites read its data directly. The relay passes the request on and keeps the reply for a few minutes so FPL isn’t asked twice; it doesn’t store your ID or anything about you.</li>
+    <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist, minutes). Clear them any time with “Forget my team” on the settings page, or by clearing this site’s data in your browser.</li>
+    <li>The names of managers in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only ever shown on your device.</li>
+  </ul>
+  <h3>Where the data comes from</h3>
+  <ul class="steps">
+    <li><b>FPL Core Insights</b> (github.com/olbauday/FPL-Core-Insights): match stats, every shot and minutes, this season and last.</li>
+    <li><b>Fantasy Premier League</b>: prices, ownership, injury news, fixtures, your team and leagues.</li>
+    <li><b>football-data.co.uk</b>: results, referees, cards and bookmakers’ odds.</li>
+    <li><b>The Odds API</b>: odds for the coming round.</li>
+    <li>The planner uses <b>HiGHS</b> (MIT licence) and the app uses the <b>Archivo</b> typeface (SIL Open Font Licence).</li>
+  </ul>
+  <p class="lede">The data updates several times a day, and hourly in the 12 hours before a deadline. How the model works, its full track record and every test behind it are on the <a href="#model">Model page</a>.</p>
+  <h3>Problems or ideas</h3>
+  <p class="lede">FPL Lab is open source. Report a problem or suggest something at <a href="https://github.com/vantage-tv/fpl-lab/issues" target="_blank" rel="noopener">github.com/vantage-tv/fpl-lab</a>.</p>
+  <p class="sub">App ${esc(APP_VERSION)} · model ${esc(D.meta.model_version || "")} · data updated ${dayTime(D.meta.generated)}</p>`;
+}
+const aboutLink = () => `<p class="footlinks"><a href="#about">About FPL Lab, data and privacy</a> · Not affiliated with the Premier League</p>`;
+
+
 /* ---------- boot ---------- */
 function start(data){
+  attachMine(data);
   prep(data);
+  attachLiveMine();
   const ko = D.meta.first_kickoff;
   $("#deadline").innerHTML = `<b>GW${GWS[0]}</b>${ko ? "first kick-off " + dayTime(ko) : ""}`;
   $("#dataNote").textContent = `Built on every match and shot up to GW${D.meta.last_gw}. Updated ${dayTime(D.meta.generated)}.`;
@@ -5981,6 +6401,7 @@ function start(data){
   render();
   let guided = "1"; try { guided = localStorage.getItem(GUIDE_STORE); } catch(e) {}
   if (!guided) setTimeout(() => { if (!$("#sheet").open) openGuide(0); }, 700);
+  refreshMineIfStale();
 }
 if (window.FPL_DATA) start(window.FPL_DATA);
 else loadData();
@@ -5990,7 +6411,7 @@ function parseData(text){
   catch(e){ return JSON.parse(text.replace(/:\s*-?(NaN|Infinity)\b/g, ":null")); }
 }
 function loadData(){
-  const showError = why => { $("#view").innerHTML = `<div class="error"><p class="name">The data file didn’t load.</p><p class="lede">${esc(why)}. Run the “Update FPL data” workflow on GitHub to rebuild it.</p></div>`; };
+  const showError = why => { $("#view").innerHTML = `<div class="error"><p class="name">The data file didn’t load.</p><p class="lede">${esc(why)}. Try again in a few minutes; the data updates several times a day.</p></div>`; };
   const fallback = why => {
     if (!("caches" in window)) return showError(why);
     caches.open("fpllab-data").then(c => c.match("last-good-data.json")).then(r => r ? r.text() : null).then(t => {

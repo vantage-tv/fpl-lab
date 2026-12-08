@@ -1,6 +1,6 @@
 # FPL Lab: handover notes for Claude Code
 
-Charles's own Fantasy Premier League app. A Python engine pulls free data,
+A public Fantasy Premier League app (built by Charles). A Python engine pulls free data,
 projects every player, explains every number in plain English, checks its own
 accuracy, and writes `site/data.json`. A single-page app (`site/index.html`)
 displays it. GitHub Actions runs the engine on a schedule and publishes the
@@ -964,3 +964,56 @@ shifting the pool, on both MAE and RMSE, and kept only if both seasons agree.
   records, so there is no fair comparison with them yet.
 - App: APP_VERSION 6.48, What's new line, "Minutes, news and rotation" in How
   the projections work.
+
+## Changes in v6.49 (public site: everyone loads their own team)
+
+The site is public, so **no personal data is published**. `main()` strips
+`my`, `leagues` and `rivals` from data.json after the owner's deadline
+notification (FPL_TEAM_ID now only feeds that; FPL_LEAGUE_ID is unused), and
+live.py no longer writes anyone's team (`--private` for local testing only).
+
+- **Proxy** (`worker/src/index.js`, `worker/wrangler.toml`, deployed by
+  `.github/workflows/worker.yml` with secrets CLOUDFLARE_API_TOKEN and
+  CLOUDFLARE_ACCOUNT_ID): a Cloudflare Worker that relays only entry, history,
+  transfers, picks and league standings (`ALLOWED` regexes; page_standings is
+  the only query kept), caches each reply 5 minutes at the edge, and answers
+  only `ALLOWED_ORIGINS` plus localhost. `/api/<path>` for one page,
+  `/batch?p=..&p=..` for up to 16 (the free plan's 50-subrequest limit: each
+  item can use a cache read, a fetch and a cache write). The engine writes the
+  Worker's address from the FPL_PROXY_URL variable into `meta.proxy`; a
+  device can override it with localStorage `fpllab.proxy.v1`.
+- **App** (module "v6.49: your own team" before the boot code): `openConnect`
+  (ID or pasted Points address, confirm "Is this your team?", then load),
+  `importMine` (about six requests), JS ports of team_from_api
+  (`teamFromApi`), selling_prices (`sellingPricesJs`), season_audit
+  (`seasonAuditJs`), decisions_vs_luck (`decisionsVsLuckJs`),
+  import_all_leagues (`loadLeaguesJs`: standings for every league at once;
+  each league's managers only when it's opened, `loadLeagueEntries`), and
+  live.py's auto-subs and captain rule (`liveMine`, applied to live.json, which
+  now carries `tdone` per team and provisional bonus `b`). Saved in
+  `fpllab.myid.v1` and `fpllab.mydata.v1`; `attachMine()` puts them into the
+  data before `prep()`, so the rest of the app still reads D.my, D.leagues and
+  D.rivals. Refreshed in the background when older than an hour or the
+  gameweek changes (`refreshMineIfStale`). Settings page: `myTeamPanel`
+  (refresh, change ID, forget). Squad sync now also checks the team ID
+  (`syncMyTeam`, state.squad.syncedId).
+- **Engine export** `season_hist` (`season_history()`): every player's points
+  and price by gameweek and this season's backtest projection by gameweek
+  (arrays from GW1), which the device needs for selling prices, the season
+  review and decisions vs luck. About 20 KB compressed.
+- **About page** (`#about`, `viewAbout`): what it is, not affiliated with the
+  Premier League, no guarantees and not betting advice, privacy (no accounts,
+  cookies, tracking or ads; ID on the device; what the relay does), data
+  credits and licences, link to GitHub issues. Linked from the foot of Home
+  (`aboutLink`) and the settings page.
+- Setup text that told the reader to edit GitHub settings is rewritten for
+  visitors. Archivo is self-hosted (`site/fonts/`, SIL OFL) so no visitor
+  request goes to Google. Meta description and Open Graph tags added.
+- Workflows: optional `SITE_URL` variable (custom domain) for notifications and
+  the live workflow; SETUP.md has the Worker and custom-domain steps.
+- Tested against a local copy of the Worker with simulated FPL replies (ID
+  lookup, wrong ID, pasted address, four leagues including a 200-manager
+  league, a new league and head-to-head, season review, reload, forget) and
+  ~280 automated taps with no errors. **Not yet tested against the real FPL
+  API through Cloudflare**: on the first live run, load a real ID and check
+  the bank, free transfers, chips and selling prices against the FPL site.

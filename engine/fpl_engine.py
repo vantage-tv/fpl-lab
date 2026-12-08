@@ -2233,6 +2233,29 @@ def decisions_vs_luck(raw, ds, stack_rows):
         cap_cost=sm(weeks, "cap_cost"), tr_exp=sm(trs, "exp"), tr_act=sm(trs, "act"), n=len(weeks), tr_n=len(trs)))
 
 
+def season_history(ds, stack_rows):
+    """What the app needs to review ANY manager's season on their own device (v6.49): each player's points and
+    price by gameweek, and the model's pre-deadline projection for each gameweek (this season's backtest). Arrays run
+    from GW1; null where there's nothing. Prices in £m, as FPL charged them at each deadline."""
+    last = int(ds.fixtures.loc[ds.fixtures["finished"], "event"].max()) if ds.fixtures["finished"].any() else 0
+    n = max(last, 1)
+    pts_t = ds.hist.groupby(["element", "event"])["event_points"].sum()
+    pts, price, proj = {}, {}, {}
+    for (pid, gw), v in pts_t.items():
+        if 1 <= int(gw) <= n:
+            pts.setdefault(str(int(pid)), [None] * n)[int(gw) - 1] = int(v)
+    snaps = ds.snaps.dropna(subset=["now_cost"]) if "now_cost" in ds.snaps else pd.DataFrame()
+    for r in snaps.itertuples():
+        g = int(r.gw)
+        if 1 <= g <= n + 1:
+            price.setdefault(str(int(r.id)), [None] * (n + 1))[g - 1] = round(float(r.now_cost), 1)
+    for r in stack_rows:
+        g, pid = int(r[0]), int(r[6])
+        if 1 <= g <= n:
+            proj.setdefault(str(pid), [None] * n)[g - 1] = round(float(r[1]), 2)
+    return dict(last=last, pts=pts, price=price, proj=proj)
+
+
 def season_audit(raw, ds):
     """How your decisions have worked out: every transfer against keeping the player, every captain
     against the best option in your XI, points left on the bench, and rank week by week."""
@@ -3446,7 +3469,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
 
     data = dict(
         meta=dict(generated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), source=ds.source,
-                  model_version=MODEL_VERSION, commit=(os.environ.get("GITHUB_SHA") or "")[:7] or None,
+                  model_version=MODEL_VERSION, proxy=(os.environ.get("FPL_PROXY_URL") or "").rstrip("/") or None, commit=(os.environ.get("GITHUB_SHA") or "")[:7] or None,
                   last_gw=tm["last_gw"], gws=gws, first_kickoff=first_ko, matches=int(len(tm["m"])),
                   pending=[dict(h=int(r.team_h), a=int(r.team_a), gw=int(r.event),
                                 ko=r.kickoff.isoformat() if pd.notna(r.kickoff) else None) for r in pending.itertuples()],
@@ -3466,6 +3489,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         referees=[dict(name=k, **v) for k, v in sorted(ref_table.items(), key=lambda kv: -kv[1]["pens"])],
         live=live_record(history, ds),
         my=import_team(team_id, gws[0]) if team_id else None,
+        season_hist=season_history(ds, (acc or {}).get("stack_rows", [])),
     )
     if data["my"] and data["my"].get("raw"):
         data["my"]["sell"] = selling_prices(data["my"]["raw"], ds, data["my"]["ids"])
@@ -3475,13 +3499,8 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
             data["my"]["luck"] = decisions_vs_luck(raw_, ds, (acc or {}).get("stack_rows", []))
         except Exception as e:  # noqa: BLE001
             print("Decisions vs luck skipped:", e)
-    cur = data["my"]["gw"] if data["my"] else gws[0] - 1
-    if team_id and online:
-        data["leagues"] = import_all_leagues(int(team_id), cur, first_id=league_id)
-        if data["leagues"]:
-            data["rivals"] = data["leagues"][0]
-    if league_id and not data.get("rivals"):
-        data["rivals"] = import_league(league_id, int(team_id) if team_id else None, cur)
+    # Leagues and rivals are no longer fetched here: each visitor's device loads its own (v6.49). import_all_leagues
+    # and import_league stay as the reference the app's JavaScript port follows (loadLeagues in site/index.html).
     return data
 
 
@@ -3633,6 +3652,11 @@ def main():
     write_snapshot(args.history, data)
     data["changes"] = run_changes(args.history, data)
     deadline_reminder(data, args.history, os.environ.get("NTFY_TOPIC"), os.environ.get("PAGES_URL"))
+    # v6.49: the site is public. A manager's own team, leagues and rivals are loaded on each visitor's device (through
+    # the FPL proxy in worker/), so FPL_TEAM_ID only feeds the owner's deadline notification and is never published.
+    team_loaded = bool(data.get("my"))
+    for k in ("my", "leagues", "rivals"):
+        data.pop(k, None)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     passed, failed = sanity_checks(data)
@@ -3654,7 +3678,7 @@ def main():
     acc = data["accuracy"]["summary"] if data["accuracy"] else {}
     print(f"Wrote {out}: {len(data['players'])} players, GW{data['meta']['gws'][0]}-{data['meta']['gws'][-1]}, "
           f"data to GW{data['meta']['last_gw']}. Backtest MAE {acc.get('mae')} vs FPL {acc.get('mae_fpl')}. "
-          f"Team import: {'yes' if data['my'] else 'no'}")
+          f"Owner's team for the notification: {'yes' if team_loaded else 'no'} (not published)")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
-"""FPL Lab live gameweek: your live points, provisional bonus and auto-subs, written to site/live.json.
+"""FPL Lab live gameweek: every player's live points with provisional bonus, and which matches are over, written to
+site/live.json. Each device applies its own team's captain, chips and auto-subs (liveMine in site/index.html).
 
 Runs every 15 minutes while matches are on (see .github/workflows/live.yml). Uses only public FPL endpoints.
     python engine/live.py --team-id 659140 --out site/live.json
@@ -65,6 +66,7 @@ def auto_subs(picks, played, finished_team, pos_of, team_of):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--team-id", default=os.environ.get("FPL_TEAM_ID"))
+    ap.add_argument("--private", action="store_true", help="also write your own live score (never on the public site)")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "site" / "live.json"))
     a = ap.parse_args()
     s = fpl_session()
@@ -91,8 +93,13 @@ def main():
     out = dict(gw=gw, updated=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                done=all(f.get("finished") or f.get("finished_provisional") for f in fixtures),   # every match over
                final=all(f.get("finished") for f in fixtures),                                    # bonus confirmed too
-               players={e: dict(pts=st["total_points"] + bonus.get(e, 0), mins=st["minutes"]) for e, st in stats.items() if st["minutes"] or st["total_points"]})
-    if a.team_id:
+               players={e: dict(pts=st["total_points"] + bonus.get(e, 0), mins=st["minutes"], **({"b": bonus[e]} if bonus.get(e) else {}))
+                        for e, st in stats.items() if st["minutes"] or st["total_points"]},
+               # v6.49: which teams' matches are over, so each device can apply auto-subs to its own team
+               tdone={t: bool(v) for t, v in finished_team.items()})
+    # The site is public, so a manager's own score is never written here; the app works it out on the device
+    # (liveMine in site/index.html, the same rules as auto_subs below). --team-id is kept for local testing only.
+    if a.team_id and a.private:
         pk = s.get(f"{API}/entry/{a.team_id}/event/{gw}/picks/", timeout=20).json()
         picks = pk.get("picks", [])
         played = {e: stats.get(e, {}).get("minutes", 0) > 0 for e in pos_of}

@@ -59,27 +59,61 @@ without it and the Model tab lists what was used.
 7. Your app is at `https://YOUR-USERNAME.github.io/fpl-lab/`. Add it to your
    phone's home screen from Safari's share menu.
 
-## Load your own team
+## Let visitors load their own team (Cloudflare Worker, free)
 
-1. Find your team ID: open your Points page on the FPL website. The number
-   after `/entry/` in the address is your ID.
-2. In your repository, go to **Settings > Secrets and variables > Actions**,
-   open the **Variables** tab, and click **New repository variable**.
-   Name: `FPL_TEAM_ID`. Value: your ID.
-3. Run the workflow again. The Squad tab will offer to load your team, with
-   your bank, free transfers and remaining chips filled in. You can still
-   edit any of them by hand.
+The site is public, so nobody's team is published in `data.json`. Each visitor
+types their FPL ID into the app (Home, Squad or the settings page) and their
+own squad, bank, free transfers, chips, mini-leagues, season review and live
+score load on their device. FPL's API doesn't let other websites read it from
+a browser, so the app asks a tiny relay, a Cloudflare Worker in `worker/`, which
+fetches only these public, read-only FPL pages: a manager's entry, history,
+transfers and picks, and league standings. It caches each reply for five
+minutes and stores nothing else. Cloudflare's free plan allows 100,000 requests
+a day; loading a team takes about six, and each league opened about three.
 
-FPL doesn't publish selling prices, so the planner uses current prices. Your
-selling price on a player who has risen will be a little lower.
+One-off setup (about 10 minutes):
 
-## Add your mini-league
+1. Make a free account at dash.cloudflare.com. Your **Account ID** is on the
+   right of the Workers and Pages overview page.
+2. My Profile > API Tokens > Create Token > use the **Edit Cloudflare Workers**
+   template > Continue > Create. Copy the token (it's shown once).
+3. In GitHub: Settings > Secrets and variables > Actions > **Secrets** tab.
+   Add `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID`.
+4. Actions tab > **Deploy FPL proxy (Cloudflare Worker)** > Run workflow. When
+   it finishes, its log shows the Worker's address, something like
+   `https://fpl-lab-proxy.<your-name>.workers.dev`. Open
+   `<that address>/health` in a browser: it should say `{"ok":true,...}`.
+5. Settings > Secrets and variables > Actions > **Variables** tab. Add
+   `FPL_PROXY_URL` with that address (no slash at the end).
+6. Run **Update FPL data**. The app now offers "Load your FPL team".
 
-Open your league on the FPL website; the number after `/leagues/` in the
-address is the league ID. Add it as another repository variable called
-`FPL_LEAGUE_ID`. The Squad tab's Rivals view then shows the top ten and the
-five managers either side of you: their squads, captains, chips left, the
-players they own that you don't, and projected points against yours.
+The Worker only answers this site. If you add a custom domain, add it to
+`ALLOWED_ORIGINS` in `worker/wrangler.toml` (comma-separated) and the Worker
+redeploys by itself when that file changes on `main`.
+
+`FPL_TEAM_ID` is still useful but optional: it only feeds your own deadline
+notification (below) and is never published. `FPL_LEAGUE_ID` is no longer used.
+
+FPL doesn't publish selling prices; the app works them out from your transfer
+history (what you paid plus half of any rise, rounded down).
+
+## Custom domain
+
+1. Buy a domain (avoid "Premier League" or "FPL" trademarks in a way that
+   suggests it's official; something like `fpllab.co.uk` is typical for fan sites).
+2. At your domain provider's DNS settings:
+   - `www`: a **CNAME** record pointing to `vantage-tv.github.io`
+   - the bare domain (`@`): four **A** records, `185.199.108.153`,
+     `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+     (and optionally AAAA records `2606:50c0:8000::153`, `...8001::153`,
+     `...8002::153`, `...8003::153`).
+3. GitHub: repository Settings > Pages > Custom domain: enter it and save. Once
+   the certificate is issued (up to an hour), tick **Enforce HTTPS**.
+4. Verify the domain (Settings > Pages > Add a verified domain, in your
+   account or organisation settings) so nobody else can claim it on GitHub.
+5. Add a repository variable `SITE_URL` with the new address, ending in `/`
+   (e.g. `https://fpllab.co.uk/`), so notifications and the live workflow use it.
+6. Add the domain to `ALLOWED_ORIGINS` in `worker/wrangler.toml`.
 
 ## Bookmaker odds (optional, free)
 
@@ -122,7 +156,7 @@ About a day before each deadline you'll get one notification: captain and vice, 
 
 ## Live gameweek
 
-`.github/workflows/live.yml` runs every 15 minutes during usual match times and only does work while a gameweek is in progress. It writes `site/live.json` (your live points, provisional bonus and auto-subs), shown at the top of the Week tab.
+`.github/workflows/live.yml` runs every 15 minutes during usual match times and only does work while a gameweek is in progress. It writes `site/live.json`: every player's live points with provisional bonus, and which matches are over. Each visitor's device applies their own captain, chips and auto-subs.
 
 ## Install on your phone
 

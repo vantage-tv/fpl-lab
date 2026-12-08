@@ -1,0 +1,9 @@
+name = "fpl-lab-proxy"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Sites allowed to use the proxy, comma-separated. Add your custom domain here when you have one,
+# e.g. "https://vantage-tv.github.io,https://fpllab.co.uk". localhost is always allowed for testing.
+ALLOWED_ORIGINS = "https://vantage-tv.github.io"

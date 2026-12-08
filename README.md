@@ -37,7 +37,11 @@ Three ideas run through it:
 - **Every model choice is tested.** Nothing goes into the projections because it sounds clever. Ideas are tested on past seasons first, and the ones that didn't improve accuracy were left out (see [what was tested and rejected](#what-was-tested-and-rejected)).
 - **Glanceable first, detail on tap.** Colours, signal bars and short tags tell you the answer at a glance; the full working sits one tap away.
 
-It runs entirely on free services: GitHub runs the engine on a schedule and GitHub Pages hosts the app. It installs to your home screen like a normal app.
+It runs entirely on free services: GitHub runs the engine on a schedule, GitHub Pages hosts the app, and a small Cloudflare Worker lets each visitor load their own FPL team. It installs to your home screen like a normal app.
+
+**Load your own team.** Enter your FPL ID (no password, no sign-up) and your squad, bank, free transfers, chips, every mini-league, your season review and your live score load on your device. Nothing personal is published, and your ID stays in your browser.
+
+*FPL Lab is a fan-made project and isn't affiliated with the Premier League or Fantasy Premier League.*
 
 ---
 
@@ -286,7 +290,7 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
   - club colours on cards;
   - position labels (**GK** amber, **DEF** green, **MID** blue, **FWD** red);
   - and calm everywhere else.
-- **Your data stays on your device**: your squad, drafts, rules and minute edits are saved in your browser, with export and import to back them up.
+- **Your data stays on your device**: your FPL ID, squad, drafts, rules and minute edits are saved in your browser, with export and import to back them up. No accounts, cookies, tracking or ads; the font is served from the site itself.
 
 <p align="center">
   <img src="docs/screenshots/11-home-light.png" width="200" alt="Light mode">
@@ -300,6 +304,7 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
 - **Engine**: Python (pandas, NumPy, SciPy) in `engine/fpl_engine.py`, run by GitHub Actions, writing `site/data.json`.
 - **App**: one self-contained HTML file in plain JavaScript, with no framework and no build step, in `site/index.html`.
 - **Optimiser**: HiGHS (MIT licence), compiled to WebAssembly and running in the browser.
+- **Your own team**: `worker/`, a Cloudflare Worker that relays a short list of public, read-only FPL pages to the browser (FPL's API doesn't allow cross-site requests). The app works out selling prices, the season review and live auto-subs on the device.
 - **Hosting**: GitHub Pages. **Cost**: free.
 
 To run your own copy, see the **[setup guide](SETUP.md)**.
