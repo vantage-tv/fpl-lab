@@ -76,6 +76,16 @@ export default {
     const url = new URL(request.url);
     const c = cors || {};
 
+    // Free rate limit (Workers Rate Limiting binding "LIMITER" in wrangler.toml): per visitor's IP,
+    // so one busy script can't use up the free plan. Without the binding, no limit applies.
+    if (env.LIMITER && url.pathname !== "/" && url.pathname !== "/health") {
+      try {
+        const ip = request.headers.get("CF-Connecting-IP") || "anon";
+        const { success } = await env.LIMITER.limit({ key: ip });
+        if (!success) return json(JSON.stringify({ error: "Too many requests: wait a minute and try again" }), 429, c, { "Retry-After": "60", "Cache-Control": "no-store" });
+      } catch (e) { /* if the limiter itself fails, let the request through */ }
+    }
+
     if (url.pathname === "/" || url.pathname === "/health") {
       return json(JSON.stringify({ ok: true, name: "FPL Lab proxy" }), 200, c);
     }

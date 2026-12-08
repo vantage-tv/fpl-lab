@@ -3469,7 +3469,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
 
     data = dict(
         meta=dict(generated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), source=ds.source,
-                  model_version=MODEL_VERSION, proxy=(os.environ.get("FPL_PROXY_URL") or "").rstrip("/") or None, commit=(os.environ.get("GITHUB_SHA") or "")[:7] or None,
+                  model_version=MODEL_VERSION, proxy=(os.environ.get("FPL_PROXY_URL") or "").rstrip("/") or None, beacon=(os.environ.get("CF_BEACON_TOKEN") or "").strip() or None, commit=(os.environ.get("GITHUB_SHA") or "")[:7] or None,
                   last_gw=tm["last_gw"], gws=gws, first_kickoff=first_ko, matches=int(len(tm["m"])),
                   pending=[dict(h=int(r.team_h), a=int(r.team_a), gw=int(r.event),
                                 ko=r.kickoff.isoformat() if pd.notna(r.kickoff) else None) for r in pending.itertuples()],

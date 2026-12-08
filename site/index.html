@@ -16,7 +16,15 @@
 <meta property="og:title" content="FPL Lab">
 <meta property="og:description" content="Free FPL projections, captain picks and transfer plans, explained in plain English. Load your own team with your FPL ID.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:image" content="https://vantage-tv.github.io/fpl-lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FPL Lab: free FPL projections, captain picks and transfer plans">
+<meta property="og:url" content="https://vantage-tv.github.io/fpl-lab/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FPL Lab">
+<meta name="twitter:description" content="Free FPL projections, captain picks and transfer plans, explained in plain English. Load your own team with your FPL ID.">
+<meta name="twitter:image" content="https://vantage-tv.github.io/fpl-lab/og.png">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Archivo (SIL Open Font Licence), served from this site so no visitor data goes to Google */
@@ -721,6 +729,7 @@ nav.tabs .in{grid-template-columns:repeat(6,1fr)}
 .segmore{margin-top:-2px}.segmore button{font-size:13px;min-height:38px}
 .ptabs{margin:10px 0 12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0}
 .ptabs button{flex:1;min-height:40px;padding:6px 4px;font-size:14px}
+.sharebtn{display:inline-flex;align-items:center;gap:4px}.sharebtn .ico{width:14px;height:14px}
 .starbtn{float:right;margin:0 0 6px 10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
 .starbtn[aria-pressed="true"]{background:#FAEEDA;border-color:#E8B10C;color:#633806}
 .name .star{color:#E8B10C;font-size:13px}
@@ -2151,7 +2160,7 @@ function openPlayer(id){
   ${rot}${n ? minutesEditor(p) : ""}`,
   };
   $("#sheetBody").innerHTML = `
-  <div class="clubbar" style="--club:${clubCol(p.t)}"></div>${star}<h2 id="sheetTitle">${msDot(p)}${dot(p.t)}${esc(p.n)}${penTag(p)}${p.edited ? ' <span class="chip">Your minutes</span>' : ""}</h2><p class="sub">${posLab(p.pos)} ${esc(T[p.t].name)}, ${money(p.price)}, ${f1(p.own)}% owned</p>
+  <div class="clubbar" style="--club:${clubCol(p.t)}"></div>${star}${shareBtn("p", p.id)}<h2 id="sheetTitle">${msDot(p)}${dot(p.t)}${esc(p.n)}${penTag(p)}${p.edited ? ' <span class="chip">Your minutes</span>' : ""}</h2><p class="sub">${posLab(p.pos)} ${esc(T[p.t].name)}, ${money(p.price)}, ${f1(p.own)}% owned</p>
   ${tabs}
   ${(body[tab] || body.overview)()}
   ${sheetFoot(`${inSquad ? `<button class="primary" data-remove="${p.id}" data-close="1">Remove</button>` : `<button class="primary" data-add="${p.id}">Add to squad</button>`}
@@ -3712,7 +3721,7 @@ state.live = null;
 // the league you picked last time
 try { const lid = localStorage.getItem("fpllab.league.v1"); if (lid && D.leagues) { const i = D.leagues.findIndex(l => String(l.id) === lid); if (i >= 0) setLeague(i); } } catch(e) {}
 // open on Home, unless the page is just being refreshed
-try { const nav = performance.getEntriesByType("navigation")[0]; if (!nav || nav.type !== "reload") history.replaceState(null, "", location.pathname + location.search + "#week"); } catch(e) {}
+try { const nav = performance.getEntriesByType("navigation")[0]; if ((!nav || nav.type !== "reload") && !/[?&][pt]=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.search + "#week"); } catch(e) {}
 function loadLive(){
   if (location.protocol === "file:") return;
   fetch("live.json?" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
@@ -4235,8 +4244,10 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.49";
+const APP_VERSION = "6.50";
 const WHATS_NEW = [
+  "Share any player or team: tap the share button on their page to send a link that opens straight to them",
+  "After you load your team, FPL Lab shows your free transfers, bank and chips, with this week’s captain, best transfer and most urgent alert",
   "Load your own FPL team with your FPL ID: your squad, bank, free transfers, chips, every mini-league and your season review, kept on this device only",
   "Live scores and auto-subs for your own team while a gameweek is on",
   "New About page: where the data comes from, your privacy, and that FPL Lab isn’t connected to the Premier League",
@@ -4576,6 +4587,7 @@ function versionHtml(){
 /* ---------- v6.35: confidence, three decisions, look-ahead, disagreements, icons, accessibility ---------- */
 // small line icons (stroke), the same on every phone
 const ICONS = {
+  share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
   crown: '<path d="M4 18h16M5 18l-1-10 5 4 3-7 3 7 5-4-1 10"/>',
   swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
@@ -5640,7 +5652,7 @@ function openTeam(id){
       <div class="stats"><div class="stat"><b>${t.xgf ?? "–"}</b><span>xG for per match</span><em>${rankWord(t.r_xgf)}</em></div><div class="stat"><b>${t.xga ?? "–"}</b><span>xG against</span><em>${rankWord(t.r_xga, "lowest", "highest")}</em></div><div class="stat"><b>${pct(t.cs)}</b><span>clean sheets</span></div></div>
       ${teamOutlook(t)}${teamCtx(t)}${venueTable(t)}<h3>Form, match by match</h3>${teamFormChart(t.form)}
       ${t.cong ? `<h3>Cup and European games near league fixtures</h3><dl class="kv">${Object.entries(t.cong).map(([g, cc]) => `<dt>GW${g}</dt><dd>${esc(cc.comp)}</dd>`).join("")}</dl>` : ""}`;
-  $("#sheetBody").innerHTML = `<div class="tphead" style="--c:${colours(id)[0] === "#F5F5F5" ? colours(id)[1] : colours(id)[0]}"><h2 id="sheetTitle">${dot(id)}${esc(t.name)}</h2>${trendPill(id)}${mgrChange(id) ? `<span class="apill warn">New manager</span>` : ""}</div>
+  $("#sheetBody").innerHTML = `<div class="tphead" style="--c:${colours(id)[0] === "#F5F5F5" ? colours(id)[1] : colours(id)[0]}">${shareBtn("t", id)}<h2 id="sheetTitle">${dot(id)}${esc(t.name)}</h2>${trendPill(id)}${mgrChange(id) ? `<span class="apill warn">New manager</span>` : ""}</div>
     <div class="tprt"><div><small>Attack</small><b>${t.att_score}</b><em>${ordinal(rankOf("att_score"))}</em></div><div><small>Defence</small><b>${t.def_score}</b><em>${ordinal(rankOf("def_score"))}</em></div></div>
     <div class="tpfx"><span class="tfl">A</span>${fx5}</div><div class="tpfx"><span class="tfl">D</span>${fx5d}</div>
     <div class="seg ptabs" role="group" aria-label="Team sections">${[["overview","Overview"],["attack","Attack"],["defence","Defence"],["players","Players"],["setpieces","Set pieces"]].map(([k, l]) => `<button data-ttab="${k}" data-tid="${id}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
@@ -6009,7 +6021,7 @@ function myId(){ try { return localStorage.getItem(MYID_STORE) || ""; } catch(e)
 function fplError(status){
   const e = new Error(status === 404 ? "No FPL team has that ID. Check the number and try again."
     : status === 503 ? "FPL is updating right now (it does this around deadlines). Try again in a few minutes."
-    : status === 429 ? "FPL is busy. Try again in a minute."
+    : status === 429 ? "Too many requests just now. Wait a minute and try again."
     : status === 403 ? "This site isn’t allowed to use the FPL connection yet."
     : `FPL didn’t answer properly (${status}). Try again in a few minutes.`);
   e.status = status; return e;
@@ -6324,9 +6336,22 @@ async function connectLoad(id){
   try {
     state.myLoading = true;
     const my = await importMine(id, say);
-    state.myLoading = false; closeSheet(); render();
+    state.myLoading = false;
     toast(`Loaded ${my.team}${D.leagues && D.leagues.length ? ` and ${D.leagues.length} league${D.leagues.length === 1 ? "" : "s"}` : ""}`);
+    if ((location.hash || "#week") !== "#week") location.hash = "#week"; else render();
+    window.scrollTo(0, 0);
+    setTimeout(() => welcomeSheet(my), 250);
   } catch(err) { state.myLoading = false; if (msg) msg.innerHTML = `<p class="cmbad">${esc(err.message)}</p>`; }
+}
+// straight after loading: the week's decisions for this team, one tap from each
+function welcomeSheet(my){
+  let body = "";
+  try { body = threeDecisions(); } catch(e) {}
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${esc(my.team)} is loaded</h2>
+    <p class="lede">${my.first_name ? esc(my.first_name) + ", here’s" : "Here’s"} your GW${GWS[0]} at a glance. ${my.ft} free transfer${my.ft === 1 ? "" : "s"}, ${money(my.bank)} in the bank${Object.values(my.chips || {}).some(Boolean) ? `, chips left: ${Object.entries(my.chips).filter(([, v]) => v).map(([k]) => CHIP_FULL[k]).join(", ")}` : ""}.</p>
+    ${body}
+    <div class="sheet-foot"><button class="ghost" data-close="1">Done</button><button class="primary" data-goto="squad" data-squadview="mine">Plan transfers</button></div>`;
+  SHEET_KEY = null; showSheet();
 }
 // the panel on the settings page
 function myTeamPanel(){
@@ -6365,7 +6390,7 @@ function viewAbout(){
   <p class="lede">Projections are estimates from past data, and football is full of luck: even a perfect model misses by about two points a player each week. Use FPL Lab to inform your own decisions. Nothing here is betting advice. Bookmakers’ odds are shown only because they help predict matches; FPL Lab has no links to, or deals with, any bookmaker.</p>
   <h3>Your privacy</h3>
   <ul class="steps">
-    <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up, no advertising and no analytics.</li>
+    <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up and no advertising.${D && D.meta && D.meta.beacon ? " To see how many people visit, the site uses Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without following you to other sites." : " There are no analytics."}</li>
     <li><b>Your FPL ID stays on this device.</b> When you load your team, this device asks FPL for your team and your mini-leagues through a small relay (a Cloudflare Worker), because FPL doesn’t let other websites read its data directly. The relay passes the request on and keeps the reply for a few minutes so FPL isn’t asked twice; it doesn’t store your ID or anything about you.</li>
     <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist, minutes). Clear them any time with “Forget my team” on the settings page, or by clearing this site’s data in your browser.</li>
     <li>The names of managers in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only ever shown on your device.</li>
@@ -6386,7 +6411,37 @@ function viewAbout(){
 const aboutLink = () => `<p class="footlinks"><a href="#about">About FPL Lab, data and privacy</a> · Not affiliated with the Premier League</p>`;
 
 
+
+/* ---------- v6.50: links you can share (?p=player id or ?t=team id; opens that page) ---------- */
+const shareBtn = (kind, id) => `<button class="starbtn sharebtn" data-share="${kind}:${id}" aria-label="Share a link to this ${kind === "p" ? "player" : "team"}">${icon("share")} Share</button>`;
+function shareUrl(kind, id){ return `${location.origin}${location.pathname}?${kind}=${id}#${kind === "p" ? "players" : "teams"}`; }
+async function shareThing(kind, id){
+  const url = shareUrl(kind, id); let title = "FPL Lab", text = "";
+  if (kind === "p" && P[id]){ const p = P[id]; title = `${p.n} on FPL Lab`;
+    text = `${p.n} (${T[p.t].short}, ${money(p.price)}): ${f1(p.ep[0])} points expected in GW${GWS[0]}, ${f1(p.ep6)} over the next ${GWS.length}.`; }
+  if (kind === "t" && T[id]){ title = `${T[id].name} on FPL Lab`; text = `${T[id].name}: fixtures, form and the players to own, explained.`; }
+  try { if (navigator.share){ await navigator.share({title, text, url}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(`${text} ${url}`.trim()); toast("Link copied"); } catch(e){ prompt("Copy this link", url); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-share]"); if (!b) return; e.preventDefault(); const [k, id] = b.dataset.share.split(":"); shareThing(k, +id); });
+// opened from a shared link: show that player or team, then tidy the address
+function openSharedLink(){
+  let q; try { q = new URLSearchParams(location.search); } catch(e){ return; }
+  const pid = +q.get("p"), tid = +q.get("t");
+  if (!pid && !tid) return;
+  history.replaceState(null, "", location.pathname + (location.hash || "#week"));
+  setTimeout(() => { if (pid && P[pid]) openPlayer(pid); else if (tid && T[tid]) openTeam(tid); }, 150);
+}
+
 /* ---------- boot ---------- */
+function loadBeacon(){   // optional cookie-free visit counts (Cloudflare Web Analytics), only when the site owner set a token
+  const tok = D && D.meta && D.meta.beacon;
+  if (!tok || !/^[0-9a-f]{20,64}$/i.test(tok) || /^(localhost|127\.)/.test(location.hostname) || document.getElementById("cfbeacon")) return;
+  const sc = document.createElement("script");
+  sc.id = "cfbeacon"; sc.defer = true; sc.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  sc.setAttribute("data-cf-beacon", JSON.stringify({token: tok, spa: true}));
+  document.head.appendChild(sc);
+}
 function start(data){
   attachMine(data);
   prep(data);
@@ -6400,8 +6455,11 @@ function start(data){
   applyAccent();
   render();
   let guided = "1"; try { guided = localStorage.getItem(GUIDE_STORE); } catch(e) {}
-  if (!guided) setTimeout(() => { if (!$("#sheet").open) openGuide(0); }, 700);
+  const shared = /[?&][pt]=\d/.test(location.search);
+  openSharedLink();
+  if (!guided && !shared) setTimeout(() => { if (!$("#sheet").open) openGuide(0); }, 700);
   refreshMineIfStale();
+  loadBeacon();
 }
 if (window.FPL_DATA) start(window.FPL_DATA);
 else loadData();

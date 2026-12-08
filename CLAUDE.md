@@ -1017,3 +1017,25 @@ live.py no longer writes anyone's team (`--private` for local testing only).
   ~280 automated taps with no errors. **Not yet tested against the real FPL
   API through Cloudflare**: on the first live run, load a real ID and check
   the bank, free transfers, chips and selling prices against the FPL site.
+
+## Changes in v6.50
+
+- Share links: `shareBtn(kind, id)` on player and team pages (data-share
+  "p:ID" or "t:ID"); `shareThing` uses the phone's share sheet, else copies
+  the link. `?p=ID#players` or `?t=ID#teams` opens that page on load
+  (`openSharedLink`, which also tidies the address); the boot code no longer
+  sends shared links to Home, and the first-visit guide waits.
+- After loading a team, `connectLoad` goes to Home and opens `welcomeSheet(my)`:
+  free transfers, bank, chips left and `threeDecisions()`, with Done and Plan
+  transfers.
+- Social preview: `site/og.png` (1200x630, made with Playwright from an HTML
+  card in Archivo), absolute `og:image` and `twitter:card` tags. With a custom
+  domain, change those addresses (SETUP.md).
+- Worker rate limit: `[[ratelimits]]` binding `LIMITER` in wrangler.toml, 60
+  requests a minute per IP (CF-Connecting-IP), `/health` exempt; 429 with CORS
+  headers and Retry-After; the request goes through if the limiter fails or
+  the binding is missing. App message: "Too many requests just now".
+- Optional cookie-free visit counts: repository variable `CF_BEACON_TOKEN` ->
+  `meta.beacon` -> `loadBeacon()` adds Cloudflare's Web Analytics script (never
+  on localhost). The About page's privacy line changes only when it's on.
+- Service worker cache fpl-lab-v3.

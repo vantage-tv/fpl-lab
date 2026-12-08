@@ -55,6 +55,7 @@ jobs:
       - name: Pull data, run the model, simulations and accuracy checks
         env:
           FPL_TEAM_ID: ${{ vars.FPL_TEAM_ID }}          # optional: only for the owner's deadline notification; never published
+          CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}  # optional: cookie-free visit counts (Cloudflare Web Analytics)
           FPL_PROXY_URL: ${{ vars.FPL_PROXY_URL }}      # the Cloudflare Worker that lets visitors load their own team (worker/)
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           SGO_API_KEY: ${{ secrets.SGO_API_KEY }}             # optional: SportsGameOdds free key, player odds collected for comparison only

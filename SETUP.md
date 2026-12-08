@@ -91,6 +91,18 @@ The Worker only answers this site. If you add a custom domain, add it to
 `ALLOWED_ORIGINS` in `worker/wrangler.toml` (comma-separated) and the Worker
 redeploys by itself when that file changes on `main`.
 
+**Rate limit.** `worker/wrangler.toml` turns on Cloudflare's free rate limiting:
+60 requests a minute per visitor, far more than one person needs. Anyone above
+it gets "Too many requests just now" for a minute. Delete the `[[ratelimits]]`
+block to switch it off.
+
+**Visit counts (optional, cookie-free).** Cloudflare dashboard > Analytics &
+Logs > Web Analytics > Add a site > enter the site's address > choose the
+JavaScript snippet option. Copy only the `token` value from the snippet and add
+it as a repository **variable** `CF_BEACON_TOKEN`. The next data run switches it
+on; the About page then says visits are counted (no cookies, no tracking across
+sites). Without the variable nothing is loaded.
+
 `FPL_TEAM_ID` is still useful but optional: it only feeds your own deadline
 notification (below) and is never published. `FPL_LEAGUE_ID` is no longer used.
 
@@ -114,6 +126,10 @@ history (what you paid plus half of any rise, rounded down).
 5. Add a repository variable `SITE_URL` with the new address, ending in `/`
    (e.g. `https://fpllab.co.uk/`), so notifications and the live workflow use it.
 6. Add the domain to `ALLOWED_ORIGINS` in `worker/wrangler.toml`.
+7. In `site/index.html`, change the four `vantage-tv.github.io/fpl-lab/`
+   addresses in the `og:` and `twitter:` tags at the top to the new domain, so
+   link previews (WhatsApp, X, iMessage) show the picture `site/og.png`.
+8. If you use Web Analytics, add the new domain there too.
 
 ## Bookmaker odds (optional, free)
 
