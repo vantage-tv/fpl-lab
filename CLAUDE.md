@@ -1039,3 +1039,12 @@ live.py no longer writes anyone's team (`--private` for local testing only).
   `meta.beacon` -> `loadBeacon()` adds Cloudflare's Web Analytics script (never
   on localhost). The About page's privacy line changes only when it's on.
 - Service worker cache fpl-lab-v3.
+- **Deployed 8 Dec 2026**: the Worker is live at
+  https://fpl-lab-proxy.fpl-lab.workers.dev (Cloudflare account subdomain
+  `fpl-lab`), deployed with wrangler from a Claude Code session. The app uses
+  it by default (`DEFAULT_PROXY`); `meta.proxy` (FPL_PROXY_URL) or localStorage
+  override it. Checked against the real FPL API: /health, 403 for other sites,
+  404 for other paths, and a real public team (ID 1) loaded in full (squad,
+  bank, free transfers, chips, selling prices, season review, 16 leagues) with
+  no errors. For worker.yml to redeploy on changes, add the repository secrets
+  CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (until then it skips).
