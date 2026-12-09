@@ -2323,9 +2323,9 @@ def team_from_api(team_id, next_gw, entry, history, picks_for):
     picks = picks_for(pick_gw)
     latest = picks_for(cur) if pick_gw != cur else picks
     ft = 1
-    for row in sorted(history.get("current", []), key=lambda x: x["event"]):
+    for k, row in enumerate(sorted(history.get("current", []), key=lambda x: x["event"])):
         ev = row["event"]
-        if ev == 1:
+        if k == 0:      # the manager's first gameweek (GW1, or later for late joiners)
             ft = 1
             continue
         if chips.get(ev) not in ("wildcard", "freehit"):

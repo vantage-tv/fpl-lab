@@ -116,8 +116,8 @@ async function managerTeam(d, id, ctx) {
   const pickGw = chips[cur] === "freehit" ? cur - 1 : cur;
   const picks = pk[pickGw] || pk[cur] || {}, latest = pk[cur] || picks;
   let ft = 1;
-  (history.current || []).slice().sort((a, b) => a.event - b.event).forEach(r => {
-    if (r.event === 1) { ft = 1; return; }
+  (history.current || []).slice().sort((a, b) => a.event - b.event).forEach((r, k) => {
+    if (k === 0) { ft = 1; return; }   // first gameweek (GW1, or later for late joiners)
     if (chips[r.event] !== "wildcard" && chips[r.event] !== "freehit") ft = Math.max(0, ft - (+r.event_transfers || 0));
     ft = Math.min((d.rules && d.rules.ft_max) || 5, ft + 1);
   });
@@ -340,7 +340,8 @@ const RUN = {
     const gw = d.gws[0], { xi, bench } = bestXI(d, m.ids, 0);
     const capOrder = xi.slice().sort((x, y) => (y.cap ?? y.ep[0]) - (x.cap ?? x.ep[0]));
     const L = [`${m.name} (${m.manager}), ${m.points} points, overall rank ${m.rank ? m.rank.toLocaleString("en-GB") : "–"}.`,
-      `Bank ${money(m.bank)}, ${m.ft} free transfer${m.ft === 1 ? "" : "s"} for gameweek ${gw}, chips left: ${m.chipsLeft.length ? m.chipsLeft.join(", ") : "none"}.`, ""];
+      `Bank ${money(m.bank)}, ${m.ft} free transfer${m.ft === 1 ? "" : "s"} for gameweek ${gw}, chips left: ${m.chipsLeft.length ? m.chipsLeft.join(", ") : "none"}.`,
+      `(Free transfers are worked out from public FPL history, since FPL only shows the real number to the logged-in manager. FPL also hides transfers made for gameweek ${gw} until its deadline, so if this manager has already made them, the free transfers, squad and bank here are from before those moves: ask them to check the FPL Transfers page.)`, ""];
     L.push(`Best XI for gameweek ${gw} (${f1(xi.reduce((s, p) => s + (p.ep[0] || 0), 0) + (capOrder[0] ? capOrder[0].cap ?? capOrder[0].ep[0] : 0))} points expected with the captain doubled):`);
     [1, 2, 3, 4].forEach(pos => { const g = xi.filter(p => p.pos === pos); if (g.length) L.push(`${POS[pos]}: ${g.map(p => `${p.n}${p === capOrder[0] ? " (C)" : p === capOrder[1] ? " (V)" : ""} ${f1(p.ep[0])} v ${oppText(d, p.t, gw)}`).join(", ")}`); });
     L.push(`Bench: ${bench.map(p => `${p.n} ${f1(p.ep[0])}`).join(", ")}`);

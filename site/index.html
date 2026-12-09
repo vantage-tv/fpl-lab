@@ -997,6 +997,8 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 .drafttabs .segc{margin:0}
 .drafttabs .from{margin-left:auto;font-size:12.5px;color:var(--muted)}.drafttabs .from b{color:var(--ink)}
 .segc{display:inline-flex;gap:2px;background:var(--sunk);border-radius:10px;padding:3px}
+.ftpick{display:flex;gap:6px;margin:8px 0 4px}.ftpick button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer}.ftpick button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.ftnote{margin-top:-4px}
 .segc button{border:0;background:transparent;border-radius:7px;min-height:28px;padding:3px 11px;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer}
 .segc button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .segc.mini button{min-height:26px;padding:2px 8px;font-size:12px}
@@ -4247,8 +4249,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.52";
+const APP_VERSION = "6.53";
 const WHATS_NEW = [
+  "Free transfers: fixed the count for teams that joined after GW1, and an easy way to set the right number if you’ve already made this week’s transfers (FPL hides them until the deadline)",
   "FPL Lab has its own address: fpllab.co.uk. The old address still works, and anything you saved there stays there (Settings can export it and import it here)",
   "Ask Claude or ChatGPT about your team: FPL Lab now has a free AI connector. The About page has the link and the steps",
   "Share any player or team: tap the share button on their page to send a link that opens straight to them",
@@ -4978,7 +4981,7 @@ function openRules(){
     <div id="rulefound">${rulesFound(squad)}</div>
     ${others.length ? `<div class="rulechips">${others.map(x => `<span class="rulechip">${esc(P[x.id].n)} <small>${x.txt}</small><button class="term" data-rmrule="${x.id}" aria-label="Remove rule">✕</button></span>`).join("")}</div>` : ""}
     <h4 class="rh">Transfers</h4>
-    <div class="rrow2"><span><b>Free transfers</b> ${ftMeter(ft, false)} <small>${f0 != null ? (f0 === ft ? "from FPL" : `FPL says ${f0}`) : ""}</small></span><span class="rctl">${stepper("ft", ft, "free transfers")}</span></div>
+    <div class="rrow2"><span><b>Free transfers</b> ${ftMeter(ft, false)} <small>${f0 != null ? (f0 === ft ? "worked out from FPL" : `worked out: ${f0}`) : ""}</small> ${f0 != null ? `<button class="term" data-ftfix="1">Why?</button>` : ""}</span><span class="rctl">${stepper("ft", ft, "free transfers")}</span></div>
     <div class="rrow2"><span><b>Bank</b> <small>${b0 != null ? (Math.abs(b0 - bank) < 0.01 ? "from FPL" : `FPL says ${money(b0)}`) : ""}</small></span><span class="rctl">${stepper("bank", money(bank), "money in the bank")}</span></div>
     ${(f0 != null && f0 !== ft) || (b0 != null && Math.abs(b0 - bank) > 0.01) ? `<p class="sub"><button class="term" data-fplreset="1">Reset to FPL</button></p>` : ""}
     <div class="rrow2"><span><b>Hits</b></span><span class="rctl">${seg("hitsmode", [["on","Any"],["one","Max 1"],["off","None"]], RULES.hits, "Hits")}</span></div>
@@ -5041,7 +5044,7 @@ function teamRow1(){
   const ft = Number(state.squad.ft || 0), bank = Number(state.squad.bank || 0), f0 = fplFT(), b0 = fplBank();
   const whatIf = (f0 != null && f0 !== ft) || (b0 != null && Math.abs(b0 - bank) > 0.01);
   const right = moved && w ? `After moves: <b>${Math.max(0, w.ftBefore - w.n)} FT · ${money(w.bank)}</b>${w.hits ? ` <em class="downc">−${w.hits * 4}</em>` : ""}`
-    : `${ftMeter(ft, false)} <b>${ft} FT · ${money(bank)}</b>${whatIf ? " <small>what-if</small>" : f0 != null ? " <small>from FPL</small>" : ""}`;
+    : `${ftMeter(ft, false)} <b>${ft} FT · ${money(bank)}</b>${f0 != null && f0 !== ft ? ` <button class="term" data-ftfix="1" aria-label="Free transfers set by you: check or change">set by you</button>` : whatIf ? " <small>what-if</small>" : f0 != null ? ` <button class="term" data-ftfix="1" aria-label="Free transfers are worked out from your FPL history: check or correct">check</button>` : ""}`;
   return `<div class="drafttabs"><span class="segc">${PLANS.map((p, k) => `<button data-planswitch="${k}" aria-pressed="${k === ACTIVE}" aria-label="${esc(p.name)}">${esc(p.name.replace(/^Draft /, ""))}</button>`).join("")}${PLANS.length < 8 ? `<button data-plannew="copy" aria-label="New draft, copying this one's rules">+</button>` : ""}</span>
     <button class="ibtn" data-draftmenu="1" aria-label="Rename, duplicate or delete ${esc(RULES.name)}">⋯</button><span class="from">${right}</span></div>`;
 }
@@ -5260,6 +5263,22 @@ function decisionCard(o, c, i, hit){
     <div class="dopts">${tiles}</div>
     <p class="sub">${esc(m.say[0].toUpperCase() + m.say.slice(1))}. <button class="term" data-xferhelp="1">How transfers and hits work</button></p></div>`;
 }
+// v6.53: FPL only shows free transfers to the logged-in manager, so they're worked out from public history (teamFromApi).
+// Transfers already made for the coming gameweek are hidden by FPL until the deadline, so let people set the real number.
+function ftFixBody(){
+  const ft = Number(state.squad.ft || 0), f0 = fplFT(), gw = GWS[0];
+  return `<p class="lede">FPL only shows your free transfers when you’re logged in to its site, and FPL Lab never asks for your password. So we work them out from your public FPL history: one a week, minus the transfers you made, up to five, with Wildcard and Free Hit weeks not using any.</p>
+    <p class="lede"><b>Already made transfers for GW${gw}?</b> FPL hides them from everyone until the deadline, so rivals can’t copy them. Until then FPL Lab can’t see them either, so the number here may be too high, and your squad and bank will still be from before those transfers. It corrects itself once the deadline passes.</p>
+    <p class="lede">Check the number on FPL’s Transfers page and set it here. FPL Lab keeps it until the deadline.</p>
+    <div class="ftpick" role="group" aria-label="Free transfers">${[0, 1, 2, 3, 4, 5].map(n => `<button data-ftset="${n}" aria-pressed="${n === ft}">${n}</button>`).join("")}</div>
+    <p class="sub">${f0 != null ? (f0 === ft ? `Worked out from your FPL history: ${f0}.` : `Worked out from your FPL history: ${f0}. You’ve set ${ft}. <button class="term" data-ftset="${f0}">Use ${f0}</button>`) : ""} Bank wrong too? Change it in <button class="term" data-rules="1">Rules</button>.</p>`;
+}
+function openFtFix(){
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Check your free transfers</h2><div id="ftfixBody">${ftFixBody()}</div>${sheetFoot()}`;
+  SHEET_KEY = null; showSheet();
+}
+// one line for places that show the worked-out number
+const ftNote = () => fplFT() != null ? `<p class="sub ftnote">Free transfers are worked out from your FPL history. Made transfers for GW${GWS[0]} already? FPL hides them until the deadline. <button class="term" data-ftfix="1">Check or correct</button></p>` : "";
 function openTransfersHelp(){
   const ft = Number(state.squad.ft || 0);
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How transfers and hits work</h2>
@@ -5787,7 +5806,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
+  const el = e.target.closest("[data-ftfix],[data-ftset],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -5819,6 +5838,9 @@ document.addEventListener("click", e => {
   else if (d.rulemode){ const id = +d.pid; if (d.rulemode === "keep") setRule("lock", id); else { clearRule(id); saveRules(); } render(); }
   else if (d.step){ if (d.step === "ft") state.squad.ft = Math.max(0, Math.min(5, Number(state.squad.ft || 0) + +d.d)); else state.squad.bank = Math.max(0, Math.round((Number(state.squad.bank || 0) + 0.1 * +d.d) * 10) / 10);
     saveSquad(); state.plan = null; state.chipPlan = null; render(); }
+  else if (d.ftfix){ openFtFix(); }
+  else if (d.ftset != null && d.ftset !== ""){ state.squad.ft = Math.max(0, Math.min(FT_CAP, +d.ftset)); saveSquad(); state.plan = null; state.chipPlan = null; render();
+    const b = $("#ftfixBody"); if (b) b.innerHTML = ftFixBody(); toast(`Free transfers set to ${state.squad.ft}`); }
   else if (d.fplreset){ if (D.my){ state.squad.ft = D.my.ft; state.squad.bank = D.my.bank; saveSquad(); state.plan = null; state.chipPlan = null; } render(); toast("Back to your FPL figures"); }
   else if (d.chipmode){ RULES.chips[d.chipmode] = d.v; saveRules(); render(); }
   else if (d.chiptoggle){ state.squad.chips[d.chiptoggle] = !state.squad.chips[d.chiptoggle]; saveSquad(); state.plan = null; state.chipPlan = null; render(); }
@@ -6061,9 +6083,9 @@ function teamFromApi(id, nextGw, entry, history, pk){
   const pickGw = chips[cur] === "freehit" ? cur - 1 : cur;          // a Free Hit squad reverts afterwards
   const picks = pk[pickGw] || {}, latest = pk[cur] || picks;
   let ft = 1;
-  (history.current || []).slice().sort((a, b) => a.event - b.event).forEach(row => {
+  (history.current || []).slice().sort((a, b) => a.event - b.event).forEach((row, k) => {
     const ev = row.event;
-    if (ev === 1){ ft = 1; return; }
+    if (k === 0){ ft = 1; return; }   // the manager's first gameweek (GW1, or later for late joiners): one free transfer for the next
     if (chips[ev] !== "wildcard" && chips[ev] !== "freehit") ft = Math.max(0, ft - (+row.event_transfers || 0));
     ft = Math.min(5, ft + 1);
   });
@@ -6356,6 +6378,7 @@ function welcomeSheet(my){
   try { body = threeDecisions(); } catch(e) {}
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${esc(my.team)} is loaded</h2>
     <p class="lede">${my.first_name ? esc(my.first_name) + ", here’s" : "Here’s"} your GW${GWS[0]} at a glance. ${my.ft} free transfer${my.ft === 1 ? "" : "s"}, ${money(my.bank)} in the bank${Object.values(my.chips || {}).some(Boolean) ? `, chips left: ${Object.entries(my.chips).filter(([, v]) => v).map(([k]) => CHIP_FULL[k]).join(", ")}` : ""}.</p>
+    ${ftNote()}
     ${body}
     <div class="sheet-foot"><button class="ghost" data-close="1">Done</button><button class="primary" data-goto="squad" data-squadview="mine">Plan transfers</button></div>`;
   SHEET_KEY = null; showSheet();

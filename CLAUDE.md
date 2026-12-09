@@ -1096,3 +1096,25 @@ live.py no longer writes anyone's team (`--private` for local testing only).
   fpllab.co.uk) stops `loadBeacon()` adding a second one and makes the About
   page's privacy line mention the cookie-free visit counts. Figures are in
   Cloudflare > Analytics & Logs > Web Analytics.
+
+## Changes in v6.53 (free transfers, 9 Dec 2026)
+
+Tester feedback: free transfers wrong after loading a team. Two causes.
+
+- **Bug fixed (late joiners).** The count started at GW1, so a team whose first
+  gameweek was later got 2 free transfers for its second gameweek instead of 1.
+  Now the manager's first history row starts the count (`teamFromApi`, the
+  connector's `managerTeam`, the engine's `team_from_api`). Checked on real
+  teams: late joiners who made extra transfers in their second gameweek paid
+  for all but one (2 for −4, 3 for −8, 10 for −36).
+- **Can't be fixed automatically.** FPL shows free transfers only to the
+  logged-in manager, and hides transfers made for the coming gameweek from
+  everyone until the deadline (none of the top 40 managers in a big league
+  showed a GW15 transfer three days before it). So anyone who has already made
+  this week's moves sees the number, squad and bank from before them until the
+  deadline passes. The app says so: `ftNote()` on the welcome sheet, a "check"
+  (or "set by you") link in the team header, "Why?" in Rules, all opening
+  `openFtFix()` with a 0-5 picker (`data-ftset`) and the worked-out figure.
+  A correction lasts until the next import for a later gameweek (syncMyTeam
+  only overwrites when D.my.gw moves on). The connector's my_team adds the
+  same caveat. Service worker cache fpl-lab-v6.
