@@ -1215,3 +1215,14 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   Dec 2026 GitHub's artifact service failed once and the site stayed a run
   behind; re-running a failed job doesn't help (two "github-pages" artifacts),
   so start a fresh run instead.
+
+## App icon (9 Dec 2026)
+
+- New icon: the header wordmark "FPL / Lab" (Archivo 900, width 62, line
+  height 0.84) in ink #0F1A2B on #F4F5F7, the app's light colours. Rendered
+  with Playwright from the self-hosted font at 1024px, then scaled:
+  apple-touch-icon.png (180), icon-192.png, icon-512.png,
+  icon-maskable-512.png (smaller wordmark inside the round safe zone),
+  favicon-32.png and favicon-48.png (new `<link rel="icon">`). Service worker
+  cache fpl-lab-v11. iPhones keep the old home-screen icon until the app is
+  removed and added again.
