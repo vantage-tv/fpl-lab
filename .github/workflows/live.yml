@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,4 +56,10 @@ jobs:
         run: sleep 15   # deploy-pages once started in the same second as the upload and found no artifact
       - if: steps.check.outputs.live == 'true'
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.check.outputs.live == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 60   # GitHub's artifact service sometimes fails for a minute; try once more
+      - if: steps.check.outputs.live == 'true' && steps.deployment.outcome == 'failure'
+        id: deployment_retry
         uses: actions/deploy-pages@v4

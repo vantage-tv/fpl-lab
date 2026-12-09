@@ -116,8 +116,8 @@ MIN_MINS_FOR_RANKS = 360
 
 SIM_N = 3000               # simulated gameweeks per player for haul chance and ranges
 OTHER_COMPS = ["Champions%20League", "Europa%20League", "Conference%20League", "EFL%20Cup", "FA%20Cup"]
-CONGESTED_BEFORE = pd.Timedelta(days=4)   # a cup or European match this close before a league game
-CONGESTED_AFTER = pd.Timedelta(days=3)    # ...or this close after it
+CONGESTED_BEFORE = pd.Timedelta(4, unit="D")   # a cup or European match this close before a league game
+CONGESTED_AFTER = pd.Timedelta(3, unit="D")    # ...or this close after it
 
 POSITION = {"Goalkeeper": 1, "Defender": 2, "Midfielder": 3, "Forward": 4, "GKP": 1, "DEF": 2, "MID": 3, "FWD": 4}
 POS_NAME = {1: "goalkeepers", 2: "defenders", 3: "midfielders", 4: "forwards"}
@@ -1232,7 +1232,7 @@ def rotation_factor(ph, cong, r):
         return 1.0, None
     if cong.get("before"):
         ko = pd.Timestamp(cong["ko"])
-        if ko < pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=3):
+        if ko < pd.Timestamp.now(tz="UTC") - pd.Timedelta(3, unit="h"):
             mins = (ph.get("cup_by_day") or {}).get(ko.date().isoformat(), 0)
             if mins < 30:
                 target = min(0.97, r["p60"] + (1 - r["p60"]) * RESTED_BOOST)
@@ -2985,7 +2985,7 @@ def fetch_sgo_props(ds, gw, history):
     try:
         import requests
         params = dict(leagueID="EPL", oddsAvailable="true", limit=25, oddID=",".join(SGO_ODDS.values()),
-                      startsAfter=(first - pd.Timedelta(hours=6)).isoformat(), startsBefore=(last + pd.Timedelta(hours=6)).isoformat())
+                      startsAfter=(first - pd.Timedelta(6, unit="h")).isoformat(), startsBefore=(last + pd.Timedelta(6, unit="h")).isoformat())
         cursor = None
         for _ in range(3):
             if cursor:
@@ -3223,7 +3223,7 @@ def import_all_leagues(my_id, cur_gw, first_id=None, max_leagues=None, around=10
 # ================================================================== main
 def next_gameweeks(fixtures, now):
     """The first gameweek whose deadline (90 minutes before its first kick-off) is still ahead."""
-    starts = fixtures[fixtures["kickoff"].notna()].groupby("event")["kickoff"].min() - pd.Timedelta(minutes=90)
+    starts = fixtures[fixtures["kickoff"].notna()].groupby("event")["kickoff"].min() - pd.Timedelta(90, unit="min")
     future = starts[starts > now]
     first = int(future.index.min()) if len(future) else int(fixtures["event"].max())
     return list(range(first, min(39, first + HORIZON)))
@@ -3234,7 +3234,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     global BOOK_WEIGHT
     sources = {}
     done = ds.fixtures[ds.fixtures["finished"]]
-    now = max(pd.Timestamp.now(tz="UTC"), done["kickoff"].max() + pd.Timedelta(minutes=1))
+    now = max(pd.Timestamp.now(tz="UTC"), done["kickoff"].max() + pd.Timedelta(1, unit="min"))
     gws = next_gameweeks(ds.fixtures, now)
     long_gws = list(range(gws[0], 39))
     pending = ds.fixtures[~ds.fixtures["finished"] & (ds.fixtures["event"] < gws[0])]
@@ -3548,7 +3548,7 @@ def deadline_reminder(data, folder, topic, url=None, now=None):
     if not ko:
         return None
     gw = data["meta"]["gws"][0]
-    dl = pd.Timestamp(ko).tz_convert("UTC") - pd.Timedelta(minutes=90)
+    dl = pd.Timestamp(ko).tz_convert("UTC") - pd.Timedelta(90, unit="min")
     now = now or pd.Timestamp.now(tz="UTC")
     hours = (dl - now).total_seconds() / 3600
     path = Path(folder) / "notified.json"

@@ -4323,7 +4323,7 @@ function statusChips(p){
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
 const APP_VERSION = "6.57";
 const WHATS_NEW = [
-  "“Forget my team” now clears your team from the whole app: squad, bank, free transfers, drafts and selling prices",
+  "“Forget my team” now clears your team from the whole app: squad, bank, free transfers, drafts and selling prices. Loading a different team starts its drafts afresh",
   "New here? The quick guide now ends with loading your team, right on the last card",
   "A clearer Settings page, a new “How accurate is FPL Lab?” page, a shorter About page, and small tips the first time you open each page",
   "Loading your team is clearer: one main button, “Load my team”, then a quick check of your free transfers before you plan",
@@ -6489,10 +6489,15 @@ function forgetMine(){
   try { TEAM_STORES().forEach(k => localStorage.removeItem(k)); } catch(e) {}
   D.my = null; D.leagues = null; D.rivals = null;
   state.squad = loadSquad();
+  resetTeamWork();
+  if (state.live) state.live.my = null;
+}
+// drafts and selling prices belong to one team: cleared on Forget and when a different team ID is loaded
+function resetTeamWork(){
+  try { [PLANS_STORE, "fpllab.rules.v1", PAID_STORE].forEach(k => localStorage.removeItem(k)); } catch(e) {}
   PLANS = [blankPlan("Draft A")]; ACTIVE = 0; RULES = PLANS[0];
   PAID = {};
   Object.assign(state, {exact: null, stress: null, alts: null, plan: null, chipPlan: null});
-  if (state.live) state.live.my = null;
 }
 function openForget(){
   const nm = D.my ? esc(D.my.team) : "your team";
@@ -6560,8 +6565,10 @@ async function connectLoad(id){
   const okb = $("#connectFoot [data-connectok]"); if (okb){ okb.disabled = true; okb.textContent = "Loading…"; }
   try {
     state.myLoading = true;
+    const prev = myId();
     const my = await importMine(id, say);
     state.myLoading = false;
+    if (prev && String(prev) !== String(id)){ resetTeamWork(); render(); }
     toast(`Loaded ${my.team}${D.leagues && D.leagues.length ? ` and ${D.leagues.length} league${D.leagues.length === 1 ? "" : "s"}` : ""}`);
     if ((location.hash || "#week") !== "#week") location.hash = "#week"; else render();
     window.scrollTo(0, 0);

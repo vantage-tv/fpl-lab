@@ -1202,3 +1202,16 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   record stay. A confirm sheet comes first (`openForget`, `data-myforgetgo`,
   `.primary.danger`). When adding a new store tied to the user's team, add it
   to TEAM_STORES. Service worker cache fpl-lab-v10.
+- Loading a different team ID (`connectLoad`, previous `myId()` differs) calls
+  `resetTeamWork()` (drafts and selling prices) after the import succeeds;
+  reloading the same ID keeps the drafts.
+- Engine: every `pd.Timedelta(days=/hours=/minutes=)` is now
+  `pd.Timedelta(n, unit=...)`. With NumPy 2.5 the keyword form raises a
+  DeprecationWarning inside pandas ("generic" timedelta unit) that a future
+  NumPy turns into an error, which would stop the data runs. Checked with
+  warnings as errors; same backtest figures.
+- Workflows: `deploy-pages` gets one automatic retry after 60 seconds
+  (`continue-on-error`, `deployment_retry`) in update.yml and live.yml. On 9
+  Dec 2026 GitHub's artifact service failed once and the site stayed a run
+  behind; re-running a failed job doesn't help (two "github-pages" artifacts),
+  so start a fresh run instead.
