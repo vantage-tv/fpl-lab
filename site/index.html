@@ -8,9 +8,9 @@
 <script>/* v6.52: the site lives at fpllab.co.uk. New visitors to the old github.io address are sent there; anyone with settings saved on the old address stays (browser storage belongs to each address). */
 (function(){try{if(location.hostname!=="vantage-tv.github.io")return;for(var i=0;i<localStorage.length;i++){if((localStorage.key(i)||"").indexOf("fpllab.")===0)return;}location.replace("https://fpllab.co.uk/"+location.search+location.hash);}catch(e){}})();</script>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-v2.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48-v2.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4489,7 +4489,7 @@ function a2hsSteps(){
 function openA2hs(){
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Add FPL Lab to your home screen</h2>
     <p class="lede">It opens full screen with its own icon, like an app. Nothing to download from an app store, and it updates by itself.</p>
-    <div class="a2icon"><img src="icon-192.png" alt="" width="64" height="64"><span>FPL Lab</span></div>
+    <div class="a2icon"><img src="icon-192-v2.png" alt="" width="64" height="64"><span>FPL Lab</span></div>
     ${a2hsSteps()}
     <div class="sheet-foot">${A2HS.phone && localStorage.getItem(A2HS_STORE) !== "hide" ? `<button class="ghost" data-a2hide="1">Don’t remind me</button>` : ""}<button class="primary" data-close="1">Done</button></div>`;
   SHEET_KEY = null; showSheet();
@@ -4506,7 +4506,7 @@ function openGuide(i = 0){
     ["Read a fixture at a glance", `<div class="guidefig">${sig(1, "Att")} ${sig(3, "Att")} ${sig(5, "Def")}</div>`, "The signal bars beside every player show how good his next fixture is: for attackers, how many goals his team should score; for defenders and keepers, the chance of a clean sheet. Five bars is a great week, one is a poor one. Green is good and red is bad everywhere in the app."],
     ["Verdicts and the pick score", `<div class="guidefig">${pills}</div>`, "Every player gets a verdict: Buy, Watch or Don’t buy, and Hold or Sell for your own players. The number beside it is his pick score out of 100: mostly how many more points he’s projected than a typical regular starter at his price."],
     ["Tap anything for the working", `<div class="guidefig"><span class="chip">☆ Watch</span> <span class="chip">Search</span> <span class="chip">More ▾</span></div>`, "Tap any player, team or underlined word for the reasons in plain English. Star players to follow them on your watchlist, use the magnifier to find anyone, and look under “More” for the less-used views."],
-    ...(A2HS.phone && a2hsWanted() ? [["Add it to your home screen", `<div class="a2icon"><img src="icon-192.png" alt="" width="56" height="56"><span>FPL Lab</span></div>`, `It opens full screen with its own icon, like an app, and updates by itself.${A2HS.ios ? " Tap Share, then Add to Home Screen." : " Use the browser menu, then Add to Home screen or Install app."}`]] : []),
+    ...(A2HS.phone && a2hsWanted() ? [["Add it to your home screen", `<div class="a2icon"><img src="icon-192-v2.png" alt="" width="56" height="56"><span>FPL Lab</span></div>`, `It opens full screen with its own icon, like an app, and updates by itself.${A2HS.ios ? " Tap Share, then Add to Home Screen." : " Use the browser menu, then Add to Home screen or Install app."}`]] : []),
     D.my ? ["You’re all set", `<div class="guidefig"><span class="chip">${esc(D.my.team)}</span></div>`, "Your team is loaded, so Home, Captain and Squad are planned around your own players. Small tips will point things out as you go."]
       : ["Now load your team", "", "Enter your FPL ID and FPL Lab plans around your own squad: your captain, transfers, chips and mini-leagues. No password, about ten seconds, and it stays on this device."],
   ];

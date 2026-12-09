@@ -1247,3 +1247,8 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   (`data-a2hide`) hides it for good (fpllab.a2hs.v1 = hide; "done" after an
   install); a Settings row under Learn whenever not installed. Classes
   `.a2icon`, `.a2steps`. Service worker cache fpl-lab-v12.
+- Icon files renamed with a -v2 suffix (index.html, manifest.json, sw.js,
+  README): Cloudflare sends images with max-age=14400 and iPhones keep the
+  apple-touch-icon they saw before, so phones that had visited still showed
+  the old icon. Copies of the new icon stay under the old names. Next time the
+  icon changes, bump the suffix again (-v3). Service worker cache fpl-lab-v13.

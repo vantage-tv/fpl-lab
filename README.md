@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/icon-192.png" width="96" alt="FPL Lab icon">
+  <img src="site/icon-192-v2.png" width="96" alt="FPL Lab icon">
 </p>
 
 <h1 align="center">FPL Lab</h1>

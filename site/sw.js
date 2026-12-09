@@ -1,6 +1,6 @@
 // FPL Lab: keep the app and its last data available offline; always try the network first for fresh data
-const CACHE = "fpl-lab-v12";
-const CORE = ["./", "index.html", "manifest.json", "favicon-32.png", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "fonts/archivo-latin.woff2"];
+const CACHE = "fpl-lab-v13";
+const CORE = ["./", "index.html", "manifest.json", "favicon-32-v2.png", "icon-192-v2.png", "icon-512-v2.png", "apple-touch-icon-v2.png", "fonts/archivo-latin.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
