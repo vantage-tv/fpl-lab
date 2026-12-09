@@ -60,7 +60,7 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           SGO_API_KEY: ${{ secrets.SGO_API_KEY }}             # optional: SportsGameOdds free key, player odds collected for comparison only
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}          # optional: your ntfy.sh topic for the deadline reminder
-          PAGES_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+          PAGES_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}
         run: python engine/fpl_engine.py --out site/data.json
       - name: Live gameweek scores (only does anything while a gameweek is on)
         run: python engine/live.py --out site/live.json || true

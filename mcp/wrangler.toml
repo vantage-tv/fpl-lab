@@ -6,7 +6,7 @@ routes = [{ pattern = "mcp.fpllab.co.uk", custom_domain = true }]
 
 [vars]
 # Where the site (and its mcp.json) lives. Change it when the custom domain is set up.
-SITE_URL = "https://vantage-tv.github.io/fpl-lab/"
+SITE_URL = "https://fpllab.co.uk/"
 
 # Free rate limit per visitor (IP). A my_team call makes up to about 20 FPL requests, cached for 5 minutes.
 [[ratelimits]]

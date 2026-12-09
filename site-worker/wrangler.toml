@@ -1,0 +1,14 @@
+# Serves the GitHub Pages site (vantage-tv.github.io/fpl-lab) at fpllab.co.uk.
+# GitHub Actions still builds and publishes the site; this Worker only relays it.
+name = "fpl-lab-site"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+routes = [
+  { pattern = "fpllab.co.uk", custom_domain = true },
+  { pattern = "www.fpllab.co.uk", custom_domain = true }
+]
+
+[vars]
+ORIGIN = "https://vantage-tv.github.io/fpl-lab"
+HOST = "fpllab.co.uk"

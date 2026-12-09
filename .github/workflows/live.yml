@@ -41,7 +41,7 @@ jobs:
           PY
       - name: Fetch the current site data
         if: steps.check.outputs.live == 'true'
-        run: curl -fsSL "${{ vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}data.json" -o site/data.json
+        run: curl -fsSL "${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}data.json" -o site/data.json
       - name: Live scores
         if: steps.check.outputs.live == 'true'
         run: python engine/live.py --out site/live.json   # public: shared match data only, no one's team

@@ -120,31 +120,34 @@ fixture run and my team (by FPL ID, read from FPL on the spot, nothing stored).
 It reads `site/mcp.json`, which the engine writes after data.json (about 0.7 MB,
 public projections only). It's deployed by the same workflow as the relay
 (**Deploy FPL proxy and connector**), or by hand from the `mcp` folder with
-`npx wrangler deploy`. Change `SITE_URL` in `mcp/wrangler.toml` if the site moves
-to a custom domain. Free plan: 100,000 requests a day shared with the relay, and a
+`npx wrangler deploy`. `SITE_URL` in `mcp/wrangler.toml` is the site it reads from. Free plan: 100,000 requests a day shared with the relay, and a
 rate limit of 30 a minute per user.
 
 ## Custom domain
 
-1. Buy a domain (avoid "Premier League" or "FPL" trademarks in a way that
-   suggests it's official; something like `fpllab.co.uk` is typical for fan sites).
-2. At your domain provider's DNS settings:
-   - `www`: a **CNAME** record pointing to `vantage-tv.github.io`
-   - the bare domain (`@`): four **A** records, `185.199.108.153`,
-     `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-     (and optionally AAAA records `2606:50c0:8000::153`, `...8001::153`,
-     `...8002::153`, `...8003::153`).
-3. GitHub: repository Settings > Pages > Custom domain: enter it and save. Once
-   the certificate is issued (up to an hour), tick **Enforce HTTPS**.
-4. Verify the domain (Settings > Pages > Add a verified domain, in your
-   account or organisation settings) so nobody else can claim it on GitHub.
-5. Add a repository variable `SITE_URL` with the new address, ending in `/`
-   (e.g. `https://fpllab.co.uk/`), so notifications and the live workflow use it.
-6. Add the domain to `ALLOWED_ORIGINS` in `worker/wrangler.toml`.
-7. In `site/index.html`, change the four `vantage-tv.github.io/fpl-lab/`
-   addresses in the `og:` and `twitter:` tags at the top to the new domain, so
-   link previews (WhatsApp, X, iMessage) show the picture `site/og.png`.
-8. If you use Web Analytics, add the new domain there too.
+The live site is at **https://fpllab.co.uk** (bought on Cloudflare, Dec 2026).
+GitHub Pages still builds and hosts the site; a small Cloudflare Worker in
+`site-worker/` (`fpl-lab-site`) serves it at the domain:
+
+- `fpllab.co.uk/anything` fetches `vantage-tv.github.io/fpl-lab/anything`.
+  Pages files are cached at the edge for 5 minutes; `data.json`, `live.json`,
+  `mcp.json` and `sw.js` are always fetched fresh.
+- `www.fpllab.co.uk` and the workers.dev address redirect to `fpllab.co.uk`.
+- The domains are Workers custom domains (`routes` in `site-worker/wrangler.toml`),
+  so Cloudflare makes the DNS records and certificates itself; nothing is set in
+  GitHub's Pages settings and no DNS permission is needed on the token.
+- The relay is at `api.fpllab.co.uk` and the AI connector at `mcp.fpllab.co.uk`,
+  the same way.
+- The github.io address keeps working; link previews, notifications and the live
+  workflow use fpllab.co.uk (`og:`/`twitter:` tags in `site/index.html`, and the
+  `SITE_URL` fallback in the workflows).
+- Each page view counts against the Workers free plan (100,000 requests a day,
+  shared with the relay and connector), roughly 10 requests per visit.
+
+To move to another domain: add it to the account, change `routes` and `HOST` in
+`site-worker/wrangler.toml`, `ALLOWED_ORIGINS` in `worker/wrangler.toml`, the
+`og:` tags, `SITE_URL` in `mcp/wrangler.toml` and the workflow fallbacks, then
+redeploy the three Workers.
 
 ## Bookmaker odds (optional, free)
 

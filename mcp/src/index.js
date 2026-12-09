@@ -9,7 +9,7 @@
 // the parsed data is kept in memory for 10 minutes and FPL replies are cached for 5.
 
 const VERSION = "1.0.0";
-const SITE = "https://vantage-tv.github.io/fpl-lab/";
+const SITE = "https://fpllab.co.uk/";
 const FPL = "https://fantasy.premierleague.com/api/";
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const POS = { 1: "GK", 2: "DEF", 3: "MID", 4: "FWD" };
@@ -96,7 +96,7 @@ async function fpl(path, ctx) {
   const url = FPL + path, cache = caches.default, key = new Request("https://fpl-cache.internal/" + path);
   const hit = await cache.match(key);
   if (hit) return hit.json();
-  const r = await fetch(url, { headers: { "User-Agent": "FPL Lab connector (+https://vantage-tv.github.io/fpl-lab/)", Accept: "application/json" } });
+  const r = await fetch(url, { headers: { "User-Agent": "FPL Lab connector (+https://fpllab.co.uk/)", Accept: "application/json" } });
   if (r.status === 404) throw new Error("No FPL team has that ID. The ID is the number in the address of your Points page on the FPL site.");
   if (r.status === 503) throw new Error("FPL is updating right now (it does this around deadlines). Try again in a few minutes.");
   if (!r.ok) throw new Error(`FPL didn’t answer properly (${r.status}). Try again in a few minutes.`);

@@ -1074,3 +1074,24 @@ live.py no longer writes anyone's team (`--private` for local testing only).
 - Tested locally with the real Worker code, the live mcp.json shape and real
   FPL replies through the relay: every tool, unknown player, wrong team ID,
   notifications (202) and GET (405).
+
+## Changes in v6.52 (fpllab.co.uk, 9 Dec 2026)
+
+- The site is live at **https://fpllab.co.uk**. GitHub Pages still builds and
+  hosts it; the Cloudflare Worker `site-worker/` (`fpl-lab-site`) relays
+  `fpllab.co.uk/<path>` to `vantage-tv.github.io/fpl-lab/<path>` (edge cache 5
+  minutes; data.json, live.json, mcp.json and sw.js always fresh) and redirects
+  www and workers.dev to the main domain. Domains are Workers custom domains,
+  so Cloudflare made the DNS records and certificates; the Pages custom-domain
+  setting is NOT used (the token has no DNS permission and doesn't need it).
+- Relay `api.fpllab.co.uk`, connector `mcp.fpllab.co.uk` (reads
+  https://fpllab.co.uk/mcp.json). The old workers.dev addresses still work.
+- index.html: canonical link, og/twitter addresses on fpllab.co.uk, and a tiny
+  head script that sends github.io visitors to fpllab.co.uk unless they have
+  `fpllab.*` settings saved there (local storage is per address; Settings has
+  export and import). Workflow SITE_URL fallbacks are https://fpllab.co.uk/.
+  worker.yml deploys site-worker/ too. Service worker cache fpl-lab-v5.
+- Cloudflare Web Analytics appears to be on automatically for the zone (the
+  page loads static.cloudflareinsights.com without meta.beacon); see Cloudflare
+  > Analytics & Logs > Web Analytics. If it is on, update the About page's
+  privacy line (it only mentions visit counts when meta.beacon is set).
