@@ -4320,8 +4320,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.55";
+const APP_VERSION = "6.56";
 const WHATS_NEW = [
+  "New here? The quick guide now ends with loading your team, right on the last card",
   "A clearer Settings page, a new “How accurate is FPL Lab?” page, a shorter About page, and small tips the first time you open each page",
   "Loading your team is clearer: one main button, “Load my team”, then a quick check of your free transfers before you plan",
   "Free transfers: fixed the count for teams that joined after GW1, and an easy way to set the right number if you’ve already made this week’s transfers (FPL hides them until the deadline)",
@@ -4469,9 +4470,15 @@ function openGuide(i = 0){
     ["Verdicts and the pick score", `<div class="guidefig">${pills}</div>`, "Every player gets a verdict: Buy, Watch or Don’t buy, and Hold or Sell for your own players. The number beside it is his pick score out of 100: mostly how many more points he’s projected than a typical regular starter at his price."],
     ["Tap anything for the working", `<div class="guidefig"><span class="chip">☆ Watch</span> <span class="chip">Search</span> <span class="chip">More ▾</span></div>`, "Tap any player, team or underlined word for the reasons in plain English. Star players to follow them on your watchlist, use the magnifier to find anyone, and look under “More” for the less-used views."],
     D.my ? ["You’re all set", `<div class="guidefig"><span class="chip">${esc(D.my.team)}</span></div>`, "Your team is loaded, so Home, Captain and Squad are planned around your own players. Small tips will point things out as you go."]
-      : ["Now load your team", `<div class="guidefig"><span class="chip">Your FPL ID</span> <span class="chip">No password</span></div>`, "Enter your FPL ID and FPL Lab plans around your own squad: your captain, transfers, chips and mini-leagues. It takes about ten seconds and stays on this device."],
+      : ["Now load your team", "", "Enter your FPL ID and FPL Lab plans around your own squad: your captain, transfers, chips and mini-leagues. No password, about ten seconds, and it stays on this device."],
   ];
   const [t, fig, body] = steps[i], last = i === steps.length - 1;
+  if (last && !D.my && proxyUrl()){
+    $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Quick guide</h2><p class="sub">${i + 1} of ${steps.length} · <button class="term" data-guide="${i - 1}">Back</button></p><h3>${t}</h3><p class="lede">${body}</p>
+      ${connectForm()}
+      <div class="sheet-foot" id="connectFoot" data-introfoot="1">${GUIDE_FOOT}</div>`;
+    SHEET_KEY = null; showSheet(); wireConnect(false); return;
+  }
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Quick guide</h2><p class="sub">${i + 1} of ${steps.length}</p><h3>${t}</h3>${fig}<p class="lede">${body}</p>
     <div class="sheet-foot">${last && !D.my ? `<button class="ghost" data-close="1">Look around first</button><button class="primary" data-connect="1">Load my team</button>`
       : `${i ? `<button class="ghost" data-guide="${i - 1}">Back</button>` : ""}${last ? `<button class="primary" data-close="1">Done</button>` : `<button class="primary" data-guide="${i + 1}">Next</button>`}`}</div>`;
@@ -6480,28 +6487,40 @@ function forgetMine(){
 const parseFplId = v => { v = String(v || "").trim(); const m = v.match(/entry\/(\d{1,9})/) || v.match(/^(\d{1,9})$/); return m ? m[1] : null; };
 
 // the sheet: enter your ID, check it's you, load
-function openConnect(){
-  const has = proxyUrl(), id = myId();
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Load your FPL team</h2>
-    ${has ? `<p class="lede">Your squad, chips, transfers, mini-leagues and season come straight from FPL. All it needs is your FPL ID: no password and no sign-up. It’s kept on this device only.</p>
-    <label class="idbox"><span>Your FPL ID</span><input id="myidinp" inputmode="numeric" autocomplete="off" enterkeyhint="go" placeholder="for example 1234567" value="${esc(id)}"></label>
+// v6.56: the ID form is shared by this sheet and the last card of the first-visit guide
+function connectForm(){
+  return `<label class="idbox"><span>Your FPL ID</span><input id="myidinp" inputmode="numeric" autocomplete="off" enterkeyhint="go" placeholder="for example 1234567" value="${esc(myId())}"></label>
     <p class="sub">You can paste the address of your FPL Points page instead.</p>
     <details class="idhelp"><summary>Where do I find my ID?</summary><ol>
       <li>In a web browser, sign in at fantasy.premierleague.com and open <b>Points</b>.</li>
       <li>The address looks like fantasy.premierleague.com/entry/<b>1234567</b>/event/14. The number after “entry” is your ID.</li>
-      <li>Copy that number (or the whole address) into the box above.</li></ol></details>
-    <div id="connectMsg" class="connectmsg" role="status" aria-live="polite"></div>
+      <li>Copy that number (or the whole address) into the box above.</li></ol>
+      <p class="sub">On the FPL app: open <b>Points</b>, tap the share button and copy the link, then paste it here.</p></details>
+    <div id="connectMsg" class="connectmsg" role="status" aria-live="polite"></div>`;
+}
+function wireConnect(focus){
+  const inp = $("#myidinp"); if (!inp) return;
+  if (focus) setTimeout(() => inp.focus(), 60);
+  inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); connectFind(); } });
+  inp.addEventListener("input", () => { const f = $("#connectFoot"); if (f && f.dataset.found){ connectReset(false); } });
+}
+// the sheet: enter your ID, check it's you, load
+function openConnect(){
+  const has = proxyUrl();
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Load your FPL team</h2>
+    ${has ? `<p class="lede">Your squad, chips, transfers, mini-leagues and season come straight from FPL. All it needs is your FPL ID: no password and no sign-up. It’s kept on this device only.</p>
+    ${connectForm()}
     <div class="sheet-foot" id="connectFoot">${CONNECT_FOOT}</div>`
     : `<p class="lede">Loading your own team isn’t switched on for this site yet. You can still add your 15 players by hand in Squad: they’re saved on this device.</p>${sheetFoot()}`}`;
   SHEET_KEY = null; showSheet();
-  const inp = $("#myidinp"); if (inp){ setTimeout(() => inp.focus(), 60); inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); connectFind(); } });
-    inp.addEventListener("input", () => { const f = $("#connectFoot"); if (f && f.dataset.found){ connectReset(false); } }); }
+  wireConnect(true);
 }
 // v6.54: one main button at a time. Before the team is found it's "Find my team"; after, "Yes, load my team".
 const CONNECT_FOOT = `<button class="ghost" data-close="1">Cancel</button><button class="primary" data-connectgo="1">Find my team</button>`;
+const GUIDE_FOOT = `<button class="ghost" data-close="1">Look around first</button><button class="primary" data-connectgo="1">Find my team</button>`;
 function connectReset(clearInput = true){
   const m = $("#connectMsg"), i = $("#myidinp"), f = $("#connectFoot");
-  if (m) m.innerHTML = ""; if (f){ f.innerHTML = CONNECT_FOOT; delete f.dataset.found; }
+  if (m) m.innerHTML = ""; if (f){ f.innerHTML = f.dataset.introfoot ? GUIDE_FOOT : CONNECT_FOOT; delete f.dataset.found; }
   if (i && clearInput){ i.value = ""; i.focus(); }
 }
 async function connectFind(){

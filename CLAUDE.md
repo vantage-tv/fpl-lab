@@ -1176,3 +1176,16 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   .acchero, .accbig, .accstrip, .acctiles, .acctile, .accbar, .accwhy.
   Service worker cache fpl-lab-v8. Tested with ~250 phone taps (team loaded)
   and ~200 desktop taps, no errors.
+
+## Changes in v6.56 (first visit ends with loading your team)
+
+- The first-visit guide's last card holds the ID form itself (`connectForm()`
+  and `wireConnect()`, shared with `openConnect`), with a Back link and the
+  footer Look around first / Find my team (`GUIDE_FOOT`). After the team is
+  found the footer becomes Not my team / Load my team as in v6.54; Not my team
+  goes back to `GUIDE_FOOT` (footer marked `data-introfoot`; NOT data-guide,
+  which the guide's click handler would catch). Loading goes to Home and the
+  welcome sheet with the free-transfer check. The ID help adds the FPL app
+  route (Points, share, copy the link). Returning visitors see no guide;
+  "Look around first" leaves the Home card "Load your FPL team".
+  Service worker cache fpl-lab-v9.
