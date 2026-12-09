@@ -3626,6 +3626,39 @@ def sanity_checks(data):
     return ok, bad
 
 
+def mcp_export(data):
+    """v6.51: a compact copy of the public projections for the FPL Lab connector (mcp/, a Cloudflare Worker that lets
+    Claude and other AI assistants read FPL Lab). Small enough for a free-plan Worker to parse in a few milliseconds.
+    Built from data.json after personal data is removed, so it holds nothing about anyone's team."""
+    m = data["meta"]
+    acc = (data.get("accuracy") or {}).get("summary") or {}
+    sh = data.get("season_hist") or {}
+    teams = [dict(id=t["id"], name=t["name"], short=t["short"], att=t.get("att_score"), dfn=t.get("def_score"),
+                  xgf=t.get("xgf"), xga=t.get("xga"), summary=t.get("summary")) for t in data["teams"]]
+    fixtures = [dict(gw=f["gw"], h=f["h"], a=f["a"], lh=f.get("lh"), la=f.get("la"), ko=f.get("ko"),
+                     ph=(f.get("book") or {}).get("ph"), pd=(f.get("book") or {}).get("pd"), pa=(f.get("book") or {}).get("pa"))
+                for f in data["fixtures"]]
+    players = []
+    for p in data["players"]:
+        ep6 = p.get("ep6") or 0
+        sim, se, nx = p.get("sim") or {}, p.get("season") or {}, p.get("next") or {}
+        row = dict(id=p["id"], n=p["n"], fn=p.get("fn"), t=p["t"], pos=p["pos"], price=p["price"], own=p.get("own"),
+                   st=p.get("st"), news=p.get("news") or None, ep=p.get("ep"), ep6=ep6, cap=p.get("cap"), fpl=p.get("fpl_ep"),
+                   haul=(p.get("haul") or [None])[0], blank=sim.get("blank"), p60=p.get("p60"), mins=p.get("mins"),
+                   pts=se.get("pts"), g=se.get("goals"), a=se.get("assists"), xg90=se.get("xg90"), xa90=se.get("xa90"),
+                   pen=p.get("pen"), pc=(p.get("pc") or {}).get("like"), ph=(sh.get("price") or {}).get(str(p["id"])))
+        if ep6 >= 2.5:                                  # the words only for players anyone would ask about
+            row["summary"] = p.get("summary")
+            row["why"] = [[w.get("h"), w.get("s")] for w in (p.get("why") or [])[:4]]
+            row["bd"] = nx.get("breakdown")
+        players.append(row)
+    return dict(generated=m.get("generated"), last_gw=m.get("last_gw"), gws=m.get("gws"), first_kickoff=m.get("first_kickoff"),
+                model=m.get("model_version"), rules=m.get("rules"),
+                accuracy=dict(gws=acc.get("n"), mae=acc.get("mae"), mae_fpl=acc.get("mae_fpl"), wins=acc.get("wins"),
+                              cap=acc.get("cap"), cap_fpl=acc.get("cap_fpl")),
+                teams=teams, fixtures=fixtures, players=players)
+
+
 def main():
     import os
     ap = argparse.ArgumentParser()
@@ -3675,6 +3708,10 @@ def main():
     text = json.dumps(data, separators=(",", ":"), default=str, allow_nan=False)
     json.loads(text)                                  # the file must be valid, strict JSON
     out.write_text(text)
+    try:                                              # the AI connector's compact copy (mcp/); never blocks the run
+        (out.parent / "mcp.json").write_text(json.dumps(json_safe(mcp_export(data)), separators=(",", ":"), default=str, allow_nan=False))
+    except Exception as e:
+        print("mcp.json not written:", e)
     acc = data["accuracy"]["summary"] if data["accuracy"] else {}
     print(f"Wrote {out}: {len(data['players'])} players, GW{data['meta']['gws'][0]}-{data['meta']['gws'][-1]}, "
           f"data to GW{data['meta']['last_gw']}. Backtest MAE {acc.get('mae')} vs FPL {acc.get('mae_fpl')}. "

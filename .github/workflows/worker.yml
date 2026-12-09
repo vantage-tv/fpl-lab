@@ -1,12 +1,12 @@
-name: Deploy FPL proxy (Cloudflare Worker)
+name: Deploy FPL proxy and connector (Cloudflare Workers)
 
-# Publishes worker/ to Cloudflare whenever it changes, or from the "Run workflow" button.
+# Publishes worker/ (the FPL relay) and mcp/ (the AI connector) to Cloudflare whenever it changes, or from the "Run workflow" button.
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN (a token made from the "Edit Cloudflare Workers" template)
 # and CLOUDFLARE_ACCOUNT_ID. See SETUP.md, "Let visitors load their own team".
 on:
   push:
     branches: [main]
-    paths: ["worker/**"]
+    paths: ["worker/**", "mcp/**"]
   workflow_dispatch: {}
 
 jobs:
@@ -32,3 +32,9 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
+      - if: steps.check.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: mcp

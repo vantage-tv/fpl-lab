@@ -1,0 +1,14 @@
+name = "fpl-lab-mcp"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Where the site (and its mcp.json) lives. Change it when the custom domain is set up.
+SITE_URL = "https://vantage-tv.github.io/fpl-lab/"
+
+# Free rate limit per visitor (IP). A my_team call makes up to about 20 FPL requests, cached for 5 minutes.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }

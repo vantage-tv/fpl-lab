@@ -1048,3 +1048,29 @@ live.py no longer writes anyone's team (`--private` for local testing only).
   bank, free transfers, chips, selling prices, season review, 16 leagues) with
   no errors. For worker.yml to redeploy on changes, add the repository secrets
   CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (until then it skips).
+
+## Changes in v6.51 (AI connector)
+
+- `mcp/` (Cloudflare Worker `fpl-lab-mcp`, live at
+  https://fpl-lab-mcp.fpl-lab.workers.dev/mcp): a remote MCP server, Streamable
+  HTTP with plain JSON replies (no event stream, no sessions, no login), JSON-RPC
+  batches allowed, protocol versions 2025-06-18 / 2025-03-26 / 2024-11-05. Seven
+  read-only tools: gameweek_overview, find_players, player_details,
+  compare_players, captain_picks (optionally from a team ID), fixture_run and
+  my_team (FPL entry, history, transfers and every gameweek's picks, cached 5
+  minutes; free transfers and selling prices ported from teamFromApi and
+  sellingPricesJs; best XI with a legal formation; best single transfers judged
+  by the change in the best XI's points each week, captain doubled, within
+  selling price + bank and the three-per-club rule). Errors come back as
+  isError results with a plain message.
+- Engine `mcp_export()` writes `site/mcp.json` after data.json (about 0.7 MB:
+  players' projections, haul/blank, minutes, season stats, price history `ph`,
+  and the summary, reasons and breakdown only for players with ep6 >= 2.5;
+  teams; fixtures with bookmakers' chances; accuracy). A failure there never
+  stops the run. Kept small because the free plan allows 10 ms of CPU per
+  request; the Worker keeps the parsed data in memory for 10 minutes.
+- About page: "Use FPL Lab in Claude or ChatGPT" with the address and a copy
+  button (`data-copy`, `MCP_URL`). worker.yml deploys mcp/ too.
+- Tested locally with the real Worker code, the live mcp.json shape and real
+  FPL replies through the relay: every tool, unknown player, wrong team ID,
+  notifications (202) and GET (405).

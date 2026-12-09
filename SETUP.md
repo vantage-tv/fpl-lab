@@ -109,6 +109,21 @@ notification (below) and is never published. `FPL_LEAGUE_ID` is no longer used.
 FPL doesn't publish selling prices; the app works them out from your transfer
 history (what you paid plus half of any rise, rounded down).
 
+## AI connector (Claude, ChatGPT), free
+
+`mcp/` is a second Cloudflare Worker: a remote MCP server that lets AI assistants
+read FPL Lab. Anyone can add it to Claude (Settings › Connectors › Add custom
+connector) with `https://fpl-lab-mcp.fpl-lab.workers.dev/mcp`; no login. Tools:
+gameweek overview, find players, player details, compare players, captain picks,
+fixture run and my team (by FPL ID, read from FPL on the spot, nothing stored).
+
+It reads `site/mcp.json`, which the engine writes after data.json (about 0.7 MB,
+public projections only). It's deployed by the same workflow as the relay
+(**Deploy FPL proxy and connector**), or by hand from the `mcp` folder with
+`npx wrangler deploy`. Change `SITE_URL` in `mcp/wrangler.toml` if the site moves
+to a custom domain. Free plan: 100,000 requests a day shared with the relay, and a
+rate limit of 30 a minute per user.
+
 ## Custom domain
 
 1. Buy a domain (avoid "Premier League" or "FPL" trademarks in a way that
