@@ -1252,3 +1252,31 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   apple-touch-icon they saw before, so phones that had visited still showed
   the old icon. Copies of the new icon stay under the old names. Next time the
   icon changes, bump the suffix again (-v3). Service worker cache fpl-lab-v13.
+
+## Changes in v6.59 (chips page, connector, quieter markers)
+
+- Squad has four views: Team, Chips, Season, Rivals (`state.squadView` "chips",
+  `viewChips`). Chips page: a banner for a chip worth playing this week (or the
+  next best one), four tiles (`chipTile`, `chipCall`: Use now, Hold, Close call,
+  Ends GWx, Worth it now, Used GWx with "Back GW20"), and a season planner grid
+  (`chipGridHtml`: TC, BB and FH rows by gameweek to the half's deadline, star on
+  the best week, hatched when used, D/B marks for doubles and blanks). The
+  Wildcard is judged only "if played now" over the next six weeks; per-week
+  Wildcard values were not added because shorter later windows aren't
+  comparable. `ensureChipPlan()` wraps chipPlan.
+- Chip page (`openChipSheet`, rewritten): one line on what it does, From my
+  squad / Anyone for Triple Captain, a big gain with the week, gain-each-week
+  bars, top three options (TC players, BB weeks with the bench, WC "N out, N in"),
+  short pills, "Why this week?" (`openChipWhy`, the long text from `chipHtml`),
+  solver pick / don't use, and one main button (`data-chipplan`, `planChip`):
+  sets RULES.chips[k] to the week, widens the look-ahead to reach it, opens Team
+  and solves. Wildcard and Free Hit say "Build my team".
+- `chips_used` (name, gw) now comes from `teamFromApi` for "Used GWx".
+- Team page: the Chips and wildcard fold is replaced by one link row (`.chlink`).
+  Home's chip cards go to Squad > Chips.
+- Settings: "Use FPL Lab in Claude or ChatGPT" group straight under Your FPL
+  team, with the address, Copy and a "How to add it" fold (`.conng`). The About
+  page fold stays.
+- "yours" pills (`i.mine2`, `.spchip .yours`) replaced by a 7px dot in the app
+  colour (`i.ydot`); team count badges (`i.mine`) are now a plain coloured
+  number. Both explained in the colour key. Service worker cache fpl-lab-v14.
