@@ -113,7 +113,7 @@ history (what you paid plus half of any rise, rounded down).
 
 `mcp/` is a second Cloudflare Worker: a remote MCP server that lets AI assistants
 read FPL Lab. Anyone can add it to Claude (Settings › Connectors › Add custom
-connector) with `https://fpl-lab-mcp.fpl-lab.workers.dev/mcp`; no login. Tools:
+connector) with `https://mcp.fpllab.co.uk/mcp`; no login. Tools:
 gameweek overview, find players, player details, compare players, captain picks,
 fixture run and my team (by FPL ID, read from FPL on the spot, nothing stored).
 

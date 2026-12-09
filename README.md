@@ -47,7 +47,7 @@ It runs entirely on free services: GitHub runs the engine on a schedule, GitHub 
 
 ## What it does
 
-**Ask your AI assistant.** Add FPL Lab to Claude (Settings › Connectors › Add custom connector) or any assistant that takes a remote MCP address, with `https://fpl-lab-mcp.fpl-lab.workers.dev/mcp`, then ask “who should I captain?” or “look at my team, ID 123456”.
+**Ask your AI assistant.** Add FPL Lab to Claude (Settings › Connectors › Add custom connector) or any assistant that takes a remote MCP address, with `https://mcp.fpllab.co.uk/mcp`, then ask “who should I captain?” or “look at my team, ID 123456”.
 
 ### 🏠 Home
 
@@ -307,7 +307,7 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
 - **App**: one self-contained HTML file in plain JavaScript, with no framework and no build step, in `site/index.html`.
 - **Optimiser**: HiGHS (MIT licence), compiled to WebAssembly and running in the browser.
 - **Your own team**: `worker/`, a Cloudflare Worker that relays a short list of public, read-only FPL pages to the browser (FPL's API doesn't allow cross-site requests). The app works out selling prices, the season review and live auto-subs on the device.
-- **AI connector**: `mcp/`, a second Cloudflare Worker that serves FPL Lab to Claude, ChatGPT and other assistants as a remote MCP server (`https://fpl-lab-mcp.fpl-lab.workers.dev/mcp`): seven read-only tools for the gameweek, players, comparisons, captains, fixtures and any team by FPL ID. It reads `site/mcp.json`, a compact copy of the projections the engine writes each run.
+- **AI connector**: `mcp/`, a second Cloudflare Worker that serves FPL Lab to Claude, ChatGPT and other assistants as a remote MCP server (`https://mcp.fpllab.co.uk/mcp`): seven read-only tools for the gameweek, players, comparisons, captains, fixtures and any team by FPL ID. It reads `site/mcp.json`, a compact copy of the projections the engine writes each run.
 - **Hosting**: GitHub Pages. **Cost**: free.
 
 To run your own copy, see the **[setup guide](SETUP.md)**.

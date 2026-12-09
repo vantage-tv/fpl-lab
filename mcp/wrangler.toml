@@ -2,6 +2,7 @@ name = "fpl-lab-mcp"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+routes = [{ pattern = "mcp.fpllab.co.uk", custom_domain = true }]
 
 [vars]
 # Where the site (and its mcp.json) lives. Change it when the custom domain is set up.
