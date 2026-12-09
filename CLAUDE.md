@@ -1189,3 +1189,16 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   route (Points, share, copy the link). Returning visitors see no guide;
   "Look around first" leaves the Home card "Load your FPL team".
   Service worker cache fpl-lab-v9.
+
+## Changes in v6.57 (Forget my team)
+
+- Bug fixed: "Forget my team" removed only the FPL link (myid, mydata,
+  league), so the squad saved on the device (players, bank, free transfers,
+  chips) kept Home, Captain and Squad running on the old team. `forgetMine()`
+  now clears every store in `TEAM_STORES()` (myid, mydata, league, squad,
+  plans and the old rules store, selling prices, the free-transfer check) and
+  resets state.squad, the drafts (PLANS/ACTIVE/RULES), PAID and solver
+  results. Settings, watchlist, custom minutes, tips and the device's forecast
+  record stay. A confirm sheet comes first (`openForget`, `data-myforgetgo`,
+  `.primary.danger`). When adding a new store tied to the user's team, add it
+  to TEAM_STORES. Service worker cache fpl-lab-v10.

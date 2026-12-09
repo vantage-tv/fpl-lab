@@ -1120,6 +1120,7 @@ dialog.psheet .sheet{padding-top:6px}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px}
 .toastbtn{border:0;background:transparent;color:#F2C14E;font-weight:900;font-size:14px;cursor:pointer;padding:4px 2px}
 .optrow.danger{color:#A32D2D}
+.primary.danger{background:#A32D2D;border-color:#A32D2D;color:#fff}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .cst.close,:root:not([data-theme="light"]) .cbadges i.live{background:#412402;color:#FAC775} :root:not([data-theme="light"]) .optrow.danger{color:#F09595} }
 :root[data-theme="dark"] .cst.close,:root[data-theme="dark"] .cbadges i.live{background:#412402;color:#FAC775}
 
@@ -4320,8 +4321,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.56";
+const APP_VERSION = "6.57";
 const WHATS_NEW = [
+  "“Forget my team” now clears your team from the whole app: squad, bank, free transfers, drafts and selling prices",
   "New here? The quick guide now ends with loading your team, right on the last card",
   "A clearer Settings page, a new “How accurate is FPL Lab?” page, a shorter About page, and small tips the first time you open each page",
   "Loading your team is clearer: one main button, “Load my team”, then a quick check of your free transfers before you plan",
@@ -6479,10 +6481,26 @@ function refreshMineIfStale(){
   state.myLoading = true;
   importMine(id).then(() => { state.myLoading = false; render(); }).catch(() => { state.myLoading = false; });
 }
+// v6.57: forgetting the team clears everything built on it: the FPL link, the squad saved on the
+// device (players, bank, free transfers, chips), planner drafts, selling prices and the free-transfer check.
+// Settings, the watchlist, custom minutes, tips and the device's forecast record stay.
+const TEAM_STORES = () => [MYID_STORE, MYDATA_STORE, "fpllab.league.v1", STORE, PLANS_STORE, "fpllab.rules.v1", PAID_STORE, FTOK_STORE];
 function forgetMine(){
-  try { [MYID_STORE, MYDATA_STORE, "fpllab.league.v1"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
-  D.my = null; D.leagues = null; D.rivals = null; state.squad.syncedGw = 0; state.squad.syncedId = null; saveSquad();
+  try { TEAM_STORES().forEach(k => localStorage.removeItem(k)); } catch(e) {}
+  D.my = null; D.leagues = null; D.rivals = null;
+  state.squad = loadSquad();
+  PLANS = [blankPlan("Draft A")]; ACTIVE = 0; RULES = PLANS[0];
+  PAID = {};
+  Object.assign(state, {exact: null, stress: null, alts: null, plan: null, chipPlan: null});
   if (state.live) state.live.my = null;
+}
+function openForget(){
+  const nm = D.my ? esc(D.my.team) : "your team";
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Forget ${nm}?</h2>
+    <p class="lede">This removes your team from this device: your FPL ID, your squad, bank and free transfers, your planner drafts and selling prices. FPL Lab goes back to how it looks for a new visitor.</p>
+    <p class="sub">Your settings, watchlist and custom minutes stay. Nothing changes on FPL itself, and you can load your team again at any time.</p>
+    <div class="sheet-foot"><button class="ghost" data-close="1">Cancel</button><button class="primary danger" data-myforgetgo="1">Forget my team</button></div>`;
+  SHEET_KEY = null; showSheet();
 }
 const parseFplId = v => { v = String(v || "").trim(); const m = v.match(/entry\/(\d{1,9})/) || v.match(/^(\d{1,9})$/); return m ? m[1] : null; };
 
@@ -6569,7 +6587,7 @@ function myTeamPanel(){
   if (!proxyUrl()) return `<h3>Your FPL team</h3><p class="lede">Loading your own team isn’t switched on for this site yet. Add your players by hand in Squad.</p>`;
   if (!D.my) return `<h3>Your FPL team</h3><p class="lede">Load your team with your FPL ID to get your captain, transfers, chips, mini-leagues and season review. No password needed; it’s kept on this device.</p><div class="optgrid"><button class="optrow" data-connect="1">Load my FPL team</button></div>`;
   return `<h3>Your FPL team</h3><p class="lede"><b>${esc(D.my.team)}</b>${D.my.manager ? ` (${esc(D.my.manager)})` : ""}, ID ${esc(id)}. ${s && s.at ? `Last loaded ${dayTime(new Date(s.at).toISOString())}.` : ""} It refreshes by itself when you open the app, at most once an hour.</p>
-    <div class="optgrid"><button class="optrow" data-myrefresh="1">${state.myLoading ? "Loading…" : "Refresh now"}</button><button class="optrow" data-connect="1">Use a different ID</button><button class="optrow" data-myforget="1">Forget my team on this device</button></div>`;
+    <div class="optgrid"><button class="optrow" data-myrefresh="1">${state.myLoading ? "Loading…" : "Refresh now"}</button><button class="optrow" data-connect="1">Use a different ID</button><button class="optrow danger" data-myforget="1">Forget my team on this device</button></div>`;
 }
 function connectBanner(){
   if (D.my) return "";
@@ -6577,7 +6595,7 @@ function connectBanner(){
     : `<p class="sub">Add your 15 players below. They’re saved on this device.</p>`;
 }
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-connect],[data-connectgo],[data-connectok],[data-connectno],[data-myrefresh],[data-myforget]");
+  const el = e.target.closest("[data-connect],[data-connectgo],[data-connectok],[data-connectno],[data-myrefresh],[data-myforget],[data-myforgetgo]");
   if (!el) return;
   const d = el.dataset;
   if (d.connect){ e.preventDefault(); openConnect(); }
@@ -6586,7 +6604,8 @@ document.addEventListener("click", e => {
   else if (d.connectok){ connectLoad(d.connectok); }
   else if (d.myrefresh){ const id = myId(); if (!id || state.myLoading) return; state.myLoading = true; render();
     importMine(id).then(() => { state.myLoading = false; render(); toast("Your team is up to date"); }).catch(err => { state.myLoading = false; render(); toast(err.message); }); }
-  else if (d.myforget){ forgetMine(); render(); toast("Your team was removed from this device"); }
+  else if (d.myforget){ openForget(); }
+  else if (d.myforgetgo){ forgetMine(); closeSheet(); render(); toast("Your team was removed from this device"); }
 });
 
 /* ---------- v6.49: About, data and privacy ---------- */
