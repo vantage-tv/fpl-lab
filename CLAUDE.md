@@ -1118,3 +1118,8 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   A correction lasts until the next import for a later gameweek (syncMyTeam
   only overwrites when D.my.gw moves on). The connector's my_team adds the
   same caveat. Service worker cache fpl-lab-v6.
+- Parked (owner's decision, 9 Dec 2026): reading free transfers automatically.
+  Every route needs the manager's own FPL login. Signing in through FPL Lab
+  was ruled out (passwords, bot protection, FPL terms, the About page's
+  promise). If it comes back: a desktop bookmarklet run on the logged-in FPL
+  site (untested; needs a real account), or a browser extension.
