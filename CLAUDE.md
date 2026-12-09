@@ -1230,3 +1230,20 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   (boxes with opponent, H/A and goals expected or clean-sheet chance). Signal
   bars remain on player rows (`gradeChips`), player pages and Model vs FPL;
   the guide's first card now says they sit beside every player.
+
+## Changes in v6.58 (add to home screen)
+
+- `A2HS` (ios, android, phone, standalone, prompt): nothing shows once the
+  app runs from the home screen (display-mode standalone or
+  navigator.standalone). Android keeps Chrome's `beforeinstallprompt` so
+  "Install FPL Lab" / "Install now" (`data-a2install`) can open the real
+  prompt; otherwise the menu steps (`a2hsSteps`, iPhone, Android, or all three
+  on a computer). The one-tap Android prompt could not be tested in an
+  emulator; the manual steps always show.
+- Where: a guide card "Add it to your home screen" before the load-your-team
+  card, phones only (5 cards there, 4 elsewhere), with steps folding out in
+  place; a Home card from the second visit (`a2hsHome`, after the content,
+  before the About link) that opens `openA2hs`, whose "Don't remind me"
+  (`data-a2hide`) hides it for good (fpllab.a2hs.v1 = hide; "done" after an
+  install); a Settings row under Learn whenever not installed. Classes
+  `.a2icon`, `.a2steps`. Service worker cache fpl-lab-v12.

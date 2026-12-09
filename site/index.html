@@ -1123,6 +1123,8 @@ dialog.psheet .sheet{padding-top:6px}
 .toastbtn{border:0;background:transparent;color:#F2C14E;font-weight:900;font-size:14px;cursor:pointer;padding:4px 2px}
 .optrow.danger{color:#A32D2D}
 .primary.danger{background:#A32D2D;border-color:#A32D2D;color:#fff}
+.a2icon{display:flex;align-items:center;gap:12px;margin:10px 0 6px}.a2icon img{border-radius:22%;box-shadow:0 1px 4px rgba(0,0,0,.18)}.a2icon span{font-weight:700}
+.a2steps{padding-left:22px;margin:8px 0}.a2steps li{margin:6px 0;line-height:1.45}.a2steps .ico{width:16px;height:16px;vertical-align:-3px}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .cst.close,:root:not([data-theme="light"]) .cbadges i.live{background:#412402;color:#FAC775} :root:not([data-theme="light"]) .optrow.danger{color:#F09595} }
 :root[data-theme="dark"] .cst.close,:root[data-theme="dark"] .cbadges i.live{background:#412402;color:#FAC775}
 
@@ -4323,8 +4325,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.57";
+const APP_VERSION = "6.58";
 const WHATS_NEW = [
+  "A new app icon, and how to add FPL Lab to your home screen so it opens like an app (Settings, or the card on Home)",
   "“Forget my team” now clears your team from the whole app: squad, bank, free transfers, drafts and selling prices. Loading a different team starts its drafts afresh",
   "New here? The quick guide now ends with loading your team, right on the last card",
   "A clearer Settings page, a new “How accurate is FPL Lab?” page, a shorter About page, and small tips the first time you open each page",
@@ -4466,6 +4469,36 @@ function placeTip(name){
   const h = $("#view h2"); if (!h || $("#view .ctip")) return;
   h.insertAdjacentHTML("afterend", `<div class="ctip" role="note"><b>Tip</b><span>${esc(TIPS[name])}</span><button data-tipok="${name}" aria-label="Got it, hide this tip">Got it</button></div>`);
 }
+// v6.58: add to home screen. Never shown once FPL Lab is opened from the home screen.
+const A2HS_STORE = "fpllab.a2hs.v1";
+const A2HS = (() => {
+  const ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  let standalone = false; try { standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch(e) {}
+  return {ios, android, phone: ios || android, standalone, prompt: null};
+})();
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); A2HS.prompt = e; });
+window.addEventListener("appinstalled", () => { A2HS.standalone = true; A2HS.prompt = null; try { localStorage.setItem(A2HS_STORE, "done"); } catch(e) {} });
+const a2hsWanted = () => !A2HS.standalone;
+function a2hsSteps(){
+  const ios = `<ol class="a2steps"><li>Tap <b>Share</b> ${icon("share")} in Safari: at the bottom of the screen, or under the <b>⋯</b> button beside the address on newer iPhones. In Chrome it’s at the top right.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. FPL Lab now opens full screen, like an app.</li></ol>`;
+  const and = `${A2HS.prompt ? `<p><button class="primary" data-a2install="1">Install FPL Lab</button></p><p class="sub">Or do it by hand:</p>` : ""}<ol class="a2steps"><li>Tap the <b>⋮</b> menu at the top right in Chrome (<b>☰</b> at the bottom in Samsung Internet).</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Tap <b>Install</b> or <b>Add</b>. FPL Lab now opens full screen, like an app.</li></ol>`;
+  if (A2HS.ios) return ios;
+  if (A2HS.android) return and;
+  return `<h3>iPhone</h3>${ios}<h3>Android</h3>${and}<h3>Computer</h3><p class="lede">In Chrome or Edge, click the install icon at the right of the address bar.</p>`;
+}
+function openA2hs(){
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Add FPL Lab to your home screen</h2>
+    <p class="lede">It opens full screen with its own icon, like an app. Nothing to download from an app store, and it updates by itself.</p>
+    <div class="a2icon"><img src="icon-192.png" alt="" width="64" height="64"><span>FPL Lab</span></div>
+    ${a2hsSteps()}
+    <div class="sheet-foot">${A2HS.phone && localStorage.getItem(A2HS_STORE) !== "hide" ? `<button class="ghost" data-a2hide="1">Don’t remind me</button>` : ""}<button class="primary" data-close="1">Done</button></div>`;
+  SHEET_KEY = null; showSheet();
+}
+function a2hsHome(){
+  let st = ""; try { st = localStorage.getItem(A2HS_STORE) || ""; } catch(e) {}
+  if (!A2HS.phone || !a2hsWanted() || FIRST_VISIT || st) return "";
+  return homeCard("share", "Add FPL Lab to your home screen", `<span class="sub">Open it with one tap, full screen, like an app. It takes about ten seconds.</span>`, `data-a2hs="1"`);
+}
 function openGuide(i = 0){
   try { localStorage.setItem(GUIDE_STORE, "1"); } catch(e) {}
   const pills = `<span class="vpill up big"><small>Strong</small> Buy</span> <span class="vpill warn big"><small>Lean</small> Watch</span> <span class="vpill down big"><small>Lean</small> Don’t buy</span>`;
@@ -4473,10 +4506,12 @@ function openGuide(i = 0){
     ["Read a fixture at a glance", `<div class="guidefig">${sig(1, "Att")} ${sig(3, "Att")} ${sig(5, "Def")}</div>`, "The signal bars beside every player show how good his next fixture is: for attackers, how many goals his team should score; for defenders and keepers, the chance of a clean sheet. Five bars is a great week, one is a poor one. Green is good and red is bad everywhere in the app."],
     ["Verdicts and the pick score", `<div class="guidefig">${pills}</div>`, "Every player gets a verdict: Buy, Watch or Don’t buy, and Hold or Sell for your own players. The number beside it is his pick score out of 100: mostly how many more points he’s projected than a typical regular starter at his price."],
     ["Tap anything for the working", `<div class="guidefig"><span class="chip">☆ Watch</span> <span class="chip">Search</span> <span class="chip">More ▾</span></div>`, "Tap any player, team or underlined word for the reasons in plain English. Star players to follow them on your watchlist, use the magnifier to find anyone, and look under “More” for the less-used views."],
+    ...(A2HS.phone && a2hsWanted() ? [["Add it to your home screen", `<div class="a2icon"><img src="icon-192.png" alt="" width="56" height="56"><span>FPL Lab</span></div>`, `It opens full screen with its own icon, like an app, and updates by itself.${A2HS.ios ? " Tap Share, then Add to Home Screen." : " Use the browser menu, then Add to Home screen or Install app."}`]] : []),
     D.my ? ["You’re all set", `<div class="guidefig"><span class="chip">${esc(D.my.team)}</span></div>`, "Your team is loaded, so Home, Captain and Squad are planned around your own players. Small tips will point things out as you go."]
       : ["Now load your team", "", "Enter your FPL ID and FPL Lab plans around your own squad: your captain, transfers, chips and mini-leagues. No password, about ten seconds, and it stays on this device."],
   ];
-  const [t, fig, body] = steps[i], last = i === steps.length - 1;
+  const [t, fig, body0] = steps[i], last = i === steps.length - 1;
+  const body = t === "Add it to your home screen" ? `${body0}</p>${A2HS.prompt ? `<p><button class="secbtn" data-a2install="1">Install now</button></p>` : ""}<details class="idhelp"><summary>Show me how</summary>${a2hsSteps()}</details><p class="sub">You can also do this later from Settings.` : body0;
   if (last && !D.my && proxyUrl()){
     $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Quick guide</h2><p class="sub">${i + 1} of ${steps.length} · <button class="term" data-guide="${i - 1}">Back</button></p><h3>${t}</h3><p class="lede">${body}</p>
       ${connectForm()}
@@ -4511,6 +4546,7 @@ function viewSettings(){
     ${row('data-guide="0"', "Quick guide", "Signal bars, verdicts and where things are")}
     ${row('data-whatsnew="1"', "What’s new", `Version ${esc(APP_VERSION)}`)}
     ${row('data-tipsreset="1"', "Show the tips again", "The small tips on each page")}
+    ${a2hsWanted() ? row('data-a2hs="1"', "Add to your home screen", "Opens full screen with its own icon, like an app") : ""}
   </div>
   ${fold("set-glossary", "Glossary", "What the terms in the app mean", glossaryList())}
   <h3 class="sethead">Appearance</h3>
@@ -4982,7 +5018,7 @@ function homeCommand(){
   const label = {live: "Live mode", review: "Review mode", deadline: "Deadline mode"}[ph];
   const decide = `${threeDecisions()}${xiGlance()}${captainHome()}${transferHome()}${alertsHome()}${chipsHome()}${leaguesHome()}`;
   const order = ph === "deadline" ? `${decide}${live}${rev}` : `${live}${rev}${decide}`;
-  return `${greeting()}<p class="modeline">${label}</p>${whatsNewBanner()}${noTeamHome()}${order}${aboutLink()}`;
+  return `${greeting()}<p class="modeline">${label}</p>${whatsNewBanner()}${noTeamHome()}${order}${a2hsHome()}${aboutLink()}`;
 }
 // ---------- Squad helpers
 function openSquadFixtures(){
@@ -5954,7 +5990,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
+  const el = e.target.closest("[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -5986,6 +6022,9 @@ document.addEventListener("click", e => {
   else if (d.rulemode){ const id = +d.pid; if (d.rulemode === "keep") setRule("lock", id); else { clearRule(id); saveRules(); } render(); }
   else if (d.step){ if (d.step === "ft") state.squad.ft = Math.max(0, Math.min(5, Number(state.squad.ft || 0) + +d.d)); else state.squad.bank = Math.max(0, Math.round((Number(state.squad.bank || 0) + 0.1 * +d.d) * 10) / 10);
     saveSquad(); state.plan = null; state.chipPlan = null; render(); }
+  else if (d.a2hs){ openA2hs(); }
+  else if (d.a2hide){ try { localStorage.setItem(A2HS_STORE, "hide"); } catch(e) {} closeSheet(); render(); toast("You can find this in Settings"); }
+  else if (d.a2install){ const pr = A2HS.prompt; if (!pr){ openA2hs(); return; } pr.prompt(); pr.userChoice.then(c => { A2HS.prompt = null; if (c && c.outcome === "accepted"){ try { localStorage.setItem(A2HS_STORE, "done"); } catch(e) {} closeSheet(); render(); toast("FPL Lab is on your home screen"); } }).catch(() => {}); }
   else if (d.tipsreset){ try { localStorage.removeItem(TIP_STORE); } catch(e) {} toast("Tips will show again on each page"); }
   else if (d.tipok){ tipDone(d.tipok); const t = el.closest(".ctip"); if (t) t.remove(); }
   else if (d.ftfix){ openFtFix(); }
