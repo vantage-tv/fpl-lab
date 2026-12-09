@@ -999,6 +999,24 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 .segc{display:inline-flex;gap:2px;background:var(--sunk);border-radius:10px;padding:3px}
 .ftpick{display:flex;gap:6px;margin:8px 0 4px}.ftpick button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer}.ftpick button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .ftnote{margin-top:-4px}
+.ctip{display:flex;align-items:flex-start;gap:10px;margin:6px 0 12px;padding:10px 12px;border-radius:12px;background:var(--sunk);font-size:14px;line-height:1.4}.ctip b{color:var(--ink);white-space:nowrap}.ctip span{flex:1;color:var(--muted)}.ctip button{border:0;background:var(--surface);color:var(--ink);font-weight:800;font-size:13px;border-radius:8px;min-height:32px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.whatsnew.one span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sethead{margin:22px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.setgroup{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:8px 0}.setgroup > h3{margin:14px 14px 4px}.setgroup > .lede,.setgroup > .optgrid{margin-left:14px;margin-right:14px}.setgroup > .optgrid{margin-bottom:12px}.setgroup.setpad{padding:12px 14px}.setgroup.setpad .sub{margin:6px 0 0}
+.setrow,.linkrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;min-height:56px}.setrow:last-child{border-bottom:0}
+.setrow span,.linkrow span{flex:1;display:flex;flex-direction:column;gap:2px}.setrow b,.linkrow b{font-size:15px}.setrow small,.linkrow small{font-size:12.5px;color:var(--muted)}.setrow i,.linkrow i{font-style:normal;font-size:20px;color:var(--muted)}
+.linkrow{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.aboutlead{font-size:17px}
+.acchero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.accbig{font-size:20px;line-height:1.3;margin:0 0 12px;color:var(--ink)}.accbig b{color:var(--up)}
+.accstrip{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t e" "q q";gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.accstrip > div:first-child{grid-area:t;display:flex;flex-direction:column}.accstrip b{font-size:14.5px}.accstrip small{font-size:12px;color:var(--muted)}.accstrip em{grid-area:e;font-style:normal;font-weight:800;font-size:18px;color:var(--up);align-self:center}
+.accstrip .sq{grid-area:q;display:flex;flex-wrap:wrap;gap:3px}
+.accstrip .sq i,.acchero .sub i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--up)}.accstrip .sq i.lost,.acchero .sub i.lost{background:var(--down)}.acchero .sub i{vertical-align:-1px;margin:0 2px 0 6px}.acchero .sub i:first-child{margin-left:0}
+.acctiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 4px}
+.acctile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}.acctile > span{font-size:13px;font-weight:800;color:var(--muted)}.acctile em{font-style:normal;font-weight:800;font-size:14px}
+.accbar{display:grid;grid-template-columns:1fr 44px 58px;align-items:center;gap:8px}.accbar i{height:12px;border-radius:6px;display:block}.accbar i.us{background:var(--ink)}.accbar i.them{background:var(--chalk)}.accbar b{font-size:15px;text-align:right}.accbar small{font-size:12px;color:var(--muted)}
+.accwhy{list-style:none;padding:0;margin:8px 0}.accwhy li{padding:10px 0 10px 14px;border-left:3px solid var(--up);margin:8px 0;color:var(--muted);line-height:1.45}.accwhy li b{color:var(--ink);display:block}
 .ftcheck{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--surface)}.ftcheck h3{margin:0 0 6px}.ftcheck p{margin:0 0 6px;color:var(--muted)}.ftcheck p b{color:var(--ink)}
 .ftcheck .ftokrow{display:flex;align-items:center;gap:14px;margin-top:10px}.ftcheck .ftokrow .secbtn{flex:0 0 auto;min-height:40px}
 .ftcheck.nudge{animation:ftnudge .5s}@keyframes ftnudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@media (prefers-reduced-motion:reduce){.ftcheck.nudge{animation:none}}
@@ -1264,7 +1282,7 @@ dialog.psheet .sheet{padding-top:6px}
     <h1 class="brand">FPL<br>Lab</h1>
     <div class="hbtns">
       <button class="hbtn" data-search="1" aria-label="Search players and teams"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-      <a class="hbtn" href="#model" aria-label="Model, accuracy and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+      <a class="hbtn" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
     </div>
     <div class="deadline" id="deadline"></div>
   </header>
@@ -1439,17 +1457,18 @@ function playerRow(p, value, label, chips = true, extra = ""){
 const seg = (name, items, cur, label) => `<div class="seg" role="group" aria-label="${label}">${items.map(([k,l]) => `<button data-${name}="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
 
 /* ---------- views ---------- */
-const VIEWS = {about:() => viewAbout(), future:viewFuture, week:viewWeek, players:viewPlayers, fixtures:viewFixtures, captain:() => viewCaptain(), teams:viewTeams, squad:viewSquad, model:viewModel};
+const VIEWS = {about:() => viewAbout(), future:viewFuture, week:viewWeek, players:viewPlayers, fixtures:viewFixtures, captain:() => viewCaptain(), teams:viewTeams, squad:viewSquad, model:viewModel, settings:() => viewSettings()};
 function render(){
   VERDICTS = null; PICK = null; TYPICAL = null; OUTCOME = null;
   let tab = (location.hash || "#week").slice(1);
   if (tab === "future"){ state.fxMode = "swings"; state.swMode = "trend"; tab = "fixtures"; history.replaceState(null, "", "#fixtures"); }
   const name = VIEWS[tab] ? tab : "week";
   const strip = $("#statusStrip"); if (strip) strip.innerHTML = statusStrip();
-  if (state.lastTab !== name){ if (state.lastTab) announce(`${{week: "Home", players: "Players", fixtures: "Fixtures", captain: "Captain", teams: "Teams", squad: "Squad", model: "Model and settings", about: "About"}[name] || name} page`); state.lastTab = name; }
+  if (state.lastTab !== name){ if (state.lastTab) announce(`${{week: "Home", players: "Players", fixtures: "Fixtures", captain: "Captain", teams: "Teams", squad: "Squad", model: "Model accuracy", settings: "Settings", about: "About"}[name] || name} page`); state.lastTab = name; }
   freshness();
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + name ? "page" : "false"));
   $("#view").innerHTML = (name === "week" ? homeCommand() : "") + VIEWS[name]();
+  placeTip(name);
   restoreFolds();
   if (state.fadeTab !== name){ const v = $("#view"); v.classList.remove("vfade"); void v.offsetWidth; v.classList.add("vfade"); state.fadeTab = name; }
   if (state.flash){ state.flash.forEach(id => document.querySelectorAll(`.pp2[data-pitch="${id}"]`).forEach(b => b.classList.add("flash"))); state.flash = null; }
@@ -2073,6 +2092,46 @@ function labModel(){
   <div class="bd">${ks.map(k => `<span class="sub">${k === 0 ? "Expected points only" : `+ ${k} × xGI`}</span><div><div class="bar" style="width:${Math.max(4, 100 * L.cap[k] / mx)}%;${k === L.kappa ? "background:var(--up)" : ""}"></div></div><b>${f1(L.cap[k])}</b>`).join("")}</div>
   ${P0 && P0.gws ? `<h3>Last season’s backtest</h3><p class="lede">The same model re-run before every gameweek of 2025/26 from GW${P0.gws[0]}: closer to actual points than FPL’s projections in <b>${P0.wins} of ${P0.n}</b> gameweeks, average error ${f2(P0.mae)} against ${f2(P0.mae_fpl)}, captain average ${f1(P0.cap)} against ${f1(P0.cap_fpl)}.</p>` : ""}`;
 }
+// v6.55: the case for the model, first: weeks closer than FPL as strips of squares, then three head-to-head numbers
+function accuracyHero(A, L){
+  const s = A.summary, P0 = D.accuracy_prev && D.accuracy_prev.summary, ls = L && L.weeks && L.weeks.length ? L.summary : null;
+  const strip = (title, sub, weeks) => { const w = weeks.filter(x => x.mae != null && x.mae_fpl != null), won = w.filter(x => x.mae < x.mae_fpl).length;
+    return `<div class="accstrip"><div><b>${title}</b><small>${sub}</small></div><div class="sq" aria-label="${won} of ${w.length} gameweeks closer than FPL">${w.map(x => `<i class="${x.mae < x.mae_fpl ? "won" : "lost"}" title="GW${x.gw}: ${f2(x.mae)} v FPL ${f2(x.mae_fpl)}"></i>`).join("")}</div><em>${won}/${w.length}</em></div>`; };
+  const rows = [];
+  if (ls) rows.push(strip("This season, live", "Saved before each deadline", L.weeks));
+  rows.push(strip("This season, re-run", `GW${s.gws[0]}-${s.gws[1]}, as each deadline stood`, A.weeks));
+  const prevW = D.accuracy_prev && D.accuracy_prev.weeks;
+  if (P0 && prevW && prevW.length) rows.push(strip("Last season, re-run", `GW${P0.gws[0]}-${P0.gws[1]} of 2025/26`, prevW));
+  else if (P0) rows.push(`<div class="accstrip"><div><b>Last season, re-run</b><small>GW${P0.gws[0]}-${P0.gws[1]} of 2025/26</small></div><div class="sq"></div><em>${P0.wins}/${P0.n}</em></div>`);
+  // live weeks are also in this season's re-run, so the headline counts each gameweek once (the two re-runs), and live separately
+  const tot = s.n + (P0 ? P0.n : 0), won = s.wins + (P0 ? P0.wins : 0);
+  const liveLine = ls ? (ls.wins === ls.n ? `, and in all ${ls.n} so far with forecasts saved before kick-off` : `, and in ${ls.wins} of ${ls.n} so far with forecasts saved before kick-off`) : "";
+  const R = ls && ls.n >= 3 ? ls : s, src = R === ls ? `live, GW${ls.gws[0]}-${ls.gws[1]}` : `re-run, GW${s.gws[0]}-${s.gws[1]}`;
+  const tile = (label, ours, fpl, fmt, lowerBetter, note) => { const mx = Math.max(ours, fpl) || 1, better = lowerBetter ? ours < fpl : ours > fpl;
+    return `<div class="acctile"><span>${label}</span><div class="accbar"><i class="us" style="width:${100 * ours / mx}%"></i><b>${fmt(ours)}</b><small>FPL Lab</small></div><div class="accbar"><i class="them" style="width:${100 * fpl / mx}%"></i><b>${fmt(fpl)}</b><small>FPL</small></div><em class="${better ? "upc" : "downc"}">${note}</em></div>`; };
+  const errPct = Math.round(100 * (1 - R.mae / R.mae_fpl)), capGain = R.cap - R.cap_fpl;
+  return `<h2>How accurate is FPL Lab?</h2>
+  <p class="lede">Before every deadline FPL Lab saves its projections. Once the games are played we score them against what players actually got, next to FPL’s own expected points.</p>
+  <div class="acchero">
+    <p class="accbig">${won === tot ? `Closer than FPL’s own projections in <b>every one of ${tot}</b> gameweeks tested over ${P0 ? "two seasons" : "this season"}` : `Closer than FPL’s own projections in <b>${won} of ${tot}</b> gameweeks tested over ${P0 ? "two seasons" : "this season"}`}${liveLine}.</p>
+    ${rows.join("")}
+    <p class="sub"><i class="won"></i> closer than FPL that week <i class="lost"></i> FPL closer. “Live” is the real thing: saved before kick-off and never re-run. “Re-run” rebuilds the model as it stood before each deadline, using only what it would have known.</p>
+  </div>
+  <div class="acctiles">
+    ${tile("Typical miss per player", R.mae, R.mae_fpl, f2, true, `${errPct}% smaller miss`)}
+    ${tile("Captain points a week", R.cap, R.cap_fpl, f1, false, `${capGain >= 0 ? "+" : ""}${f1(capGain)} a week`)}
+    ${tile("Top 10 picks, points each", R.top10, R.top10_fpl, f1, false, `${R.top10 >= R.top10_fpl ? "+" : ""}${f1(R.top10 - R.top10_fpl)} a player`)}
+  </div>
+  <p class="sub">From the ${src} figures. Lower misses are better; higher points are better.</p>
+  <h3>Why it’s more accurate</h3>
+  <ul class="accwhy">
+    <li><b>Minutes first.</b> Whether a player starts is the biggest source of error, so a model fitted on two seasons gives each player’s chance of starting, coming off the bench or not playing.</li>
+    <li><b>Every shot, not just totals.</b> Where each chance came from and how, so a lucky finisher isn’t mistaken for a good one.</li>
+    <li><b>The bookmakers’ view, weighed.</b> Odds for the next round are blended in at the weight that predicted best in past seasons.</li>
+    <li><b>Nothing goes in untested.</b> Ideas that made predictions worse, like team home and away records or a recent-form boost, were left out.</li>
+  </ul>
+  <p class="lede"><b>The honest part.</b> Football is mostly luck week to week: even a perfect model would miss by about two points a player. The edge is small each week and adds up over a season.</p>`;
+}
 function viewModel(){
   const A = D.accuracy, s = A && A.summary, L = D.live || {weeks: []};
   const how = `<h3>How the projections work</h3><ol class="steps">
@@ -2093,7 +2152,7 @@ function viewModel(){
     <div class="scroller"><table class="log"><thead><tr><th>GW</th><th class="n">Error</th><th class="n">FPL</th><th class="n">GK</th><th class="n">DEF</th><th class="n">MID</th><th class="n">FWD</th><th>Captain</th></tr></thead>
     <tbody>${L.weeks.map(w => `<tr><td>${w.gw}</td><td class="n">${f2(w.mae)}</td><td class="n">${f2(w.mae_fpl)}</td>${[1,2,3,4].map(k => `<td class="n">${w.by_pos[k] ? f2(w.by_pos[k][0]) : "–"}</td>`).join("")}<td>${esc(w.cap.n)} ${w.cap.pts}</td></tr>`).join("")}</tbody></table></div>`; })()
     : `<p class="lede">The live log saves the model’s projections before every deadline and scores them once the gameweek is played, so nothing is re-run with hindsight. Recording started with GW${GWS[0]}; the first result appears after it finishes.</p>`;
-  if (!s || !s.gws) return `<h2>Model</h2><h3>Live record</h3>${live}${how}${glossaryList()}`;
+  if (!s || !s.gws) return `<h2>How accurate is FPL Lab?</h2><h3>Live record</h3>${live}${how}`;
   const W = A.weeks, maxM = Math.max(...W.flatMap(w => [w.mae, w.mae_fpl])) * 1.1, bw = 300 / W.length;
   const bars = W.map((w,i) => { const x = 30 + i * bw, h1 = 120 * w.mae / maxM, h2 = 120 * w.mae_fpl / maxM;
     return `<rect class="ours" x="${x + bw*0.18}" y="${140 - h1}" width="${bw*0.3}" height="${h1}" rx="1.5"/><rect class="fpl" x="${x + bw*0.52}" y="${140 - h2}" width="${bw*0.3}" height="${h2}" rx="1.5"/><text x="${x + bw/2}" y="152" text-anchor="middle">GW${w.gw}</text>`; }).join("");
@@ -2101,22 +2160,29 @@ function viewModel(){
   const sx = v => 30 + 270 * v / cmax, sy = v => 150 - 130 * v / cmax;
   const cal = `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(cmax)}" y2="${sy(cmax)}" style="stroke:var(--chalk);stroke-dasharray:3 3"/>${C.map(c => `<circle cx="${sx(c.proj)}" cy="${sy(c.actual)}" r="${Math.max(3, Math.min(9, Math.sqrt(c.n) / 4))}" class="ours" opacity=".85"/>`).join("")}
     ${[0,2,4,6].filter(v => v <= cmax).map(v => `<text x="${sx(v)}" y="164" text-anchor="middle">${v}</text><text x="22" y="${sy(v)+3}" text-anchor="end">${v}</text>`).join("")}`;
+  const pages = accuracyHero(A, L);
   const last = W[W.length - 1], posAvg = k => { const v = W.filter(w => w.by_pos[k]); return v.length ? [v.reduce((a,w) => a + w.by_pos[k][0], 0) / v.length, v.reduce((a,w) => a + w.by_pos[k][1], 0) / v.length] : null; };
-  return `<h2>Model accuracy</h2>
-  ${labModel()}
-  <h3>Live record</h3>${live}
-  <h3>Backtest</h3><p class="verdict">Re-running the model as it stood before each gameweek from GW${s.gws[0]} to GW${s.gws[1]}, it was <b>closer to actual points than FPL’s own projections in ${s.wins} of ${s.n} gameweeks</b>. Its captain pick averaged <b>${f1(s.cap)} points</b>, against ${f1(s.cap_fpl)} for FPL’s.</p>
-  <div class="stats"><div class="stat"><b>${f2(s.mae)}</b><span>Average error, points</span><em>FPL: ${f2(s.mae_fpl)}</em></div><div class="stat"><b>${f2(s.corr)}</b><span>Rank correlation</span><em>FPL: ${f2(s.corr_fpl)}</em></div><div class="stat"><b>${f1(s.top10)}</b><span>Top-10 picks, avg pts</span><em>FPL: ${f1(s.top10_fpl)}</em></div></div>
-  <p class="sub">Average error is the typical gap between projected and actual points for everyone either source expected to feature; lower is better. Rank correlation (0 to 1) checks the order among players who played; higher is better.</p>
-  <h3>Error by position</h3><dl class="kv">${[1,2,3,4].map(k => { const a = posAvg(k); return a ? `<dt>${POS_LONG[k][0].toUpperCase() + POS_LONG[k].slice(1)}s</dt><dd>${f2(a[0])} <span class="sub">FPL ${f2(a[1])}</span></dd>` : ""; }).join("")}</dl>
-  <h3>Error by gameweek</h3><span class="lk"><i style="background:var(--me)"></i>FPL Lab</span><span class="lk"><i style="background:var(--chalk)"></i>FPL’s expected points</span>
-  <svg class="chart" viewBox="0 0 340 160" role="img" aria-label="Average error by gameweek">${bars}<line x1="30" y1="140" x2="330" y2="140" style="stroke:var(--line)"/></svg>
-  <h3>Is it calibrated?</h3><p class="lede">Each dot groups players by projected points (across) and shows what they actually scored on average (up). On the dashed line means right on average; bigger dots hold more players.</p>
-  <svg class="chart" viewBox="0 0 320 172" role="img" aria-label="Projected versus actual points">${cal}<text x="165" y="171" text-anchor="middle">Projected points</text></svg>
-  <h3>Captain log</h3><div class="scroller"><table class="log"><thead><tr><th>GW</th><th>FPL Lab</th><th class="n">Pts</th><th>FPL’s pick</th><th class="n">Pts</th><th>Top scorer</th><th class="n">Pts</th></tr></thead>
-  <tbody>${W.map(w => `<tr><td>${w.gw}</td><td>${esc(w.cap.n)}</td><td class="n">${w.cap.pts}</td><td>${w.cap_fpl ? esc(w.cap_fpl.n) : "–"}</td><td class="n">${w.cap_fpl ? w.cap_fpl.pts : "–"}</td><td>${esc(w.best.n)}</td><td class="n">${w.best.pts}</td></tr>`).join("")}</tbody></table></div>
-  <h3>Biggest misses in GW${last.gw}</h3><dl class="kv">${last.under.map(m => `<dt>${esc(m.n)} scored more than expected</dt><dd>${m.proj} → ${m.pts}</dd>`).join("")}${last.over.map(m => `<dt>${esc(m.n)} scored less than expected</dt><dd>${m.proj} → ${m.pts}</dd>`).join("")}</dl>
-  ${rollingAccuracyHtml()}${disagreeHtml()}${sgoStatusHtml()}${verdictTrackHtml()}${tagChecksHtml()}${how}${wholeAppViews()}${settingsHtml()}${versionHtml()}${backupHtml()}${glossaryList()}<h3>Data sources this run</h3>${sourcesList()}<p class="lede">${esc(D.meta.source)}. ${D.meta.matches} league matches, every shot in them, and cup and European minutes feed the model. Rebuilt ${dayTime(D.meta.generated)}.</p>`;
+  return `${pages}
+  <h3 class="sethead">The detail</h3>
+  ${fold("acc-live", "Week by week, live", L.weeks && L.weeks.length ? `Saved before each deadline: ${L.summary.wins} of ${L.summary.n} weeks closer than FPL` : "Starts once the first saved week is played", live)}
+  ${fold("acc-back", "Week by week, re-run", `GW${s.gws[0]}-${s.gws[1]} this season: ${s.wins} of ${s.n} weeks closer than FPL`,
+    `<p class="lede">The model re-run as it stood before each gameweek, with only the data it would have had.</p>
+    <div class="stats"><div class="stat"><b>${f2(s.mae)}</b><span>Average error, points</span><em>FPL: ${f2(s.mae_fpl)}</em></div><div class="stat"><b>${f2(s.corr)}</b><span>Rank correlation</span><em>FPL: ${f2(s.corr_fpl)}</em></div><div class="stat"><b>${f1(s.top10)}</b><span>Top-10 picks, avg pts</span><em>FPL: ${f1(s.top10_fpl)}</em></div></div>
+    <p class="sub">Average error is the typical gap between projected and actual points for everyone either source expected to feature; lower is better. Rank correlation (0 to 1) checks the order among players who played; higher is better.</p>
+    <span class="lk"><i style="background:var(--me)"></i>FPL Lab</span><span class="lk"><i style="background:var(--chalk)"></i>FPL’s expected points</span>
+    <svg class="chart" viewBox="0 0 340 160" role="img" aria-label="Average error by gameweek">${bars}<line x1="30" y1="140" x2="330" y2="140" style="stroke:var(--line)"/></svg>`)}
+  ${fold("acc-cap", "Captain picks", `Ours averaged ${f1(s.cap)} points a week, FPL’s ${f1(s.cap_fpl)}`,
+    `<div class="scroller"><table class="log"><thead><tr><th>GW</th><th>FPL Lab</th><th class="n">Pts</th><th>FPL’s pick</th><th class="n">Pts</th><th>Top scorer</th><th class="n">Pts</th></tr></thead>
+    <tbody>${W.map(w => `<tr><td>${w.gw}</td><td>${esc(w.cap.n)}</td><td class="n">${w.cap.pts}</td><td>${w.cap_fpl ? esc(w.cap_fpl.n) : "–"}</td><td class="n">${w.cap_fpl ? w.cap_fpl.pts : "–"}</td><td>${esc(w.best.n)}</td><td class="n">${w.best.pts}</td></tr>`).join("")}</tbody></table></div>`)}
+  ${fold("acc-pos", "By position", "Where the model is strongest and weakest", `<dl class="kv">${[1,2,3,4].map(k => { const a = posAvg(k); return a ? `<dt>${POS_LONG[k][0].toUpperCase() + POS_LONG[k].slice(1)}s</dt><dd>${f2(a[0])} <span class="sub">FPL ${f2(a[1])}</span></dd>` : ""; }).join("")}</dl>`)}
+  ${fold("acc-cal", "Is it calibrated?", "When we say 4 points, do players average 4?",
+    `<p class="lede">Each dot groups players by projected points (across) and shows what they actually scored on average (up). On the dashed line means right on average; bigger dots hold more players.</p>
+    <svg class="chart" viewBox="0 0 320 172" role="img" aria-label="Projected versus actual points">${cal}<text x="165" y="171" text-anchor="middle">Projected points</text></svg>`)}
+  ${fold("acc-miss", `Biggest misses in GW${last.gw}`, "The players we got most wrong last week", `<dl class="kv">${last.under.map(m => `<dt>${esc(m.n)} scored more than expected</dt><dd>${m.proj} → ${m.pts}</dd>`).join("")}${last.over.map(m => `<dt>${esc(m.n)} scored less than expected</dt><dd>${m.proj} → ${m.pts}</dd>`).join("")}</dl>`)}
+  ${fold("acc-more", "More checks", "Rolling accuracy, disagreements with FPL, verdicts and tags", `${rollingAccuracyHtml()}${disagreeHtml()}${sgoStatusHtml()}${verdictTrackHtml()}${tagChecksHtml()}`)}
+  ${fold("acc-lab", "The FPL Lab score", "How Lab points and captain scores were tuned", labModel())}
+  ${fold("acc-how", "How the projections work", "The twelve steps from data to points", how.replace(/^<h3>How the projections work<\/h3>/, ""))}
+  ${fold("acc-src", "Data sources this run", `${D.meta.matches} league matches and every shot in them`, `${sourcesList()}<p class="lede">${esc(D.meta.source)}. ${D.meta.matches} league matches, every shot in them, and cup and European minutes feed the model. Rebuilt ${dayTime(D.meta.generated)}.</p>`)}`;
 }
 
 /* ---------- sheets ---------- */
@@ -4254,8 +4320,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.54";
+const APP_VERSION = "6.55";
 const WHATS_NEW = [
+  "A clearer Settings page, a new “How accurate is FPL Lab?” page, a shorter About page, and small tips the first time you open each page",
   "Loading your team is clearer: one main button, “Load my team”, then a quick check of your free transfers before you plan",
   "Free transfers: fixed the count for teams that joined after GW1, and an easy way to set the right number if you’ve already made this week’s transfers (FPL hides them until the deadline)",
   "FPL Lab has its own address: fpllab.co.uk. The old address still works, and anything you saved there stays there (Settings can export it and import it here)",
@@ -4362,10 +4429,12 @@ function openSearch(){
 }
 // what's new, once per version
 const VERSION_STORE = "fpllab.version.v1";
+const FIRST_VISIT = (() => { try { return !localStorage.getItem("fpllab.guide.v1"); } catch(e) { return false; } })();
 function whatsNewBanner(){
   let seen = ""; try { seen = localStorage.getItem(VERSION_STORE) || ""; } catch(e) {}
   if (seen === APP_VERSION) return "";
-  return `<button class="whatsnew" data-whatsnew="1"><b>What’s new</b><span>${esc(WHATS_NEW[0])}, and ${WHATS_NEW.length - 1} more changes</span><i>›</i></button>`;
+  if (FIRST_VISIT){ try { localStorage.setItem(VERSION_STORE, APP_VERSION); } catch(e) {} return ""; }   // nothing to compare with yet
+  return `<button class="whatsnew one" data-whatsnew="1"><b>What’s new</b><span>${esc(WHATS_NEW[0])}</span><i>›</i></button>`;
 }
 function openWhatsNew(){
   try { localStorage.setItem(VERSION_STORE, APP_VERSION); } catch(e) {}
@@ -4375,6 +4444,23 @@ function openWhatsNew(){
 }
 // first-visit guide
 const GUIDE_STORE = "fpllab.guide.v1";
+// v6.55: small tips the first time each page is opened (after the guide), one per page, dismissed for good
+const TIP_STORE = "fpllab.tips.v1";
+const TIPS = {
+  players: "Every player has a verdict (Buy, Watch, Don’t buy; Hold or Sell for yours) and a pick score out of 100. Tap anyone for the reasons.",
+  fixtures: "Signal bars rate each fixture: five bars is a great week for that team’s attackers (A) or defenders (D). Tap a match for likely scores.",
+  captain: "Swipe the cards for different ways to pick: our pick, the easy choice, the highest ceiling and what the top 500 are doing.",
+  teams: "Tap a team for its shot maps, recent form, best players and set-piece takers.",
+  squad: "Tap a shirt to captain, swap or transfer, or hold it and drag. Solve finds the best plan over the weeks you choose.",
+};
+function tipSeen(k){ try { return (JSON.parse(localStorage.getItem(TIP_STORE) || "{}"))[k]; } catch(e) { return true; } }
+function tipDone(k){ try { const o = JSON.parse(localStorage.getItem(TIP_STORE) || "{}"); o[k] = 1; localStorage.setItem(TIP_STORE, JSON.stringify(o)); } catch(e) {} }
+function placeTip(name){
+  if (!TIPS[name] || tipSeen(name)) return;
+  try { if (!localStorage.getItem(GUIDE_STORE)) return; } catch(e) { return; }
+  const h = $("#view h2"); if (!h || $("#view .ctip")) return;
+  h.insertAdjacentHTML("afterend", `<div class="ctip" role="note"><b>Tip</b><span>${esc(TIPS[name])}</span><button data-tipok="${name}" aria-label="Got it, hide this tip">Got it</button></div>`);
+}
 function openGuide(i = 0){
   try { localStorage.setItem(GUIDE_STORE, "1"); } catch(e) {}
   const pills = `<span class="vpill up big"><small>Strong</small> Buy</span> <span class="vpill warn big"><small>Lean</small> Watch</span> <span class="vpill down big"><small>Lean</small> Don’t buy</span>`;
@@ -4382,10 +4468,13 @@ function openGuide(i = 0){
     ["Read a fixture at a glance", `<div class="guidefig">${sig(1, "Att")} ${sig(3, "Att")} ${sig(5, "Def")}</div>`, "Signal bars show how good a fixture is for a team’s attackers or its defenders. Five bars is a great week, one is a poor one. Green is good and red is bad everywhere in the app."],
     ["Verdicts and the pick score", `<div class="guidefig">${pills}</div>`, "Every player gets a verdict: Buy, Watch or Don’t buy, and Hold or Sell for your own players. The number beside it is his pick score out of 100: mostly how many more points he’s projected than a typical regular starter at his price."],
     ["Tap anything for the working", `<div class="guidefig"><span class="chip">☆ Watch</span> <span class="chip">Search</span> <span class="chip">More ▾</span></div>`, "Tap any player, team or underlined word for the reasons in plain English. Star players to follow them on your watchlist, use the magnifier to find anyone, and look under “More” for the less-used views."],
+    D.my ? ["You’re all set", `<div class="guidefig"><span class="chip">${esc(D.my.team)}</span></div>`, "Your team is loaded, so Home, Captain and Squad are planned around your own players. Small tips will point things out as you go."]
+      : ["Now load your team", `<div class="guidefig"><span class="chip">Your FPL ID</span> <span class="chip">No password</span></div>`, "Enter your FPL ID and FPL Lab plans around your own squad: your captain, transfers, chips and mini-leagues. It takes about ten seconds and stays on this device."],
   ];
   const [t, fig, body] = steps[i], last = i === steps.length - 1;
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Quick guide</h2><p class="sub">${i + 1} of ${steps.length}</p><h3>${t}</h3>${fig}<p class="lede">${body}</p>
-    <div class="sheet-foot">${i ? `<button class="ghost" data-guide="${i - 1}">Back</button>` : ""}${last ? `<button class="primary" data-close="1">Done</button>` : `<button class="primary" data-guide="${i + 1}">Next</button>`}</div>`;
+    <div class="sheet-foot">${last && !D.my ? `<button class="ghost" data-close="1">Look around first</button><button class="primary" data-connect="1">Load my team</button>`
+      : `${i ? `<button class="ghost" data-guide="${i - 1}">Back</button>` : ""}${last ? `<button class="primary" data-close="1">Done</button>` : `<button class="primary" data-guide="${i + 1}">Next</button>`}`}</div>`;
   SHEET_KEY = null; showSheet();
 }
 // app colour
@@ -4397,11 +4486,40 @@ function applyAccent(){
   const lum = (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
   r.setProperty("--accent", c); r.setProperty("--accent-ink", lum > 0.6 ? "#101522" : "#ffffff");
 }
+// v6.55: Settings is a short grouped list; the model's record has its own page (#model)
+const fold = (key, title, sub, body) => `<details class="fold" data-fold="${key}"><summary><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</summary>${body}</details>`;
+function viewSettings(){
+  let t = 0; try { t = +localStorage.getItem(ACCENT_STORE) || 0; } catch(e) {}
+  const S = (D.live && D.live.summary && D.live.summary.n) ? D.live.summary : D.accuracy && D.accuracy.summary;
+  const row = (attrs, title, sub) => `<${attrs.startsWith("href") ? "a" : "button"} class="setrow" ${attrs}><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span><i aria-hidden="true">›</i></${attrs.startsWith("href") ? "a" : "button"}>`;
+  return `<h2>Settings</h2>
+  <div class="setgroup">${myTeamPanel()}</div>
+  <h3 class="sethead">Learn</h3>
+  <div class="setgroup">
+    ${row('href="#model"', "How accurate is FPL Lab?", S && S.n ? `Closer than FPL’s projections in ${S.wins} of ${S.n} gameweeks` : "Our record against FPL’s own projections")}
+    ${row('data-guide="0"', "Quick guide", "Signal bars, verdicts and where things are")}
+    ${row('data-whatsnew="1"', "What’s new", `Version ${esc(APP_VERSION)}`)}
+    ${row('data-tipsreset="1"', "Show the tips again", "The small tips on each page")}
+  </div>
+  ${fold("set-glossary", "Glossary", "What the terms in the app mean", glossaryList())}
+  <h3 class="sethead">Appearance</h3>
+  <div class="setgroup setpad"><label class="sortsel">App colour <select id="accentsel" aria-label="App colour"><option value="0">Standard</option>${[...D.teams].sort((a,b) => a.name.localeCompare(b.name)).map(x => `<option value="${x.id}" ${t === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+    <p class="sub">Pick a club and buttons and highlights take its colour.</p></div>
+  ${fold("set-views", "Whole-app views", "See every number as if recent form continues, or by home and away", wholeAppViews())}
+  <h3 class="sethead">Your data</h3>
+  ${fold("set-backup", "Back up or move your settings", "Export to a file, or import on another phone", backupHtml())}
+  <h3 class="sethead">About</h3>
+  <div class="setgroup">
+    ${row('href="#about"', "About FPL Lab", "Independence, privacy and where the data comes from")}
+    ${row('href="https://github.com/vantage-tv/fpl-lab/issues" target="_blank" rel="noopener"', "Report a problem or suggest an idea", "On GitHub")}
+  </div>
+  ${fold("set-version", "Version", `App ${esc(APP_VERSION)} · data ${dayTime(D.meta.generated)}`, versionHtml())}`;
+}
 function settingsHtml(){
   let t = 0; try { t = +localStorage.getItem(ACCENT_STORE) || 0; } catch(e) {}
   return `${myTeamPanel()}<h3>About</h3><p class="lede">What FPL Lab is, where the data comes from, and your privacy.</p><div class="optgrid"><a class="optrow" href="#about">About FPL Lab, data and privacy</a></div><h3>App colour</h3><p class="lede">Pick a club and the app’s buttons and highlights take its colour. Everything else stays the same.</p>
     <label class="sortsel">Colour <select id="accentsel" aria-label="App colour"><option value="0">Standard</option>${[...D.teams].sort((a,b) => a.name.localeCompare(b.name)).map(x => `<option value="${x.id}" ${t === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
-    <h3>Quick guide</h3><p class="lede">A three-step introduction to the signal bars, verdicts and where things are.</p><div class="optgrid"><button class="optrow" data-guide="0">Show the quick guide</button><button class="optrow" data-whatsnew="1">What’s new in this version</button></div>`;
+    <h3>Quick guide</h3><p class="lede">A short introduction to the signal bars, verdicts and where things are.</p><div class="optgrid"><button class="optrow" data-guide="0">Show the quick guide</button><button class="optrow" data-whatsnew="1">What’s new in this version</button></div>`;
 }
 // verdict track record, kept on this device
 const TRACK_STORE = "fpllab.track.v1";
@@ -5825,7 +5943,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
+  const el = e.target.closest("[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -5857,6 +5975,8 @@ document.addEventListener("click", e => {
   else if (d.rulemode){ const id = +d.pid; if (d.rulemode === "keep") setRule("lock", id); else { clearRule(id); saveRules(); } render(); }
   else if (d.step){ if (d.step === "ft") state.squad.ft = Math.max(0, Math.min(5, Number(state.squad.ft || 0) + +d.d)); else state.squad.bank = Math.max(0, Math.round((Number(state.squad.bank || 0) + 0.1 * +d.d) * 10) / 10);
     saveSquad(); state.plan = null; state.chipPlan = null; render(); }
+  else if (d.tipsreset){ try { localStorage.removeItem(TIP_STORE); } catch(e) {} toast("Tips will show again on each page"); }
+  else if (d.tipok){ tipDone(d.tipok); const t = el.closest(".ctip"); if (t) t.remove(); }
   else if (d.ftfix){ openFtFix(); }
   else if (d.welcomeplan){
     if (!ftChecked()){ const c = $("#ftcard"); if (c){ c.scrollIntoView({behavior: "smooth", block: "center"}); c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); } toast("Check your free transfers first"); return; }
@@ -6452,39 +6572,36 @@ document.addEventListener("click", e => {
 
 /* ---------- v6.49: About, data and privacy ---------- */
 function viewAbout(){
-  const S = D.accuracy && D.accuracy.summary;
+  const S = (D.live && D.live.summary && D.live.summary.n) ? D.live.summary : D.accuracy && D.accuracy.summary;
+  const beacon = (D && D.meta && D.meta.beacon) || CF_AUTO_BEACON;
   return `<h2>About FPL Lab</h2>
-  <p class="lede">FPL Lab is a free, fan-made helper for Fantasy Premier League. It projects every player’s points for the coming weeks, explains each number in plain English, and checks its own accuracy in public${S && S.mae != null ? `: this season its average error is ${f2(S.mae)} points a player against FPL’s own ${f2(S.mae_fpl)}` : ""}.</p>
-  <h3>Not affiliated with the Premier League</h3>
-  <p class="lede">FPL Lab is an independent project. It isn’t made, endorsed or supported by the Premier League, Fantasy Premier League or any club. “Premier League” and “Fantasy Premier League” are trademarks of The Football Association Premier League Limited. Club colours are used only to tell teams apart; there are no club crests or player photos.</p>
-  <h3>No guarantees</h3>
-  <p class="lede">Projections are estimates from past data, and football is full of luck: even a perfect model misses by about two points a player each week. Use FPL Lab to inform your own decisions. Nothing here is betting advice. Bookmakers’ odds are shown only because they help predict matches; FPL Lab has no links to, or deals with, any bookmaker.</p>
-  <h3>Your privacy</h3>
-  <ul class="steps">
-    <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up and no advertising.${(D && D.meta && D.meta.beacon) || CF_AUTO_BEACON ? " To see how many people visit, the site uses Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without following you to other sites." : " There are no analytics."}</li>
-    <li><b>Your FPL ID stays on this device.</b> When you load your team, this device asks FPL for your team and your mini-leagues through a small relay (a Cloudflare Worker), because FPL doesn’t let other websites read its data directly. The relay passes the request on and keeps the reply for a few minutes so FPL isn’t asked twice; it doesn’t store your ID or anything about you.</li>
-    <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist, minutes). Clear them any time with “Forget my team” on the settings page, or by clearing this site’s data in your browser.</li>
-    <li>The names of managers in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only ever shown on your device.</li>
-  </ul>
-  <h3>Use FPL Lab in Claude or ChatGPT</h3>
-  <p class="lede">FPL Lab has a free connector for AI assistants, so you can ask things like “who should I captain?”, “best midfielders under £7m for the next three weeks?” or “look at my team, ID 123456: what transfer should I make?” and get FPL Lab’s numbers in the answer.</p>
-  <ul class="steps">
-    <li><b>Claude:</b> Settings › Connectors › Add custom connector. Name it FPL Lab and paste <b>${MCP_URL}</b>. No login.</li>
+  <p class="lede aboutlead">A free, fan-made helper for Fantasy Premier League. It projects every player, explains each number in plain English, and checks its own accuracy in public.</p>
+  ${S && S.n ? `<a class="linkrow" href="#model"><span><b>How accurate is it?</b><small>Closer than FPL’s own projections in ${S.wins} of ${S.n} gameweeks. See the full record.</small></span><i aria-hidden="true">›</i></a>` : ""}
+  ${fold("ab-indep", "Independent and free", "Not made or endorsed by the Premier League",
+    `<p class="lede">FPL Lab isn’t made, endorsed or supported by the Premier League, Fantasy Premier League or any club. “Premier League” and “Fantasy Premier League” are trademarks of The Football Association Premier League Limited. Club colours are used only to tell teams apart; there are no club crests or player photos.</p>`)}
+  ${fold("ab-guar", "No guarantees", "Projections are estimates, and not betting advice",
+    `<p class="lede">Projections come from past data, and football is full of luck: even a perfect model misses by about two points a player each week. Use FPL Lab to inform your own decisions. Bookmakers’ odds are shown only because they help predict matches; FPL Lab has no links to, or deals with, any bookmaker.</p>`)}
+  ${fold("ab-priv", "Private by design", `No accounts, no cookies, no ads${beacon ? ", cookie-free visit counts" : ""}. Your FPL ID stays on this device`,
+    `<ul class="steps">
+    <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up and no advertising.${beacon ? " To see how many people visit, the site uses Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without following you to other sites." : " There are no analytics."}</li>
+    <li><b>Your FPL ID stays on this device.</b> Your team and mini-leagues are fetched from FPL through a small relay, because FPL doesn’t let other websites read its data directly. The relay keeps each reply for a few minutes so FPL isn’t asked twice, and stores nothing about you.</li>
+    <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist, minutes). Clear them with “Forget my team” in Settings, or by clearing this site’s data.</li>
+    <li>Managers’ names in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only shown on your device.</li></ul>`)}
+  ${fold("ab-ai", "Use it in Claude or ChatGPT", "Ask about your team and get FPL Lab’s numbers in the answer",
+    `<p class="lede">Ask things like “who should I captain?” or “look at my team, ID 123456: what transfer should I make?”</p>
+    <ul class="steps"><li><b>Claude:</b> Settings › Connectors › Add custom connector. Name it FPL Lab and paste <b>${MCP_URL}</b>. No login.</li>
     <li><b>ChatGPT and others:</b> any assistant that takes a remote MCP server address can use the same link.</li>
-    <li>It reads the same public projections as this site. If you give it your FPL ID, it reads your team from FPL there and then, and stores nothing.</li>
-  </ul>
-  <p class="lede"><button class="secondary" data-copy="${MCP_URL}">Copy the connector address</button></p>
-  <h3>Where the data comes from</h3>
-  <ul class="steps">
+    <li>It reads the same public projections as this site, and stores nothing.</li></ul>
+    <p class="lede"><button class="secondary" data-copy="${MCP_URL}">Copy the connector address</button></p>`)}
+  ${fold("ab-data", "Where the data comes from", "FPL Core Insights, Fantasy Premier League, football-data.co.uk, The Odds API",
+    `<ul class="steps">
     <li><b>FPL Core Insights</b> (github.com/olbauday/FPL-Core-Insights): match stats, every shot and minutes, this season and last.</li>
     <li><b>Fantasy Premier League</b>: prices, ownership, injury news, fixtures, your team and leagues.</li>
     <li><b>football-data.co.uk</b>: results, referees, cards and bookmakers’ odds.</li>
     <li><b>The Odds API</b>: odds for the coming round.</li>
-    <li>The planner uses <b>HiGHS</b> (MIT licence) and the app uses the <b>Archivo</b> typeface (SIL Open Font Licence).</li>
-  </ul>
-  <p class="lede">The data updates several times a day, and hourly in the 12 hours before a deadline. How the model works, its full track record and every test behind it are on the <a href="#model">Model page</a>.</p>
-  <h3>Problems or ideas</h3>
-  <p class="lede">FPL Lab is open source. Report a problem or suggest something at <a href="https://github.com/vantage-tv/fpl-lab/issues" target="_blank" rel="noopener">github.com/vantage-tv/fpl-lab</a>.</p>
+    <li>The planner uses <b>HiGHS</b> (MIT licence) and the app uses the <b>Archivo</b> typeface (SIL Open Font Licence).</li></ul>
+    <p class="sub">The data updates several times a day, and hourly in the 12 hours before a deadline.</p>`)}
+  <a class="linkrow" href="https://github.com/vantage-tv/fpl-lab/issues" target="_blank" rel="noopener"><span><b>Problems or ideas</b><small>FPL Lab is open source. Tell us on GitHub.</small></span><i aria-hidden="true">›</i></a>
   <p class="sub">App ${esc(APP_VERSION)} · model ${esc(D.meta.model_version || "")} · data updated ${dayTime(D.meta.generated)}</p>`;
 }
 const aboutLink = () => `<p class="footlinks"><a href="#about">About FPL Lab, data and privacy</a> · Not affiliated with the Premier League</p>`;

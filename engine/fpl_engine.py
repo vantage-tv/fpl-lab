@@ -3485,7 +3485,10 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
                   elite=dict(gw=elite["gw"], n=elite["n"], chips=elite["chips"]) if elite else None),
         teams=list(teams.values()), fixtures=fixtures, players=players,
         accuracy={k: v for k, v in acc.items() if k not in ("odds_rows", "stack_rows")} if acc else None,
-        accuracy_prev={k: v for k, v in prev_acc.items() if k in ("summary", "calibration")} if prev_acc else None,
+        accuracy_prev=dict({k: v for k, v in prev_acc.items() if k in ("summary", "calibration")},
+                           # v6.55: one row per gameweek (error only) for the accuracy page's strips
+                           weeks=[{"gw": w.get("gw"), "mae": w.get("mae"), "mae_fpl": w.get("mae_fpl")} for w in prev_acc.get("weeks", [])])
+                      if prev_acc else None,
         referees=[dict(name=k, **v) for k, v in sorted(ref_table.items(), key=lambda kv: -kv[1]["pens"])],
         live=live_record(history, ds),
         my=import_team(team_id, gws[0]) if team_id else None,

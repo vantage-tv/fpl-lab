@@ -1140,3 +1140,39 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   shows "Check your free transfers before planning" until confirmed. Picking a
   number anywhere counts as confirming. Classes `.ftcheck` / `.ftokrow`
   (`.ftrow` was already the form table's).
+
+## Changes in v6.55 (teaching, settings, accuracy, about)
+
+- First-visit guide: the fourth card is "Now load your team" (Your FPL ID, no
+  password) with Look around first / Load my team (`data-connect`); with a team
+  already loaded it stays "You're all set".
+- Contextual tips (`TIPS`, `placeTip(name)`, `TIP_STORE` = fpllab.tips.v1): one
+  short `.ctip` under the page title the first time each of Players, Fixtures,
+  Captain, Teams and Squad is opened, only after the guide has been seen; "Got
+  it" (`data-tipok`) dismisses; "Show the tips again" in Settings
+  (`data-tipsreset`).
+- What's new: hidden on a first visit (`FIRST_VISIT`, read at load from
+  fpllab.guide.v1; the version is still stored), otherwise one line
+  (`.whatsnew.one`) with the first WHATS_NEW item.
+- The gear opens `#settings` (`viewSettings`): your team, Learn (How accurate,
+  Quick guide, What's new, tips), Glossary, Appearance (colour, whole-app
+  views), Your data (backup), About, Version, each long part in a fold
+  (`fold(key, title, sub, body)`). `#model` is now the accuracy page.
+- Accuracy page (`accuracyHero`): one headline, then a square per gameweek
+  (won/lost against FPL) for the live log, this season's re-run and last
+  season's re-run, tiles with paired bars (typical miss, captain points a week,
+  top 10 picks), "Why it's more accurate" and "The honest part". Everything
+  else (live log, backtest, captains, positions, calibration, misses, lab
+  model, how it works, sources) sits in folds under "The detail". Counting
+  rule: the live weeks overlap this season's re-run, so the headline counts the
+  two re-runs (each gameweek once) and names the live weeks separately.
+- Engine: `accuracy_prev` now carries `weeks` (gw, mae, mae_fpl) so last
+  season's strip can be drawn; it appears after the next data run.
+- About (`viewAbout`): a two-line lead, a link to the accuracy page, then folds
+  (independent, no guarantees, privacy, use in Claude or ChatGPT, data and
+  licences) and a problems-or-ideas link. Word counts: Settings ~190 (was
+  ~3,900), About ~140 (was ~580).
+- New classes: .ctip, .sethead, .setgroup, .setrow, .linkrow, .aboutlead,
+  .acchero, .accbig, .accstrip, .acctiles, .acctile, .accbar, .accwhy.
+  Service worker cache fpl-lab-v8. Tested with ~250 phone taps (team loaded)
+  and ~200 desktop taps, no errors.
