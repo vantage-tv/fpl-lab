@@ -6397,7 +6397,7 @@ function viewAbout(){
   <p class="lede">Projections are estimates from past data, and football is full of luck: even a perfect model misses by about two points a player each week. Use FPL Lab to inform your own decisions. Nothing here is betting advice. Bookmakers’ odds are shown only because they help predict matches; FPL Lab has no links to, or deals with, any bookmaker.</p>
   <h3>Your privacy</h3>
   <ul class="steps">
-    <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up and no advertising.${D && D.meta && D.meta.beacon ? " To see how many people visit, the site uses Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without following you to other sites." : " There are no analytics."}</li>
+    <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up and no advertising.${(D && D.meta && D.meta.beacon) || CF_AUTO_BEACON ? " To see how many people visit, the site uses Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without following you to other sites." : " There are no analytics."}</li>
     <li><b>Your FPL ID stays on this device.</b> When you load your team, this device asks FPL for your team and your mini-leagues through a small relay (a Cloudflare Worker), because FPL doesn’t let other websites read its data directly. The relay passes the request on and keeps the reply for a few minutes so FPL isn’t asked twice; it doesn’t store your ID or anything about you.</li>
     <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist, minutes). Clear them any time with “Forget my team” on the settings page, or by clearing this site’s data in your browser.</li>
     <li>The names of managers in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only ever shown on your device.</li>
@@ -6451,9 +6451,11 @@ function openSharedLink(){
 }
 
 /* ---------- boot ---------- */
+// On fpllab.co.uk Cloudflare adds its own Web Analytics script to every page (zone setting), so the app doesn't add another.
+const CF_AUTO_BEACON = /(^|\.)fpllab\.co\.uk$/.test(location.hostname);
 function loadBeacon(){   // optional cookie-free visit counts (Cloudflare Web Analytics), only when the site owner set a token
   const tok = D && D.meta && D.meta.beacon;
-  if (!tok || !/^[0-9a-f]{20,64}$/i.test(tok) || /^(localhost|127\.)/.test(location.hostname) || document.getElementById("cfbeacon")) return;
+  if (!tok || !/^[0-9a-f]{20,64}$/i.test(tok) || /^(localhost|127\.)/.test(location.hostname) || document.getElementById("cfbeacon") || CF_AUTO_BEACON || document.querySelector("script[data-cf-beacon]")) return;
   const sc = document.createElement("script");
   sc.id = "cfbeacon"; sc.defer = true; sc.src = "https://static.cloudflareinsights.com/beacon.min.js";
   sc.setAttribute("data-cf-beacon", JSON.stringify({token: tok, spa: true}));

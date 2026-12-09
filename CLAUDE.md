@@ -1091,7 +1091,8 @@ live.py no longer writes anyone's team (`--private` for local testing only).
   `fpllab.*` settings saved there (local storage is per address; Settings has
   export and import). Workflow SITE_URL fallbacks are https://fpllab.co.uk/.
   worker.yml deploys site-worker/ too. Service worker cache fpl-lab-v5.
-- Cloudflare Web Analytics appears to be on automatically for the zone (the
-  page loads static.cloudflareinsights.com without meta.beacon); see Cloudflare
-  > Analytics & Logs > Web Analytics. If it is on, update the About page's
-  privacy line (it only mentions visit counts when meta.beacon is set).
+- Cloudflare Web Analytics is on automatically for the zone: the edge adds its
+  beacon script to every page served at fpllab.co.uk. `CF_AUTO_BEACON` (host is
+  fpllab.co.uk) stops `loadBeacon()` adding a second one and makes the About
+  page's privacy line mention the cookie-free visit counts. Figures are in
+  Cloudflare > Analytics & Logs > Web Analytics.
