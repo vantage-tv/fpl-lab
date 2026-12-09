@@ -4453,7 +4453,7 @@ const GUIDE_STORE = "fpllab.guide.v1";
 const TIP_STORE = "fpllab.tips.v1";
 const TIPS = {
   players: "Every player has a verdict (Buy, Watch, Don’t buy; Hold or Sell for yours) and a pick score out of 100. Tap anyone for the reasons.",
-  fixtures: "Signal bars rate each fixture: five bars is a great week for that team’s attackers (A) or defenders (D). Tap a match for likely scores.",
+  fixtures: "Each box is one match: the opponent, H or A, and the goals expected (for attackers) or the chance of a clean sheet (for defenders). Green is a good week, red a hard one. Tap a match for likely scores.",
   captain: "Swipe the cards for different ways to pick: our pick, the easy choice, the highest ceiling and what the top 500 are doing.",
   teams: "Tap a team for its shot maps, recent form, best players and set-piece takers.",
   squad: "Tap a shirt to captain, swap or transfer, or hold it and drag. Solve finds the best plan over the weeks you choose.",
@@ -4470,7 +4470,7 @@ function openGuide(i = 0){
   try { localStorage.setItem(GUIDE_STORE, "1"); } catch(e) {}
   const pills = `<span class="vpill up big"><small>Strong</small> Buy</span> <span class="vpill warn big"><small>Lean</small> Watch</span> <span class="vpill down big"><small>Lean</small> Don’t buy</span>`;
   const steps = [
-    ["Read a fixture at a glance", `<div class="guidefig">${sig(1, "Att")} ${sig(3, "Att")} ${sig(5, "Def")}</div>`, "Signal bars show how good a fixture is for a team’s attackers or its defenders. Five bars is a great week, one is a poor one. Green is good and red is bad everywhere in the app."],
+    ["Read a fixture at a glance", `<div class="guidefig">${sig(1, "Att")} ${sig(3, "Att")} ${sig(5, "Def")}</div>`, "The signal bars beside every player show how good his next fixture is: for attackers, how many goals his team should score; for defenders and keepers, the chance of a clean sheet. Five bars is a great week, one is a poor one. Green is good and red is bad everywhere in the app."],
     ["Verdicts and the pick score", `<div class="guidefig">${pills}</div>`, "Every player gets a verdict: Buy, Watch or Don’t buy, and Hold or Sell for your own players. The number beside it is his pick score out of 100: mostly how many more points he’s projected than a typical regular starter at his price."],
     ["Tap anything for the working", `<div class="guidefig"><span class="chip">☆ Watch</span> <span class="chip">Search</span> <span class="chip">More ▾</span></div>`, "Tap any player, team or underlined word for the reasons in plain English. Star players to follow them on your watchlist, use the magnifier to find anyone, and look under “More” for the less-used views."],
     D.my ? ["You’re all set", `<div class="guidefig"><span class="chip">${esc(D.my.team)}</span></div>`, "Your team is loaded, so Home, Captain and Squad are planned around your own players. Small tips will point things out as you go."]

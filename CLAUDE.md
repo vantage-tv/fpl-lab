@@ -1226,3 +1226,7 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   favicon-32.png and favicon-48.png (new `<link rel="icon">`). Service worker
   cache fpl-lab-v11. iPhones keep the old home-screen icon until the app is
   removed and added again.
+- Fixtures tip rewritten: the Fixtures grid has no signal bars since v6.37
+  (boxes with opponent, H/A and goals expected or clean-sheet chance). Signal
+  bars remain on player rows (`gradeChips`), player pages and Model vs FPL;
+  the guide's first card now says they sit beside every player.
