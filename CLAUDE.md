@@ -1123,3 +1123,20 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   was ruled out (passwords, bot protection, FPL terms, the About page's
   promise). If it comes back: a desktop bookmarklet run on the logged-in FPL
   site (untested; needs a real account), or a browser extension.
+
+## Changes in v6.54 (loading a team, 9 Dec 2026)
+
+- Connect sheet: one main button at a time (`CONNECT_FOOT`, `connectReset`).
+  Before the lookup the footer is Cancel / Find my team; once the team is found
+  it becomes Not my team / **Load my team** (focused), and editing the ID puts
+  it back. The in-body Yes/No buttons are gone (testers pressed the footer's
+  "Find my team" again and nothing happened). The button shows "Loading…".
+- Free transfers are confirmed once per gameweek before planning
+  (`ftCheckCard`, `ftChecked`, `ftConfirm`, localStorage `fpllab.ftok.v1` =
+  "teamId:GW"). The welcome sheet opens with "First, check your free
+  transfers" (0-5 picker preselected with the worked-out figure, "N is
+  right"); its Plan transfers button (`data-welcomeplan`) won't leave until
+  that's done (scrolls to the card, nudges it, toast). The Squad Team page
+  shows "Check your free transfers before planning" until confirmed. Picking a
+  number anywhere counts as confirming. Classes `.ftcheck` / `.ftokrow`
+  (`.ftrow` was already the form table's).

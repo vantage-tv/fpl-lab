@@ -999,6 +999,10 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 .segc{display:inline-flex;gap:2px;background:var(--sunk);border-radius:10px;padding:3px}
 .ftpick{display:flex;gap:6px;margin:8px 0 4px}.ftpick button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer}.ftpick button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .ftnote{margin-top:-4px}
+.ftcheck{border:2px solid var(--ink);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--surface)}.ftcheck h3{margin:0 0 6px}.ftcheck p{margin:0 0 6px;color:var(--muted)}.ftcheck p b{color:var(--ink)}
+.ftcheck .ftokrow{display:flex;align-items:center;gap:14px;margin-top:10px}.ftcheck .ftokrow .secbtn{flex:0 0 auto;min-height:40px}
+.ftcheck.nudge{animation:ftnudge .5s}@keyframes ftnudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@media (prefers-reduced-motion:reduce){.ftcheck.nudge{animation:none}}
+.ftcheck.ok{border:1px solid var(--line);padding:10px 14px}.ftcheck.ok p{margin:0}
 .segc button{border:0;background:transparent;border-radius:7px;min-height:28px;padding:3px 11px;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer}
 .segc button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .segc.mini button{min-height:26px;padding:2px 8px;font-size:12px}
@@ -2017,6 +2021,7 @@ function viewMine(mode = "team"){
   <details class="fold"><summary><b>Chips and wildcard</b><span>${chipsum || "Timing for each chip you have left"}</span></summary>${specialBanner(30)}${(() => { try { if (!state.chipPlan) state.chipPlan = chipPlan(squad, state.plan); } catch(e) {} return chipsCompact(state.chipPlan); })()}</details>`;
   }
   return `${alertsHome()}
+  ${D.my && !ftChecked() ? ftCheckCard("squad") : ""}
   ${teamRow1()}${teamRow2()}
   ${state.sqShow === "list" ? `<div class="slotlist">${slots}</div>` : state.sqShow === "fx" ? `<p class="sub">Each player’s next opponents, coloured for his position: attackers by goals expected, defenders and keepers by clean-sheet chance.</p>${squadFixtureGrid(squad)}` : pitchView(squad)}
   ${solveBar()}
@@ -4249,8 +4254,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.53";
+const APP_VERSION = "6.54";
 const WHATS_NEW = [
+  "Loading your team is clearer: one main button, “Load my team”, then a quick check of your free transfers before you plan",
   "Free transfers: fixed the count for teams that joined after GW1, and an easy way to set the right number if you’ve already made this week’s transfers (FPL hides them until the deadline)",
   "FPL Lab has its own address: fpllab.co.uk. The old address still works, and anything you saved there stays there (Settings can export it and import it here)",
   "Ask Claude or ChatGPT about your team: FPL Lab now has a free AI connector. The About page has the link and the steps",
@@ -5277,6 +5283,19 @@ function openFtFix(){
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Check your free transfers</h2><div id="ftfixBody">${ftFixBody()}</div>${sheetFoot()}`;
   SHEET_KEY = null; showSheet();
 }
+// v6.54: free transfers have to be confirmed once per gameweek before planning (they can't be read from FPL)
+const FTOK_STORE = "fpllab.ftok.v1";
+const ftKey = () => D.my ? `${D.my.id}:${GWS[0]}` : "";
+const ftChecked = () => { if (!D.my) return true; try { return localStorage.getItem(FTOK_STORE) === ftKey(); } catch(e) { return true; } };
+const ftConfirm = () => { try { localStorage.setItem(FTOK_STORE, ftKey()); } catch(e) {} };
+function ftCheckCard(where){
+  const ft = Number(state.squad.ft || 0), f0 = fplFT(), ok = ftChecked();
+  if (ok) return `<div class="ftcheck ok" id="ftcard"><p><b>✓ ${ft} free transfer${ft === 1 ? "" : "s"}</b> for GW${GWS[0]}, checked. <button class="term" data-ftfix="1">Change</button></p></div>`;
+  return `<div class="ftcheck" id="ftcard"><h3>${where === "welcome" ? "First, check your free transfers" : "Check your free transfers before planning"}</h3>
+    <p>We’ve worked out <b>${f0 != null ? f0 : ft}</b> from your FPL history, but FPL can’t show us transfers you’ve already made for GW${GWS[0]}. Compare with FPL’s Transfers page and tap the right number.</p>
+    <div class="ftpick" role="group" aria-label="Free transfers for GW${GWS[0]}">${[0, 1, 2, 3, 4, 5].map(n => `<button data-ftset="${n}" aria-pressed="${n === ft}">${n}</button>`).join("")}</div>
+    <div class="ftokrow"><button class="secbtn" data-ftok="1">${ft} is right</button><button class="term" data-ftfix="1">Why we can’t tell</button></div></div>`;
+}
 // one line for places that show the worked-out number
 const ftNote = () => fplFT() != null ? `<p class="sub ftnote">Free transfers are worked out from your FPL history. Made transfers for GW${GWS[0]} already? FPL hides them until the deadline. <button class="term" data-ftfix="1">Check or correct</button></p>` : "";
 function openTransfersHelp(){
@@ -5806,7 +5825,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-ftfix],[data-ftset],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
+  const el = e.target.closest("[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -5839,8 +5858,17 @@ document.addEventListener("click", e => {
   else if (d.step){ if (d.step === "ft") state.squad.ft = Math.max(0, Math.min(5, Number(state.squad.ft || 0) + +d.d)); else state.squad.bank = Math.max(0, Math.round((Number(state.squad.bank || 0) + 0.1 * +d.d) * 10) / 10);
     saveSquad(); state.plan = null; state.chipPlan = null; render(); }
   else if (d.ftfix){ openFtFix(); }
-  else if (d.ftset != null && d.ftset !== ""){ state.squad.ft = Math.max(0, Math.min(FT_CAP, +d.ftset)); saveSquad(); state.plan = null; state.chipPlan = null; render();
-    const b = $("#ftfixBody"); if (b) b.innerHTML = ftFixBody(); toast(`Free transfers set to ${state.squad.ft}`); }
+  else if (d.welcomeplan){
+    if (!ftChecked()){ const c = $("#ftcard"); if (c){ c.scrollIntoView({behavior: "smooth", block: "center"}); c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); } toast("Check your free transfers first"); return; }
+    closeSheet(); state.squadView = "mine"; if (location.hash === "#squad") render(); else location.hash = "#squad"; }
+  else if ((d.ftset != null && d.ftset !== "") || d.ftok){
+    if (!d.ftok){ state.squad.ft = Math.max(0, Math.min(FT_CAP, +d.ftset)); saveSquad(); state.plan = null; state.chipPlan = null; }
+    ftConfirm();
+    const inWelcome = $("#sheet") && $("#sheet").open && $("#sheet #ftcard");
+    render();
+    const b = $("#ftfixBody"); if (b) b.innerHTML = ftFixBody();
+    if (inWelcome) welcomeSheet(D.my);
+    toast(d.ftok ? `${state.squad.ft} free transfer${state.squad.ft === 1 ? "" : "s"}: thanks` : `Free transfers set to ${state.squad.ft}`); }
   else if (d.fplreset){ if (D.my){ state.squad.ft = D.my.ft; state.squad.bank = D.my.bank; saveSquad(); state.plan = null; state.chipPlan = null; } render(); toast("Back to your FPL figures"); }
   else if (d.chipmode){ RULES.chips[d.chipmode] = d.v; saveRules(); render(); }
   else if (d.chiptoggle){ state.squad.chips[d.chiptoggle] = !state.squad.chips[d.chiptoggle]; saveSquad(); state.plan = null; state.chipPlan = null; render(); }
@@ -6343,10 +6371,18 @@ function openConnect(){
       <li>The address looks like fantasy.premierleague.com/entry/<b>1234567</b>/event/14. The number after “entry” is your ID.</li>
       <li>Copy that number (or the whole address) into the box above.</li></ol></details>
     <div id="connectMsg" class="connectmsg" role="status" aria-live="polite"></div>
-    <div class="sheet-foot"><button class="ghost" data-close="1">Cancel</button><button class="primary" data-connectgo="1">Find my team</button></div>`
+    <div class="sheet-foot" id="connectFoot">${CONNECT_FOOT}</div>`
     : `<p class="lede">Loading your own team isn’t switched on for this site yet. You can still add your 15 players by hand in Squad: they’re saved on this device.</p>${sheetFoot()}`}`;
   SHEET_KEY = null; showSheet();
-  const inp = $("#myidinp"); if (inp){ setTimeout(() => inp.focus(), 60); inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); connectFind(); } }); }
+  const inp = $("#myidinp"); if (inp){ setTimeout(() => inp.focus(), 60); inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); connectFind(); } });
+    inp.addEventListener("input", () => { const f = $("#connectFoot"); if (f && f.dataset.found){ connectReset(false); } }); }
+}
+// v6.54: one main button at a time. Before the team is found it's "Find my team"; after, "Yes, load my team".
+const CONNECT_FOOT = `<button class="ghost" data-close="1">Cancel</button><button class="primary" data-connectgo="1">Find my team</button>`;
+function connectReset(clearInput = true){
+  const m = $("#connectMsg"), i = $("#myidinp"), f = $("#connectFoot");
+  if (m) m.innerHTML = ""; if (f){ f.innerHTML = CONNECT_FOOT; delete f.dataset.found; }
+  if (i && clearInput){ i.value = ""; i.focus(); }
 }
 async function connectFind(){
   const msg = $("#connectMsg"), id = parseFplId(($("#myidinp") || {}).value);
@@ -6357,11 +6393,14 @@ async function connectFind(){
     const got = await fplBatch([`entry/${id}/`]), e = got[`entry/${id}/`];
     if (!e || e.error) throw fplError(e ? e.error : 0);
     msg.innerHTML = `<div class="idcard"><b>${esc(e.name)}</b><span>${esc(`${e.player_first_name || ""} ${e.player_last_name || ""}`.trim())}${e.summary_overall_points != null ? `, ${e.summary_overall_points} points` : ""}${e.summary_overall_rank ? `, overall rank ${Number(e.summary_overall_rank).toLocaleString("en-GB")}` : ""}</span></div>
-      <p class="lede">Is this your team?</p><div class="optgrid"><button class="primary" data-connectok="${esc(id)}">Yes, load it</button><button class="ghost" data-connectno="1">No, try another ID</button></div>`;
+      <p class="lede">Is this your team? Tap <b>Load my team</b> below.</p>`;
+    const f = $("#connectFoot"); if (f){ f.dataset.found = "1"; f.innerHTML = `<button class="ghost" data-connectno="1">Not my team</button><button class="primary" data-connectok="${esc(id)}">Load my team</button>`; const b = f.querySelector("[data-connectok]"); if (b) setTimeout(() => b.focus(), 50); }
+    const inp = $("#myidinp"); if (inp) inp.blur();
   } catch(err) { msg.innerHTML = `<p class="cmbad">${esc(err.message)}</p>`; }
 }
 async function connectLoad(id){
   const msg = $("#connectMsg"), say = t => { if (msg) msg.innerHTML = `<p class="sub">${esc(t)}</p>`; };
+  const okb = $("#connectFoot [data-connectok]"); if (okb){ okb.disabled = true; okb.textContent = "Loading…"; }
   try {
     state.myLoading = true;
     const my = await importMine(id, say);
@@ -6370,18 +6409,20 @@ async function connectLoad(id){
     if ((location.hash || "#week") !== "#week") location.hash = "#week"; else render();
     window.scrollTo(0, 0);
     setTimeout(() => welcomeSheet(my), 250);
-  } catch(err) { state.myLoading = false; if (msg) msg.innerHTML = `<p class="cmbad">${esc(err.message)}</p>`; }
+  } catch(err) { state.myLoading = false; if (msg) msg.innerHTML = `<p class="cmbad">${esc(err.message)}</p>`; if (okb){ okb.disabled = false; okb.textContent = "Try again"; } }
 }
 // straight after loading: the week's decisions for this team, one tap from each
 function welcomeSheet(my){
+  const sc = $("#ftcard") && $(".sheet") ? $(".sheet").scrollTop : null;
   let body = "";
   try { body = threeDecisions(); } catch(e) {}
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${esc(my.team)} is loaded</h2>
-    <p class="lede">${my.first_name ? esc(my.first_name) + ", here’s" : "Here’s"} your GW${GWS[0]} at a glance. ${my.ft} free transfer${my.ft === 1 ? "" : "s"}, ${money(my.bank)} in the bank${Object.values(my.chips || {}).some(Boolean) ? `, chips left: ${Object.entries(my.chips).filter(([, v]) => v).map(([k]) => CHIP_FULL[k]).join(", ")}` : ""}.</p>
-    ${ftNote()}
+    <p class="lede">${my.first_name ? esc(my.first_name) + ", here’s" : "Here’s"} your GW${GWS[0]} at a glance: ${money(my.bank)} in the bank${Object.values(my.chips || {}).some(Boolean) ? `, chips left: ${Object.entries(my.chips).filter(([, v]) => v).map(([k]) => CHIP_FULL[k]).join(", ")}` : ""}.</p>
+    ${ftCheckCard("welcome")}
     ${body}
-    <div class="sheet-foot"><button class="ghost" data-close="1">Done</button><button class="primary" data-goto="squad" data-squadview="mine">Plan transfers</button></div>`;
+    <div class="sheet-foot"><button class="ghost" data-close="1">Done</button><button class="primary" data-welcomeplan="1">Plan transfers</button></div>`;
   SHEET_KEY = null; showSheet();
+  if (sc != null){ const sh = $(".sheet"); if (sh) sh.scrollTop = sc; }
 }
 // the panel on the settings page
 function myTeamPanel(){
@@ -6402,7 +6443,7 @@ document.addEventListener("click", e => {
   const d = el.dataset;
   if (d.connect){ e.preventDefault(); openConnect(); }
   else if (d.connectgo){ connectFind(); }
-  else if (d.connectno){ const m = $("#connectMsg"), i = $("#myidinp"); if (m) m.innerHTML = ""; if (i){ i.value = ""; i.focus(); } }
+  else if (d.connectno){ connectReset(true); }
   else if (d.connectok){ connectLoad(d.connectok); }
   else if (d.myrefresh){ const id = myId(); if (!id || state.myLoading) return; state.myLoading = true; render();
     importMine(id).then(() => { state.myLoading = false; render(); toast("Your team is up to date"); }).catch(err => { state.myLoading = false; render(); toast(err.message); }); }
