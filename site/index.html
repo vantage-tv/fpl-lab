@@ -1320,6 +1320,49 @@ button.chopt{cursor:pointer}
 .conng .caddr{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
 .conng code{flex:1;min-width:0;background:var(--sunk);border-radius:8px;padding:9px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conng .caddr .primary{flex:none;width:auto;padding:0 16px;margin:0}
+
+/* v6.60 chip lenses */
+.tclens{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 8px}
+.tclc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;cursor:pointer;min-width:0;min-height:0}
+.tclc:last-child{grid-column:1 / -1}
+.tclc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tclc .k{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+.tclc .nm{font-weight:700;font-size:13.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tclc .big{font-weight:900;font-variation-settings:"wdth" 70;font-size:19px;line-height:1.05;margin-top:3px}
+.tclc .u{font-size:11.5px;color:var(--muted)}
+.lensline{font-size:13.5px;background:var(--sunk);border-radius:10px;padding:8px 10px;margin:8px 0 10px;line-height:1.4}
+details.tcwk{border:1px solid var(--line);border-radius:12px;margin-bottom:6px;overflow:hidden;background:var(--surface)}
+details.tcwk.best{border-color:var(--up);box-shadow:inset 3px 0 0 var(--up)}
+details.tcwk summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto 14px;gap:8px;align-items:center;padding:9px 10px;cursor:pointer}
+details.tcwk summary::-webkit-details-marker{display:none}
+details.tcwk[open] summary{background:var(--sunk)}
+details.tcwk .g{min-width:50px;white-space:nowrap;font-weight:900;font-variation-settings:"wdth" 70;font-size:16px}
+details.tcwk .star{color:var(--up);font-style:normal;font-size:12px}
+details.tcwk .who{font-weight:700;font-size:14px;line-height:1.2;min-width:0}
+details.tcwk .who small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+details.tcwk .v{text-align:right;font-weight:900;font-variation-settings:"wdth" 70;font-size:18px;line-height:1}
+details.tcwk .v small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;font-variation-settings:normal}
+details.tcwk .ch{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)}
+details.tcwk[open] .ch{transform:rotate(180deg)}
+.tcl{padding:2px 10px 10px}
+.tcrh,.tcr{display:grid;grid-template-columns:22px minmax(0,1fr) 42px 88px 36px;gap:6px;align-items:center}
+.tcrh.bb,.tcr.bb{grid-template-columns:28px minmax(0,1fr) 46px 46px}
+.tcrh{font-size:10.5px;color:var(--muted);font-weight:700;padding:6px 0 4px;border-bottom:1px solid var(--line)}
+.tcrh span:nth-child(n+3){text-align:right}.tcrh span:nth-child(4):not(:last-child){text-align:left}
+.tcr{box-sizing:border-box;width:100%;min-height:0;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:7px 0;text-align:left;cursor:pointer;font-size:13px}
+.tcr.top{background:var(--up-soft,#E3F2EA);border-radius:8px}
+.tcr .n{font-weight:800;color:var(--muted);text-align:center;font-size:12px}
+.tcr .nm{font-weight:700;line-height:1.15;min-width:0;overflow:hidden}
+.tcr .nm small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcr .nm em{font-style:normal;color:#B7791F;font-weight:800;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
+.tcr .pt{font-weight:900;font-variation-settings:"wdth" 70;font-size:16px;text-align:right}
+.tcr .ow{font-size:12px;color:var(--muted);text-align:right}
+.hbar{display:flex;align-items:center;gap:5px}
+.hbar i{flex:1;height:7px;border-radius:4px;background:var(--sunk);position:relative;overflow:hidden}
+.hbar i b{position:absolute;left:0;top:0;bottom:0;background:#B7791F;border-radius:4px}
+.hbar span{font-weight:800;font-size:12px;width:28px;text-align:right}
+.tcnote{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.35}
+.tcplan{display:block;box-sizing:border-box;width:100%;min-height:0;margin-top:8px;font:inherit;font-weight:700;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -1966,10 +2009,10 @@ function chipPlan(squad, plan){
   const tc = win.map(g => { const b = bestXI(sqAt(g), idx(g), epL); const c = b.cap; return {g, gain: c ? epL(c, idx(g)) : 0, p: c, haul: c && c.haul_long ? c.haul_long[idx(g)] || 0 : 0, dgw: !!(specialFor(g) && c && specialFor(g).doubles.includes(c.t))}; });
   const bb = win.map(g => ({g, gain: bestXI(sqAt(g), idx(g), epL).benchSum, dgw: !!(specialFor(g) && specialFor(g).doubles.length)}));
   const fhWeeks = win.filter((g, k) => k < GWS.length || specialFor(g));
-  const fh = fhWeeks.map(g => { const i = idx(g), opt = optimiseSquad(budget, [i], epL); return {g, gain: opt.value - bestXI(sqAt(g), i, epL).total, blank: !!(specialFor(g) && specialFor(g).blanks.length)}; });
+  const fh = fhWeeks.map(g => { const i = idx(g), opt = optimiseSquad(budget, [i], epL); return {g, gain: opt.value - bestXI(sqAt(g), i, epL).total, total: opt.value, squad: opt.squad, blank: !!(specialFor(g) && specialFor(g).blanks.length)}; });
   const wc = optimiseSquad(budget, GWS.map((g,i) => i));
   const best = (arr, f = x => x.gain) => [...arr].sort((a,b) => f(b) - f(a))[0];
-  return {half, win, tc, bb, fh, wc: {gain: wc.value - horizon(squad), squad: wc.squad},
+  return {half, win, sqAt, budget, tc, bb, fh, wc: {gain: wc.value - horizon(squad), squad: wc.squad},
     tcBest: best(tc, x => x.gain + 6 * x.haul), bbBest: best(bb), fhBest: best(fh)};
 }
 function chipBars(rows, bestG, fmt, label){
@@ -4369,8 +4412,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.59";
+const APP_VERSION = "6.60";
 const WHATS_NEW = [
+  "Triple Captain now has five ways to choose, like the Captain tab: FPL Lab pick, Ceiling, Safest, Get ahead and Top 500. Tap any week for its top five, with each one’s chance of 30+. Bench Boost and Free Hit get a safer and a get-ahead view too",
   "Chips have their own page in Squad: each chip’s status and best week at a glance, a season planner, and one tap to plan it or build your Wildcard or Free Hit team. The AI connector is now at the top of Settings",
   "A new app icon, and how to add FPL Lab to your home screen so it opens like an app (Settings, or the card on Home)",
   "“Forget my team” now clears your team from the whole app: squad, bank, free transfers, drafts and selling prices. Loading a different team starts its drafts afresh",
@@ -5133,7 +5177,7 @@ state.folds = state.folds || {};
 document.addEventListener("toggle", e => { const d = e.target; if (d && d.matches && d.matches("details[data-fold]")) state.folds[d.dataset.fold] = d.open; }, true);
 function restoreFolds(){ document.querySelectorAll("details[data-fold]").forEach(d => { if (state.folds[d.dataset.fold]) d.open = true; }); }
 // the rules in one short line
-function rulesLine(r){ return (rulesSummary(r) || "").replace(/^[,;\s]*(with your rules:)?\s*/i, "").replace(/;\s*/g, " · ") || "No rules set: the solver can sell anyone"; }
+function rulesLine(r){ return ((rulesSummary(r) || "").replace(/^[,;\s]*(with your rules:)?\s*/i, "").replace(/;\s*/g, " · ") || "No rules set: the solver can sell anyone").replace(/^./, c => c.toUpperCase()); }
 function ruleCount(r){ return (r.lock.length + r.sell.length + r.buy.length + r.ban.length) + (r.hits !== "on" ? 1 : 0) + (r.defClub ? 1 : 0) + (r.gkMax ? 1 : 0) + CHIP_KEYS.filter(k => r.chips[k] && r.chips[k] !== "off" && hasChip(k)).length; }
 const fplFT = () => D.my && D.my.ft != null ? D.my.ft : null, fplBank = () => D.my && D.my.bank != null ? D.my.bank : null;
 function draftTabs(){
@@ -5630,25 +5674,20 @@ function openChipSheet(k){
   const hero = (big, line, sub) => `<div class="chhero"><span class="chbig2">${big}</span><span><b>${line}</b>${sub ? `<br><span class="sub">${sub}</span>` : ""}</span></div>`;
   const opt = (attrs, name, sub, val) => { const tag = attrs ? "button" : "div"; return `<${tag} class="chopt" ${attrs}><span><b>${name}</b><small>${sub}</small></span><em>${val}</em></${tag}>`; };
   const pills = list => `<div class="chpills">${list.filter(Boolean).map(x => `<span>${x}</span>`).join("")}</div>`;
-  let body = "", g = best ? best.g : now, label = `Plan it for GW${g}`;
+  let body = "", g = best ? best.g : now, label = `Plan it for GW${g}`, tcPid = "";
   if (k === "tc"){
     const t = c.tcBest;
-    if (state.tcSrc === "all") body = tcAnyoneHtml(c);
-    else {
-      const top = [...c.tc].filter(x => x.p).sort((a,b) => (b.gain + 6*b.haul) - (a.gain + 6*a.haul)).slice(0, 3);
-      body = hero(sgn(t.gain), `GW${t.g} · ${esc(t.p.n)} v ${esc(fxText(t.p.t, t.g))}`, `${pct(t.haul)} chance of 10+ points`) + bars +
-        `<h3>Top options</h3>${top.map(x => opt(`data-open="${x.p.id}"`, `${esc(x.p.n)} · GW${x.g}`, `${esc(fxText(x.p.t, x.g))} · ${pct(x.haul)} chance of 10+`, sgn(x.gain))).join("")}` +
-        pills([t.g > GWS[0] ? "Waiting carries some risk: see Why" : "", "Weeks compared as if fit", (D.meta.special || []).some(x => x.gw <= c.half && x.doubles.length) ? "A double gameweek is coming" : "No double gameweek yet"]);
-      g = t.g; label = `Plan it for GW${g}`;
-    }
+    const data = tcLensData(c), lb = (data[state.tcLens] || data.lab).best;
+    body = tcLensHtml(c) + pills([lb && lb.g > GWS[0] ? "Waiting carries some risk: see Why" : "", "Weeks compared as if fit", (D.meta.special || []).some(x => x.gw <= c.half && x.doubles.length) ? "A double gameweek is coming" : "No double gameweek yet"]);
+    if (lb){ g = lb.g; tcPid = lb.rows[0].p.id; label = `Plan it for GW${g}`; }
   } else if (k === "bb"){
     const b = c.bbBest, top = [...c.bb].sort((a,x) => x.gain - a.gain).slice(0, 3);
     const benchAt = gw => { try { const i = LONG.indexOf(gw); return bestXI(state.squad.ids.map(id => P[id]), i, epL).bench.map(p => esc(p.n)).join(", "); } catch(e){ return ""; } };
-    body = hero(sgn(b.gain), `GW${b.g} · your four subs`, benchAt(b.g)) + bars + `<h3>Best weeks</h3>${top.map(x => opt(`data-chipinfo="bb"`, `GW${x.g}`, benchAt(x.g), sgn(x.gain))).join("")}` +
+    body = hero(sgn(b.gain), `GW${b.g} · your four subs`, benchAt(b.g)) + bbLensHtml(c) +
       pills([b.gain < 10 ? "Best in a double gameweek: hold if none yet" : "", "Often played straight after a Wildcard"]);
   } else if (k === "fh"){
     const h = c.fhBest;
-    body = hero(sgn(h.gain), `GW${h.g} · a one-week squad`, h.gain > 4 ? "beats your XI by this much" : "No week where it gains much yet") + bars +
+    body = hero(sgn(h.gain), `GW${h.g} · a one-week squad`, h.gain > 4 ? "beats your XI by this much" : "No week where it gains much yet") + fhLensHtml(c) +
       pills(["Best in a blank gameweek", (D.meta.special || []).some(x => x.gw <= c.half && x.blanks.length) ? "A blank gameweek is coming" : "No blanks announced yet"]);
     label = "Build my team";
   } else {
@@ -5665,7 +5704,7 @@ function openChipSheet(k){
     <p class="sub"><button class="term" data-chipwhy="${k}">Why this week?</button>${set ? ` · ${set} in ${esc(RULES.name)}` : ""}</p>
     <div class="optgrid"><button class="optrow ${RULES.chips[k] === "auto" ? "on" : ""}" data-chipuse="${k}" data-g="auto">Let the solver pick the week</button><button class="optrow ${(RULES.chips[k] || "off") === "off" ? "on" : ""}" data-chipuse="${k}" data-g="off">Don’t use it in plans</button></div>
     <p class="sub">Planning sets ${esc(RULES.name)}’s plan only; it doesn’t play the chip in FPL.</p>
-    ${foot(`<button class="primary" data-chipplan="${k}" data-g="${g}">${label}</button>`)}`;
+    ${foot(`<button class="primary" data-chipplan="${k}" data-g="${g}"${tcPid ? ` data-pid="${tcPid}"` : ""}>${label}</button>`)}`;
   showSheet();
 }
 function openChipWhy(k){
@@ -5679,13 +5718,15 @@ function openChipWhy(k){
     ${sheetFoot(`<button class="secbtn" data-chipinfo="${k}">Back to ${CHIP_LONG[k]}</button>`)}`;
   showSheet();
 }
-function planChip(k, g){
-  RULES.chips[k] = +g; const need = Math.min(GWS.length, Math.max(RULES.H || 1, +g - GWS[0] + 1));
+function planChip(k, g, pid){
+  RULES.chips[k] = +g;
+  const buy = pid && P[pid] && !state.squad.ids.includes(+pid) && GWS.includes(+g) && !RULES.ban.includes(+pid);
+  if (buy) setRule("buy", +pid, +g); const need = Math.min(GWS.length, Math.max(RULES.H || 1, +g - GWS[0] + 1));
   if (need !== RULES.H) setAhead(need);
   saveRules(); state.exact = null; state.squadView = "mine"; closeSheet();
   const go = () => setTimeout(() => { const b = $(".solvebar [data-solve]"); if (b){ b.scrollIntoView({behavior: "smooth", block: "center"}); b.click(); } }, 80);
   if (location.hash === "#squad"){ render(); go(); } else { location.hash = "#squad"; setTimeout(go, 200); }
-  toast(k === "wc" ? `Building your wildcard team for GW${g}…` : k === "fh" ? `Building your Free Hit team for GW${g}…` : `${CHIP_LONG[k]} planned for GW${g}. Solving…`);
+  toast(k === "wc" ? `Building your wildcard team for GW${g}…` : k === "fh" ? `Building your Free Hit team for GW${g}…` : buy ? `${CHIP_LONG[k]} planned for GW${g}, buying ${P[pid].n} by then. The solver picks the captain; change it on the pitch if you want him. Solving…` : `${CHIP_LONG[k]} planned for GW${g}. Solving…`);
 }
 // gestures
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -6056,6 +6097,106 @@ function tcAnyoneHtml(c){
         <div class="sub">${esc(fxText(b.p.t, r.g))}${!have && own != null ? ` · ${sgn(b.v - own)} on your best own option` : ""}${r.best[1] ? ` · next: ${esc(r.best[1].p.n)} ${f1(r.best[1].v)}` : ""}</div></div><div class="metric">+${f1(b.v)}<small>extra</small></div></button></li>`; }).join("")}</ul>
     <p class="sub">Extra points from tripling instead of doubling. Bringing a player in just for Triple Captain uses a transfer (or a −4), so it’s only worth it if the gain over your own best option covers that.</p>`;
 }
+// ---------- v6.60: chip lenses (Triple Captain, Bench Boost, Free Hit)
+state.tcLens = state.tcLens || "lab"; state.bbLens = state.bbLens || "pts"; state.fhLens = state.fhLens || "pts"; state.chipOpen = state.chipOpen || {};
+const haulAt = (p, g) => { const k = GWS.indexOf(g); if (k >= 0 && p.haul) return p.haul[k] || 0; const j = (D.meta.long_gws || []).indexOf(g); return j >= 0 && p.haul_long ? p.haul_long[j] || 0 : 0; };
+const ownAll = p => (p.own || 0) / 100;
+const blankOf = p => p.sim && p.sim.blank != null ? p.sim.blank : 0.6;
+const yoursTag = (p, mine) => mine.has(p.id) ? `<i class="ydot" title="In your squad" aria-label="in your squad"></i>` : "";
+const TC_LENS = {
+  lab: {l: "FPL Lab pick", s: r => r.ep + 6 * r.haul, big: r => sgn(r.ep), unit: "extra points", wv: r => [sgn(r.ep), "extra"],
+    line: r => `Expected extra points, nudged towards a big score. Best: <b>GW${r.g}, ${esc(r.p.n)}</b>, ${sgn(r.ep)} extra and a ${pct(r.haul)} chance of 30+.`},
+  ceiling: {l: "Ceiling", s: r => r.haul + r.ep / 1000, big: r => pct(r.haul), unit: "chance of 30+", wv: r => [pct(r.haul), "chance of 30+"],
+    line: r => `The biggest chance of a huge week: 10+ points, which is 30+ with the armband tripled. Best: <b>GW${r.g}, ${esc(r.p.n)}</b>, ${pct(r.haul)}.`},
+  safe: {l: "Safest", s: r => r.ep * (1 - r.blank) - 6 * r.blank, big: r => pct(r.blank), unit: "chance of a blank", wv: r => [pct(r.blank), "blank chance"],
+    line: r => `The least likely to waste the chip on 2 points or fewer. Best: <b>GW${r.g}, ${esc(r.p.n)}</b>, a ${pct(r.blank)} chance of a blank and ${sgn(r.ep)} expected.`},
+  gain: {l: "Get ahead", s: r => r.haul * (1 - r.own), big: r => pct(r.own), unit: "own him", wv: r => [pct(r.haul), "chance of 30+"], sub: r => `${pct(r.own)} own him`,
+    line: r => `To climb, you want a big score that few others have: chance of 30+ against how many own him. Best: <b>GW${r.g}, ${esc(r.p.n)}</b>, ${pct(r.haul)} chance of 30+ and ${pct(r.own)} of managers own him.`},
+  top500: {l: "Top 500", s: r => (r.el != null ? r.el * 10 : r.own) + r.ep / 100, big: r => pct(r.el != null ? r.el : r.own), unit: () => D.meta.elite ? `of the top ${D.meta.elite.n} own him` : "of managers own him", wv: r => [pct(r.el != null ? r.el : r.own), D.meta.elite ? "top 500 own" : "own him"],
+    line: r => `What the best managers are backing: their most-owned player, in his best week. Best: <b>GW${r.g}, ${esc(r.p.n)}</b>, owned by ${pct(r.el != null ? r.el : r.own)} of the ${ownLabel()}.`},
+};
+function tcLensData(c){
+  const win = (c && c.win) || GWS, anyone = state.tcSrc === "all";
+  const all = D.players.filter(p => available(p) && p.pos >= 2);
+  const row = (p, g) => ({p, g, ep: epAt(p, g), haul: haulAt(p, g), blank: blankOf(p), own: ownAll(p), el: D.meta.elite && p.el ? p.el.own : null});
+  const out = {};
+  for (const [k, L] of Object.entries(TC_LENS)){
+    const weeks = win.map(g => { const pool = anyone || !c.sqAt ? all : c.sqAt(g).filter(p => p && p.pos >= 2);
+      const rows = pool.map(p => row(p, g)).filter(r => r.ep > 0).map(r => ({...r, sc: L.s(r)})).sort((a,b) => b.sc - a.sc).slice(0, 5);
+      return {g, rows}; }).filter(w => w.rows.length);
+    const best = [...weeks].sort((a,b) => b.rows[0].sc - a.rows[0].sc)[0];
+    out[k] = {weeks, best};
+  }
+  return out;
+}
+function tcLensHtml(c){
+  const data = tcLensData(c), lens = TC_LENS[state.tcLens] ? state.tcLens : "lab", L = TC_LENS[lens], cur = data[lens], mine = new Set(state.squad.ids);
+  if (!cur || !cur.best) return `<p class="lede">No projections for these weeks yet.</p>`;
+  const unit = L => typeof L.unit === "function" ? L.unit() : L.unit;
+  const cards = Object.entries(TC_LENS).map(([k, X]) => { const b = data[k].best; if (!b) return ""; const r = b.rows[0];
+    return `<button class="tclc ${k === lens ? "on" : ""}" data-tclens="${k}" aria-pressed="${k === lens}"><span class="k">${X.l}</span><span class="nm">${esc(r.p.n)} · GW${r.g}</span><span class="big">${X.big(r)}</span><span class="u">${unit(X)}</span></button>`; }).join("");
+  const now = GWS[0], key = "tc" + lens + state.tcSrc, open = state.chipOpen[key] != null ? state.chipOpen[key] : cur.best.g;
+  const weeks = cur.weeks.map(w => { const r = w.rows[0], isBest = w === cur.best;
+    const head = `<summary><span class="g">GW${w.g}${isBest ? ` <i class="star" aria-label="best week">★</i>` : ""}</span><span class="who">${esc(r.p.n)}${yoursTag(r.p, mine)}<small>${esc(fxText(r.p.t, w.g))}${L.sub ? ` · ${L.sub(r)}` : lens === "lab" ? "" : ` · ${sgn(r.ep)} extra`}</small></span><span class="v">${L.wv(r)[0]}<small>${L.wv(r)[1]}</small></span><span class="ch" aria-hidden="true"></span></summary>`;
+    const list = `<div class="tcl"><div class="tcrh"><span></span><span>Player</span><span>As TC</span><span>Chance of 30+</span><span>Owned</span></div>${w.rows.map((x, n) => `<button class="tcr ${n === 0 ? "top" : ""}" data-open="${x.p.id}"><span class="n">${n + 1}</span><span class="nm">${esc(x.p.n)}${mine.has(x.p.id) ? yoursTag(x.p, mine) : ` <em title="Needs a transfer">buy</em>`}<small>${T[x.p.t].short} · ${esc(fxText(x.p.t, w.g))}</small></span><span class="pt">${f1(3 * x.ep)}</span><span class="hbar"><i><b style="width:${Math.min(100, 400 * x.haul)}%"></b></i><span>${pct(x.haul)}</span></span><span class="ow">${pct(x.own)}</span></button>`).join("")}
+      ${w.g === now ? `<p class="tcnote">Chance of a blank (2 points or fewer) this week: ${w.rows.slice(0, 3).map(x => `${esc(x.p.n)} ${pct(x.blank)}`).join(", ")}.</p>` : ""}
+      <button class="tcplan" data-chipplan="tc" data-g="${w.g}" data-pid="${r.p.id}">${mine.has(r.p.id) ? `Plan it for GW${w.g}` : `Plan it for GW${w.g} and buy ${esc(r.p.n)}`}</button></div>`;
+    return `<details class="tcwk ${isBest ? "best" : ""}" data-chipopen="${key}" data-g="${w.g}" ${w.g === open ? "open" : ""}>${head}${list}</details>`; }).join("");
+  const notes = {
+    safe: `Blank chances come from this week’s simulations (GW${now}). For later weeks the same figure is used as a guide to the player, not to that fixture.`,
+    gain: `Owned is the share of all FPL managers. Nobody knows who else will triple captain him, so treat this as a rough guide. Riskier picks: use it when you’re chasing, not protecting a lead.`,
+    top500: D.meta.elite ? `Top ${D.meta.elite.n} ownership is from GW${D.meta.elite.gw}; they may change their squads before later weeks.` : `The top 500 sample isn’t loaded, so this uses all managers.`,
+    ceiling: `A 10+ score happens to even the best players in only about one week in five, so this is a chase for upside.`,
+    lab: ``};
+  return `<div class="tclens">${cards}</div><p class="lensline">${L.line(cur.best.rows[0])}</p>${weeks}
+    <p class="sub">${notes[lens] ? notes[lens] + " " : ""}As TC is three times his expected points; “extra” is what the chip adds over a normal captain. <i class="ydot" style="margin:0 3px 0 0"></i>in your squad; “buy” needs a transfer.${state.tcSrc === "all" ? " Bringing a player in just for this uses a transfer (or a −4)." : ""}</p>`;
+}
+// Bench Boost: most points, or the safest bench (all four likely to play)
+function playChance(p, i){
+  if (epL(p, i) < 0.05) return 0;
+  const p60 = p.p60 != null ? p.p60 : 0.7, p1 = p.mins != null ? Math.max(0, (p.mins - p60 * 85.5) / 22.3) : 0.1;
+  const av = p.av && p.av[i] != null ? p.av[i] : 1;
+  return Math.max(0, Math.min(1, p60 + p1)) * av;
+}
+function bbLensHtml(c){
+  const lens = state.bbLens === "safe" ? "safe" : "pts", mine = new Set(state.squad.ids);
+  const weeks = c.win.map(g => { const i = LONG.indexOf(g), b = bestXI(c.sqAt(g), i, epL), all = b.bench.reduce((s, p) => s + playChance(p, i), 0);
+    return {g, i, bench: b.bench, pts: b.benchSum, all}; });
+  const sc = w => lens === "safe" ? w.all + w.pts / 100 : w.pts, best = [...weeks].sort((a,b) => sc(b) - sc(a))[0];
+  const key = "bb" + lens, open = state.chipOpen[key] != null ? state.chipOpen[key] : best.g;
+  const ptsBest = [...weeks].sort((a,b) => b.pts - a.pts)[0];
+  return `${seg("bblens", [["pts","Most points"],["safe","Safest bench"]], lens, "Rank Bench Boost weeks by")}
+    <p class="lensline">${lens === "safe" ? `The week the most of your subs are likely to get on the pitch. Best: <b>GW${best.g}</b>, ${f1(best.all)} of 4 likely to play, for ${f1(best.pts)} points.${best.g !== ptsBest.g ? ` The most points is GW${ptsBest.g} (${f1(ptsBest.pts)}, ${f1(ptsBest.all)} of 4 play).` : ""}` : `The week your four subs are expected to score most. Best: <b>GW${best.g}</b>, ${f1(best.pts)} points, with ${f1(best.all)} of 4 likely to play.`}</p>
+    ${weeks.map(w => `<details class="tcwk ${w === best ? "best" : ""}" data-chipopen="${key}" data-g="${w.g}" ${w.g === open ? "open" : ""}><summary><span class="g">GW${w.g}${w === best ? ` <i class="star" aria-label="best week">★</i>` : ""}</span><span class="who">Your bench<small>${f1(w.all)} of 4 likely to play</small></span><span class="v">${sgn(w.pts)}<small>bench pts</small></span><span class="ch" aria-hidden="true"></span></summary>
+      <div class="tcl"><div class="tcrh bb"><span></span><span>Player</span><span>Points</span><span>Plays</span></div>${w.bench.map((p, n) => `<button class="tcr bb" data-open="${p.id}"><span class="n">${n + 1}</span><span class="nm">${esc(p.n)}<small>${T[p.t].short} · ${esc(fxText(p.t, w.g))}</small></span><span class="pt">${f1(epL(p, w.i))}</span><span class="ow">${pct(playChance(p, w.i))}</span></button>`).join("")}
+      <button class="tcplan" data-chipplan="bb" data-g="${w.g}">Plan it for GW${w.g}</button></div></details>`).join("")}
+    <p class="sub">“Plays” is the chance he gets on the pitch: his minutes forecast, and the chance he’s fit for that week. A backup keeper shows close to 0%. With no blank or double gameweeks the weeks are close; a double gameweek usually beats all of them.</p>`;
+}
+// Free Hit: most points, or a team of less-owned players (get ahead)
+function fhLensData(c){
+  if (c.fhDiff) return c.fhDiff;
+  const pen = (p, i) => epL(p, i) * (1 - 0.6 * ownAll(p));
+  c.fhDiff = {};
+  for (const r of c.fh){ const i = LONG.indexOf(r.g); try { const o = optimiseSquad(c.budget, [i], pen); const b = bestXI(o.squad, i, epL); c.fhDiff[r.g] = {squad: o.squad, total: b.total, gain: b.total - (r.total - r.gain)}; } catch(e){} }
+  return c.fhDiff;
+}
+function fhLensHtml(c){
+  const lens = state.fhLens === "gain" ? "gain" : "pts", diff = lens === "gain" ? fhLensData(c) : null;
+  const weeks = c.fh.filter(r => r.squad).map(r => { const i = LONG.indexOf(r.g), d = diff && diff[r.g], sq = d ? d.squad : r.squad, b = bestXI(sq, i, epL);
+    const avg = b.xi.reduce((s, p) => s + ownAll(p), 0) / Math.max(1, b.xi.length);
+    return {g: r.g, i, b, gain: d ? d.gain : r.gain, cost: d ? r.total - d.total : 0, avg, avgPts: r.squad ? bestXI(r.squad, i, epL).xi.reduce((s, p) => s + ownAll(p), 0) / 11 : 0}; });
+  if (!weeks.length) return "";
+  const best = [...weeks].sort((a,b) => b.gain - a.gain)[0], key = "fh" + lens, open = state.chipOpen[key] != null ? state.chipOpen[key] : best.g, mine = new Set(state.squad.ids);
+  return `${seg("fhlens", [["pts","Most points"],["gain","Get ahead"]], lens, "Build the Free Hit team for")}
+    <p class="lensline">${lens === "gain" ? `A one-week team that leans on less-owned players, so a good week moves you up. In GW${best.g} it averages ${pct(best.avg)} ownership (the most-points team: ${pct(best.avgPts)}) and costs ${f1(Math.max(0, best.cost))} expected points.` : `The one-week team with the most expected points. Best: <b>GW${best.g}</b>, ${sgn(best.gain)} on your own XI.`}</p>
+    ${weeks.map(w => `<details class="tcwk ${w === best ? "best" : ""}" data-chipopen="${key}" data-g="${w.g}" ${w.g === open ? "open" : ""}><summary><span class="g">GW${w.g}${w === best ? ` <i class="star" aria-label="best week">★</i>` : ""}</span><span class="who">One-week team<small>${pct(w.avg)} average ownership${lens === "gain" ? ` · costs ${f1(Math.max(0, w.cost))} pts` : ""}</small></span><span class="v">${sgn(w.gain)}<small>on your XI</small></span><span class="ch" aria-hidden="true"></span></summary>
+      <div class="tcl"><div class="tcrh bb"><span></span><span>Starting XI</span><span>Points</span><span>Owned</span></div>${w.b.xi.map(p => `<button class="tcr bb" data-open="${p.id}"><span class="n">${POS[p.pos]}</span><span class="nm">${esc(p.n)}${p === w.b.cap ? " (C)" : ""}${yoursTag(p, mine)}<small>${T[p.t].short} · ${esc(fxText(p.t, w.g))}</small></span><span class="pt">${f1(epL(p, w.i))}</span><span class="ow">${pct(ownAll(p))}</span></button>`).join("")}
+      <p class="tcnote">Bench: ${w.b.bench.map(p => esc(p.n)).join(", ")}. Total ${f1(w.b.total)} with the captain doubled.</p>
+      <button class="tcplan" data-chipplan="fh" data-g="${w.g}">Plan it for GW${w.g}</button></div></details>`).join("")}
+    <p class="sub">${lens === "gain" ? "Get ahead scores each player’s points down by 60% of his ownership (all managers) before picking, then reports the real expected points. The planner itself still builds the most-points Free Hit; use this team as a guide, or add its players as Buy rules." : "Built within your budget (squad value plus bank) and the three-per-club rule, for that week only."}</p>`;
+}
+document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details[data-chipopen]")) return;
+  const k = d.dataset.chipopen, g = +d.dataset.g; if (d.open) state.chipOpen[k] = g; else if (state.chipOpen[k] === g || state.chipOpen[k] == null) state.chipOpen[k] = -1; }, true);
 // ---------- visual head to head
 function visibleColour(id){
   const c = colours(id), pick = c[0] === "#F5F5F5" ? c[1] : c[0], hex = (pick || "#888780").replace("#", "");
@@ -6161,7 +6302,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-chipplan],[data-chipwhy],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
+  const el = e.target.closest("[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -6177,7 +6318,10 @@ document.addEventListener("click", e => {
   else if (d.spfilter){ state.spFilter = d.spfilter; render(); }
   else if (d.sphelp){ openSpHelp(); }
   else if (d.xferhelp){ openTransfersHelp(); }
-  else if (d.chipplan){ planChip(d.chipplan, d.g); }
+  else if (d.chipplan){ planChip(d.chipplan, d.g, d.pid); }
+  else if (d.tclens){ state.tcLens = d.tclens; openChipSheet("tc"); }
+  else if (d.bblens){ state.bbLens = d.bblens; openChipSheet("bb"); }
+  else if (d.fhlens){ state.fhLens = d.fhlens; if (d.fhlens === "gain" && !(state.chipPlan && state.chipPlan.fhDiff)) toast("Building a team of less-owned players…"); setTimeout(() => openChipSheet("fh"), 30); }
   else if (d.chipwhy){ openChipWhy(d.chipwhy); }
   else if (d.chipinfo){ if (d.tcsrcset) state.tcSrc = d.tcsrcset; openChipSheet(d.chipinfo); }
   else if (d.chipuse){ RULES.chips[d.chipuse] = d.g === "auto" || d.g === "off" ? d.g : +d.g; saveRules(); state.exact = null; render(); openChipSheet(d.chipuse); toast(d.g === "auto" ? "The solver will pick the week" : d.g === "off" ? "Left out of plans" : `Planned for GW${d.g}`); }

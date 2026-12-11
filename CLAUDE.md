@@ -1281,6 +1281,34 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   colour (`i.ydot`); team count badges (`i.mine`) are now a plain coloured
   number. Both explained in the colour key. Service worker cache fpl-lab-v14.
 
+## Changes in v6.60 (chip lenses)
+
+- Triple Captain sheet (`tcLensHtml`, `tcLensData`, `TC_LENS`): five lens cards that
+  double as the switch (`data-tclens`, `state.tcLens`): FPL Lab pick (ep + 6 x haul,
+  the same measure as the tile), Ceiling (chance of 10+, shown as "chance of 30+"
+  because the armband triples it), Safest (ep x (1 - blank) - 6 x blank), Get ahead
+  (haul x (1 - overall ownership)) and Top 500 (top-500 ownership, else overall).
+  Works for From my squad (planned squad each week, `c.sqAt`) and Anyone. Each
+  gameweek is a `<details class="tcwk">` with its top five: As TC (3 x ep), chance of
+  30+ (`haulAt`: p.haul, then p.haul_long), ownership, a yours dot or "buy", and a
+  "Plan it" button. Which week is open is kept in `state.chipOpen` (toggle listener).
+  Honest limits, said on the page: blank chance exists only for the coming week
+  (later weeks reuse it as a guide to the player); Get ahead uses all managers'
+  ownership, not who will triple captain.
+- Planning a TC week with a player you don't own (`planChip(k, g, pid)`) adds a
+  buy-by rule for him by that week; the solver still chooses the captain (toast says so).
+- Bench Boost (`bbLensHtml`, `state.bbLens`): Most points / Safest bench. Safest ranks
+  weeks by how many of the four subs are likely to play (`playChance`: p60 plus the
+  1-59 share implied by `mins`, times `av` for that week); a backup keeper shows near
+  0%. Each week opens to the four subs.
+- Free Hit (`fhLensHtml`, `fhLensData`, `state.fhLens`): Most points / Get ahead. Get
+  ahead re-runs `optimiseSquad` with each player's points scaled by
+  (1 - 0.6 x ownership), then reports real expected points, the average ownership of
+  the XI and what it costs (cached in `c.fhDiff`, ~130 ms). The planner itself still
+  builds the most-points Free Hit. chipPlan rows now keep `squad` and `total`;
+  chipPlan returns `sqAt` and `budget`. Lens weights are judgement, not fitted.
+- `rulesLine()` now starts with a capital letter. Service worker cache fpl-lab-v15.
+
 ## Crowd check (research, 11 Dec 2026)
 
 - CrowdFPL (crowdfpl.com/experts) turns ~160 content creators' videos and posts into calls (captain, TC,
