@@ -62,13 +62,15 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}          # optional: your ntfy.sh topic for the deadline reminder
           PAGES_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}
         run: python engine/fpl_engine.py --out site/data.json
+      - name: Crowd check (research only; creators' calls against ours, never published)
+        run: python engine/crowd_watch.py || true
       - name: Live gameweek scores (only does anything while a gameweek is on)
         run: python engine/live.py --out site/live.json || true
       - name: Keep the pre-deadline forecast history
         run: |
           git config user.name "fpl-lab-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add site/history
+          git add site/history research/crowd 2>/dev/null || git add site/history
           if ! git diff --cached --quiet; then
             git commit -m "Save pre-deadline projections"
             # main may have moved since checkout (overlapping runs, re-runs, manual pushes): rebase and retry.

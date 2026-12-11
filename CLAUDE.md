@@ -1280,3 +1280,17 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
 - "yours" pills (`i.mine2`, `.spchip .yours`) replaced by a 7px dot in the app
   colour (`i.ydot`); team count badges (`i.mine`) are now a plain coloured
   number. Both explained in the colour key. Service worker cache fpl-lab-v14.
+
+## Crowd check (research, 11 Dec 2026)
+
+- CrowdFPL (crowdfpl.com/experts) turns ~160 content creators' videos and posts into calls (captain, TC,
+  transfer in/out, hold, avoid). It is NOT top-500 data, and the creators aren't elite (median overall rank
+  of those with a linked team about 232k). Owner's decision: don't add it to the app; track whether it agrees
+  with ours and rethink if their calls keep beating our projections.
+- `engine/crowd_watch.py` runs after the engine in update.yml (never fails the run). Before each deadline it
+  saves `research/crowd/gwN.json`: their top captain, TC, buy, sell, hold and avoid calls (player ids and
+  support counts only; no reasons, links or creator names), our captain order, our projections for those
+  players and a baseline (everyone we project 2+). It skips when their run_id is unchanged, and when their
+  gameweek isn't our coming one. `report()` scores finished weeks from data.json season_hist and writes
+  `research/crowd/report.md`: captain points (x2) head to head, and actual minus our projection for each group
+  against the baseline. research/ is not part of the published site. Review after four to six gameweeks.
