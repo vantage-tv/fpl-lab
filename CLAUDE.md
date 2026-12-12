@@ -1322,3 +1322,48 @@ Tester feedback: free transfers wrong after loading a team. Two causes.
   gameweek isn't our coming one. `report()` scores finished weeks from data.json season_hist and writes
   `research/crowd/report.md`: captain points (x2) head to head, and actual minus our projection for each group
   against the baseline. research/ is not part of the published site. Review after four to six gameweeks.
+
+## Changes in v6.61 (model 2026.12-b, 12 Dec 2026)
+
+Prompted by two reports: Haaland 6.4 v Chelsea with a reason saying "Acheampong: 1.80 xG against without him,
+1.34 with him" although he's fit, and Konsa projected 4.2 (FPL 1.2) with 86% chance of 60+ minutes while Saliba
+is fit again. Every change was backtested on both seasons on the baseline's player rows (lab harness as in v6.48).
+
+- **Missing-player text** (`absence_line`, used by `narratives`): the with/without sentence now checks FPL's
+  status, chance of playing and news. Out: "X is out (news), and it shows: ...". Doubt: "X is a doubt (75%
+  chance of playing): ...". Fit: "X is fit: Chelsea concede 1.34 xG a game with him (9 games), 1.80 without him
+  (5)", with a low score so it is rarely the top "Why". Before, it said "Losing X has hurt" whatever his status.
+  The projections never used the gap; only the text did.
+- **Key-player effect in the numbers: built, tested, OFF** (`USE_KEY_PLAYERS`, `key_player_effects`,
+  `key_player_q`, `key_player_factor`, `fixture_lambdas(..., gw=)`, `KEY_PLAYER_TEST`). Team xG for/against with
+  and without its most important players, shrunk by games in each group (KEY_PLAYER_K) and capped, weighted by
+  each player's chance of playing. Goal predictions improved this season (log-likelihood -1.4799 -> -1.4771) but got
+  worse last season at every setting (K 4/8/16, cap 15/25%, "out only"), and points were slightly worse on both.
+- **Returning regulars** (`returning_rivals`, `RETURN_P60_MULT = 0.93`, `RETURN_TEST`): a player coming back from an
+  injury or doubt flag (last 8 GWs) who was a regular (1,800+ league minutes last season, or 70%+ starts in the 8
+  games before his latest absence), has started at most 2 of the last 5, and played in his club's latest league or
+  cup game threatens team-mates at his position (60+ chance 50%+) who made way for him (went off as he came on) or
+  were left out when he started, in recent league or cup games. Their 60+ chance is multiplied by 0.93 (half the
+  lost share goes to 1-59 minutes), and "In plain terms" adds "Minutes risk: Saliba is back from injury and
+  competing for a place in defence." Same rows: MAE 2.0114 -> 2.0068 and 1.9644 -> 1.9625, RMSE 2.8189 -> 2.8184 and
+  2.7986 -> 2.7985; 0.85 made last season's RMSE worse. Flagged players played 60+ 67% v 75% predicted this season
+  (226 cases) but 73% v 75% last season (357), so the evidence is mostly this season's: watch it.
+- **Cup and crowding minutes features: built, tested, OFF** (`USE_MINUTES_EXTRAS`, `minutes_extras`,
+  `minutes_design`, `MINUTES_COEF_EXTRAS`). Latest cup/European game since the last league round and how crowded
+  the position is. Better calibrated out of sample, but points were mixed (last season MAE worse, bias up) and it
+  barely moved Konsa. Lifting returners from last season's minutes made out-of-sample predictions worse.
+- **FPL gap check** (`fpl_gap_check`, `FPL_GAP = 2.5`): players more than 2.5 points from FPL's ep_next (either 2+)
+  get a sentence in "In plain terms", a log line, `meta.fpl_gap`, and a (never failing) safety-check line. FPL's
+  figure leans on recent points, so it's a prompt to check news and minutes, not proof.
+- **Odds**: when The Odds API prices some matches, football-data.co.uk now fills the ones it missed (before, it was
+  used only when the Odds API priced none: Man City v Chelsea GW15 had no odds, so it was model only). The log
+  names unrecognised team names, events with no usable prices, and `meta.no_odds` lists coming-gameweek fixtures
+  without odds (also a safety-check line).
+- **Model version recorded**: MODEL_VERSION 2026.12-b; `write_snapshot` saves `model` in each gwN.json (older
+  snapshots count as 2026.12-a) and `live_record` weeks carry it. The last-season backtest cache stores `model` and
+  is re-run when it doesn't match. `site/history/backtest_2025-2026.json` was regenerated in the lab with minutes
+  coefficients fitted on this season only, so last season stays out of sample: MAE 1.966 v FPL 2.222, 35/35 weeks,
+  captain 7.43 v 5.03 (the old model with the same coefficients: 1.968; v6.48's file said 1.962 with its own fit).
+- Narratives: the red-card sentences now appear only when those games really were 0.3+ xG worse (they could say
+  "pushes the xG against up: 0.74 in those, 1.56 otherwise").
+- App unchanged (numbers and text only).

@@ -104,6 +104,31 @@ VENUE_TEST = dict(matches=369, seasons="2025/26 and 2026/27 to GW9",
                   loglik={"off": -1.4495, "light (32)": -1.4500, "medium (8)": -1.4537, "strong (2)": -1.4670},
                   verdict="off")   # average log-likelihood of actual goals per team-match; higher is better
 GOAL_BLEND = 0.25
+# Key players (v6.61, tested and switched OFF). A team's xG for and against with and without each of its most
+# important players (60+ minutes against under 30), shrunk towards "no difference" by games in each group
+# (KEY_PLAYER_K) and capped. In each fixture the effect is weighted by the chance he plays, so a fit regular counts
+# as "with him" and an injured one as "without him". It improved this season's goal predictions but made last
+# season's worse at every setting, and points slightly worse on both: see KEY_PLAYER_TEST. The projections never
+# used the with/without gap before either; only the explanation text did, and that now checks whether he's fit.
+USE_KEY_PLAYERS = False
+# Returning regulars (v6.61, see returning_rivals): a player whose place is threatened by a fit regular coming back
+# from injury has his chance of 60+ minutes multiplied by this (the lost share goes half to 1-59 minutes). Tested on
+# the same rows: 0.93 improved MAE and RMSE in both seasons (this 2.0114 -> 2.0068 / 2.8189 -> 2.8184, last 1.9644 ->
+# 1.9625 / 2.7986 -> 2.7985); 0.85 made last season's RMSE worse. Flagged players played 60+ 67% of the time against
+# 75% predicted this season (226 cases), 73% against 75% last season (357): most of the signal is this season's.
+RETURN_P60_MULT = 0.93
+RETURN_TEST = dict(m100=dict(this=[2.0114, 2.8189], last=[1.9644, 2.7986]), m93=dict(this=[2.0068, 2.8184], last=[1.9625, 2.7985]),
+                   m85=dict(this=[2.0019, 2.8186], last=[1.9606, 2.7987]))
+KEY_PLAYER_K = 8          # games' worth of shrinkage towards no effect
+KEY_PLAYER_CAP = 0.15     # at most 15% either way
+KEY_PLAYER_MODE = "all"   # "all": his chance of playing (fitness x start chance); "out": only injury/suspension flags
+KEY_PLAYER_TEST = dict(   # same player rows as the baseline; goals = mean Poisson log-likelihood per team-match
+    base=dict(this=dict(mae=2.0114, rmse=2.8189, goals=-1.4799), last=dict(mae=1.9644, rmse=2.7986, goals=-1.4417)),
+    k4=dict(this=dict(mae=2.0121, rmse=2.8189, goals=-1.4774), last=dict(mae=1.9659, rmse=2.7994, goals=-1.4448)),
+    k8=dict(this=dict(mae=2.0120, rmse=2.8191, goals=-1.4771), last=dict(mae=1.9657, rmse=2.7993, goals=-1.4441)),
+    k16=dict(this=dict(mae=2.0119, rmse=2.8191, goals=-1.4770), last=dict(mae=1.9651, rmse=2.7989, goals=-1.4431)),
+    k8_cap25=dict(this=dict(mae=2.0125, rmse=2.8195, goals=-1.4756), last=dict(mae=1.9657, rmse=2.7994, goals=-1.4442)),
+    out_only=dict(this=dict(mae=2.0122, rmse=2.8195, goals=-1.4780), last=dict(mae=1.9654, rmse=2.7992, goals=-1.4419)))
 SHARE_PRIOR = {"g": {1: 0.0, 2: 0.04, 3: 0.10, 4: 0.22}, "a": {1: 0.005, 2: 0.06, 3: 0.12, 4: 0.10}}
 SHARE_PRIOR_WEIGHT = 5.0
 DEFCON_PRIOR = {1: 0.0, 2: 0.30, 3: 0.15, 4: 0.05}
@@ -523,7 +548,110 @@ def team_model(ds):
         forced = (H.w * H.dca).sum() + (A.w * A.dch).sum()
         gen[t] = ((forced + 3 * mean_dc) / (H.w.sum() + A.w.sum() + 3)) / mean_dc
     return dict(mu_h=mu_h, mu_a=mu_a, att=att, dfn=dfn, gen=gen, last_gw=last_gw, m=m, ids=ids, vf=vf, form=form,
-                pen=penalty_rates(ds, m, ids))
+                pen=penalty_rates(ds, m, ids), kp=key_player_effects(ds, m, ids, att, dfn, mu_h, mu_a), kp_q={})
+
+
+def key_player_candidates(ds, m, ids):
+    """Per team: the three most-used keepers and defenders (defence) and two biggest xG + xA midfielders and
+    forwards (attack) this season, from league games."""
+    h = ds.hist
+    if h is None or not len(h) or m.empty:
+        return {}
+    h = h[h["fixture"].isin(set(m.id))]
+    pos = ds.players.set_index("id")["element_type"].to_dict() if len(ds.players) else {}
+    agg = h.groupby(["team", "element"]).agg(mins=("minutes", "sum"),
+                                             xgi=("expected_goal_involvements", "sum") if "expected_goal_involvements" in h else ("minutes", "size"))
+    out = {}
+    for t in ids:
+        if t not in agg.index.get_level_values(0):
+            continue
+        g = agg.loc[t].reset_index()
+        g["pos"] = g["element"].map(pos)
+        d = g[g["pos"].isin([1, 2])].nlargest(3, "mins")
+        a = g[g["pos"].isin([3, 4]) & (g["mins"] >= 270)].nlargest(2, "xgi")
+        out[t] = dict(dfn=[int(x) for x in d["element"]], att=[int(x) for x in a["element"]])
+    return out
+
+
+def key_player_effects(ds, m, ids, att, dfn, mu_h, mu_a):
+    """For each team and side, the player whose absence moved the team most: residual (actual xG over what the
+    ratings expected) in games he played 60+ against games he played under 30, each relative to the team's
+    all-games residual, shrunk by games in each group and capped. Stored whether or not he is fit: the fixture
+    weights it by his chance of playing."""
+    if not USE_KEY_PLAYERS or m.empty or ds.hist is None or not len(ds.hist):
+        return {}
+    cands = key_player_candidates(ds, m, ids)
+    mins = ds.hist[ds.hist["fixture"].isin(set(m.id))].groupby(["fixture", "element"])["minutes"].sum().to_dict()
+    out = {}
+    lo, hi = math.log(1 - KEY_PLAYER_CAP), math.log(1 + KEY_PLAYER_CAP)
+    for t in ids:
+        H, A = m[m.h == t], m[m.a == t]
+        g = pd.concat([
+            pd.DataFrame(dict(id=H.id, w=H.w, made=H.ph, allowed=H.pa, xf=H.xh, xa=H.xa,
+                              em=mu_h * att[t] * H.a.map(dfn), ea=mu_a * dfn[t] * H.a.map(att))),
+            pd.DataFrame(dict(id=A.id, w=A.w, made=A.pa, allowed=A.ph, xf=A.xa, xa=A.xh,
+                              em=mu_a * att[t] * A.h.map(dfn), ea=mu_h * dfn[t] * A.h.map(att)))])
+        if len(g) < 6:
+            continue
+        for side, obs, exp, raw in (("dfn", "allowed", "ea", "xa"), ("att", "made", "em", "xf")):
+            base = (g.w * g[obs]).sum() / max(1e-9, (g.w * g[exp]).sum())
+            best = None
+            for pid in cands.get(t, {}).get(side, []):
+                pm = g.id.map(lambda f: mins.get((f, pid), 0.0))
+                W, WO = g[pm >= 60], g[pm < 30]
+                if len(W) < 2 or len(WO) < 2:
+                    continue
+                r_w = (W.w * W[obs]).sum() / max(1e-9, (W.w * W[exp]).sum()) / base
+                r_wo = (WO.w * WO[obs]).sum() / max(1e-9, (WO.w * WO[exp]).sum()) / base
+                lw = max(lo, min(hi, math.log(r_w) * len(W) / (len(W) + KEY_PLAYER_K)))
+                lwo = max(lo, min(hi, math.log(r_wo) * len(WO) / (len(WO) + KEY_PLAYER_K)))
+                size = abs(lwo - lw)
+                if best is None or size > best["size"]:
+                    best = dict(pid=pid, e_with=math.exp(lw), e_wo=math.exp(lwo), n_with=int(len(W)), n_wo=int(len(WO)),
+                                size=size, raw_with=float(W[raw].mean()), raw_wo=float(WO[raw].mean()),
+                                share=float(len(W) / len(g)))
+            if best:
+                out[(t, side)] = best
+    return out
+
+
+def key_player_q(ds, rates, gws, gw_dates, tm_kp=None):
+    """Chance each key player plays a real part in each upcoming gameweek: availability (status, chance of playing,
+    expected-back date) times his start chance plus half his bench-appearance chance."""
+    q = {}
+    need = {e["pid"] for e in (tm_kp or {}).values()}
+    if not need or ds.players.empty:
+        return q
+    for p in ds.players[ds.players["id"].isin(need)].to_dict("records"):
+        pid = int(p["id"])
+        r = rates.get(pid)
+        if not r:
+            continue
+        play = min(1.0, r["p60"] + 0.5 * r["p1"])
+        av = availability(p, gw_dates, gws)
+        for g, a in zip(gws, av):
+            q[(pid, g)] = a * play
+            q[(pid, g, "av")] = a
+        q[(pid, "now")] = dict(av=av[0] if av else 1.0, play=play, status=str(p.get("status", "a")),
+                               chance=p.get("chance_of_playing_next_round"), news=_text(p.get("news")))
+    return q
+
+
+def key_player_factor(tm, t, side, gw):
+    """Multiplier on a team's attack (side "att") or goals conceded ("dfn") for a gameweek from its key player."""
+    e = (tm.get("kp") or {}).get((t, side))
+    if not e or gw is None:
+        return 1.0
+    avg = e["share"] * e["e_with"] + (1 - e["share"]) * e["e_wo"]     # what the season rating already assumes
+    if KEY_PLAYER_MODE == "out":
+        a = (tm.get("kp_q") or {}).get((e["pid"], gw, "av"))
+        if a is None or a >= 1:
+            return 1.0
+        return (a * avg + (1 - a) * e["e_wo"]) / avg
+    q = (tm.get("kp_q") or {}).get((e["pid"], gw))
+    if q is None:
+        return 1.0
+    return (q * e["e_with"] + (1 - q) * e["e_wo"]) / avg
 
 
 def recent_form(m, ids, att, dfn, mu_h, mu_a, n=FORM_N):
@@ -660,8 +788,10 @@ def venue_block(rows):
                 form="".join("W" if r[1] > r[2] else "D" if r[1] == r[2] else "L" for r in rows[-5:]))
 
 
-def fixture_lambdas(tm, h, a, venue=None):
+def fixture_lambdas(tm, h, a, venue=None, gw=None):
     venue = VENUE_IN_MODEL if venue is None else venue
+    kh = key_player_factor(tm, h, "att", gw) * key_player_factor(tm, a, "dfn", gw)
+    ka = key_player_factor(tm, a, "att", gw) * key_player_factor(tm, h, "dfn", gw)
     vf = tm.get("vf") if venue else None
     vh, va = (vf.get(h), vf.get(a)) if vf else (None, None)
     one = {"ah": 1.0, "aa": 1.0, "dh": 1.0, "da": 1.0}
@@ -669,8 +799,8 @@ def fixture_lambdas(tm, h, a, venue=None):
     fm = tm.get("form") or {}
     one_f = {"att": 1.0, "dfn": 1.0}
     fh, fa = fm.get(h, one_f), fm.get(a, one_f)
-    return (tm["mu_h"] * tm["att"][h] * vh["ah"] * tm["dfn"][a] * va["da"] * fh["att"] ** FORM_W_ATT * fa["dfn"] ** FORM_W_DEF,
-            tm["mu_a"] * tm["att"][a] * va["aa"] * tm["dfn"][h] * vh["dh"] * fa["att"] ** FORM_W_ATT * fh["dfn"] ** FORM_W_DEF)
+    return (kh * tm["mu_h"] * tm["att"][h] * vh["ah"] * tm["dfn"][a] * va["da"] * fh["att"] ** FORM_W_ATT * fa["dfn"] ** FORM_W_DEF,
+            ka * tm["mu_a"] * tm["att"][a] * va["aa"] * tm["dfn"][h] * vh["dh"] * fa["att"] ** FORM_W_ATT * fh["dfn"] ** FORM_W_DEF)
 
 
 # ========================================================== player model
@@ -691,6 +821,17 @@ USE_MINUTES_MODEL = True
 MINUTES_FEATURES = ["const", "p60_rule", "p1_rule", "started_last", "starts_last3", "season_start", "season_play",
                     "sub_last3", "zero_run", "starter_before_zeros", "flag_just_lifted", "mins_last", "gk", "fwd",
                     "games_so_far"]
+# v6.61, tested and switched OFF: four more features, his latest cup or European game since the last league round
+# (started 60+, unused, or 1-59) and how crowded his position is (team-mates' season start rates against the starters
+# that position usually fills). Better calibrated out of sample in all three splits (60+ Brier 0.1109 -> 0.1104 and
+# 0.1051 -> 0.1049, log-likelihood -0.6244 -> -0.6190 and -0.5742 -> -0.5727), but points were mixed: this season
+# MAE 2.0096 -> 2.0076 and RMSE 2.8169 -> 2.8144; last season RMSE 2.7988 -> 2.7982 but MAE 1.9665 -> 1.9701 and bias
+# +0.018 -> +0.028. It also barely moved the case that prompted it (Konsa 0.86 -> 0.87).
+USE_MINUTES_EXTRAS = False
+MINUTES_EXTRAS = ["cup60", "cup0", "cupsub", "crowd"]
+MINUTES_COEF_EXTRAS = [   # fitted on both seasons to GW14, for MINUTES_FEATURES + MINUTES_EXTRAS
+    [-1.235, -0.352, -0.539, -0.307, 0.381, -0.658, 2.3, 0.721, -1.788, 0.316, 1.033, 0.692, -3.367, 0.367, 0.667, 0.541, -0.523, 0.449, -0.566],
+    [-1.734, -0.218, -0.854, -1.616, 0.582, 0.615, 2.113, 0.318, -2.046, 0.631, 1.32, 4.013, -0.663, -0.119, 0.655, 0.313, -0.455, 0.457, -1.099]]
 MINUTES_COEF = [   # [1-59 minutes, 60+ minutes] against not playing, one per feature above
     [-1.664, 0.045, -0.121, -0.133, 0.166, -0.398, 2.079, 0.571, -1.773, 0.305, 1.022, 0.477, -2.864, 0.412, 0.573],
     [-2.719, 0.298, -0.419, -1.351, 0.297, 0.969, 1.851, 0.131, -2.079, 0.618, 1.303, 3.706, -0.224, 0.141, 0.629],
@@ -704,8 +845,9 @@ MINUTES_TEST = dict(rows=dict(last=22230, this=7314),
                     bias_5plus=dict(rule=[0.60, 0.80], model=[0.27, 0.09]))
 
 
-def minutes_features(g, status, prev_status, pos):
-    """g: one player's finished gameweeks (event, mins, starts), oldest first."""
+def minutes_features(g, status, prev_status, pos, extra=()):
+    """g: one player's finished gameweeks (event, mins, starts), oldest first. extra: cup60, cup0, cupsub, crowd
+    (see minutes_extras)."""
     rm = g["mins"].to_numpy()[::-1][:5]
     if not len(rm):
         return None
@@ -724,14 +866,50 @@ def minutes_features(g, status, prev_status, pos):
         float((g["mins"] > 0).mean()), float(((rm[:3] > 0) & (rm[:3] < 60)).mean()), min(zero_run, 5) / 5,
         float((before >= 60).mean()) if zero_run and len(before) else 0.0,
         float(prev_status != "a" and status == "a"), rm[0] / 90, float(pos == 1), float(pos == 4),
-        min(len(g), 10) / 10])
+        min(len(g), 10) / 10, *extra])
 
 
-def minutes_model(ds, last_gw, coef=None):
-    """{player id: (chance of 1-59 minutes, chance of 60+)} for the next match, if he's available."""
-    if not USE_MINUTES_MODEL or not len(ds.hist):
-        return {}
-    B = np.array(coef or MINUTES_COEF)
+def minutes_extras(ds, h, last_gw, status, pos):
+    """v6.61 features. Cup and European games: his minutes in his team's latest cup match since the last league
+    round and before the next deadline (started 60+, didn't play, or 1-59). Crowding: how many regular starters the
+    rest of his club's available players at his position add up to (their season start rates), against how many
+    that position usually fills (60+ minute players a game over the last five rounds). A crowded position means
+    fewer minutes to go round, so a fit regular coming back shows up in his team-mates' numbers."""
+    out = {}
+    fx = ds.fixtures
+    nxt = fx.loc[~fx["finished"] & fx["kickoff"].notna(), "kickoff"]
+    deadline = pd.to_datetime(nxt, utc=True).min() if len(nxt) else None
+    lastk = fx.loc[fx["finished"] & (fx["event"] == last_gw) & fx["kickoff"].notna(), "kickoff"]
+    since = pd.to_datetime(lastk, utc=True).max() if len(lastk) else None
+    cup = {}
+    cm = getattr(ds, "cup_mins", None)
+    if cm is not None and len(cm) and since is not None and deadline is not None:
+        c = cm.assign(ko=pd.to_datetime(cm["kickoff"], utc=True))
+        c = c[(c.ko > since) & (c.ko < deadline)].sort_values("ko")
+        cup = c.groupby("player")["minutes"].last().to_dict()
+    team = dict(zip(ds.players["id"].astype(int), ds.players["team"].astype(int)))
+    hp = ds.hist.assign(pos=ds.hist["element"].map(pos), s60=(ds.hist["minutes"] >= 60).astype(float))
+    hp = hp[(hp["event"] <= last_gw) & (hp["event"] >= last_gw - 4)]
+    slots = hp.groupby(["team", "event", "pos"])["s60"].sum().groupby(["team", "pos"]).mean().to_dict()
+    ss = {int(pid): float(((g["starts"] > 0) | (g["mins"] >= 60)).mean()) for pid, g in h.groupby("element")}
+    tot = {}
+    for pid, v in ss.items():
+        if status.get(pid, "a") == "a" and pid in team and pid in pos:
+            tot[(team[pid], pos[pid])] = tot.get((team[pid], pos[pid]), 0.0) + v
+    for pid in ss:
+        if pid not in team or pid not in pos:
+            continue
+        k = (team[pid], pos[pid])
+        own = ss[pid] if status.get(pid, "a") == "a" else 0.0
+        crowd = (tot.get(k, 0.0) - own) / max(slots.get(k, 0.5), 0.5)
+        m = cup.get(pid)
+        c60, c0, csub = (0.0, 0.0, 0.0) if m is None or pd.isna(m) else (float(m >= 60), float(m == 0), float(0 < m < 60))
+        out[pid] = (c60, c0, csub, crowd)
+    return out
+
+
+def minutes_design(ds, last_gw):
+    """{player id: feature vector (MINUTES_FEATURES)} for the next match."""
     h = ds.hist.groupby(["element", "event"]).agg(mins=("minutes", "sum"), starts=("starts", "sum")).reset_index()
     status = dict(zip(ds.players["id"].astype(int), ds.players.get("status", pd.Series("a", index=ds.players.index)).fillna("a").astype(str)))
     pos = dict(zip(ds.players["id"].astype(int), ds.players["element_type"].astype(int)))
@@ -739,14 +917,26 @@ def minutes_model(ds, last_gw, coef=None):
     prev_gw = last_gw if getattr(ds, "live_ok", False) else last_gw - 1
     snaps = ds.snaps[ds.snaps["gw"] == prev_gw] if len(ds.snaps) else ds.snaps
     prev = dict(zip(snaps["id"].astype(int), snaps["status"].fillna("a").astype(str))) if len(snaps) else {}
+    extras = minutes_extras(ds, h, last_gw, status, pos) if USE_MINUTES_EXTRAS else {}
     out = {}
     for pid, g in h.groupby("element"):
         pid = int(pid)
         if pid not in pos:
             continue
-        x = minutes_features(g.sort_values("event"), status.get(pid, "a"), prev.get(pid, "a"), pos[pid])
-        if x is None:
-            continue
+        x = minutes_features(g.sort_values("event"), status.get(pid, "a"), prev.get(pid, "a"), pos[pid],
+                             extras.get(pid, (0.0, 0.0, 0.0, 0.0)) if USE_MINUTES_EXTRAS else ())
+        if x is not None:
+            out[pid] = x
+    return out
+
+
+def minutes_model(ds, last_gw, coef=None):
+    """{player id: (chance of 1-59 minutes, chance of 60+)} for the next match, if he's available."""
+    if not USE_MINUTES_MODEL or not len(ds.hist):
+        return {}
+    B = np.array(coef or (MINUTES_COEF_EXTRAS if USE_MINUTES_EXTRAS else MINUTES_COEF))
+    out = {}
+    for pid, x in minutes_design(ds, last_gw).items():
         z = np.array([0.0, x @ B[0], x @ B[1]])
         z = np.exp(z - z.max())
         p = z / z.sum()
@@ -979,7 +1169,7 @@ def default_rates(pos):
                 p60=0.0, p1=0.0, profile=None, np_xg=0.0, pen_xg=0.0, season=None)
 
 
-MODEL_VERSION = "2026.12-a"   # bump when the projection model changes (not for app-only changes)
+MODEL_VERSION = "2026.12-b"   # bump when the projection model changes (not for app-only changes)
 CARD_BANS = True
 # Premier League booking bans (2026/27): five league yellows within a club's first 19 league matches = one-match
 # ban; ten up to and including match 32 = two-match ban. Served in the next league match(es); cup cards don't count.
@@ -1021,6 +1211,14 @@ def ban_chances(yc, yc90, emins_by_fixture, match_nos, risk_slots=None):
     return avail, started, info
 
 
+def upcoming_dates(ds, gws):
+    """First kick-off of each upcoming gameweek (naive datetimes), as project() uses for availability."""
+    fx = ds.fixtures
+    up = fx[(fx["event"].isin(gws)) & ~fx["finished"]]
+    return {g: up.loc[up.event == g, "kickoff"].min().to_pydatetime().replace(tzinfo=None)
+            for g in gws if (up.event == g).any() and up.loc[up.event == g, "kickoff"].notna().any()}
+
+
 def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=False):
     rot = rot or {"fixture": {}, "player": {}}
     rng = np.random.default_rng(2026)
@@ -1045,7 +1243,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
         fx_id.setdefault((r.event, r.team_h), []).append(r.id)
         fx_id.setdefault((r.event, r.team_a), []).append(r.id)
     for r in upcoming.sort_values("kickoff").itertuples():
-        lh, la = blended_lambdas(tm, r.team_h, r.team_a)
+        lh, la = blended_lambdas(tm, r.team_h, r.team_a, gw=r.event)
         by_team[r.event].setdefault(r.team_h, []).append((r.team_a, True, lh, la))
         by_team[r.event].setdefault(r.team_a, []).append((r.team_h, False, la, lh))
     mu = (tm["mu_h"] + tm["mu_a"]) / 2
@@ -1123,9 +1321,9 @@ def tc_candidate(r):
     return r["emins"] >= 60 and r["share_g"] + r["share_a"] >= 0.2
 
 
-def blended_lambdas(tm, h, a):
+def blended_lambdas(tm, h, a, gw=None):
     """Model expected goals, blended with bookmaker-implied figures where the odds exist."""
-    mh, ma = fixture_lambdas(tm, h, a)
+    mh, ma = fixture_lambdas(tm, h, a, gw=gw)
     book = tm.get("book", {}).get((h, a))
     if not book:
         return mh, ma
@@ -1496,6 +1694,22 @@ def fit_and_project(ds, gws, detail=False, simulate=False, book=None, refs=None)
     prof, league = team_profiles(ds, tm)
     rates = player_model(ds, tm)
     tm["minutes_capped"] = cap_team_minutes(ds, rates)
+    try:
+        tm["mrisk"] = returning_rivals(ds, rates, tm["last_gw"])
+    except Exception as e:      # a warning must never stop a run
+        print("Returning players check failed:", e)
+        tm["mrisk"] = {}
+    if RETURN_P60_MULT < 1:
+        for q in tm["mrisk"]:
+            r = rates.get(q)
+            if r:
+                lost = r["p60"] * (1 - RETURN_P60_MULT)
+                r["p60"] -= lost
+                r["p1"] = min(1.0 - r["p60"], r["p1"] + 0.5 * lost)
+                r["emins"] = r["p60"] * MINS_IF_START + r["p1"] * MINS_IF_SUB
+    if tm.get("kp"):
+        kgws = list(range(min(gws), 39))
+        tm["kp_q"] = key_player_q(ds, rates, kgws, upcoming_dates(ds, kgws), tm["kp"])
     rot = rotation_model(ds, gws)
     return tm, prof, league, rates, rot, project(ds, tm, rates, prof, gws, keep_detail=detail, rot=rot,
                                                  simulate_gws=simulate)
@@ -1564,7 +1778,7 @@ def backtest(ds, first=4):
             row = getattr(ds, "results_odds", {}).get(r.id)
             lam = closing_lambdas(row) if row else None
             if lam:
-                mh, ma = fixture_lambdas(tm_k, r.team_h, r.team_a)
+                mh, ma = fixture_lambdas(tm_k, r.team_h, r.team_a, gw=k)
                 calib_odds.append((mh, lam[0], int(r.hs)))
                 calib_odds.append((ma, lam[1], int(r.as_)))
         actual, played_teams = actual_points(ds, k)
@@ -1660,6 +1874,37 @@ def _list_names(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else ""
 
 
+def absence_line(pid, name, side, a_with, a_wo, n_with, n_wo, p, r, eff, team="They"):
+    """The "missing player" sentence, written for whether he's out, a doubt or fit (v6.61; it used to say
+    "Losing X has hurt" even when X was fit and playing). Returns (text, importance score)."""
+    verb = "concede" if side == "def" else "create"
+    status = str(p.get("status", "a") or "a")
+    chance = p.get("chance_of_playing_next_round")
+    chance = None if chance is None or pd.isna(chance) else int(float(chance))
+    news = _text(p.get("news")).strip().rstrip(".")
+    nums_wo = f"{team} {verb} {a_wo:.2f} xG a game in the {n_wo} without him, {a_with:.2f} in the {n_with} with him"
+    nums_with = f"{team} {verb} {a_with:.2f} xG a game with him ({n_with} games), {a_wo:.2f} without him ({n_wo})"
+    note = ""
+    if eff and eff.get("pid") == pid:
+        pct = round(100 * abs(eff["e_wo"] / eff["e_with"] - 1))
+        small = n_with < 8 or n_wo < 8
+        if pct >= 1:
+            note = (f" The projections count this at about {pct}%" + (f", less than the raw gap because {min(n_with, n_wo)} games is a small sample" if small else "")
+                    + ", weighted by his chance of playing.")
+        else:
+            note = " Over so few games that’s mostly noise, so the projections barely move."
+    if status in ("i", "u", "n", "s") or chance == 0:
+        why = f" ({news})" if news else ""
+        return f"{name} is out{why}, and it shows: {nums_wo}." + note, 2.6
+    if status == "d" or (chance is not None and chance < 100):
+        c = f" ({chance}% chance of playing)" if chance is not None else ""
+        return f"{name} is a doubt{c}: {nums_with}." + note, 2.3
+    if (r.get("p60") or 0) >= 0.5:
+        return f"{name} is fit: {nums_with}." + note, 1.2
+    return (f"{name} is fit but doesn’t always start (about {round(100 * (r.get('p60') or 0))}% chance of 60+ minutes): "
+            f"{nums_with}." + note), 1.5
+
+
 def narratives(ds, tm, ttab, rates):
     """Plain-English reasons behind the numbers: who a team has played, which games skew the averages,
     where the chances come from, red cards, missing players and recent trends. Same for players."""
@@ -1674,6 +1919,8 @@ def narratives(ds, tm, ttab, rates):
     reds = h.groupby(["fixture", "team"])["red_cards"].sum().to_dict()
     pos_of = dict(zip(ds.players["id"], ds.players["element_type"]))
     pname = dict(zip(ds.players["id"], ds.players["web_name"]))
+    pl_now = {int(p["id"]): p for p in ds.players[["id", "status", "chance_of_playing_next_round", "news"]].to_dict("records")} \
+        if {"status", "chance_of_playing_next_round", "news"} <= set(ds.players.columns) else {}
     shots = ds.shots
     pens_conceded = shots[shots["pen"]].groupby("opp").size().to_dict() if len(shots) else {}
     pens_won = shots[shots["pen"]].groupby("team").size().to_dict() if len(shots) else {}
@@ -1742,16 +1989,21 @@ def narratives(ds, tm, ttab, rates):
             # red cards
             own_reds = [x for x in g if reds.get((x["fx"], t), 0) > 0]
             opp_reds = [x for x in g if reds.get((x["fx"], x["opp"]), 0) > 0]
-            if side == "def" and own_reds:
+            # v6.61: only when the red-card games really were worse (or better) than the rest, as the sentence says
+            xa_red = np.mean([x["xa"] for x in own_reds]) if own_reds else 0.0
+            xa_rest = np.mean([x["xa"] for x in g if x not in own_reds] or [0])
+            if side == "def" and own_reds and xa_red - xa_rest >= 0.3:
                 lines.append(("reds", f"They’ve had a player sent off in {len(own_reds)} game{'s' if len(own_reds) > 1 else ''} "
                                       f"({_list_names([names[x['opp']] + ' GW' + str(x['ev']) for x in own_reds])}), and "
                                       f"playing with ten men pushes the xG against up: {np.mean([x['xa'] for x in own_reds]):.2f} a game in those, "
                                       f"{np.mean([x['xa'] for x in g if x not in own_reds] or [0]):.2f} otherwise."))
                 scores.append(2)
-            if side == "att" and opp_reds:
+            xf_red = np.mean([x["xf"] for x in opp_reds]) if opp_reds else 0.0
+            xf_rest = np.mean([x["xf"] for x in g if x not in opp_reds] or [0])
+            if side == "att" and opp_reds and xf_red - xf_rest >= 0.3:
                 lines.append(("reds", f"Opponents have been down to ten men in {len(opp_reds)} of their games "
                                       f"({_list_names([names[x['opp']] + ' GW' + str(x['ev']) for x in opp_reds])}), which flatters the attacking "
-                                      f"numbers a little: {np.mean([x['xf'] for x in opp_reds]):.2f} xG a game in those."))
+                                      f"numbers a little: {xf_red:.2f} xG a game in those, {xf_rest:.2f} otherwise."))
                 scores.append(1.5)
             # where the chances come from
             prof = tm.get("prof", {}).get(t, {}).get(side, {})
@@ -1790,10 +2042,11 @@ def narratives(ds, tm, ttab, rates):
                 if len(played) >= 2 and len(missed) >= 2:
                     a1, a2 = np.mean([x[key] for x in played]), np.mean([x[key] for x in missed])
                     if (side == "def" and a2 - a1 >= 0.4) or (side == "att" and a1 - a2 >= 0.4):
-                        lines.append(("absence", f"Losing {pname.get(pid, 'a key player')} has hurt: "
-                                                 f"{a2:.2f} xG {'against' if side == 'def' else 'for'} a game in the {len(missed)} without him, "
-                                                 f"{a1:.2f} in the {len(played)} with him."))
-                        scores.append(2.6)
+                        txt, sc = absence_line(pid, pname.get(pid, "a key player"), side, a1, a2, len(played), len(missed),
+                                               pl_now.get(pid, {}), rates.get(pid) or {}, (tm.get("kp") or {}).get((t, "dfn" if side == "def" else "att")),
+                                               names.get(t, "They"))
+                        lines.append(("absence", txt))
+                        scores.append(sc)
                         break
             # trend
             if len(g) >= 7:
@@ -1899,6 +2152,97 @@ def tier(rank, n=20):
             if rank <= 13 else "below average" if rank <= 17 else "one of the weakest in the league")
 
 
+def returning_rivals(ds, rates, last_gw):
+    """Players whose place is under threat from a fit regular coming back (v6.61). A returner is available, was a
+    regular (1,800+ league minutes last season, or started 70%+ of this season's games before his absence), had an
+    injury or doubt flag in the last eight gameweeks, has
+    started at most two of his club's last five league games, and has played in its latest league or cup match. The
+    players he threatens are team-mates at his position who expect to start (60+ chance 50%+) and either made way
+    for him (went off as he came on, in a recent league or cup game) or were left out when he started. A warning
+    only: the minutes model already reacts to crowded positions and cup minutes; lifting returners from last
+    season's minutes made out-of-sample predictions worse, so it isn't done. {player id: {by, injury}}."""
+    P = ds.players
+    if P.empty or not len(ds.hist):
+        return {}
+    status = dict(zip(P["id"].astype(int), P["status"].fillna("a").astype(str))) if "status" in P else {}
+    team = dict(zip(P["id"].astype(int), P["team"].astype(int)))
+    pos = dict(zip(P["id"].astype(int), P["element_type"].astype(int)))
+    name = dict(zip(P["id"].astype(int), P["web_name"]))
+    pp = getattr(ds, "player_prior", {}) or {}
+    h = ds.hist[ds.hist["event"] <= last_gw]
+    mins = h.groupby(["element", "fixture"])["minutes"].sum().to_dict()
+    starts = h.groupby(["element", "fixture"])["starts"].sum().to_dict()
+    fx = ds.fixtures[ds.fixtures["finished"] & (ds.fixtures["event"] <= last_gw)].sort_values("kickoff")
+    team_fx = {}
+    for r in fx.itertuples():
+        team_fx.setdefault(r.team_h, []).append(r.id)
+        team_fx.setdefault(r.team_a, []).append(r.id)
+    cm = getattr(ds, "cup_mins", None)
+    cup = {}
+    if cm is not None and len(cm):
+        nxt = ds.fixtures.loc[~ds.fixtures["finished"] & ds.fixtures["kickoff"].notna(), "kickoff"]
+        dl = pd.to_datetime(nxt, utc=True).min() if len(nxt) else None
+        c = cm.assign(ko=pd.to_datetime(cm["kickoff"], utc=True))
+        if dl is not None:
+            c = c[c.ko < dl]
+        cup = {m: dict(zip(g["player"].astype(int), g["minutes"])) for m, g in c.groupby("match")}
+        cup_ko = c.groupby("match")["ko"].first().sort_values()
+    snaps = ds.snaps[(ds.snaps["gw"] <= last_gw) & (ds.snaps["gw"] >= last_gw - 8)] if len(ds.snaps) else ds.snaps
+    hurt = set(snaps.loc[snaps["status"].isin(["i", "d"]), "id"].astype(int)) if len(snaps) else set()
+    started = lambda pid, f: starts.get((pid, f), 0) > 0 or mins.get((pid, f), 0) >= 60
+    out = {}
+    for pid, st in status.items():
+        t, ps = team.get(pid), pos.get(pid)
+        if st != "a" or t not in team_fx or ps is None:
+            continue
+        games = team_fx[t]
+        last5 = games[-5:]
+        if sum(started(pid, f) for f in last5) > 2:
+            continue
+        # his latest run of two or more league games without minutes, and his start rate in the eight before it
+        zero = [mins.get((pid, f), 0) == 0 for f in games]
+        end = len(games) - 1
+        while end >= 0 and not zero[end]:
+            end -= 1
+        start_run = end
+        while start_run > 0 and zero[start_run - 1]:
+            start_run -= 1
+        before = games[max(0, start_run - 8):start_run] if end >= 0 and end - start_run >= 1 else []
+        rate_before = np.mean([started(pid, f) for f in before]) if len(before) >= 5 else 0.0
+        regular = (pp.get(pid) or {}).get("mins", 0) >= 1800 or rate_before >= 0.7
+        if not regular or pid not in hurt:
+            continue
+        # his recent appearances: league games and cup games where the club played
+        apps = []
+        for f in games[-3:]:
+            m = mins.get((pid, f), 0)
+            if m > 0:
+                apps.append((f, m, lambda q, f=f: mins.get((q, f), 0), lambda q, f=f: started(q, f)))
+        mates = [q for q in status if team.get(q) == t and pos.get(q) == ps and q != pid and status[q] == "a"]
+        club_cups = [mt for mt in (cup_ko.index if cup else []) if pid in cup[mt] or any(q in cup[mt] for q in mates)]
+        for mt in club_cups[-2:]:
+            g = cup[mt]
+            if (g.get(pid) or 0) > 0:
+                apps.append((mt, g[pid], lambda q, g=g: g.get(q, 0) or 0, lambda q, g=g: (g.get(q, 0) or 0) >= 45))
+        last_league = games[-1]
+        back = mins.get((pid, last_league), 0) > 0 or bool(club_cups and (cup[club_cups[-1]].get(pid) or 0) > 0)
+        if not apps or not back:
+            continue
+        threatened = {}
+        for f, m, qm, qs in apps:
+            for q in mates:
+                r = rates.get(q) or {}
+                if r.get("p60", 0) < 0.5:
+                    continue
+                if m >= 60 and qm(q) == 0:
+                    threatened.setdefault(q, "out")       # left out when he started
+                elif m < 60 and 30 <= qm(q) < 90 and abs(qm(q) + m - 90) <= 10:
+                    threatened.setdefault(q, "sub")       # went off as he came on
+        for q, why in threatened.items():
+            out.setdefault(q, dict(by=_text(name.get(pid)), injury=pid in hurt, pos=ps, why=why))
+    return out
+
+
 def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
     """'In plain terms' paragraphs: what a team's or player's numbers mean for FPL decisions."""
     ids = tm["ids"]
@@ -1908,7 +2252,7 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
     up = ds.fixtures[~ds.fixtures["finished"] & ds.fixtures["event"].isin(gws)]
     run_f, run_a = {t: 0.0 for t in ids}, {t: 0.0 for t in ids}
     for r in up.itertuples():
-        lh, la = fixture_lambdas(tm, r.team_h, r.team_a)
+        lh, la = fixture_lambdas(tm, r.team_h, r.team_a, gw=r.event)
         run_f[r.team_h] += lh; run_a[r.team_h] += la; run_f[r.team_a] += la; run_a[r.team_a] += lh
     ease_att = {t: 1 + sorted(ids, key=lambda k: -run_f[k]).index(t) for t in ids}     # 1 = most goals expected
     ease_def = {t: 1 + sorted(ids, key=lambda k: run_a[k]).index(t) for t in ids}      # 1 = fewest conceded
@@ -1937,6 +2281,10 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
         pool = sorted([pid for pid, it in proj_by_id.items() if it["r"]["pos"] == pos and it["ep"]], key=lambda k: -proj_by_id[k]["ep"][0])
         for i, pid in enumerate(pool):
             pos_rank[pid] = (i + 1, len(pool))
+    player_sum = {}
+    mrisk = tm.get("mrisk") or {}
+    if mrisk:
+        print("Minutes risk flags:", ", ".join(f"{_text(ds.players.set_index('id').at[q, 'web_name'])} ({v['by']})" for q, v in mrisk.items()))
     player_sum = {}
     for pid, it in proj_by_id.items():
         r = it["r"]
@@ -1967,6 +2315,10 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
             bits.append("He usually starts, but not always.")
         elif r["emins"] > 0:
             bits.append("His minutes are the big risk: he isn’t a regular starter right now.")
+        mr = mrisk.get(pid)
+        if mr:
+            area = {1: "in goal", 2: "in defence", 3: "in midfield", 4: "up front"}[mr["pos"]]
+            bits.append(f"Minutes risk: {mr['by']} is back {'from injury ' if mr['injury'] else ''}and competing for a place {area}.")
         avg = sum(it["ep"][:len(gws)]) / max(1, len(it["ep"][:len(gws)]))
         if avg > 0.5:
             ch = it["ep"][0] / avg - 1
@@ -2038,7 +2390,7 @@ def write_snapshot(folder, data):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     g = data["meta"]["gws"][0]
-    snap = dict(gw=g, saved=data["meta"]["generated"],
+    snap = dict(gw=g, saved=data["meta"]["generated"], model=data["meta"].get("model_version"),
                 proj={p["id"]: [p["ep"][0], p["fpl_ep"], (p.get("sim") or {}).get("haul")] for p in data["players"]})
     (folder / f"gw{g}.json").write_text(json.dumps(snap, separators=(",", ":")))
 
@@ -2068,6 +2420,7 @@ def live_record(folder, ds):
         if rows:
             week, _ = score_week(pd.DataFrame(rows), k)
             week["saved"] = snap["saved"]
+            week["model"] = snap.get("model") or "2026.12-a"     # snapshots before v6.61 didn't record it
             weeks.append(week)
     return dict(summary=summarise(weeks), weeks=weeks)
 
@@ -3060,6 +3413,15 @@ def fetch_odds(teams, upcoming_pairs):
             if r.ok:
                 got = odds_from_odds_api(r.json(), look)
                 odds.update(got)
+                # v6.61: say which events couldn't be used (a team name not recognised, or no 2.5 goals line)
+                for ev in r.json():
+                    h_, a_ = look.get(_team_key(ev.get("home_team"))), look.get(_team_key(ev.get("away_team")))
+                    if not h_ or not a_:
+                        print(f"Odds API: team name not recognised: {ev.get('home_team')} v {ev.get('away_team')}")
+                    elif (h_, a_) in upcoming_pairs and (h_, a_) not in got:
+                        mk = sorted({m['key'] for bk in ev.get('bookmakers', []) for m in bk.get('markets', [])})
+                        print(f"Odds API: {ev.get('home_team')} v {ev.get('away_team')} has no usable prices "
+                              f"({len(ev.get('bookmakers', []))} bookmakers, markets {mk or 'none'})")
                 print("Odds API requests left this month:", r.headers.get("x-requests-remaining"))
                 if not got:
                     why.append(f"The Odds API answered but returned no matches the engine could read ({len(r.json())} events)")
@@ -3073,10 +3435,11 @@ def fetch_odds(teams, upcoming_pairs):
     try:
         fd = pd.read_csv(FD_FIXTURES)
         fd.columns = [c.lstrip("\ufeff") for c in fd.columns]
-        if not odds:
-            got = odds_from_football_data(fd, look)
+        missing = set(upcoming_pairs) - set(odds)
+        if missing:        # v6.61: fill any match the Odds API didn't price, not only when it priced none
+            got = {k: v for k, v in odds_from_football_data(fd, look).items() if k in missing}
             odds.update(got)
-            if not got:
+            if not got and not odds:
                 why.append("football-data.co.uk hasn't published odds for this round yet (usually Thursday or Friday)")
     except Exception as e:  # noqa: BLE001
         why.append(f"football-data.co.uk fixtures file not available ({type(e).__name__})")
@@ -3265,11 +3628,17 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     prev_acc = None
     if prev is not None and with_backtest:
         cache_file = Path(history) / f"backtest_{PREV_SEASON}.json" if history else None
-        if cache_file and cache_file.exists():
-            prev_acc = json.loads(cache_file.read_text())
+        cached = json.loads(cache_file.read_text()) if cache_file and cache_file.exists() else None
+        if cached and cached.get("model", "2026.12-a") != MODEL_VERSION:
+            print(f"Last season's backtest cache is for model {cached.get('model', '2026.12-a')}, not {MODEL_VERSION}: "
+                  "re-running it (with this run's minutes coefficients, so not fully out of sample)")
+            cached = None
+        if cached:
+            prev_acc = cached
         else:
             prev_acc = backtest(prev)
             prev_acc["odds_rows"] = prev_acc.get("odds_rows", [])
+            prev_acc["model"] = MODEL_VERSION
             if cache_file:
                 cache_file.parent.mkdir(parents=True, exist_ok=True)
                 cache_file.write_text(json.dumps(prev_acc, separators=(",", ":"), default=str))
@@ -3284,6 +3653,11 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
 
     # 4. Odds and referees for the coming fixtures
     book = fetch_odds(ds.teams, set(zip(up.team_h, up.team_a))) if odds and online else {}
+    short_of = dict(zip(ds.teams["id"].astype(int), ds.teams["short_name"]))
+    g0 = up[up["event"] == gws[0]]
+    no_odds = [f"{short_of.get(h)} v {short_of.get(a)}" for h, a in zip(g0.team_h, g0.team_a) if (h, a) not in book] if book else []
+    if no_odds:
+        print(f"No bookmaker odds for GW{gws[0]}: {', '.join(no_odds)} (model only for these)")
     sources["Bookmaker odds for the next round"] = bool(book)
     gs = fetch_scorer_odds(ds, gws[0], history) if odds and online else {}
     bk, bk_meta = fetch_sgo_props(ds, gws[0], history) if odds and online else ({}, None)
@@ -3319,7 +3693,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     try:
         proj_v = project(ds, tm, rates, prof, gws, keep_detail=False, rot=rot, simulate_gws=False)
         ep_venue = {int(it["p"]["id"]): it["ep"][:HORIZON] for it in proj_v}
-        venue_lams = {(r.team_h, r.team_a): blended_lambdas(tm, r.team_h, r.team_a)
+        venue_lams = {(r.team_h, r.team_a): blended_lambdas(tm, r.team_h, r.team_a, gw=r.event)
                       for r in ds.fixtures[~ds.fixtures["finished"]].itertuples()}
     finally:
         VENUE_IN_MODEL = False
@@ -3441,14 +3815,15 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         elif x["rot"] and not x["rot"]["n_c"]:
             x["rot"] = None
     players.sort(key=lambda x: -x["ep6"])
+    fpl_gap = fpl_gap_check(players)
 
     pend_ids = set(pending["id"])
     fixtures = []
     for r in ds.fixtures[ds.fixtures["event"].isin(long_gws) & ~ds.fixtures["finished"]].sort_values("kickoff").itertuples():
         if r.id in pend_ids:
             continue
-        lh, la = blended_lambdas(tm, r.team_h, r.team_a)
-        mh, ma = fixture_lambdas(tm, r.team_h, r.team_a)
+        lh, la = blended_lambdas(tm, r.team_h, r.team_a, gw=r.event)
+        mh, ma = fixture_lambdas(tm, r.team_h, r.team_a, gw=r.event)
         b = book.get((r.team_h, r.team_a))
         vl = venue_lams.get((r.team_h, r.team_a), (lh, la))
         fixtures.append(dict(gw=int(r.event), h=int(r.team_h), a=int(r.team_a), lh=round(lh, 2), la=round(la, 2),
@@ -3478,7 +3853,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
                   rules=dict(ft_max=5, hit=4, chip_half_end=19, squad_max_per_club=3),
                   horizon=HORIZON, long_gws=long_gws, special=special,
                   unscheduled=getattr(ds, "unscheduled", []),
-                  source_notes=SOURCE_NOTES, disagree=disagree, minutes_capped=tm.get("minutes_capped", {}), avail_decay=AVAIL_DECAY if USE_AVAIL_DECAY else None, haul_test=HAUL_TEST, venue=VENUE_TEST, form_test=FORM_TEST, future_test=FUTURE_TEST, breakout_test=BREAKOUT_TEST, trend_calls=calls, home_adv=round(tm["mu_h"] / tm["mu_a"] - 1, 3),
+                  source_notes=SOURCE_NOTES, disagree=disagree, fpl_gap=fpl_gap, no_odds=no_odds, minutes_capped=tm.get("minutes_capped", {}), avail_decay=AVAIL_DECAY if USE_AVAIL_DECAY else None, haul_test=HAUL_TEST, venue=VENUE_TEST, form_test=FORM_TEST, future_test=FUTURE_TEST, breakout_test=BREAKOUT_TEST, trend_calls=calls, home_adv=round(tm["mu_h"] / tm["mu_a"] - 1, 3),
                   odds=dict(n=len(book), src=sorted({v["src"] for v in book.values()}), weight=BOOK_WEIGHT, fit=fit),
                   sgo=bk_meta,
                   refs=dict(league=ref_league, n=len(ref_table)), sources=sources, lab=lab,
@@ -3601,6 +3976,33 @@ def json_safe(o):
     return o
 
 
+FPL_GAP = 2.5    # points: a projection this far from FPL's own figure gets a warning (v6.61)
+
+
+def fpl_gap_check(players):
+    """Players whose projection for the coming gameweek is more than FPL_GAP points from FPL's own figure (either
+    of them 2+). Adds a sentence to the player's "In plain terms" text, prints a log line and returns the list for
+    meta.fpl_gap. FPL's figure leans heavily on recent points, so a gap isn't proof either way: it's a prompt to
+    check the news and the minutes."""
+    out = []
+    for p in players:
+        ours, fpl = (p.get("ep") or [None])[0], p.get("fpl_ep")
+        if ours is None or fpl is None or max(ours, fpl) < 2 or abs(ours - fpl) <= FPL_GAP:
+            continue
+        gap = round(ours - fpl, 1)
+        out.append(dict(id=p["id"], n=p["n"], ours=round(ours, 1), fpl=round(fpl, 1), gap=gap))
+        line = (f"Big gap with FPL: we have {ours:.1f} this week, FPL has {fpl:.1f}. FPL’s figure follows his recent points; "
+                "ours is built from his chances, minutes and the fixture. "
+                + ("Worth checking his news and whether he’s starting." if gap > 0 else
+                   "FPL’s figure tends to run high after a big score (tested: see How accurate)."))
+        p["summary"] = ((p.get("summary") or "") + " " + line).strip()
+    out.sort(key=lambda x: -abs(x["gap"]))
+    if out:
+        print(f"FPL gap check: {len(out)} players more than {FPL_GAP} points from FPL’s figure:",
+              ", ".join(f"{x['n']} {x['ours']} v {x['fpl']}" for x in out[:12]))
+    return out
+
+
 def sanity_checks(data):
     """Checks a run must pass before it replaces the live data. Returns (passed, failed) lists of plain-English lines."""
     ok, bad = [], []
@@ -3622,6 +4024,12 @@ def sanity_checks(data):
     ok.append("expected minutes come from the minutes model (no team cap)" if not TEAM_MINUTES_CAP else
               "every team’s expected minutes fit within 990" if not mc else
               f"{len(mc)} team{'s' if len(mc) != 1 else ''}’ expected minutes scaled down to fit 990")
+    gap = data["meta"].get("fpl_gap") or []
+    ok.append(f"{len(gap)} player{'s' if len(gap) != 1 else ''} more than {FPL_GAP} points from FPL’s own figure"
+              + (f" (biggest: {', '.join(x['n'] + ' ' + str(x['ours']) + ' v ' + str(x['fpl']) for x in gap[:3])})" if gap else ""))
+    nob = data["meta"].get("no_odds") or []
+    if nob:
+        ok.append(f"{len(nob)} GW{gw0} fixture{'s' if len(nob) != 1 else ''} without bookmaker odds (model only): {', '.join(nob)}")
     acc = (data.get("accuracy") or {}).get("summary") or {}
     if acc.get("mae") is not None:
         check(1.0 <= acc["mae"] <= 3.5, f"backtest error {acc['mae']} is in the normal range",
