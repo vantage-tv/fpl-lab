@@ -1,6 +1,6 @@
 # Crowd check: creators' calls against FPL Lab
 
-Updated 13 Dec 2026. 1 gameweek scored. Small samples: treat as a watch, not a verdict.
+Updated 15 Dec 2026. 1 gameweek scored. Small samples: treat as a watch, not a verdict.
 
 ## Captain
 
@@ -16,9 +16,9 @@ For each group, the top 10 by creator support each week: actual points minus our
 
 | Group | Players | Our projection | Actual | Actual − ours |
 |---|---|---|---|---|
-| Everyone we projected 2+ (baseline) | 191 | 3.15 | 3.39 | +0.24 |
-| Captain backed | 6 | 5.09 | 2.83 | -2.25 |
+| Everyone we projected 2+ (baseline) | 212 | 3.15 | 3.39 | +0.24 |
+| Captain backed | 6 | 5.09 | 3.00 | -2.09 |
 | Transfer in | 10 | 4.69 | 3.60 | -1.09 |
-| Hold | 9 | 4.42 | 3.67 | -0.75 |
+| Hold | 10 | 4.35 | 3.40 | -0.95 |
 | Transfer out | 10 | 2.16 | 2.60 | +0.44 |
 | Avoid | 10 | 2.44 | 2.90 | +0.46 |
