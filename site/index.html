@@ -1035,6 +1035,14 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 .wkrow{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;background:var(--sunk);border-radius:10px;padding:7px 10px;font-size:13.5px}
 .wkrow small{display:block;color:var(--muted);font-size:11.5px}.wkrow em{font-style:normal;font-weight:800;text-align:right}.wkrow em small{display:block}
 .wkrow.roll{opacity:.8}
+.w1card{background:var(--sunk);border-radius:12px;padding:10px 12px;margin:2px 0 10px}
+.w1card h3{margin:2px 0 4px;font-size:20px}.w1lab{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.w1sub{font-size:13px;color:var(--ink);margin:4px 0;line-height:1.4}.w1sub .sub{font-size:12.5px}
+.w1mv{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.w1head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:14px}.w1head small{color:var(--muted);font-size:11.5px}
+.w1head em{font-style:normal;font-weight:800;font-size:18px;text-align:right;white-space:nowrap}.w1head em small{display:block;font-size:10.5px;font-weight:600}
+.w1mv .pillrow{margin:6px 0 0}.benchline{color:var(--muted);font-size:12.5px}
+.nmopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.nmopt small{font-weight:500;color:var(--muted);font-size:12px}
 .rh{margin:16px 0 4px;font-size:13px;color:var(--muted);font-weight:800}.rh small{font-weight:500;margin-left:6px}
 .rrow2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
 .rrow2 small{color:var(--muted);font-size:11.5px}
@@ -2457,10 +2465,21 @@ function returnFocus(){ const o = SHEET_OPENER; SHEET_OPENER = null; if (o && do
 
 // FPL Lab exact transfer solver: a mixed-integer programme solved with HiGHS.
 // Plans up to H gameweeks: squad, starting XI, captain, transfers, banked free transfers, hits and chips.
+// v6.62: how often each bench role came on in season replays (1,104 team-weeks): backup keeper 2.7%, first outfield
+// sub 27%, second 7.7%, third 0.5%. Replays: these weights scored +7 points a season against a flat 10% (both seasons).
+const BENCH_GK = 0.03, BENCH_SLOTS = [0.27, 0.08, 0.01];
+// this week's transfers must beat saving the transfer by this much on the solver's own measure, or it saves it
+const MIN_EDGE = 1.0;
+// and each move this week must add this much to the team on its own (moveImpact over the plan), or it waits;
+// a move that loses points but pays for another move this week is allowed (FUND_OK)
+const MIN_MOVE = 2.0, FUND_OK = true, MOVE_ROUNDS = 4;
 function buildLP(opts){
   const {players, squadIds, bank, ft, H, epAt, capAt = epAt, decay = 0.9, benchW = 0.1, ftValue = 1.5, maxTransfersPerGW = 3, hitCost = 4, pool = 22,
     banned = [], forced = [], buyBy = [], sellBy = [], maxTransfers = null, maxHits = null,
-    chips = {}, sellPrice = {}, exclude = [], defClub = null, gkMax = null} = opts;
+    chips = {}, sellPrice = {}, exclude = [], defClub = null, gkMax = null, benchGK = BENCH_GK, benchSlots = BENCH_SLOTS, noBuyAt0 = false, blockAt0 = []} = opts;
+  // v6.62: bench value by role. The backup keeper counts BENCH_GK of his points and outfield subs count BENCH_SLOTS
+  // in bench order (how often each one came on in season replays), so the dead spot is worth almost nothing.
+  // noBuyAt0: no transfers this week (the "save your transfer" plan the main plan is compared with).
   // banned: never in the squad (owned players are sold in week one); forced: in the squad every week;
   // buyBy / sellBy: [{id, t}] in the squad, or gone, from week t onwards;
   // chips: {wc|fh|bb|tc: "auto" | week index | undefined}; sellPrice: {id: £m} for players already owned;
@@ -2486,14 +2505,15 @@ function buildLP(opts){
     for (let t = 0; t < T; t++){
       const w = Math.pow(decay, t), ep = epAt(p, t);
       // each variable appears once in the objective (the LP reader does not add up repeats)
-      obj.push(`+ ${(w * ep * (1 - benchW)).toFixed(4)} ${v("x", i, t)}`, `+ ${(w * capAt(p, t)).toFixed(4)} ${v("c", i, t)}`, `+ ${(w * ep * benchW).toFixed(4)} ${v("s", i, t)}`);
+      const bw = p.pos === 1 ? (benchGK != null ? benchGK : benchW) : (benchSlots ? 0 : benchW);
+      obj.push(`+ ${(w * ep * (1 - bw)).toFixed(4)} ${v("x", i, t)}`, `+ ${(w * capAt(p, t)).toFixed(4)} ${v("c", i, t)}`, `+ ${(w * ep * bw).toFixed(4)} ${v("s", i, t)}`);
       ["s","x","c","b","q"].forEach(n => bins.push(v(n, i, t)));
       if (use("fh")){ C(`${v("x", i, t)} - ${v("s", i, t)} - fh_${t} <= 0`); C(`${v("x", i, t)} - ${v("f", i, t)} + fh_${t} <= 1`); C(`${v("f", i, t)} - fh_${t} <= 0`); bins.push(v("f", i, t));
         C(`${v("b", i, t)} + fh_${t} <= 1`); C(`${v("q", i, t)} + fh_${t} <= 1`); }
       else C(`${v("x", i, t)} - ${v("s", i, t)} <= 0`);
       C(`${v("c", i, t)} - ${v("x", i, t)} <= 0`);
       if (use("tc")){ obj.push(`+ ${(w * ep).toFixed(4)} ${v("k", i, t)}`); bins.push(v("k", i, t)); C(`${v("k", i, t)} - ${v("c", i, t)} <= 0`); C(`${v("k", i, t)} - tc_${t} <= 0`); }
-      if (use("bb")){ obj.push(`+ ${(w * ep * (1 - benchW)).toFixed(4)} ${v("y", i, t)}`); bins.push(v("y", i, t)); C(`${v("y", i, t)} - ${v("s", i, t)} <= 0`); C(`${v("y", i, t)} + ${v("x", i, t)} <= 1`); C(`${v("y", i, t)} - bb_${t} <= 0`); }
+      if (use("bb")){ obj.push(`+ ${(w * ep * (1 - bw)).toFixed(4)} ${v("y", i, t)}`); bins.push(v("y", i, t)); C(`${v("y", i, t)} - ${v("s", i, t)} <= 0`); C(`${v("y", i, t)} + ${v("x", i, t)} <= 1`); C(`${v("y", i, t)} - bb_${t} <= 0`); }
       const prev = t === 0 ? (inSquad.has(p.id) ? 1 : 0) : null;
       if (t === 0) C(`${v("s", i, t)} - ${v("b", i, t)} + ${v("q", i, t)} = ${prev}`);
       else C(`${v("s", i, t)} - ${v("s", i, t - 1)} - ${v("b", i, t)} + ${v("q", i, t)} = 0`);
@@ -2502,11 +2522,27 @@ function buildLP(opts){
       if (buyBy.some(r => r.id === p.id && t >= r.t)) C(`${v("s", i, t)} = 1`);
       if (sellBy.some(r => r.id === p.id && t >= r.t)) C(`${v("s", i, t)} = 0`);
       if (p.st === "u") C(`${v("b", i, t)} = 0`);
+      if (t === 0 && (noBuyAt0 || blockAt0.includes(p.id))) C(`${v("b", i, t)} = 0`);
       // draft limit: no keeper above the draft's price cap, unless he's already in the squad
       if (gkMax != null && p.pos === 1 && p.price > gkMax + 1e-9 && !inSquad.has(p.id)){ C(`${v("s", i, t)} = 0`); if (use("fh")) C(`${v("f", i, t)} = 0`); }
       C(`${v("b", i, t)} + ${v("q", i, t)} <= 1`);
     }
   });
+  if (benchSlots){
+    // outfield subs in order: h_i_t_k = "among the first k subs" (continuous: the objective fills it with the best k),
+    // weighted by the step between slot weights, so slot k counts benchSlots[k-1] of his points
+    const W = [...benchSlots, 0];
+    for (let t = 0; t < T; t++) for (let k = 1; k <= benchSlots.length; k++){
+      const dw = W[k - 1] - W[k], row = [];
+      P.forEach((p, i) => { if (p.pos === 1) return; const h = `h_${i}_${t}_${k}`, ep = epAt(p, t);
+        if (dw > 0 && ep > 0) obj.push(`+ ${(Math.pow(decay, t) * ep * dw).toFixed(5)} ${h}`);
+        C(`${h} - ${v("s", i, t)} + ${v("x", i, t)}${use("fh") ? ` - fh_${t}` : ""} <= 0`);
+        if (use("fh")) C(`${h} + fh_${t} <= 1`);
+        if (use("bb")) C(`${h} + ${v("y", i, t)} <= 1`);
+        bounds.push(`0 <= ${h} <= 1`); row.push(`+ 1 ${h}`); });
+      C(`${row.join(" ")} <= ${k}`);
+    }
+  }
   const sum = (t, n, f = () => true, coef = () => 1) => P.map((p, i) => f(p) ? `+ ${coef(p)} ${v(n, i, t)}` : "").filter(Boolean).join(" ");
   const lim = {1:2,2:5,3:5,4:3};
   for (let t = 0; t < T; t++){
@@ -2637,7 +2673,7 @@ const GLOSSARY = {
   ceiling:["Ceiling", "One of the best chances of a big haul in his position this gameweek (top 15%, and at least 12% for 10+ points), with less than a 30% chance of 2 points or fewer.", "The best of both: real upside without much blank risk. These players are rare, usually a handful a week."],
   safe:["Safe floor", "A player who scores most weeks: no more than a 22% chance of 2 points or fewer this gameweek, but not one of the bigger haul chances.", "Good for filling a spot you need points from, protecting a lead, or as a safe vice-captain."],
   pick:["Pick score", "0 to 100 within his position. Mostly how many more points he projects over the next six gameweeks than a typical nailed player at his price (75%), then whether his fixtures are best now or later (15%), how secure his minutes are (6%) and his share of his team’s chances (4%). Buy is 85 and up with secure minutes, Watch 65 to 84, Don’t buy below 65. For your own players, Sell means an affordable replacement adds at least 3 points more than a free transfer is worth.", "The score compares him with regular starters at his position (3+ starts in the last 5). The weights were fitted on last season and checked on weeks held back from the fit: regular starters scoring 85+ beat others at their price by 4.6 points over the next six weeks on average (59% of the time), 65 to 84 by 2.3, while those under 40 fell 1.2 short. Underlying form and price momentum were tested too and added nothing, so they aren’t in it."],
-  solver:["Exact solver", "A mathematical optimiser that checks every possible combination of transfers, captains and line-ups over the next six gameweeks and finds the plan with the most projected points after hits.", "It’s the method paid planners use. Our quick planner is a fast search that can miss combinations; the solver can’t."],
+  solver:["Exact solver", "A mathematical optimiser that checks every possible combination of transfers, captains and line-ups over the next six gameweeks and finds the plan with the most projected points after hits.", "Two checks keep it sensible: this week’s moves must beat waiting a week by a point, and each one must add 2 points to your team on its own. Subs count by how often they come on (first 27%, second 8%, third 1%, backup keeper 3%). All three were tested by replaying two seasons."],
   robust:["Stress test", "The solver re-run with the projections randomly shaken, to see which moves hold up.", "A move picked in most runs is robust; one picked only once relies on the projections being exactly right."],
 };
 const term = (key, label) => `<button class="term" data-term="${key}">${label || GLOSSARY[key][0]}</button>`;
@@ -2877,21 +2913,52 @@ async function solveExact(squad, bank, ft, opts = {}){
     sellBy: RULES.sell.filter(r => owned.has(r.id) && idx(r.gw) < H).map(r => ({id: r.id, t: idx(r.gw)})).concat(dr.sells.filter(r => r.t < H)),
   };
   const hitsMode = opts.noHits ? "off" : (opts.hits || RULES.hits);
+  const once = async (pool, more = {}) => {
+    const {lp, P: pl} = buildLP(Object.assign({players: D.players, squadIds: squad.map(p => p.id), bank, ft, H, epAt, capAt, pool,
+      decay: RULES.decay, ftValue: RULES.ftv, chips, sellPrice: sellPrices(squad), exclude: opts.exclude || [],
+      defClub: RULES.defClub || null, gkMax: RULES.gkMax || null,
+      hitCost: hitsMode === "off" ? 99 : 4, maxHits: hitsMode === "one" ? 1 : null}, rules, more));
+    const highs = await newHighs();   // a fresh solver each time
+    const withChips = Object.keys(chips).length > 0;
+    const sol = highs.solve(lp, {time_limit: opts.time || (withChips ? 20 : 15), mip_rel_gap: opts.gap || (withChips ? 0.01 : 0.005)});
+    if (/infeasible/i.test(sol.Status)) throw new Error("INFEASIBLE");
+    if (!/Optimal|limit/i.test(sol.Status)) throw new Error(sol.Status);
+    const res = readPlan(sol, pl, H, (p, t) => p.ep[t]);
+    res.H = H; res.limit = /limit/i.test(sol.Status); return res;
+  };
   let lastErr = null;
   for (const pool of (opts.pool ? [opts.pool] : [16, 14, 12])){
-    try {
-      const {lp, P: pl} = buildLP(Object.assign({players: D.players, squadIds: squad.map(p => p.id), bank, ft, H, epAt, capAt, pool,
-        decay: RULES.decay, ftValue: RULES.ftv, chips, sellPrice: sellPrices(squad), exclude: opts.exclude || [],
-        defClub: RULES.defClub || null, gkMax: RULES.gkMax || null,
-        hitCost: hitsMode === "off" ? 99 : 4, maxHits: hitsMode === "one" ? 1 : null}, rules));
-      const highs = await newHighs();   // a fresh solver each time
-      const withChips = Object.keys(chips).length > 0;
-      const sol = highs.solve(lp, {time_limit: opts.time || (withChips ? 20 : 15), mip_rel_gap: opts.gap || (withChips ? 0.01 : 0.005)});
-      if (/infeasible/i.test(sol.Status)) throw new Error("INFEASIBLE");
-      if (!/Optimal|limit/i.test(sol.Status)) throw new Error(sol.Status);
-      const res = readPlan(sol, pl, H, (p, t) => p.ep[t]);
-      res.H = H; res.limit = /limit/i.test(sol.Status); return res;
-    } catch(e){ lastErr = e; if (String(e.message) === "INFEASIBLE") break; }
+    let res;
+    try { res = await once(pool); } catch(e){ lastErr = e; if (String(e.message) === "INFEASIBLE") break; continue; }
+    // v6.62: moves this week that add under MIN_MOVE on their own are left for later (the solver re-runs without them)
+    if (!opts.noRoll){
+      const block = [], skipped = [], forcedNow = new Set(rules.buyBy.filter(r => r.t === 0).map(r => r.id));
+      for (let it = 0; it < MOVE_ROUNDS; it++){
+        const st0 = res.steps[0]; if (!st0.buys.length || st0.chip === "wc" || st0.chip === "fh") break;
+        const pairs = pairsOf(st0), small = [];
+        pairs.forEach(([o, c]) => { if (forcedNow.has(c.id)) return; const g = moveImpact(res, st0, o, c).gain;
+          if (g < MIN_MOVE && !(FUND_OK && g < 0 && pairs.length > 1)){ small.push(c.id); skipped.push({o, c, gain: g}); } });
+        if (!small.length) break; block.push(...small);
+        if (opts.onStep) opts.onStep(`Checking small moves (${it + 1})…`);
+        // re-solve without them; capping the number of moves instead was tested and lost the gain (free transfers wasted)
+        try { const r2 = await once(pool, {blockAt0: block.slice()}); res = r2; } catch(e){ break; }
+      }
+      res.skipped = skipped;
+    }
+    // v6.62: compare with saving the transfer. Moves this week must beat it by MIN_EDGE on the solver's own measure
+    // (later weeks discounted, banked transfers valued), or the plan saves the transfer. Replays: +15 points last season.
+    const s0 = res.steps[0];
+    if (!opts.noRoll && s0.buys.length && s0.chip !== "wc" && s0.chip !== "fh"){
+      try {
+        if (opts.onStep) opts.onStep("Comparing with saving the transfer…");
+        const roll = await once(pool, {noBuyAt0: true});
+        const edge = res.objective - roll.objective;
+        res.edge = edge; roll.edge = edge; res.alt = roll; roll.alt = res; roll.skipped = res.skipped;
+        res.choice = roll.choice = edge >= MIN_EDGE ? "move" : "save";
+        if (edge < MIN_EDGE) return roll;
+      } catch(e) { /* rules that force a move this week: nothing to compare */ }
+    }
+    return res;
   }
   throw lastErr || new Error("No solution");
 }
@@ -4412,8 +4479,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.60";
+const APP_VERSION = "6.62";
 const WHATS_NEW = [
+  "The planner now starts with this week’s decision: make these transfers or save your transfer, what each move really adds to your team, how sure it is, and a “Not this move” button. Small moves (under 2 points) and bench spots that almost never play no longer use up your transfers",
   "Triple Captain now has five ways to choose, like the Captain tab: FPL Lab pick, Ceiling, Safest, Get ahead and Top 500. Tap any week for its top five, with each one’s chance of 30+. Bench Boost and Free Hit get a safer and a get-ahead view too",
   "Chips have their own page in Squad: each chip’s status and best week at a glance, a season planner, and one tap to plan it or build your Wildcard or Free Hit team. The AI connector is now at the top of Settings",
   "A new app icon, and how to add FPL Lab to your home screen so it opens like an app (Settings, or the card on Home)",
@@ -4740,8 +4808,7 @@ function movesLine(i){
   const g = GWS[i], list = draftMoves().map((m, k) => ({m, k})).filter(x => x.m.gw === g);
   if (!list.length) return `<p class="moves sub">No transfers in GW${g}.</p>`;
   return `<div class="moves">${list.map(({m, k}) => { const o = P[m.out], c = P[m.in]; if (!o || !c) return "";
-    let d = 0; const end = Math.min(GWS.length, i + aheadN()); for (let j = i; j < end; j++) d += (c.ep[j] || 0) - (o.ep[j] || 0);
-    const lab = moveDecision(o, c, i, false);
+    const lab = moveDecision(o, c, i, false, draftSquadAt), d = lab.total;
     return `<div class="mvrow"><span>${esc(o.n)} → <b>${esc(c.n)}</b> ${draftState().weeks[i].hits ? "" : decisionPill(lab)}</span><em class="${d >= 0 ? "upc" : "downc"}">${d >= 0 ? "+" : "−"}${f1(Math.abs(d))}<small> to GW${GWS[Math.min(GWS.length, i + aheadN()) - 1]}</small></em><button class="ghost small" data-draftrm="${k}" aria-label="Undo this transfer">Undo</button></div>`; }).join("")}</div>`;
 }
 function pitchView(baseSquad){
@@ -4808,7 +4875,7 @@ function hitDecisions(i){
   const st = draftState(), w = st.weeks[i], g = GWS[i];
   if (!w || !w.hits) return "";
   const all = draftMoves().filter(m => m.gw === g).map(m => ({o: P[m.out], c: P[m.in]})).filter(x => x.o && x.c);
-  return all.slice(Math.max(0, all.length - w.hits)).map(x => decisionCard(x.o, x.c, i, true)).join("");
+  return all.slice(Math.max(0, all.length - w.hits)).map(x => decisionCard(x.o, x.c, i, true, draftSquadAt)).join("");
 }
 function hitCard(i){
   const st = draftState(), w = st.weeks[i], g = GWS[i];
@@ -5187,22 +5254,168 @@ function draftTabs(){
     <span class="from">${whatIf ? `What-if: <b>${ft} FT · ${money(bank)}</b>` : `${f0 != null ? "From FPL" : "Your squad"}: <b>${ft} FT · ${money(bank)}</b>`}</span></div>`;
 }
 // the plan, week by week
+/* ---------- v6.62: the plan, this week first ---------- */
+// how often each bench role came on in the season replays (the BENCH_GK / BENCH_SLOTS measurements)
+const SUB_RATE = {gk: "about 1 week in 35", 1: "about 1 week in 4", 2: "about 1 week in 13", 3: "about 1 week in 200"};
+function benchValue(sq, i){
+  const b = bestXI(sq, i), out = b.bench.filter(p => p.pos !== 1).sort((x, y) => y.ep[i] - x.ep[i]);
+  return b.bench.filter(p => p.pos === 1).reduce((s, p) => s + BENCH_GK * p.ep[i], 0) + out.reduce((s, p, k) => s + (BENCH_SLOTS[k] || 0) * p.ep[i], 0);
+}
+// the team's projected points that week on the solver's terms: best XI and captain, plus the bench by role
+function teamValueAt(sq, i, chip){
+  if (chip === "fh") return 0;
+  const b = bestXI(sq, i);
+  if (chip === "bb") return b.total + b.benchSum;
+  return b.total + (chip === "tc" && b.cap ? b.cap.ep[i] : 0) + benchValue(sq, i);
+}
+// what one move adds to the whole team: the plan's squad each week against the same squad with the move undone
+function moveImpact(res, st, o, c){
+  const weeks = [];
+  for (let j = st.t; j < res.H; j++){
+    const sj = res.steps[j], sq = sj.squad;
+    if (!sq.includes(c) || sq.includes(o)){ weeks.push(0); continue; }
+    weeks.push(teamValueAt(sq, j, sj.chip) - teamValueAt(sq.map(p => p === c ? o : p), j, sj.chip));
+  }
+  const t = st.t, nw = bestXI(st.squad, t), old = bestXI(st.squad.map(p => p === c ? o : p), t);
+  const starts = nw.xi.includes(c), oStarted = old.xi.includes(o);
+  const displaced = starts && !oStarted ? old.xi.find(p => !nw.xi.includes(p) && p !== o) : null;
+  let slot = null;
+  if (!starts) slot = c.pos === 1 ? "gk" : nw.bench.filter(p => p.pos !== 1).sort((x, y) => y.ep[t] - x.ep[t]).indexOf(c) + 1;
+  return {weeks, gain: weeks.reduce((x, y) => x + y, 0), starts, oStarted, displaced, slot};
+}
+function moveRole(m, o, c, res, st){
+  const N = x => esc(x.n);
+  if (m.starts && !m.oStarted && m.displaced) return c.pos === 1
+    ? `${N(c)} takes over in goal from ${N(m.displaced)}, who becomes your backup. ${N(o)} was the backup, so he’s the one sold.`
+    : `${N(c)} goes straight into your team in place of ${N(m.displaced)}, who drops to the bench. ${N(o)} was a sub.`;
+  if (!m.starts && m.slot){
+    const bb = res.steps.find(x => x.t >= st.t && x.chip === "bb" && x.squad.includes(c));
+    const later = res.steps.filter(x => x.t > st.t && x.xi.includes(c)).map(x => "GW" + GWS[x.t]);
+    const lw = later.length > 1 ? later.slice(0, -1).join(", ") + " and " + later[later.length - 1] : later[0];
+    return `${N(c)} would be ${m.slot === "gk" ? "your backup keeper" : `your ${ord(m.slot)} sub`} this week, who comes on ${SUB_RATE[m.slot] || "rarely"}${bb ? `, but he plays in your Bench Boost in GW${GWS[bb.t]}` : ""}.${later.length ? ` He starts in ${lw} in this plan.` : ""}`;
+  }
+  return "";
+}
+function moveLabel(m, st, n){
+  if (m.gain >= 2) return {w: "Worth doing", c: "up", why: ""};
+  if (m.gain > 0.05) return {w: "Small", c: "warn", why: st.ft >= 4 ? `You have ${st.ft} free transfers and can’t bank more than 5, so using one here costs little.` : "Fine to skip if you’d rather keep the transfer."};
+  return n > 1 ? {w: "Pays for another move", c: "warn", why: "On its own it loses points; it frees money for another move this week."} : {w: "No gain on its own", c: "down", why: ""};
+}
+const gainBars = (d, t) => { const max = Math.max(0.5, ...d.map(Math.abs));
+  return `<div class="dbars" aria-label="Points this move adds each week">${d.map((x, k) => `<span title="GW${GWS[t + k]}"><i style="height:${Math.round(18 * Math.abs(x) / max) + 2}px;background:var(--${x >= 0 ? "up" : "down"})"></i><small>${Math.abs(x) < 0.05 ? "0" : (x >= 0 ? "+" : "−") + f1(Math.abs(x))}</small></span>`).join("")}</div>`; };
+// how sure: the solver re-run with the projections shaken (about ±20%); this week's buys counted
+let SURE_ID = 0;
+function sureText(cid){
+  const S = state.sure; if (!S) return "";
+  const k = S.counts["b" + cid] || 0;
+  if (!S.n) return `<span class="sub">Checking how sure: re-running the solver with shaken projections…</span>`;
+  const r = k / S.n, word = r >= 0.75 ? `<b class="upc">holds up</b>` : r >= 0.4 ? `<b>depends on the numbers</b>` : `<b class="downc">fragile</b>`;
+  return `How sure: in ${k} of ${S.n} re-runs${S.done ? "" : " so far"}, ${word}.`;
+}
+function updateSure(){ document.querySelectorAll("[data-surefor]").forEach(el => { el.innerHTML = sureText(+el.dataset.surefor); }); }
+async function startSure(){
+  const id = ++SURE_ID, N = 8, sq = state.squad.ids.map(x => P[x]), bank = Number(state.squad.bank || 0), ft = Number(state.squad.ft || 0);
+  state.sure = {id, N, n: 0, counts: {}, roll: 0, done: false}; updateSure();
+  for (let k = 0; k < N; k++){
+    await new Promise(r => setTimeout(r, 40));
+    if (SURE_ID !== id || !state.exact) return;
+    const noise = {}; D.players.forEach(p => noise[p.id] = Array.from({length: GWS.length}, () => Math.max(0.3, 1 + 0.28 * (Math.random() + Math.random() + Math.random() - 1.5))));
+    try {
+      const r = await solveExact(sq, bank, ft, {pool: 14, time: 5, gap: 0.01, noRoll: true, epAt: (p, t) => p.ep[t] * noise[p.id][t]});
+      if (SURE_ID !== id) return;
+      const s0 = r.steps[0]; if (!s0.buys.length) state.sure.roll++;
+      s0.buys.forEach(p => { state.sure.counts["b" + p.id] = (state.sure.counts["b" + p.id] || 0) + 1; });
+    } catch(e) {}
+    if (SURE_ID !== id) return;
+    state.sure.n++; updateSure();
+  }
+  state.sure.done = true; updateSure();
+}
+function moveCard(res, st, o, c, n){
+  const m = moveImpact(res, st, o, c), lab = moveLabel(m, st, n), role = moveRole(m, o, c, res, st);
+  return `<div class="w1mv"><div class="w1head"><span><small>Out</small> ${esc(o.n)} <small>→ In</small> <b>${dot(c.t)}${esc(c.n)}</b> <small>${T[c.t].short} ${POS[c.pos]} ${money(c.price)}</small></span>
+      <em class="${m.gain >= -0.05 ? "upc" : "downc"}">${Math.abs(m.gain) < 0.05 ? "0.0" : sgn(m.gain)}<small>to your team</small></em></div>
+    <p class="w1sub"><span class="apill ${lab.c}">${lab.w}</span> ${[role, lab.why].filter(Boolean).join(" ")}</p>
+    ${gainBars(m.weeks, st.t)}
+    ${st.t === 0 ? `<p class="w1sub" data-surefor="${c.id}">${sureText(c.id)}</p>` : ""}${waitLine(c, GWS[st.t], "Check his news before you make it.")}
+    <div class="pillrow"><button class="pillbtn" data-open="${c.id}">${esc(c.n)}</button><button class="pillbtn" data-notmove="${o.id}:${c.id}">Not this move</button></div></div>`;
+}
+// the dead spot: the last outfield sub, when he's barely projected to score
+function benchLine(st){
+  if (st.chip) return "";
+  const b = bestXI(st.squad, st.t), out = b.bench.filter(p => p.pos !== 1).sort((x, y) => y.ep[st.t] - x.ep[st.t]);
+  if (out.length < 3) return "";
+  const dead = out[2];
+  return `<p class="w1sub benchline">Bench: ${out.map((p, k) => `${ord(k + 1)} ${esc(p.n)}`).join(", ")}. ${dead.ep[st.t] < 1 ? `${esc(dead.n)} is your dead spot: a 3rd sub comes on ${SUB_RATE[3]}, so upgrading him only pays before a Bench Boost or if he’d become your first sub.` : `Your 3rd sub comes on ${SUB_RATE[3]}, so he’s the place to save money.`}</p>`;
+}
+function weekOneCard(res){
+  const st = res.steps[0], g = GWS[0], pairs = pairsOf(st), alt = res.alt, edge = res.edge;
+  const userPick = res.picked === "user";
+  let title, line, body = "";
+  if (st.chip === "wc" || st.chip === "fh"){
+    title = st.chip === "wc" ? "Play your Wildcard" : "Play your Free Hit";
+    line = st.chip === "wc" ? `${st.buys.length} changes: ${st.buys.map(p => esc(p.n)).join(", ")}.` : `A one-week team, back to yours after: ${st.xi.map(p => esc(p.n)).join(", ")}.`;
+  } else if (pairs.length){
+    title = pairs.length === 1 ? "Make this transfer" : `Make these ${pairs.length} transfers`;
+    line = `${st.hits ? `Costs −${st.hits * 4}. ` : ""}${edge != null ? `${sgn(edge)} against waiting a week (the best plan that saves this transfer), over the ${res.H} weeks${userPick && edge < MIN_EDGE ? `: under the 1-point bar, so the solver would wait` : ""}.` : "The solver found nothing better to do with your transfer."}`;
+    body = pairs.map(([o, c]) => moveCard(res, st, o, c, pairs.length)).join("");
+  } else {
+    title = "Save your transfer";
+    const a0 = alt && alt.steps[0], ap = a0 ? pairsOf(a0) : [];
+    const next = (st.ft || 0) >= FT_CAP ? `You already have ${FT_CAP} free transfers, the most you can hold, so saving one wastes it.` : `Next week you’ll have ${Math.min(FT_CAP, (st.ft || 0) + 1)} free transfers.`;
+    line = !ap.length ? `No transfer beats keeping it. ${next}`
+      : userPick ? `Making the ${ap.length === 1 ? "move" : "moves"} below now beats waiting a week by ${f1(edge)}, so the solver would make them. ${next}`
+      : `Making the best ${ap.length === 1 ? "move" : "moves"} now would beat waiting a week by only ${f1(edge)}, under the 1-point bar. ${next}`;
+    if (ap.length) body = `<p class="w1sub"><b>What it looked at</b></p>${ap.map(([o, c]) => moveCard(alt, a0, o, c, ap.length)).join("")}`;
+  }
+  const other = alt ? `<button class="pillbtn" data-planother="1">${pairs.length ? "Save the transfer instead" : "Make the moves anyway"}</button>` : "";
+  const sk = (res.skipped || []).filter(x => !st.buys.includes(x.c));
+  const skipped = sk.length ? `<p class="w1sub benchline">Too small to use a transfer on this week: ${sk.map(x => `${esc(x.o.n)} → ${esc(x.c.n)} (${sgn(x.gain)})`).join(", ")}. Each move has to add ${f1(MIN_MOVE)} points to your team on its own.</p>` : "";
+  return `<div class="w1card"><small class="w1lab">GW${g} decision${userPick ? " · your choice" : ""}</small><h3>${title}</h3><p class="w1sub">${line}</p>${body}${skipped}${benchLine(st)}${other ? `<div class="pillrow">${other}</div>` : ""}</div>`;
+}
 function planTimeline(res){
   if (!res) return "";
   const sq0 = state.squad.ids.map(id => P[id]).filter(Boolean);
   const gain = planTotal(res) - planBase(res.H); res.gain = gain;
-  const weeks = res.steps.map(st => {
-    const pairs = pairsOf(st), g = GWS[st.t];
-    const what = st.chip === "wc" ? "Wildcard" : st.chip === "fh" ? "Free Hit for one week" : pairs.length ? pairs.map(([o, c]) => `${esc(o.n)} → <b>${esc(c.n)}</b>`).join(", ") : "Save your transfer";
-    const extra = [st.cap ? `Captain ${esc(st.cap.n)}${st.chip === "tc" ? " (Triple Captain)" : ""}` : "", st.chip === "bb" ? "Bench Boost" : "", st.hits ? `−${st.hits * 4} hit` : ""].filter(Boolean).join(" · ");
+  const weeks = res.steps.slice(1).map(st => {
+    const pairs = pairsOf(st), g = GWS[st.t], prev = res.steps[st.t - 1];
+    const what = st.chip === "wc" ? "Wildcard" : st.chip === "fh" ? "Free Hit for one week" : pairs.length ? pairs.map(([o, c]) => { const m = moveImpact(res, st, o, c); return `${esc(o.n)} → <b>${esc(c.n)}</b> <small class="${m.gain >= 0 ? "upc" : "downc"}">${sgn(m.gain)}</small>`; }).join(", ") : "Save your transfer";
+    const gk = st.xi.find(p => p.pos === 1), gk0 = prev && prev.xi.find(p => p.pos === 1);
+    const gkNote = gk && gk0 && gk !== gk0 && !st.buys.includes(gk) && st.chip !== "fh" && prev.chip !== "fh" ? `${esc(gk.n)} starts in goal (better fixture)` : "";
+    const extra = [st.cap ? `Captain ${esc(st.cap.n)}${st.chip === "tc" ? " (Triple Captain)" : ""}` : "", st.chip === "bb" ? "Bench Boost" : "", st.hits ? `−${st.hits * 4} hit` : "", gkNote].filter(Boolean).join(" · ");
     const base = bestXI(sq0, st.t).total, dv = st.pts - (st.hits || 0) * 4 - base, nextFt = Math.min(FT_CAP, (st.ft || 0) - Math.max(0, pairs.length - (st.hits || 0)) + 1);
     const right = pairs.length || st.chip ? `<em class="${dv >= 0 ? "upc" : "downc"}">${dv >= 0 ? "+" : "−"}${f1(Math.abs(dv))}<small>vs rolling</small></em>` : `<em>${ftMeter(nextFt, false)}<small>${nextFt} free next</small></em>`;
     return `<div class="wkrow ${pairs.length || st.chip ? "" : "roll"}"><b>GW${g}</b><span>${what}<small>${extra}${extra ? " · " : ""}${f1(st.pts)} pts</small></span>${right}</div>`; }).join("");
-  return `<section class="plancard"><div class="planhead"><b>${res.H === 1 ? `1-week solve · GW${GWS[0]} only` : `${res.H}-week solve · GW${GWS[0]} to GW${GWS[res.H - 1]}`}</b><span><b class="${gain >= 0 ? "upc" : "downc"}">${gain >= 0 ? "+" : "−"}${f1(Math.abs(gain))} points</b> against rolling your transfers every week, after hits${res.risk && res.risk !== "balanced" ? ` · ${res.risk === "safe" ? "Safe" : "Aggressive"} setting` : ""}${res.limit ? ". The solver hit its time limit, so this is the best plan it found" : ""}</span></div>
-    <div class="wklist">${weeks}</div>
-    <div class="pillrow"><button class="pillbtn" data-planapply="1">Put on my pitch</button><button class="pillbtn" data-alts="1">Other plans</button><button class="pillbtn" data-stress="1">Stress test</button>${PLANS.filter(p => p.result).length >= 2 ? `<button class="pillbtn" data-plancmp="1">Compare drafts</button>` : ""}<button class="pillbtn" data-solve="1">Solve again</button></div>
-    <p class="sub">${Object.keys(sellPrices(state.squad.ids.map(id => P[id]))).length ? "Uses your selling prices where known." : "Uses current prices; your selling prices may be a little lower."} The pitch shows week-by-week points; drafts never change your real FPL team.</p></section>
-    ${altsHtml()}${stressHtml(state.stress)}`;
+  const later = res.steps.length > 1 ? fold("planlater", `Then: GW${GWS[1]}${res.H > 2 ? ` to GW${GWS[res.H - 1]}` : ""}`, "Provisional: it changes as news comes in", `<div class="wklist">${weeks}</div>`) : "";
+  return `<section class="plancard">${weekOneCard(res)}
+    <div class="planhead"><span>${res.H === 1 ? `1-week solve · GW${GWS[0]} only` : `${res.H}-week solve · GW${GWS[0]} to GW${GWS[res.H - 1]}`} · <b class="${gain >= 0 ? "upc" : "downc"}" style="display:inline;font-size:inherit">${gain >= 0 ? "+" : "−"}${f1(Math.abs(gain))} points</b> against rolling every week, after hits${res.risk && res.risk !== "balanced" ? ` · ${res.risk === "safe" ? "Safe" : "Aggressive"} setting` : ""}${res.limit ? ". The solver hit its time limit, so this is the best plan it found" : ""}</span></div>
+    ${later}
+    <div class="pillrow"><button class="pillbtn" data-planapply="1">Put on my pitch</button><button class="pillbtn" data-alts="1">Other plans</button>${PLANS.filter(p => p.result).length >= 2 ? `<button class="pillbtn" data-plancmp="1">Compare drafts</button>` : ""}<button class="pillbtn" data-solve="1">Solve again</button></div>
+    <p class="sub">“To your team” is what each move adds to your best XI, captain and bench over the plan, not just the two players’ difference. ${Object.keys(sellPrices(sq0)).length ? "Uses your selling prices where known." : "Uses current prices; your selling prices may be a little lower."} Drafts never change your real FPL team.</p></section>
+    ${altsHtml()}`;
+}
+// "Not this move": turn the objection into a rule for this draft and solve again
+function openNotMove(o, c){
+  const owned = state.squad.ids.includes(o.id), gks = state.squad.ids.map(id => P[id]).filter(p => p && p.pos === 1);
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Not this move</h2><p class="sub">${esc(o.n)} → ${esc(c.n)}. Pick what you’d rather do: it becomes a rule for ${esc(RULES.name)} and the solver runs again. Rules are under Rules, and Undo puts it back.</p>
+    <div class="optgrid">${owned ? `<button class="optrow nmopt" data-nmact="keep" data-pid="${o.id}"><b>Keep ${esc(o.n)}</b><small>He stays in every plan</small></button>` : ""}
+    <button class="optrow nmopt" data-nmact="ban" data-pid="${c.id}"><b>Don’t buy ${esc(c.n)}</b><small>Never bought in this draft</small></button>
+    ${o.pos === 1 && gks.length ? `<button class="optrow nmopt" data-nmact="gks" data-pid="0"><b>Leave my keepers alone</b><small>Keeps ${gks.map(p => esc(p.n)).join(" and ")}</small></button>` : ""}</div>${sheetFoot()}`;
+  showSheet();
+}
+let NM_UNDO = null;
+function notMoveAct(kind, pid){
+  const before = {lock: [...RULES.lock], ban: [...RULES.ban], buy: RULES.buy.map(r => ({...r})), sell: RULES.sell.map(r => ({...r}))};
+  let msg;
+  if (kind === "keep"){ setRule("lock", pid); msg = `Keeping ${P[pid].n}. Solving again…`; }
+  else if (kind === "ban"){ setRule("ban", pid); msg = `Not buying ${P[pid].n}. Solving again…`; }
+  else { state.squad.ids.map(id => P[id]).filter(p => p && p.pos === 1).forEach(p => { if (!RULES.lock.includes(p.id)) setRule("lock", p.id); }); msg = "Keeping your keepers. Solving again…"; }
+  NM_UNDO = before; state.nmToast = msg.replace(" Solving again…", ""); closeSheet(); render(); toast(msg);
+  setTimeout(() => { const b = $(".solvebar [data-solve]"); if (b){ b.scrollIntoView({behavior: "smooth", block: "center"}); b.click(); } }, 80);
+}
+function undoNotMove(){
+  if (!NM_UNDO) return; Object.assign(RULES, NM_UNDO); NM_UNDO = null; saveRules(); render();
+  setTimeout(() => { const b = $(".solvebar [data-solve]"); if (b) b.click(); toast("Rule removed. Solving again…"); }, 80);
 }
 function applyPlanToDraft(res){
   if (!res) return 0;
@@ -5488,9 +5701,20 @@ function ftMeter(n, label = true){
   return `<span class="ftmeter" aria-label="${n} of ${FT_CAP} free transfers">${Array.from({length: FT_CAP}, (_, k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}${label ? `<b>${n} of ${FT_CAP}</b>` : ""}</span>`;
 }
 // one move, three ways: now (free or with a hit), free next week, or not at all
-function moveDecision(o, c, i = 0, hit = false){
-  const end = Math.min(GWS.length, i + aheadN()), d = [];
-  for (let j = i; j < end; j++) d.push((c.ep[j] || 0) - (o.ep[j] || 0));
+// v6.62: a move's gain each week is what it adds to the whole team (best XI, captain and bench by role), not the two
+// players' difference: a backup keeper bought to start shows what he adds over the keeper he replaces.
+function teamDiff(o, c, i, end, sqAt){
+  const d = [];
+  for (let j = i; j < end; j++){
+    const sq = sqAt ? sqAt(j) : state.squad.ids.map(id => P[id]).filter(Boolean).map(p => p === o ? c : p);
+    if (sq.length !== 15 || (!sqAt && !state.squad.ids.includes(o.id))){ d.push((c.ep[j] || 0) - (o.ep[j] || 0)); continue; }
+    if (!sq.includes(c) || sq.includes(o)){ d.push(0); continue; }
+    d.push(teamValueAt(sq, j, null) - teamValueAt(sq.map(p => p === c ? o : p), j, null));
+  }
+  return d;
+}
+function moveDecision(o, c, i = 0, hit = false, sqAt = null){
+  const end = Math.min(GWS.length, i + aheadN()), d = teamDiff(o, c, i, end, sqAt);
   const total = d.reduce((a,b) => a + b, 0), first = d[0] || 0, weeks = end - i;
   const ftv = savedFtValue();
   if (hit){
@@ -5516,8 +5740,8 @@ function moveDecision(o, c, i = 0, hit = false){
       : `+${f1(now)} over ${weeks} GW${weeks === 1 ? "" : "s"}, no hit`};
 }
 const decisionPill = m => `<span class="apill ${m.c}">${m.w}</span>`;
-function decisionCard(o, c, i, hit){
-  const m = moveDecision(o, c, i, hit), g = GWS[i], g2 = GWS[i + 1];
+function decisionCard(o, c, i, hit, sqAt = null){
+  const m = moveDecision(o, c, i, hit, sqAt), g = GWS[i], g2 = GWS[i + 1];
   const tile = (key, lab, val, sub) => `<div class="dopt ${m.best === key ? "win" : ""}"><small>${lab}</small><b>${val}</b><small>${m.best === key ? "<span class=\"winlab\">Best</span>" : sub}</small></div>`;
   const tiles = hit
     ? tile("now", "Now, with a −4", sgn(m.now), `over ${m.weeks} GWs`) + (m.wait != null ? tile("wait", `Free in GW${g2}`, sgn(m.wait), "after its free transfer") : "") + tile("dont", "Don’t do it", "0", `keep ${esc(o.n)}`)
@@ -6302,7 +6526,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave]");
+  const el = e.target.closest("[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -6402,9 +6626,16 @@ document.addEventListener("click", e => {
   else if (d.gkmax !== undefined){ RULES.gkMax = +d.gkmax || null; saveRules(); render(); }
   else if (d.paidsave){ const v = parseFloat(($("#paidinp") || {}).value); if (v > 0){ PAID[+d.paidsave] = v; } else delete PAID[+d.paidsave];
     try { localStorage.setItem(PAID_STORE, JSON.stringify(PAID)); } catch(e) {} state.exact = null; render(); openPlayer(+d.paidsave); toast("Selling price saved"); }
+  else if (d.notmove){ const [oid, cid] = d.notmove.split(":").map(Number); if (P[oid] && P[cid]) openNotMove(P[oid], P[cid]); }
+  else if (d.nmact){ notMoveAct(d.nmact, +d.pid); }
+  else if (d.undonm){ $("#toast").classList.remove("on", "act"); undoNotMove(); }
+  else if (d.planother){ const cur = state.exact, nx = cur && cur.alt;
+    if (nx){ nx.H = cur.H; nx.risk = cur.risk; const moves = nx.steps[0].buys.length > 0; nx.picked = (moves ? nx.edge >= MIN_EDGE : nx.edge < MIN_EDGE) ? null : "user";
+      nx.gain = planTotal(nx) - planBase(nx.H); state.exact = nx; rememberResult(nx); state.alts = null; VERDICTS = null; render(); updateSure();
+      toast(moves ? "Showing the plan that makes the moves" : "Showing the plan that saves the transfer"); } }
   else if (d.alts){ el.textContent = "Finding alternatives…"; el.disabled = true; setTimeout(async () => { const sq = state.squad.ids.map(id => P[id]), best = state.exact, ex = [], out = [];
       ex.push({buys: best.steps[0].buys.map(p => p.id)});
-      for (let k = 0; k < 2; k++){ try { const r = await solveExact(sq, Number(state.squad.bank || 0), Number(state.squad.ft || 0), {exclude: ex.slice()});
+      for (let k = 0; k < 2; k++){ try { const r = await solveExact(sq, Number(state.squad.bank || 0), Number(state.squad.ft || 0), {exclude: ex.slice(), noRoll: true});
           out.push({res: r, gap: planTotal(r) - planTotal(best)}); ex.push({buys: r.steps[0].buys.map(p => p.id)}); } catch(e) { break; } }
       state.alts = out; render(); }, 40); }
   else if (d.hitsmode){ RULES.hits = d.hitsmode; saveRules(); render(); }
@@ -6425,16 +6656,17 @@ document.addEventListener("click", e => {
   else if (d.luact){ lineupAction(d.luact, +d.pid, d.with ? +d.with : null); if (d.luact === "swap") state.flash = [+d.pid, +d.with]; closeSheet(); render(); }
   else if (d.luclear){ delete state.lu[state.pitchGw]; render(); }
   else if (d.solve && d.close){ closeSheet(); setTimeout(() => { const b = $(".solvebar [data-solve]"); if (b) b.click(); }, 50); }
-  else if (d.solve){ el.textContent = "Solving…"; el.disabled = true; setTimeout(async () => { const sq = state.squad.ids.map(id => P[id]);
-      try { state.exact = await solveExact(sq, Number(state.squad.bank || 0), Number(state.squad.ft || 0), {noHits: d.solve === "nohits"}); state.solveError = null;
+  else if (d.solve){ el.textContent = "Solving…"; el.disabled = true; SURE_ID++; state.sure = null; setTimeout(async () => { const sq = state.squad.ids.map(id => P[id]);
+      try { state.exact = await solveExact(sq, Number(state.squad.bank || 0), Number(state.squad.ft || 0), {noHits: d.solve === "nohits", onStep: m => { el.textContent = m; }}); state.solveError = null;
         state.exact.gain = planTotal(state.exact) - planBase(state.exact.H); state.exact.risk = RULES.risk || "balanced"; rememberResult(state.exact); state.alts = null; VERDICTS = null; }
       catch(err){ if (String(err.message) === "INFEASIBLE"){ state.exact = null; state.solveError = null; toast("Those rules can’t all be met: check the budget, positions or three-per-club limit."); }
         else { state.solveError = String(err.message || err).slice(0, 80); state.plan = planTransfers(sq, Number(state.squad.bank || 0), Number(state.squad.ft || 0)); } }
-      state.stress = null; render(); }, 40); }
+      state.stress = null; render(); if (state.exact) startSure();
+      if (state.nmToast){ actionToast(state.nmToast, "Undo", "undonm"); state.nmToast = null; } }, 40); }
   else if (d.stress){ el.textContent = "Testing…"; el.disabled = true; setTimeout(async () => { const sq = state.squad.ids.map(id => P[id]), counts = {}, N = 6;
       for (let k = 0; k < N; k++){
         const noise = {}; D.players.forEach(p => noise[p.id] = Array.from({length: GWS.length}, () => Math.max(0.3, 1 + 0.28 * (Math.random() + Math.random() + Math.random() - 1.5))));
-        try { const r = await solveExact(sq, Number(state.squad.bank || 0), Number(state.squad.ft || 0), {H: 4, pool: 14, time: 6, gap: 0.01, fresh: true, epAt: (p, t) => p.ep[t] * noise[p.id][t]});
+        try { const r = await solveExact(sq, Number(state.squad.bank || 0), Number(state.squad.ft || 0), {H: 4, pool: 14, time: 6, gap: 0.01, fresh: true, noRoll: true, epAt: (p, t) => p.ep[t] * noise[p.id][t]});
           const s0 = r.steps[0]; if (!s0.sells.length) counts["Roll the transfer"] = (counts["Roll the transfer"] || 0) + 1;
           s0.sells.forEach(p => counts["Sell " + p.n] = (counts["Sell " + p.n] || 0) + 1); s0.buys.forEach(p => counts["Buy " + p.n] = (counts["Buy " + p.n] || 0) + 1); } catch(e) {}
       }

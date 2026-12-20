@@ -1367,3 +1367,48 @@ is fit again. Every change was backtested on both seasons on the baseline's play
 - Narratives: the red-card sentences now appear only when those games really were 0.3+ xG worse (they could say
   "pushes the xG against up: 0.74 in those, 1.56 otherwise").
 - App unchanged (numbers and text only).
+
+## Changes in v6.62 (planner, 20 Dec 2026)
+
+Charles: the solver suggested things nobody would do (upgrading the second keeper) and the plan was hard to
+read. Every maths change was tested with a season replay (`research/planner/`, README there has the method
+and the full table): 48 starting squads per season, the planner solving each week with projections as of
+that deadline, week-one moves made, ACTUAL points scored (auto-subs, vice rule); chips off; paired by squad.
+
+- **Bench weights** (`BENCH_GK`, `BENCH_SLOTS` before `buildLP`): the backup keeper counts 3% of his points
+  (starting keepers missed 2.0% / 5.2% of weeks; the backup came on 2.7% of simulated weeks), and outfield subs
+  by bench order 27% / 8% / 1% (measured 27.2% / 7.7% / 0.5%). Order is modelled with continuous `h_i_t_k`
+  variables (sum over the k best bench players, objective weight W[k-1] − W[k]); Bench Boost weeks count the
+  bench in full, Free Hit weeks use the FH squad. Replay: +7.2 ± 3.0 / +7.3 ± 4.0 against keeper-only.
+- **Week-one check** (`MIN_EDGE = 1.0`): `solveExact` solves again with no week-one buys (`noBuyAt0`); the plan
+  makes moves only if it beats that by 1 point over the window, else the save plan is returned. Both plans
+  carry `.edge` and `.alt` ("Save the transfer instead" / "Make the moves anyway" swaps them, `picked: "user"`).
+  Skipped for Wildcard and Free Hit weeks. Replay +17.0 ± 5.6 last season, −1.6 ± 2.3 this season.
+- **Per-move minimum** (`MIN_MOVE = 2.0`, `FUND_OK`, `MOVE_ROUNDS = 4`): each week-one move must add 2 points to
+  the whole team over the window on its own (`moveImpact`, leave-one-out on the plan squads); smaller buys are
+  blocked (`blockAt0`) and the plan re-solved, up to 4 rounds. Exempt: forced buy-by moves and funding moves (a
+  loss on its own when there are 2+ moves). Blocked moves show as "Too small to use a transfer on this week"
+  (`res.skipped`). Replay on top of the above: +18.6 ± 4.8 last season (34 of 48 teams better), −0.9 this season.
+  This is what stops keeper-for-keeper swaps (Dubravka → Tzolakis +0.7); a keeper ban was rejected (about −6).
+- **Rejected in the replay**: a cost on every transfer (−11.0), other solvers' weekly saved-transfer value
+  (−9.9), the 0.5 / 2-point week-one bars, 1 / 1.5 / 3-point move minimums, and capping week-one transfers after
+  blocking small moves (−5.0: it wastes free transfers). All together v the old planner: +4.9 ± 2.9 this season
+  (11 GWs; few teams piled up transfers) and +29.2 ± 7.2 last season. Solves take about 2-12 s on a desktop.
+- **Display** (module "v6.62: the plan, this week first", `planTimeline`): `weekOneCard` leads (Make this
+  transfer / Make these N transfers / Save your transfer / Play your Wildcard or Free Hit) with the edge against
+  waiting a week; one `moveCard` per move with its real gain to the team ("to your team"), weekly gain bars, a
+  label from `moveLabel` (Worth doing 2+, Small, Pays for another move), `moveRole` text (keepers: "X takes over
+  in goal from Y, who becomes your backup"; bench buys: "would be your 2nd sub, who comes on about 1 week in
+  13", from `SUB_RATE`, plus the weeks he starts), and `benchLine` (bench order; names the dead spot when the
+  3rd sub projects under 1 point: upgrading him only pays before a Bench Boost or if he'd be first sub). Later
+  weeks sit in a fold ("Provisional"), each move with its real gain; keeper rotation is described as "X starts in
+  goal (better fixture)". The Stress test button is gone.
+- **How sure** (`startSure`, `SURE_ID`): after a solve, 8 re-runs with each projection shaken up (the old stress test's noise, about ±14% typical; pool 14, 5 s, gap 0.01,
+  `noRoll`) count how often each week-one buy is made: holds up 75%+, depends on the numbers 40%+, else fragile.
+  Updates `[data-surefor]` in place as each run finishes. A new solve cancels it.
+- **Not this move** (`openNotMove`, `notMoveAct`, `undoNotMove`, `NM_UNDO`): Keep the seller, Don't buy the
+  buyer, or (keeper moves) Leave my keepers alone; it becomes a draft rule, re-solves, and offers Undo.
+- `moveDecision` (Home, three decisions, drafted moves, hit weeks) now judges moves by `teamDiff` on the draft's
+  squad each week (whole-team gain), falling back to the two players' difference only without a full squad.
+- The solve button shows progress ("Checking small moves (2)…", "Comparing with saving the transfer…").
+- APP_VERSION 6.62, What's new line, glossary "solver" entry. Service worker cache fpl-lab-v16.
