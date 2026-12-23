@@ -41,6 +41,71 @@ All kept together against the old planner: +4.9 ± 2.9 this season and +29.2 ± 
 season (34 of 48 teams better). This season moves less because the simulated teams rarely
 piled up free transfers (1 move blocked this season, 130 last season).
 
+## How firm these figures are (added 23 Dec 2026)
+
+The ± above treats the 48 squads as independent, but they all live through the same
+gameweeks and often own the same players. Resampling gameweeks as well as squads gives a
+fairer, wider error:
+
+| Comparison | This season | Last season |
+|---|---|---|
+| New planner against the old one | +4.9 (squads alone ± 2.9, with gameweeks ± 4 to 5) | +29.2 (squads alone ± 7.2, with gameweeks ± 16) |
+| The 2-point bar on each move | −0.9 | +18.6 (± 4.8, ± 9) |
+| The 1-point bar for week one, with the bench weights on | −2.7 | +9.0 (± 13 with gameweeks) |
+
+About 24 variants were tried on the same two seasons, so the winner’s margin is probably
+flattering. Judge the next change on gameweeks played after 23 Dec 2026, which none of these
+settings were chosen on.
+
+## The faster solver, replayed (23 Dec 2026)
+
+The app now solves a smaller version of the same model with its own short search (`planSolve` in
+`site/index.html`), in the background. The whole replay was run again with that code in place of
+`lp2.js` and HiGHS’s own search (the app’s `solveData` and `readPlan` called from `sim.js`; no solve failed).
+
+| Comparison | This season | Last season |
+|---|---|---|
+| Faster solver against the shipped one | 0.0 (squads ± 0.1, with gameweeks ± 0.2; 39 of 48 identical) | −4.3 (± 3.2, ± 5.8; 26 of 48 identical) |
+| Faster solver against the old planner | +5.0 (± 2.9, ± 4.8) | +25.0 (± 6.4, ± 15) |
+
+The two solvers agree to within 0.03 points on every plan compared (tests/planner.test.js with FULL=1:
+52 cases, 47 with the same week-one moves). The season totals differ because near ties go another way
+and each squad then takes a different path, which shows how little a few points here mean.
+
+## Other settings replayed against the shipped ones (not adopted)
+
+Same 48 squads per season, the shipped planner as the baseline, ± with gameweeks resampled:
+
+| Setting | This season (11 GWs) | Last season (35 GWs) |
+|---|---|---|
+| Later weeks count equally (decay 1.0) | +0.4 ± 5 | −19.4 ± 14 |
+| Later weeks count less (decay 0.8) | +4.3 ± 4 | −1.8 ± 9 |
+| Plan 4 weeks instead of 6 | −7.1 ± 8 | −24.9 ± 16 |
+| Plan 2 weeks instead of 6 | +0.3 ± 6 | −16.3 ± 22 |
+| A saved transfer worth 3 instead of 1.5 | +0.6 ± 6 | +4.2 ± 15 |
+| Weeks 2 to 6 count half | −0.1 ± 6 | −15.8 ± 16 |
+| Never take a hit | −4.3 ± 6 | −16.1 ± 14 |
+| No 1-point or 2-point bar while holding 5 free transfers (192 five-week runs starting with 5) | −0.4 ± 0.7 | +0.3 ± 0.6 |
+
+None clearly beat the shipped settings, and decay 0.8 and a saved transfer worth 3 can’t be told
+apart from them. “At most one hit” and a one-week window were not replayed. Chips are off, prices
+are fixed, and squads start with 1 free transfer (except the last row, where the ± is across runs).
+
+## What moves really delivered
+
+Every week in the shipped replay where moves were made and at least four weeks of results
+followed: 1,452 team-weeks. New squad against old squad, both held, real points and auto-subs,
+before hits.
+
+- All: 10.8 points projected, 5.0 delivered (0.46). Last season 10.9 and 6.1; this season 10.7
+  and 1.5, from 8 gameweeks.
+- The first week held up best (0.85); weeks two to six delivered 0.33 of what was projected.
+- The weeks overlap and the squads make many of the same moves: the resampled range is about 0.27 to
+  0.60. Players missing games explain part of it (last season’s buys played no minutes in 4% of first
+  weeks and about 20% three to five weeks later), and well under half of it this season.
+- The solver was left alone, because halving later weeks did no better (above). The plan card and
+  glossary tell people to treat the gains as optimistic.
+
 ## Outside research (for context)
 
 - open-fpl-solver (open source) counts the backup keeper at 3% and the subs at 21% / 6% /
