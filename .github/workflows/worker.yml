@@ -1,13 +1,17 @@
-name: Deploy FPL proxy, connector and site relay (Cloudflare Workers)
+name: Deploy FPL proxy, connector, site relay and timer (Cloudflare Workers)
 
-# Publishes worker/ (the FPL relay), mcp/ (the AI connector) and site-worker/ (serves the site at fpllab.co.uk) to Cloudflare whenever it changes, or from the "Run workflow" button.
+# Publishes worker/ (the FPL relay), mcp/ (the AI connector), site-worker/ (serves the site at fpllab.co.uk) and timer/ (starts the data and live runs on time) to Cloudflare whenever it changes, or from the "Run workflow" button.
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN (a token made from the "Edit Cloudflare Workers" template)
 # and CLOUDFLARE_ACCOUNT_ID. See SETUP.md, "Let visitors load their own team".
+# The timer also needs TIMER_GITHUB_TOKEN and is left out until it's there. See SETUP.md, "The timer".
 on:
   push:
     branches: [main]
-    paths: ["worker/**", "mcp/**", "site-worker/**"]
+    paths: ["worker/**", "mcp/**", "site-worker/**", "timer/**"]
   workflow_dispatch: {}
+
+permissions:
+  contents: read      # nothing here needs to change the repository
 
 jobs:
   deploy:
@@ -19,12 +23,21 @@ jobs:
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TIMER: ${{ secrets.TIMER_GITHUB_TOKEN }}
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
             echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID isn't set, so the proxy wasn't deployed. See SETUP.md."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
+            if [ -n "$TIMER" ]; then
+              echo "timer=true" >> "$GITHUB_OUTPUT"
+              # the names of the secrets to hand the timer (their values stay in GitHub's secret store)
+              { echo "names<<END"; echo GITHUB_TOKEN; [ -z "$TOPIC" ] || echo NTFY_TOPIC; echo END; } >> "$GITHUB_OUTPUT"
+            else
+              echo "::notice::TIMER_GITHUB_TOKEN isn't set, so the timer wasn't deployed. See SETUP.md, The timer."
+            fi
           fi
       - if: steps.check.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
@@ -44,3 +57,21 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: site-worker
+      - name: Timer
+        if: steps.check.outputs.timer == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: timer
+      - name: Give the timer its secrets
+        if: steps.check.outputs.timer == 'true'
+        uses: cloudflare/wrangler-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.TIMER_GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: timer
+          secrets: ${{ steps.check.outputs.names }}

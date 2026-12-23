@@ -1,26 +1,24 @@
 name: Update FPL data
 
+# The timer (timer/, a Cloudflare Worker) starts most runs, because GitHub skips or delays many scheduled ones.
+# The schedule below is the backup.
 on:
   schedule:
     - cron: "0 8,18 * * *"     # after FPL Core Insights refreshes (07:30 and 17:30 UTC)
     - cron: "0 11,15,21 * * 5" # extra Friday runs for late team news before the deadline
     - cron: "30 16 * * 5"      # just after the free weekend odds file is published
     - cron: "20 * * * *"       # hourly, but only goes ahead in the 12 hours before a deadline (see the gate job)
-  workflow_dispatch: {}         # adds a "Run workflow" button
+  workflow_dispatch: {}         # the timer, and the "Run workflow" button
 
 permissions:
   contents: write   # to save each week's pre-deadline projections for the live accuracy log
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   gate:
-    # The hourly trigger only goes ahead in the 12 hours before an FPL deadline, to catch late team news.
-    # Every other trigger (the daily schedule, the Run workflow button) always goes ahead.
+    # The timer and the Run workflow button always go ahead. GitHub's own schedule is the backup: it does nothing when
+    # the site's data is under 50 minutes old, and its hourly trigger only counts in the 12 hours before a deadline.
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.check.outputs.run }}
@@ -29,8 +27,16 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           CRON: ${{ github.event.schedule }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}
         run: |
-          if [ "$EVENT" != "schedule" ] || [ "$CRON" != "20 * * * *" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          AGE=$(curl -sf --max-time 20 "${SITE_URL}status.json" | python3 -c "
+          import sys, json, datetime as d
+          t = d.datetime.fromisoformat(json.load(sys.stdin)['generated'].replace('Z', '+00:00'))
+          print(round((d.datetime.now(d.timezone.utc) - t).total_seconds() / 60))" 2>/dev/null || echo unknown)
+          echo "Age of the site's data in minutes: $AGE"
+          if [ "$AGE" != "unknown" ] && [ "$AGE" -lt 50 ]; then echo "Fresh enough"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$CRON" != "20 * * * *" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           H=$(curl -sf --retry 3 https://fantasy.premierleague.com/api/bootstrap-static/ | python3 -c "
           import sys, json, datetime as d
           ev = [e for e in json.load(sys.stdin)['events'] if e.get('is_next')]
@@ -43,6 +49,11 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
+    # Only jobs that publish join this queue, so a check that finds nothing to do can't push a real run out of it.
+    # Data and live runs share it: neither may publish on top of the other, and none is stopped part-way.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
@@ -54,7 +65,9 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Pull data, run the model, simulations and accuracy checks
         env:
-          FPL_TEAM_ID: ${{ vars.FPL_TEAM_ID }}          # optional: only for the owner's deadline notification; never published
+          # Optional: only for the owner's deadline notification; never published. Keep it as a secret, which GitHub hides
+          # in this public log. A variable still works, but its value is printed here.
+          FPL_TEAM_ID: ${{ secrets.FPL_TEAM_ID || vars.FPL_TEAM_ID }}
           CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}  # optional: cookie-free visit counts (Cloudflare Web Analytics)
           FPL_PROXY_URL: ${{ vars.FPL_PROXY_URL }}      # the Cloudflare Worker that lets visitors load their own team (worker/)
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
@@ -65,7 +78,7 @@ jobs:
       - name: Crowd check (research only; creators' calls against ours, never published)
         run: python engine/crowd_watch.py || true
       - name: Live gameweek scores (only does anything while a gameweek is on)
-        run: python engine/live.py --out site/live.json || true
+        run: python engine/live.py --out site/live.json || curl -fsSL "${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}live.json" -o site/live.json || true
       - name: Keep the pre-deadline forecast history
         run: |
           git config user.name "fpl-lab-bot"
@@ -81,6 +94,8 @@ jobs:
               echo "Push attempt $i failed, retrying"; sleep $((i * 3))
             done || true
           fi
+      - name: Check the site folder before publishing
+        run: python .github/check_site.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

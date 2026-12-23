@@ -1,0 +1,17 @@
+# Starts FPL Lab's data and live-score runs on time (GitHub's own schedule skips most of them). See SETUP.md, "The timer".
+name = "fpl-lab-timer"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# The only repository this Worker may start runs in, and the branch it runs.
+REPO = "vantage-tv/fpl-lab"
+BRANCH = "main"
+SITE_URL = "https://fpllab.co.uk/"
+
+# Secrets, never written here (SETUP.md): GITHUB_TOKEN (needed: Actions read and write on this repository only) and
+# NTFY_TOPIC (optional: a phone message when something is wrong).

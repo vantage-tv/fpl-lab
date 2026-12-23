@@ -57,7 +57,7 @@ Your gameweek in one place, ordered by what matters now: before the deadline it 
 
 - **A greeting and your week at a glance**, with the deadline countdown.
 - **Stacked cards in the order that matters this week**: your three decisions, your XI, captain, transfer (with a plain "worth doing" label and a hit check), alerts, chips and leagues.
-- **Live gameweek scores** every 15 minutes during matches, with provisional bonus and auto-subs, which turn into a **gameweek review** once the last match finishes: your points, how your captain did against the best pick you had, and your best and worst players.
+- **Live gameweek scores** during matches, with provisional bonus, auto-subs and the time of the last update, which turn into a **gameweek review** once the last match finishes: your points, how your captain did against the best pick you had, and your best and worst players.
 - **"How did we do?"**: last week's forecasts scored against what actually happened.
 - **"What changed"**: verdict changes, projection swings, injury news and price changes since your last visit.
 - **A watchlist and search**: star any player to follow him from Home, and find any player or team from the magnifier at the top.
@@ -160,7 +160,7 @@ Team profiles with tabs and shot maps, each team's talisman, Triple Captain opti
 
 - **Your team on a pitch**, in club-coloured shirts, with captain, vice-captain, swaps and minutes edits, for any gameweek.
 - **Draft transfers on the pitch**: tap a player, choose *Transfer out*, and pick from affordable replacements ranked by pick score. Free transfers, bank, hits and the six-week points change update as you go. Plan several weeks ahead in separate drafts (A, B, C…).
-- **The planner**: lock players, sell-by and buy-by rules, bans, chips and settings. An **exact optimiser** (the HiGHS solver, running in your browser) finds the best six-week plan around your choices and leads with this week’s decision: each move’s gain to your whole team, how often it survives eight re-runs with the numbers shaken up, and a “Not this move” button. It counts the bench by how often each sub really plays and skips moves worth under 2 points; both rules were tested by replaying two seasons (about +29 points over last season).
+- **The planner**: lock players, sell-by and buy-by rules, bans, chips and settings. An **exact optimiser** (the HiGHS solver, running in your browser) finds the best six-week plan around your choices and leads with this week’s decision: each move’s gain to your whole team, how often it survives eight re-runs with the numbers shaken up, and a “Not this move” button. It counts the bench by how often each sub really plays and skips moves worth under 2 points; both rules were tested by replaying two seasons (about +29 points over last season, about +5 over 11 weeks of this one).
 - **Chip calendar**: the best week for Triple Captain, Bench Boost and Free Hit. Weeks are compared as if the player stays fit, with a **risk-of-waiting** note alongside.
 - **Health check, best XI, squad fixture grid and season review** (transfers, captains, bench points, rank).
 - **Mini leagues**: every classic league you're in, in a dropdown. For each one: your rank, the points to catch the manager above, the leader's weak spot, threats (their players you don't have), your edge, and **"to get ahead"** picks few of them own.
@@ -187,7 +187,7 @@ Team profiles with tabs and shot maps, each team's talisman, Triple Captain opti
 <details>
 <summary><b>Team ratings</b></summary>
 
-Each team gets an attack and a defence rating from expected goals (the quality of every chance created and allowed), with recent games counting more, a quarter weight on actual goals, and an adjustment for who they've played. Ratings start from last season's figures, pulled a third of the way towards average, and this season takes over week by week: about 65% this season after nine gameweeks, rising to about 80% by the end. Home advantage is measured from the data each run (about 18% more goals at home).
+Each team gets an attack and a defence rating from expected goals (the quality of every chance created and allowed), with recent games counting more, a quarter weight on actual goals, and an adjustment for who they've played. Ratings start from last season's figures, pulled a third of the way towards average, and this season takes over week by week: about 65% this season after nine gameweeks, rising to about 80% by the end. Home advantage is measured from the data each run (about 27% more goals at home in December 2026).
 </details>
 
 <details>
@@ -199,7 +199,7 @@ Each player's share of his team's chances (non-penalty xG and xA) is measured fr
 <details>
 <summary><b>Bookmakers and referees</b></summary>
 
-For the coming gameweek, bookmaker prices (via The Odds API) are turned into expected goals and blended with the model. The blend was set by testing against closing odds, and currently leans 90% on the market. Referee records adjust penalty and card chances for first-choice takers.
+For the coming gameweek, bookmaker prices (via The Odds API) are turned into expected goals and blended with the model. The weight is refitted against past closing odds on every run; in December 2026 it was about half market, half model. Referee records adjust penalty and card chances for first-choice takers.
 </details>
 
 <details>
@@ -211,7 +211,7 @@ Each player's next match is simulated 3,000 times to give haul chance (10+), bla
 <details>
 <summary><b>Lab points and the captain ranking</b></summary>
 
-Lab points are the model's own projection. FPL's published projection was tested as an extra ingredient: it made predictions slightly worse, and straight after a haul it badly overrated players (forecasting 5.8 for players who went on to average 3.6), so it counts for 0%. The tuner re-checks this on every run. For captains, plain projected points picked the best captains; adding a bonus for goals and assists didn't help.
+Lab points are the model's own projection. FPL's published projection was tested as an extra ingredient: it made predictions slightly worse, and straight after a haul it badly overrated players (forecasting 5.8 for players who went on to average 3.6), so it's never used there. Elsewhere the tuner re-checks it on every run and gives it 0% or 5%, which score the same to within 0.001 points. For captains, plain projected points picked the best captains; adding a bonus for goals and assists didn't help.
 </details>
 
 <details>
@@ -226,12 +226,12 @@ Weeks further ahead are projected as if each player stays fit. Injuries, suspens
 
 | | FPL Lab | FPL's own projections |
 |---|---|---|
-| **Average error per player, last season** (35 gameweeks) | **1.96 points** | 2.22 points |
+| **Average error per player, last season** (35 gameweeks) | **1.97 points** | 2.22 points |
 | Gameweeks where FPL Lab was more accurate | **35 of 35** | |
-| **Average error, this season** (GW4 to GW14) | **2.01 points** | 2.25 points |
-| Gameweeks where FPL Lab was more accurate, this season | **11 of 11** | |
-| **Captain pick, average points a week** (last season) | **7.4** | 5.1 (FPL's top pick) |
-| **Captain pick, average points a week** (this season, GW4 to GW14) | **7.7** | 4.5 (FPL's top pick) |
+| **Average error, this season** (GW4 to GW16) | **2.02 points** | 2.24 points |
+| Gameweeks where FPL Lab was more accurate, this season | **13 of 13** | |
+| **Captain pick, average points a week** (last season) | **7.4** | 5.0 (FPL's top pick) |
+| **Captain pick, average points a week** (this season, GW4 to GW16) | **7.6** | 6.3 (FPL's top pick) |
 
 Error by position, last season:
 
@@ -240,7 +240,7 @@ Error by position, last season:
 | FPL Lab | **1.85** | **2.18** | **1.82** | **1.94** |
 | FPL | 2.17 | 2.39 | 2.09 | 2.19 |
 
-These are backtests: the model is re-run as it would have looked before each deadline, using only the data available then. When the minutes model was tested, it was fitted on one season and scored on the other, so the improvement isn't the model marking its own work; the live app uses a fit on both. A live log also scores the forecasts actually saved before each deadline, every gameweek.
+These are backtests: the model is re-run as it would have looked before each deadline, using only the data available then. When the minutes model was tested, it was fitted on one season and scored on the other, so the improvement isn't the model marking its own work; the live app uses a fit on both. A live log also scores the forecasts actually saved before each deadline: over the first seven (GW10 to GW16) the typical miss was 2.08 points against FPL's 2.24, closer in all seven. Seven weeks is still a small sample.
 
 ### What was tested and rejected
 
@@ -275,7 +275,8 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
 
 ## Updates and reliability
 
-- **Automatic updates**: the engine runs on GitHub on a schedule after each data refresh, and every 15 minutes during matches for live scores.
+- **Automatic updates**: the engine is due to run at about 02:00, 08:00 and 18:00 UTC, every hour in the last 12 hours before a deadline, 90 and 40 minutes before it, and an hour after it. Live scores are due every 15 minutes while a match is on. A small Cloudflare Worker (`timer/`) starts the runs, because GitHub skips or delays many of its own scheduled ones. When only GitHub's schedule is running, expect one to three data updates on most days and live scores only a few times on a match day.
+- **The age is on show**: the app says when its numbers were last updated.
 - **Safety net**: every update must pass checks (enough players and fixtures, sensible projections, no impossible numbers, normal accuracy) before it replaces the live data. If anything looks wrong, yesterday's numbers stay up and the run is flagged.
 - **Deadline reminder**: an optional phone notification the day before each deadline.
 
@@ -308,7 +309,8 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
 - **Optimiser**: HiGHS (MIT licence), compiled to WebAssembly and running in the browser.
 - **Your own team**: `worker/`, a Cloudflare Worker that relays a short list of public, read-only FPL pages to the browser (FPL's API doesn't allow cross-site requests). The app works out selling prices, the season review and live auto-subs on the device.
 - **AI connector**: `mcp/`, a second Cloudflare Worker that serves FPL Lab to Claude, ChatGPT and other assistants as a remote MCP server (`https://mcp.fpllab.co.uk/mcp`): seven read-only tools for the gameweek, players, comparisons, captains, fixtures and any team by FPL ID. It reads `site/mcp.json`, a compact copy of the projections the engine writes each run.
-- **Hosting**: GitHub Pages. **Cost**: free.
+- **Timer**: `timer/`, a Cloudflare Worker that starts the data and live runs on time and can send a phone message when the data is old.
+- **Hosting**: GitHub Pages, served at fpllab.co.uk by a small relay (`site-worker/`). **Cost**: free.
 
 To run your own copy, see the **[setup guide](SETUP.md)**.
 

@@ -31,8 +31,15 @@ def get_json(session, path):
     return r.json()
 
 
+CALLS = ("buy", "sell", "avoid", "hold", "cap")      # the groups scored in report()
+SCORE = ("net_score", "net", "score", "support", "supporters")   # their name for a call's strength, most precise first
+
+
 def top(rows, key, n, *extra):
-    rows = [r for r in rows if (r.get(key) or 0) > 0]
+    """The n strongest calls. key is one field name, or several to try in order (they have renamed fields before)."""
+    if not isinstance(key, str):
+        key = next((k for k in key if any(isinstance(r.get(k), (int, float)) for r in rows)), key[0])
+    rows = [r for r in rows if (r.get(key) or 0) > 0 and r.get("player_id")]
     rows.sort(key=lambda r: -(r.get(key) or 0))
     return [[r["player_id"], round(float(r.get(key) or 0), 2), *[r.get(x) for x in extra]] for r in rows[:n]]
 
@@ -52,12 +59,18 @@ def snapshot():
         return
     path = OUT / f"gw{gw}.json"
     old = json.loads(path.read_text()) if path.exists() else None
-    if old and old.get("run_id") == cur.get("run_id"):
+    whole = lambda x: bool(x and x["crowd"].get("cap") and x["crowd"].get("buy"))
+    if old and old.get("run_id") == cur.get("run_id") and whole(old):
         print(f"Crowd check: GW{gw} calls unchanged since {old['fetched']}")
         return
-    cap = get_json(s, cur["files"]["captain"]["path"])
-    exp = get_json(s, cur["files"]["explorer"]["path"])
-    rk = exp.get("rankings", {})
+    # They sometimes publish a run with one of the files left out (18 Dec 2026: no captain file). Save the rest.
+    def part(name):
+        path = ((cur.get("files") or {}).get(name) or {}).get("path")
+        if not path:
+            print(f"Crowd check: this run of theirs has no {name} file")
+        return get_json(s, path) if path else {}
+    cap, exp = part("captain"), part("explorer")
+    rk = exp.get("rankings") or {}
     crows = (cap.get("captain") or {}).get("rows", [])
     crowd = dict(
         authors=rk.get("used_unique_authors"),
@@ -65,11 +78,21 @@ def snapshot():
         cap=top(crows, "pickers", 10, "firm_pickers"),
         cap_avoid=top(crows, "avoiders", 5),
         tc=top((cap.get("triple_captain") or {}).get("rows", []), "pickers", 5),
-        buy=top(rk.get("transfers_in", []), "net_score", 20, "firm_supporters"),
-        sell=top(rk.get("transfers_out", []), "net_score", 15, "firm_supporters"),
-        avoid=top(rk.get("avoid", []), "net_score", 10),
-        hold=top(rk.get("hold", []), "net_score", 10),
+        buy=top(rk.get("transfers_in") or [], SCORE, 20, "firm_supporters"),
+        sell=top(rk.get("transfers_out") or [], SCORE, 15, "firm_supporters"),
+        avoid=top(rk.get("avoid") or [], SCORE, 10),
+        hold=top(rk.get("hold") or [], SCORE, 10),
     )
+    # Anything missing this time keeps what we saved earlier for the same gameweek, so a thin run can't lose a week.
+    kept = [k for k in crowd if not crowd[k] and old and old["crowd"].get(k)]
+    for k in kept:
+        crowd[k] = old["crowd"][k]
+    if kept:
+        print(f"Crowd check: kept the earlier {', '.join(kept)} for GW{gw}; not in this run of theirs")
+    if not crowd["buy"]:
+        rows = rk.get("transfers_in") or []
+        print(f"Crowd check: no transfer calls read for GW{gw}. Lists there: {sorted(k for k, v in rk.items() if isinstance(v, list))}; "
+              f"fields of the first call: {sorted(rows[0]) if rows else 'none'}")
     P = {p["id"]: p for p in D["players"]}
     ids = {r[0] for k in ("cap", "cap_avoid", "tc", "buy", "sell", "avoid", "hold") for r in crowd[k]}
     ours_cap = sorted((p for p in D["players"] if p.get("cap") is not None), key=lambda p: -p["cap"])[:10]
@@ -87,7 +110,7 @@ def snapshot():
     OUT.mkdir(parents=True, exist_ok=True)
     snap = dict(gw=gw, run_id=cur.get("run_id"), published=cur.get("published_at"),
                 fetched=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                deadline=cur.get("deadline"), crowd=crowd, ours=ours)
+                deadline=cur.get("deadline"), crowd=crowd, ours=ours, **({"kept": kept} if kept else {}))
     path.write_text(json.dumps(snap, separators=(",", ":")))
     c1, o1 = crowd["cap"][:1], ours["cap"][:1]
     name = lambda i: P[i]["n"] if i in P else str(i)
@@ -103,31 +126,35 @@ def report():
     def actual(pid, gw):
         a = pts.get(str(pid))
         return a[gw - 1] if a and len(a) >= gw and a[gw - 1] is not None else None
-    lines, cap_rows, groups = [], [], {k: [] for k in ("buy", "sell", "avoid", "hold", "cap")}
+    lines, cap_rows, groups, weeks, gaps = [], [], {k: [] for k in ("base", *CALLS)}, [], []
+    last = D["meta"].get("last_gw") or 0
     for f in sorted(OUT.glob("gw*.json"), key=lambda p: int(p.stem[2:])):
         s = json.loads(f.read_text())
         gw = s["gw"]
-        if not s["crowd"]["cap"] or actual(s["crowd"]["cap"][0][0], gw) is None:
+        if gw > last:
             continue
-        their, ours = s["crowd"]["cap"][0][0], (s["ours"]["cap"] or [[None]])[0][0]
-        ta, oa = actual(their, gw) or 0, (actual(ours, gw) or 0) if ours else 0
-        cap_rows.append((gw, their, ta, ours, oa))
-        for k in groups:
-            for r in s["crowd"][k][:10]:
+        weeks.append(gw)
+        if s["crowd"].get("cap") and s["ours"].get("cap"):
+            their, ours = s["crowd"]["cap"][0][0], s["ours"]["cap"][0][0]
+            cap_rows.append((gw, their, actual(their, gw) or 0, ours, actual(ours, gw) or 0))
+        if not s["crowd"].get("buy"):
+            gaps.append(gw)
+        for k in CALLS:
+            for r in (s["crowd"].get(k) or [])[:10]:
                 pid, a, e = r[0], actual(r[0], gw), s["ours"]["ep"].get(str(r[0]))
                 if a is not None and e:
                     groups[k].append((gw, pid, a, e[0]))
         for pid, e in (s["ours"].get("base") or {}).items():
             a = actual(pid, gw)
             if a is not None:
-                groups.setdefault("base", []).append((gw, pid, a, e))
-    if not cap_rows:
+                groups["base"].append((gw, pid, a, e))
+    if not weeks:
         print("Crowd check: no finished gameweeks to score yet")
         return
     agree = sum(1 for r in cap_rows if r[1] == r[3])
     t_tot, o_tot = sum(2 * r[2] for r in cap_rows), sum(2 * r[4] for r in cap_rows)
     lines.append(f"# Crowd check: creators' calls against FPL Lab\n\nUpdated {datetime.now(timezone.utc):%d %b %Y}. "
-                 f"{len(cap_rows)} gameweek{'s' if len(cap_rows) != 1 else ''} scored. Small samples: treat as a watch, not a verdict.\n")
+                 f"{len(weeks)} gameweek{'s' if len(weeks) != 1 else ''} scored. Small samples: treat as a watch, not a verdict.\n")
     lines.append(f"## Captain\n\nSame captain in {agree} of {len(cap_rows)} weeks. Captain points (x2): creators {t_tot}, FPL Lab {o_tot}.\n")
     lines.append("| GW | Creators’ pick | Pts | Our pick | Pts |\n|---|---|---|---|---|")
     for gw, th, ta, ou, oa in cap_rows:
@@ -135,6 +162,8 @@ def report():
     lines.append("\n## Do their calls beat our projections?\n\nFor each group, the top 10 by creator support each week: "
                  "actual points minus our projection for that week. Near zero means their opinion adds nothing we don’t already have. "
                  "Compare each group with the baseline row: buys well above it (or sells and avoids well below it) mean they spotted something we missed.\n")
+    if gaps:
+        lines.append(f"Their transfer, hold and avoid calls weren’t saved for GW{', GW'.join(map(str, gaps))}, so those rows leave {'it' if len(gaps) == 1 else 'them'} out.\n")
     lines.append("| Group | Players | Our projection | Actual | Actual − ours |\n|---|---|---|---|---|")
     label = dict(base="Everyone we projected 2+ (baseline)", cap="Captain backed", buy="Transfer in", sell="Transfer out", avoid="Avoid", hold="Hold")
     summary = []
@@ -146,7 +175,7 @@ def report():
         lines.append(f"| {label[k]} | {len(g)} | {e:.2f} | {a:.2f} | {a - e:+.2f} |")
         summary.append(f"{label[k].lower()} {a - e:+.2f}")
     (OUT / "report.md").write_text("\n".join(lines) + "\n")
-    print(f"Crowd check report: {len(cap_rows)} GWs; same captain {agree}/{len(cap_rows)}; captain points creators {t_tot} v ours {o_tot}; "
+    print(f"Crowd check report: {len(weeks)} GWs; same captain {agree}/{len(cap_rows)}; captain points creators {t_tot} v ours {o_tot}; "
           f"actual minus our projection: {', '.join(summary)}")
 
 

@@ -39,10 +39,10 @@ without it and the Model tab lists what was used.
   closing odds, used to set how much weight the bookmakers get.
 - **Top 500 managers' squads** from the official FPL site, sampled once per
   gameweek and saved in `site/history`, for elite ownership and captaincy.
-- **ClubElo** ratings, to rate promoted sides and set early-season starting
-  points.
 - **FPL's official set-piece notes** for each club.
-- **Understat** season xG and xA, shown as a second opinion next to ours.
+
+ClubElo and Understat are switched off: Elo made this season's predictions
+slightly worse, and Understat blocks automated requests.
 
 ## Put it online (about 10 minutes, easiest on a computer)
 
@@ -79,7 +79,8 @@ One-off setup (about 10 minutes):
    template > Continue > Create. Copy the token (it's shown once).
 3. In GitHub: Settings > Secrets and variables > Actions > **Secrets** tab.
    Add `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID`.
-4. Actions tab > **Deploy FPL proxy (Cloudflare Worker)** > Run workflow. When
+4. Actions tab > **Deploy FPL proxy, connector, site relay and timer** > Run
+   workflow. When
    it finishes, its log shows the Worker's address, something like
    `https://fpl-lab-proxy.<your-name>.workers.dev`. Open
    `<that address>/health` in a browser: it should say `{"ok":true,...}`.
@@ -104,7 +105,10 @@ on; the About page then says visits are counted (no cookies, no tracking across
 sites). Without the variable nothing is loaded.
 
 `FPL_TEAM_ID` is still useful but optional: it only feeds your own deadline
-notification (below) and is never published. `FPL_LEAGUE_ID` is no longer used.
+notification (below) and is never published. Add it on the **Secrets** tab, not
+as a variable: this repository's run logs are public, and GitHub hides secrets
+in them but prints variables. If it's a variable now, add the secret with the
+same name, then delete the variable. `FPL_LEAGUE_ID` is no longer used.
 
 FPL doesn't publish selling prices; the app works them out from your transfer
 history (what you paid plus half of any rise, rounded down).
@@ -119,7 +123,7 @@ fixture run and my team (by FPL ID, read from FPL on the spot, nothing stored).
 
 It reads `site/mcp.json`, which the engine writes after data.json (about 0.7 MB,
 public projections only). It's deployed by the same workflow as the relay
-(**Deploy FPL proxy and connector**), or by hand from the `mcp` folder with
+(**Deploy FPL proxy, connector, site relay and timer**), or by hand from the `mcp` folder with
 `npx wrangler deploy`. `SITE_URL` in `mcp/wrangler.toml` is the site it reads from. Free plan: 100,000 requests a day shared with the relay, and a
 rate limit of 30 a minute per user.
 
@@ -130,8 +134,11 @@ GitHub Pages still builds and hosts the site; a small Cloudflare Worker in
 `site-worker/` (`fpl-lab-site`) serves it at the domain:
 
 - `fpllab.co.uk/anything` fetches `vantage-tv.github.io/fpl-lab/anything`.
-  Pages files are cached at the edge for 5 minutes; `data.json`, `live.json`,
-  `mcp.json` and `sw.js` are always fetched fresh.
+  Pictures and fonts are cached at the edge for 5 minutes and the page for one;
+  `data.json`, `live.json`, `mcp.json`, `status.json` and `sw.js` are always
+  fetched fresh. Browsers are told to check the page and the data on every
+  visit, and get a tiny "not changed" reply when they have the latest, so a
+  release reaches people the next time they open the app.
 - `www.fpllab.co.uk` and the workers.dev address redirect to `fpllab.co.uk`.
 - The domains are Workers custom domains (`routes` in `site-worker/wrangler.toml`),
   so Cloudflare makes the DNS records and certificates itself; nothing is set in
@@ -154,17 +161,77 @@ redeploy the three Workers.
 Without any setup, the app reads the free weekly odds file from
 football-data.co.uk (published on Friday afternoons for weekend games and
 Tuesdays for midweek ones). For odds on every run, get a free key from
-the-odds-api.com (500 requests a month; the app uses about 70) and add it under
+the-odds-api.com (500 requests a month; each run uses 2, plus about 10 a day
+near a deadline for goalscorer prices, so with the timer on a busy month can
+come close to the limit) and add it under
 **Settings > Secrets and variables > Actions > Secrets** as `ODDS_API_KEY`.
-Odds are turned into expected goals and blended 60/40 with the model for that
-gameweek's fixtures.
+Odds are turned into expected goals and blended with the model for that
+gameweek's fixtures, at a weight refitted against past closing odds on every run
+(about half and half in December 2026). If the month's requests run out, the
+free weekly file takes over.
 
-## Schedule
+## The timer (Cloudflare Worker, free)
 
-The workflow runs at 08:00 and 18:00 UTC every day, plus three extra runs on
-Fridays for late team news and the weekend odds. Press **Run workflow** any time, for example right
-after a press conference. GitHub pauses scheduled runs in repositories with no
-activity for 60 days; the weekly history saves count as activity.
+GitHub's own schedule isn't reliable: in December 2026 it skipped or delayed
+many runs, and the data was up to 21 hours old at a deadline. `timer/` is a small
+Cloudflare Worker that wakes every 5 minutes and starts the runs when they're
+due (all times UTC):
+
+- **Data**: 02:05, 08:00 and 18:00; every hour in the last 12 hours before a
+  deadline, then 90 and 40 minutes before it, and an hour after it.
+- **Live scores**: every 15 minutes while a match is on.
+
+GitHub's schedule stays on as a backup. It does nothing when the data is under
+50 minutes old, and pauses in repositories with no activity for 60 days (the
+weekly history saves count as activity).
+
+The timer needs a GitHub token that can start runs in this repository and do
+nothing else. Make it yourself, and never paste it into a chat, an email or a
+file. One-off setup, about five minutes on a computer:
+
+1. On github.com, signed in as the owner of the repository, open your picture
+   (top right) > **Settings** > **Developer settings** (bottom of the left-hand
+   list) > **Personal access tokens** > **Fine-grained tokens** > **Generate new
+   token**.
+2. Name it `FPL Lab timer`. Under **Resource owner**, choose the account that owns
+   `fpl-lab`. Under **Expiration**, pick the longest you're offered and put a
+   reminder in your calendar for a week before that date.
+3. Under **Repository access**, choose **Only select repositories** and pick
+   `fpl-lab` alone.
+4. Under **Permissions** > **Repository permissions**, set **Actions** to **Read and
+   write**. Leave everything else on "No access" (GitHub adds "Metadata:
+   read-only" itself).
+5. **Generate token**, and copy it. GitHub shows it once.
+6. In the `fpl-lab` repository: **Settings** > **Secrets and variables** >
+   **Actions** > **Secrets** tab > **New repository secret**. Name
+   `TIMER_GITHUB_TOKEN`, paste the token as the value, **Add secret**.
+7. **Actions** tab > **Deploy FPL proxy, connector, site relay and timer** > **Run
+   workflow**. (This also needs `CLOUDFLARE_API_TOKEN` and
+   `CLOUDFLARE_ACCOUNT_ID`, from "Let visitors load their own team" above.)
+8. When it's finished, open the address in the log of its "Timer" step,
+   something like `https://fpl-lab-timer.<your-name>.workers.dev`. It should say
+   `"token_set": true` and list the next runs. Runs it starts appear on the
+   Actions tab marked "workflow_dispatch".
+
+If you'd rather not keep the token on GitHub: deploy the timer from your own
+computer (`npx wrangler deploy` in the `timer` folder), then in Cloudflare open
+**Workers & Pages** > `fpl-lab-timer` > **Settings** > **Variables and Secrets** >
+**Add**, type **Secret**, name `GITHUB_TOKEN`.
+
+**Messages when something is wrong.** If the `NTFY_TOPIC` secret is set (see
+"Deadline reminder" below), the timer also sends a notification when the data is
+over 14 hours old, over 3 hours old in the last 6 hours before a deadline, when
+the connector's file or `status.json` is missing, when the site doesn't answer,
+or when GitHub refuses the token. At most one message per problem every 4 hours.
+Run the deploy workflow again after adding `NTFY_TOPIC`.
+
+To stop the timer: Cloudflare > **Workers & Pages** > `fpl-lab-timer` >
+**Settings** > **Trigger events**, and delete the cron trigger. To cut off its
+access at once, delete the token on GitHub.
+
+Press **Run workflow** on **Update FPL data** any time you want fresh numbers, for
+example right after a press conference. Until the timer is running, do that
+about an hour before each deadline.
 
 ## Run it on your own computer
 
@@ -190,7 +257,7 @@ About a day before each deadline you'll get one notification: captain and vice, 
 
 ## Live gameweek
 
-`.github/workflows/live.yml` runs every 15 minutes during usual match times and only does work while a gameweek is in progress. It writes `site/live.json`: every player's live points with provisional bonus, and which matches are over. Each visitor's device applies their own captain, chips and auto-subs.
+The timer starts `.github/workflows/live.yml` every 15 minutes while a match is on; without the timer, GitHub's own schedule manages it only a few times a match day. It only does work while a gameweek is in progress, and takes a minute or two to reach the site. It writes `site/live.json`: every player's live points with provisional bonus, and which matches are over. Each visitor's device applies their own captain, chips and auto-subs.
 
 ## Install on your phone
 

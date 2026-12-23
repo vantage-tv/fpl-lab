@@ -1,8 +1,8 @@
 """FPL Lab live gameweek: every player's live points with provisional bonus, and which matches are over, written to
 site/live.json. Each device applies its own team's captain, chips and auto-subs (liveMine in site/index.html).
 
-Runs every 15 minutes while matches are on (see .github/workflows/live.yml). Uses only public FPL endpoints.
-    python engine/live.py --team-id 659140 --out site/live.json
+Runs while matches are on (.github/workflows/live.yml, started by timer/). Uses only public FPL endpoints.
+    python engine/live.py --out site/live.json
 """
 import argparse, json, os, sys
 from datetime import datetime, timezone
@@ -63,12 +63,33 @@ def auto_subs(picks, played, finished_team, pos_of, team_of):
     return xi, subs
 
 
+def extras(folder):
+    """A live run publishes the whole site folder again, so the small files a data run makes from data.json have to be made
+    again too: mcp.json (the Claude and ChatGPT connector) and status.json (the timer). Takes a second or two."""
+    import fpl_engine as eng
+    folder = Path(folder)
+    data = json.loads((folder / "data.json").read_text(encoding="utf-8"))
+    for name, make in (("mcp.json", "mcp_export"), ("status.json", "status_export")):
+        fn = getattr(eng, make, None)
+        if fn is None:
+            print(f"{name}: this version of the engine doesn't make it"); continue
+        try:
+            text = json.dumps(eng.json_safe(fn(data)), separators=(",", ":"), default=str, allow_nan=False)
+            (folder / name).write_text(text)
+            print(f"{name}: rebuilt from data.json ({len(text) // 1024} KB)")
+        except Exception as e:
+            print(f"::warning::{name} not rebuilt: {e}")
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--extras", metavar="FOLDER", help="only rebuild mcp.json and status.json from FOLDER/data.json")
     ap.add_argument("--team-id", default=os.environ.get("FPL_TEAM_ID"))
     ap.add_argument("--private", action="store_true", help="also write your own live score (never on the public site)")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "site" / "live.json"))
     a = ap.parse_args()
+    if a.extras:
+        return extras(a.extras)
     s = fpl_session()
     boot = s.get(f"{API}/bootstrap-static/", timeout=20).json()
     cur = next((e for e in boot["events"] if e.get("is_current")), None)

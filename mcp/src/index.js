@@ -6,9 +6,10 @@
 //
 // Data: mcp.json, which the engine writes next to data.json (compact, public, no personal data). A manager's team is
 // read from FPL's public API only when a tool is asked for it, and nothing about it is stored. Free Cloudflare plan:
-// the parsed data is kept in memory for 10 minutes and FPL replies are cached for 5.
+// the parsed data is kept in memory for 10 minutes and FPL replies are cached for 5. The last good copy of mcp.json is
+// also kept in Cloudflare's cache for a day, for the times the site can't give it.
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const SITE = "https://fpllab.co.uk/";
 const FPL = "https://fantasy.premierleague.com/api/";
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -18,12 +19,25 @@ const CHIPS = { wildcard: "Wildcard", freehit: "Free Hit", bboost: "Bench Boost"
 
 // ---------- data ----------
 let CACHE = { at: 0, data: null, site: SITE };
-async function loadData(env) {
+async function loadData(env, ctx) {
   const site = (env.SITE_URL || SITE).replace(/\/?$/, "/");
   if (CACHE.data && CACHE.site === site && Date.now() - CACHE.at < 600000) return CACHE.data;
-  const r = await fetch(site + "mcp.json", { cf: { cacheTtl: 300, cacheEverything: true } });
-  if (!r.ok) { if (CACHE.data) return CACHE.data; throw new Error(`FPL Lab's data didn't load (${r.status}). Try again in a few minutes.`); }
-  const d = await r.json();
+  const spare = new Request("https://fpl-lab-spare.internal/mcp.json?from=" + encodeURIComponent(site));
+  let d = null, why = "no answer";
+  try {
+    const r = await fetch(site + "mcp.json", { cf: { cacheTtl: 300, cacheEverything: true } });
+    why = r.status;
+    if (r.ok) {
+      const body = await r.text(); d = JSON.parse(body);
+      ctx.waitUntil(caches.default.put(spare, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" } })).catch(() => {}));
+    }
+  } catch (e) { d = null; }
+  if (!d) {
+    if (CACHE.data) return CACHE.data;
+    const old = await caches.default.match(spare).catch(() => null);
+    if (!old) throw new Error(`FPL Lab’s data didn’t load (${why}). Try again in a few minutes.`);
+    d = await old.json();
+  }
   d.P = {}; d.players.forEach(p => d.P[p.id] = p);
   d.T = {}; d.teams.forEach(t => d.T[t.id] = t);
   d.site = site;
@@ -60,6 +74,7 @@ function findPlayers(d, q) {
   return hits.filter(x => x[0] === top).map(x => x[1]).sort((a, b) => (b.ep6 || 0) - (a.ep6 || 0));
 }
 function onePlayer(d, q) {
+  if (!norm(q)) throw new Error("Give a player’s name, for example Haaland.");
   const m = findPlayers(d, q);
   if (!m.length) throw new Error(`No player called “${q}” found. Try the surname as FPL spells it.`);
   if (m.length > 1 && norm(m[0].n) !== norm(q) && norm(m[0].fn) !== norm(q) && (m[1].ep6 || 0) > (m[0].ep6 || 0) * 0.5)
@@ -96,7 +111,8 @@ async function fpl(path, ctx) {
   const url = FPL + path, cache = caches.default, key = new Request("https://fpl-cache.internal/" + path);
   const hit = await cache.match(key);
   if (hit) return hit.json();
-  const r = await fetch(url, { headers: { "User-Agent": "FPL Lab connector (+https://fpllab.co.uk/)", Accept: "application/json" } });
+  const r = await fetch(url, { headers: { "User-Agent": "FPL Lab connector (+https://fpllab.co.uk/)", Accept: "application/json" } }).catch(() => null);
+  if (!r) throw new Error("FPL didn’t answer. Try again in a few minutes.");
   if (r.status === 404) throw new Error("No FPL team has that ID. The ID is the number in the address of your Points page on the FPL site.");
   if (r.status === 503) throw new Error("FPL is updating right now (it does this around deadlines). Try again in a few minutes.");
   if (!r.ok) throw new Error(`FPL didn’t answer properly (${r.status}). Try again in a few minutes.`);
@@ -233,7 +249,7 @@ const RUN = {
       lines.push(`${d.T[f.h].name} ${f1(f.lh)} v ${f1(f.la)} ${d.T[f.a].name}${f.ph != null ? ` (${pc(f.ph)} / ${pc(f.pd)} / ${pc(f.pa)})` : ""}`);
     });
     const a = d.accuracy || {};
-    if (a.mae != null) lines.push("", `Track record this season (${a.gws} gameweeks checked before each deadline): typical miss ${a.mae.toFixed(2)} points a player against FPL’s own ${a.mae_fpl.toFixed(2)}; closer than FPL in ${a.wins} of ${a.gws} weeks. FPL Lab’s captain averaged ${f1(a.cap)} points against ${f1(a.cap_fpl)} for FPL’s top pick.`);
+    if (a.mae != null) lines.push("", `Track record this season (${a.gws} gameweeks, each re-run with the data available before its deadline${a.live ? `; for ${a.live} of them the forecast was also saved before the deadline` : ""}): typical miss ${a.mae.toFixed(2)} points a player against FPL’s own ${a.mae_fpl.toFixed(2)}; closer than FPL in ${a.wins} of ${a.gws} weeks. FPL Lab’s captain averaged ${f1(a.cap)} points against ${f1(a.cap_fpl)} for FPL’s top pick.`);
     return lines.join("\n") + footer(d);
   },
 
@@ -274,8 +290,9 @@ const RUN = {
   },
 
   async compare_players(d, a) {
-    const ps = (a.names || []).slice(0, 4).map(n => onePlayer(d, n));
-    if (ps.length < 2) throw new Error("Give two to four players.");
+    const names = (Array.isArray(a.names) ? a.names : String(a.names ?? "").split(/,|;|\n|\s+(?:or|and|vs?\.?)\s+/i)).map(n => String(n ?? "").trim()).filter(Boolean);
+    const all = names.slice(0, 4).map(n => onePlayer(d, n)), ps = all.filter((p, i) => all.indexOf(p) === i);
+    if (ps.length < 2) throw new Error(all.length > 1 ? `Those names are all the same player (${ps[0].n}). Give two to four different players.` : "Give two to four players to compare, for example Haaland and Saka.");
     const L = ["Comparison (FPL Lab projected points):", ""];
     ps.forEach(p => L.push(`${p.n} (${d.T[p.t].short}, ${POS[p.pos]}, ${money(p.price)}, ${f1(p.own)}% owned)${statusText(p) ? ` [${statusText(p)}]` : ""}`));
     L.push("");
@@ -383,7 +400,7 @@ const RUN = {
 const INSTRUCTIONS = "FPL Lab gives Fantasy Premier League projections for every player (expected points for the next six gameweeks), captain picks, fixture difficulty and a look at any manager's team by FPL team ID. Projections come from a model built on match and shot data and checked against real results every week. Use gameweek_overview for general questions, find_players for shortlists, player_details or compare_players for specific players, captain_picks for the armband, fixture_run for fixtures, and my_team when the user gives their FPL ID. Present numbers as estimates, not certainties, and don't present them as betting advice.";
 
 async function handle(msg, env, ctx) {
-  const { id, method, params = {} } = msg || {};
+  const { id, method } = msg || {}, params = (msg && msg.params) || {};
   const isNote = id === undefined || id === null;
   const ok = result => (isNote ? null : { jsonrpc: "2.0", id, result });
   const err = (code, message) => (isNote ? null : { jsonrpc: "2.0", id, error: { code, message } });
@@ -399,14 +416,18 @@ async function handle(msg, env, ctx) {
     case "resources/list": return ok({ resources: [] });
     case "prompts/list": return ok({ prompts: [] });
     case "tools/call": {
-      const fn = RUN[params.name];
+      const fn = Object.hasOwn(RUN, String(params.name)) ? RUN[params.name] : null;
       if (!fn) return err(-32602, `Unknown tool: ${params.name}`);
       try {
-        const d = await loadData(env);
-        const text = await fn(d, params.arguments || {}, ctx);
+        const d = await loadData(env, ctx);
+        const args = params.arguments;
+        const text = await fn(d, args && typeof args === "object" && !Array.isArray(args) ? args : {}, ctx);
         return ok({ content: [{ type: "text", text }] });
       } catch (e) {
-        return ok({ content: [{ type: "text", text: e.message || String(e) }], isError: true });
+        // our own messages are plain Errors; anything else is a slip in the request (or in here) and gets a plain sentence
+        const own = e && e.constructor === Error;
+        if (!own) console.log(`${params.name}: ${e && e.stack}`);
+        return ok({ content: [{ type: "text", text: own ? e.message : "FPL Lab couldn’t make sense of that request. Check the names and numbers in it and try again." }], isError: true });
       }
     }
     default:

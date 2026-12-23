@@ -1,4 +1,10 @@
-pandas>=2.0,<3
-numpy>=1.24
-requests>=2.31
-scipy>=1.11
+# The versions every data run used on 22 Dec 2026. Change them on purpose, between gameweeks: a new numpy or pandas
+# can stop the runs (see "v6.57" in CLAUDE.md). After a change, run the engine once by hand before the deadline.
+numpy==2.5.5
+pandas==2.3.3
+scipy==1.18.1
+requests==2.34.2
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6
+urllib3==2.8.1

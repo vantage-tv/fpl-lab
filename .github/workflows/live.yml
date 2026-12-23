@@ -1,6 +1,7 @@
 name: Live gameweek
 
-# Every 15 minutes while Premier League matches are usually on (UTC). Each run takes under a minute.
+# Live scores: started every 15 minutes while a match is on by the timer (timer/, a Cloudflare Worker). The schedule below
+# is the backup, and GitHub skips most of it. Each run takes under two minutes.
 on:
   schedule:
     - cron: "*/15 11-22 * * 6,0"     # Saturday and Sunday
@@ -12,13 +13,38 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
-  live:
+  check:
+    # Is a gameweek in progress? Kept apart from the job below so a check that finds nothing never joins its queue.
     runs-on: ubuntu-latest
+    outputs:
+      live: ${{ steps.check.outputs.live }}
+    steps:
+      - id: check
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          live = False
+          try:
+              req = urllib.request.Request("https://fantasy.premierleague.com/api/bootstrap-static/", headers={"User-Agent": "Mozilla/5.0 (FPL Lab)"})
+              ev = json.load(urllib.request.urlopen(req, timeout=30))["events"]
+              cur = next((e for e in ev if e.get("is_current")), None)
+              live = bool(cur and not cur.get("data_checked"))
+              print("Gameweek", cur["id"] if cur else "-", "in progress" if live else "not in progress")
+          except Exception as e:      # FPL goes down around deadlines: try again at the next slot
+              print(f"::warning::FPL didn't answer ({e}), so no live scores this time")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"live={'true' if live else 'false'}\n")
+          PY
+
+  live:
+    needs: check
+    if: needs.check.outputs.live == 'true'
+    runs-on: ubuntu-latest
+    # Only jobs that publish join this queue. Data and live runs share it: neither may publish on top of the other,
+    # and none is stopped part-way.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
@@ -28,38 +54,35 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Is a gameweek in progress?
-        id: check
-        run: |
-          python - <<'PY'
-          import json, os, urllib.request
-          req = urllib.request.Request("https://fantasy.premierleague.com/api/bootstrap-static/", headers={"User-Agent": "Mozilla/5.0 (FPL Lab)"})
-          ev = json.load(urllib.request.urlopen(req, timeout=30))["events"]
-          cur = next((e for e in ev if e.get("is_current")), None)
-          live = bool(cur and not cur.get("data_checked"))
-          open(os.environ["GITHUB_OUTPUT"], "a").write(f"live={'true' if live else 'false'}\n")
-          PY
       - name: Fetch the current site data
-        if: steps.check.outputs.live == 'true'
-        run: curl -fsSL "${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}data.json" -o site/data.json
+        # This run publishes the whole site folder again, so every file a data run makes has to be put back first. The
+        # odd query makes sure it's the newest copy.
+        run: curl -fsSL --retry 3 "${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}data.json?run=$GITHUB_RUN_ID" -o site/data.json
+      - name: Put back the connector's and the timer's files
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}
+        run: |
+          python engine/live.py --extras site || echo "::warning::couldn't rebuild every extra file from data.json"
+          # Anything that couldn't be rebuilt is copied from the site. A missing extra never holds up live scores.
+          for f in mcp.json status.json; do
+            [ -s "site/$f" ] && continue
+            curl -fsSL --retry 2 "${SITE_URL}$f?run=$GITHUB_RUN_ID" -o "site/$f" || { rm -f "site/$f"; echo "::warning::$f is missing until the next data run"; }
+          done
       - name: Live scores
-        if: steps.check.outputs.live == 'true'
         run: python engine/live.py --out site/live.json   # public: shared match data only, no one's team
-      - if: steps.check.outputs.live == 'true'
-        uses: actions/configure-pages@v5
-      - if: steps.check.outputs.live == 'true'
-        uses: actions/upload-pages-artifact@v3
+      - name: Check the site folder before publishing
+        run: python .github/check_site.py site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
       - name: Give GitHub a moment to register the uploaded site
-        if: steps.check.outputs.live == 'true'
         run: sleep 15   # deploy-pages once started in the same second as the upload and found no artifact
-      - if: steps.check.outputs.live == 'true'
-        id: deployment
+      - id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@v4
-      - if: steps.check.outputs.live == 'true' && steps.deployment.outcome == 'failure'
+      - if: steps.deployment.outcome == 'failure'
         run: sleep 60   # GitHub's artifact service sometimes fails for a minute; try once more
-      - if: steps.check.outputs.live == 'true' && steps.deployment.outcome == 'failure'
+      - if: steps.deployment.outcome == 'failure'
         id: deployment_retry
         uses: actions/deploy-pages@v4
