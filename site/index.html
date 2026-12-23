@@ -113,7 +113,8 @@ h3{font-family:var(--cond);font-variation-settings:"wdth" 75;font-weight:800;fon
 .name{font-weight:700;font-size:17px;line-height:1.2}
 .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.chip{font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--sunk);color:var(--muted)}
+.chip,.ptype,.otag{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--sunk);color:var(--muted)}
 .chip.up{background:var(--up-soft);color:var(--up)} .chip.down{background:var(--down-soft);color:var(--down)}
 .metric{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:32px;line-height:1;text-align:right}
 .metric small{display:block;font-family:var(--body);font-variation-settings:"wdth" 100;font-weight:500;font-size:11px;color:var(--muted);margin-top:3px}
@@ -306,8 +307,6 @@ button,select,input{min-height:40px}
 .summary-row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;margin:4px 0 10px;cursor:pointer}
 .summary-row b{display:block;font-size:15px}
 .summary-row .chev{font-weight:700;color:var(--me);font-size:14px}
-.fab-wrap{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:19}
-.fab{pointer-events:auto;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:15px;padding:0 22px;min-height:48px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .optgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .optrow{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;text-align:left;font-size:14px;font-weight:600;cursor:pointer;min-height:48px}
 .optrow[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -882,7 +881,9 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 .wkticks{display:flex;justify-content:space-between;padding:0 7px;margin-top:-2px}
 .wkticks span{font-size:10.5px;font-weight:800;color:var(--muted);width:14px;text-align:center;opacity:.55}.wkticks span.on{opacity:1;color:var(--ink)}
 .wknote{margin:4px 0 0}
-.plsticky .wks{margin-top:0}
+.slimwk{display:grid;grid-template-columns:112px 1fr;column-gap:12px;margin:4px 0 2px}.slimwk .wkhead{grid-row:1 / 3;flex-direction:column;justify-content:center;gap:0}.slimwk .wknote{grid-column:1 / -1}
+.plsticky .seg{padding:0 0 4px}.plsticky .sumwrap{margin:2px 0 6px}
+.summary-row.oneline{gap:6px;padding:7px 8px 7px 10px;min-width:0}.summary-row.oneline+.flipbtn{flex-basis:44px}.summary-row.oneline b{flex:0 1 auto;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.summary-row.oneline .sub{flex:1 1 0;min-width:64px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fxgrid{max-height:72vh;overflow:auto;border-radius:12px}
 .fxgrid thead th{position:sticky;top:0;z-index:3;background:var(--bg);box-shadow:0 1px 0 var(--line)}
 .fxgrid thead th:first-child{z-index:4;left:0}
@@ -1465,9 +1466,17 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const f1 = n => (Math.round((n || 0) * 10) / 10).toFixed(1);
 const f2 = n => (n || 0).toFixed(2);
 const pct = n => Math.round((n || 0) * 100) + "%";
-const sgn = n => (n >= 0 ? "+" : "−") + f1(Math.abs(n));
+const sgn = n => (n >= 0 || f1(-n) === "0.0" ? "+" : "−") + f1(Math.abs(n));
 const money = n => "£" + Number(n).toFixed(1) + "m";
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th"));
+// "an 8", "an 11", "an 18", "an 85", otherwise "a 12"; and "1 game", "2 games"
+const anNum = n => `${/^(8|11|18)(\D|$)|^8\d(\D|$)/.test(String(n)) ? "an" : "a"} ${n}`;
+const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+// one way to compare names in every search box: no accents, special letters, spaces or punctuation ("oreilly", "odegaard", "le fee")
+const NORM_LETTERS = {"ø": "o", "ß": "ss", "ı": "i", "æ": "ae", "œ": "oe", "đ": "d", "ð": "d", "ł": "l", "þ": "th"};
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[øßıæœđðłþ]/g, c => NORM_LETTERS[c]).replace(/[^a-z0-9]/g, "");
+const nameMatch = (p, nq) => norm(p.n).includes(nq) || norm(p.fn).includes(nq);
+const clubMatch = (t, nq) => norm(t.name).includes(nq) || norm(t.short) === nq;
 const rankWord = (rank, hi = "highest", lo = "lowest", n = 20) => rank <= n / 2 ? (rank === 1 ? hi : `${ord(rank)} ${hi}`) : (rank === n ? lo : `${ord(n + 1 - rank)} ${lo}`);
 const TONE = {up:"▲", down:"▼", flat:"●"};
 const toneDot = t => `<span class="tone ${t}" aria-label="${t === "up" ? "Positive" : t === "down" ? "Negative" : "Neutral"}">${TONE[t]}</span>`;
@@ -1515,6 +1524,8 @@ const available = p => p.st !== "u";
 const flag = p => p.st === "a" ? "" : `<span class="flag">${p.st === "d" ? pct(p.av[0]) : p.st === "s" ? "Suspended" : p.st === "u" ? "Left" : "Out"}</span>`;
 const penTag = p => p.pen === 1 ? `<span class="pen">Pens</span>` : "";
 const haul = p => (p.sim && p.sim.haul) || 0;
+// the chance of the 2 DEFCON points next gameweek, including the chance he plays (next.dc_p is only "if he plays 60 minutes")
+const dcReal = p => Math.max(0, Math.min(1, ((p.next && p.next.breakdown && p.next.breakdown.defcon) || 0) / 2));
 const epL = (p, i) => p.ep_long ? (p.ep_long[i] || 0) : (i < GWS.length ? p.ep[i] : 0);   // i indexes LONG
 const specialFor = g => (D.meta.special || []).find(x => x.gw === g);
 function specialBanner(limit = 99){
@@ -1647,11 +1658,11 @@ const CAP_MODES = {
   lab:["FPL Lab pick", p => p.cap ?? p.ep[0], p => f1(p.cap ?? p.ep[0]), "projected", "flask",
     p => `Our best captain this week: ${esc(p.n)} projects ${f1(p.ep[0])} points.`],
   easy:["The easy choice", p => (p.ep[0] || 0) * (1 - blank(p)) - 6 * blank(p), p => pct(blank(p)), "chance of a blank", "shield",
-    p => `The captain least likely to let you down: only a ${pct(blank(p))} chance of 2 points or fewer, and ${pct(p.sim.ret)} chance of 4+.`],
+    p => `The best mix of points and a low chance of a blank: ${f1(p.ep[0])} expected, with ${anNum(pct(blank(p)))} chance of 2 points or fewer and ${anNum(pct(p.sim.ret))} chance of 4+.`],
   ceiling:["Ceiling", p => haul(p), p => pct(haul(p)), "chance of 10+", "flame",
     p => `The highest chance of a haul this week: ${pct(haul(p))} chance of 10 or more (20+ as captain), from 3,000 simulated matches.`],
   gain:["Gain rank", p => haul(p) * (1 - own(p)), p => pct(haul(p)), "chance of 10+", "up",
-    p => `A haul few others will have: ${pct(haul(p))} chance of 10+, and only ${pct(own(p))} of ${ownLabel()} own him, so a big week moves you up. ${blank(p) >= 0.35 ? `Risky: ${pct(blank(p))} chance of a blank.` : ""}`],
+    p => own(p) >= 0.25 ? `${pct(haul(p))} chance of 10+. But ${pct(own(p))} of ${ownLabel()} own him, so he’s not a real differential, just the best chance to gain here.${blank(p) >= 0.35 ? ` Risky: ${pct(blank(p))} chance of a blank.` : ""}` : `A haul few others will have: ${pct(haul(p))} chance of 10+, and only ${pct(own(p))} of ${ownLabel()} own him, so a big week moves you up. ${blank(p) >= 0.35 ? `Risky: ${pct(blank(p))} chance of a blank.` : ""}`],
   top500:["Top 500’s pick", p => p.el ? (eliteCaptainsKnown() ? p.el.cap * 10 + p.el.own : p.el.own) + p.ep[0] / 100 : p.own / 100 + p.ep[0] / 1000, p => pct(p.el ? (eliteCaptainsKnown() ? p.el.cap : p.el.own) : p.own / 100), "", "users",
     p => p.el ? (eliteCaptainsKnown() ? `What the best managers are doing: ${pct(p.el.cap)} of the top ${D.meta.elite.n} have captained ${esc(p.n)} this week.` : `What the best managers are backing: ${pct(p.el.own)} of the top ${D.meta.elite.n} own ${esc(p.n)}. Their actual captains appear after the deadline.`)
       : `The most-owned strong option (${f1(p.own)}% of all managers). The top 500 sample loads with the next data update.`],
@@ -1748,39 +1759,42 @@ const SORTS = {
   xgt:["Expected goals (season total)", p => (p.season && p.season.xg_total) || 0, p => f1(p.season && p.season.xg_total), () => "xG"],
   xat:["Expected assists (season total)", p => (p.season && p.season.xa_total) || 0, p => f1(p.season && p.season.xa_total), () => "xA"],
   xgit:["xG plus xA (season total)", p => p.season ? (p.season.xg_total || 0) + (p.season.xa_total || 0) : 0, p => f1(p.season ? (p.season.xg_total || 0) + (p.season.xa_total || 0) : 0), () => "xGI"],
-  npxg:["Non-penalty xG per 90", p => (p.season && p.season.npxg90) || 0, p => f2(p.season && p.season.npxg90), () => "npxG/90"],
-  xa:["Expected assists per 90", p => (p.season && p.season.xa90) || 0, p => f2(p.season && p.season.xa90), () => "xA/90"],
-  box:["Box touches per 90", p => (p.season && p.season.box90) || 0, p => f1(p.season && p.season.box90), () => "box/90"],
-  dc:["DEFCON chance next gameweek", p => (p.next && p.next.dc_p) || 0, p => pct(p.next && p.next.dc_p), () => "DEFCON"],
+  npxg:["Non-penalty xG per 90 (270+ mins)", p => (p.season && p.season.npxg90) || 0, p => f2(p.season && p.season.npxg90), () => "npxG/90"],
+  xa:["Expected assists per 90 (270+ mins)", p => (p.season && p.season.xa90) || 0, p => f2(p.season && p.season.xa90), () => "xA/90"],
+  box:["Box touches per 90 (270+ mins)", p => (p.season && p.season.box90) || 0, p => f1(p.season && p.season.box90), () => "box/90"],
+  dc:["DEFCON chance next gameweek", p => dcReal(p), p => pct(dcReal(p)), () => "DEFCON"],
   pricemove:["Price change pressure", p => !p.pc ? -1e9 : p.pc.src === "fpl" ? p.pc.pct : p.pc.net, p => !p.pc ? "–" : p.pc.src === "fpl" ? Math.round(p.pc.pct) + "%" : (p.pc.net >= 0 ? "+" : "−") + Math.round(Math.abs(p.pc.net) / 1000) + "k", p => p.pc && p.pc.src === "fpl" ? "to change" : "net transfers"],
   price:["Price", p => p.price, p => f1(p.price), () => "£m"],
   own:["Ownership", p => p.own, p => f1(p.own), () => "% owned"],
 };
 function filtered(pl, forcePos){
-  const q = pl.q.trim().toLowerCase(), pos = forcePos || pl.pos;
+  const q = norm(pl.q), pos = forcePos || pl.pos;
   return D.players.filter(p => available(p) && (!pos || p.pos === pos) && (!pl.max || p.price <= pl.max + 1e-9) && (!pl.min || p.price >= pl.min - 1e-9)
     && (!pl.own || pl.own >= 100 || p.own <= pl.own) && (!pl.fit || p.st === "a") && (!pl.nailed || (minutesSecurity(p).starts || 0) >= 4)
     && (!pl.verdict || (verdict(p) && (pl.verdict === "buy" ? verdict(p).word === "Buy" : pl.verdict === "watch" ? ["Buy","Watch"].includes(verdict(p).word) : ["Hold","Sell"].includes(verdict(p).word))))
-    && (!q || p.n.toLowerCase().includes(q) || p.fn.toLowerCase().includes(q) || T[p.t].name.toLowerCase().includes(q) || T[p.t].short.toLowerCase() === q));
+    && (!q || nameMatch(p, q) || clubMatch(T[p.t], q)));
 }
+// the sort in force: a quick view brings its own; on the watchlist the weeks slider moves it from next week to the look-ahead
+function plSort(){ const pl = state.pl, q = QUICK[pl.quick]; return !q ? (SORTS[pl.sort] ? pl.sort : "next") : pl.quick === "watch" && pl.watchAhead ? "six" : q[3]; }
+// who the list holds: the filters, the quick view, and enough minutes for a per-90 figure to mean something (a search still finds anyone)
+function plKeep(pl){ const q = QUICK[pl.quick], per90 = !norm(pl.q) && ["npxg","xa","box"].includes(plSort()); return filtered(pl).filter(p => (!q || q[2](p)) && (!per90 || ((p.season || {}).mins || 0) >= 270)); }
+function plList(){ const pl = state.pl, s = SORTS[plSort()], dir = pl.dir === "asc" ? -1 : 1; return plKeep(pl).sort((a,b) => dir * (s[1](b) - s[1](a))); }
 function viewPlayers(){
-  const pl = state.pl, q = QUICK[pl.quick], s = SORTS[q ? q[3] : pl.sort], dir = pl.dir === "asc" ? -1 : 1, list = filtered(pl).filter(p => !q || q[2](p)).sort((a,b) => dir * (s[1](b) - s[1](a)));
-  const prices = [0,4.5,5,5.5,6,6.5,7,7.5,8,9,10,12];
-  const posName = {0:"All positions",1:"Goalkeepers",2:"Defenders",3:"Midfielders",4:"Forwards"}[pl.pos];
+  const pl = state.pl, q = QUICK[pl.quick], s = SORTS[plSort()], list = plList();
   const plSeg = segMore("plview", [["list","Players"],["vsfpl","Model vs FPL"],["prices","Prices"]], [["defcon","DEFCON"],["bypos","By position"],["talismans","Talismans"],["leaders","Leaders"]], state.plView || "list", "Players view");
   if (state.plView && state.plView !== "list") return `<h2>${{vsfpl: "Model vs FPL", prices: "Price changes", defcon: "DEFCON picks", bypos: "Best by position", talismans: "Talismans", leaders: "Leaders"}[state.plView] || "Players"}</h2>${plSeg}${state.plView === "vsfpl" ? vsFplView() : state.plView === "prices" ? pricesView() : state.plView === "defcon" ? seg("pos", [[0,"DEF and MID"],[2,"DEF"],[3,"MID"]], [0,2,3].includes(state.pl.pos) ? state.pl.pos : 0, "Position") + defconView() : state.plView === "talismans" ? talismansView() : state.plView === "leaders" ? leadersView() : byPosView()}`;
-  return `<h2>Players</h2>${plSeg}<div class="plsticky">${weeksSlider("pl")}${seg("pos", [[0,"All"],[1,"GK"],[2,"DEF"],[3,"MID"],[4,"FWD"]], pl.pos, "Position")}
+  return `<h2>Players</h2>${plSeg}${weeksSlider("pl")}
   <div class="filters"><input type="search" id="plq" placeholder="Search player or team" value="${esc(pl.q)}" aria-label="Search player or team"></div>
   <div class="quick">${[["", "All players"], ...Object.entries(QUICK).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<button class="qchip ${(pl.quick || "") === k ? "on" : ""}" data-quick="${k}">${l}</button>`).join("")}</div>
-  ${q ? `<p class="sub" style="margin:2px 0 8px">${q[1]}</p>` : ""}
-  <div class="sumwrap"><button class="summary-row" data-filters="1"><span><b>${esc(s[0])}</b><span class="sub">${pl.dir === "asc" ? "Lowest first" : "Highest first"}, ${posName.toLowerCase()}, ${priceText(pl)}${pl.own && pl.own < 100 ? `, owned by ${pl.own}% or fewer` : ""}${pl.nailed ? ", nailed" : ""}${pl.fit ? ", fit only" : ""}, ${list.length} players</span></span><span class="chev">Change</span></button>
+  ${q ? `<p class="sub" style="margin:2px 0 4px">${typeof q[1] === "function" ? q[1]() : q[1]}</p>` : ""}
+  <div class="plsticky">${seg("pos", [[0,"All"],[1,"GK"],[2,"DEF"],[3,"MID"],[4,"FWD"]], pl.pos, "Position")}
+  <div class="sumwrap"><button class="summary-row oneline" data-filters="1" aria-label="Sort and filter: ${esc(s[0])}, ${pl.dir === "asc" ? "lowest" : "highest"} first"><b>${esc(s[0])}</b><span class="sub"><span id="plcount">${plural(list.length, "player")}</span>${pl.min || pl.max ? `, ${priceText(pl)}` : ""}${pl.own && pl.own < 100 ? `, owned by ${pl.own}% or fewer` : ""}${pl.nailed ? ", nailed" : ""}${pl.fit ? ", fit only" : ""}</span><span class="chev">Filter</span></button>
   <button class="flipbtn" data-flipdir="1" aria-label="${pl.dir === "asc" ? "Show highest first" : "Show lowest first"}">${pl.dir === "asc" ? "↑" : "↓"}</button></div></div>
-  <div class="fab-wrap"><button class="fab" data-filters="1">Sort and filter</button></div>
-  <ul class="list" id="pllist">${listHtml(list)}</ul>${list.length > pl.limit ? `<button class="more" data-more="1">Show 50 more</button>` : ""}<div style="height:72px" aria-hidden="true"></div>`;
+  <ul class="list" id="pllist">${listHtml(list)}</ul>${list.length > pl.limit ? `<button class="more" data-more="1">Show 50 more</button>` : ""}`;
 }
 const PRICE_LO = () => Math.floor(Math.min(...D.players.map(p => p.price)) * 2) / 2, PRICE_HI = () => Math.ceil(Math.max(...D.players.map(p => p.price)) * 2) / 2;
 function priceText(pl){ return pl.min && pl.max ? `${money(pl.min)} to ${money(pl.max)}` : pl.min ? `from ${money(pl.min)}` : pl.max ? `up to ${money(pl.max)}` : "any price"; }
-function filterCount(over = {}){ const pl = Object.assign({}, state.pl, over), q = QUICK[pl.quick]; return filtered(pl).filter(p => !q || q[2](p)).length; }
+function filterCount(over = {}){ return plKeep(Object.assign({}, state.pl, over)).length; }
 function openFilters(){
   const pl = state.pl, lo = PRICE_LO(), hi = PRICE_HI(), vmin = pl.min || lo, vmax = pl.max || hi, own = pl.own || 100;
   const groups = [["Verdicts", ["pick"]], ["Projections", ["next","adj","pie","six","haul","cap","value","gap"]], ["Variance", ["due","luck"]], ["Underlying stats", ["xgt","xat","xgit","npxg","xa","box","dc"]],
@@ -1811,9 +1825,9 @@ function refreshFilters(){ const sc = $(".sheet") ? $(".sheet").scrollTop : 0; r
 const VERDICT_ORDER = ["Buy", "Watch", "Hold", "Sell", "Don’t buy"];
 const VERDICT_HEAD = {"Buy": "Buy: the best picks at their price", "Watch": "Watch: good, not yet worth a transfer", "Hold": "Hold: your players worth keeping", "Sell": "Sell: your players to move on", "Don’t buy": "Don’t buy"};
 function listHtml(list){
-  const qk = QUICK[state.pl.quick], s = qk && qk[3] === "gapabs" ? SORTS.gapabs : SORTS[state.pl.sort], shown = list.slice(0, state.pl.limit);
-  if (!shown.length) return `<li class="lede">No players match. Clear the search or raise the price limit.</li>`;
-  if (state.pl.sort !== "pick" || s === SORTS.gapabs) return shown.map(p => playerRow(p, s[2](p), s[3](p))).join("");
+  const s = SORTS[plSort()], shown = list.slice(0, state.pl.limit);
+  if (!shown.length) return state.pl.quick === "watch" && !WATCH.length ? `<li class="lede">No one on your watchlist yet. Open any player and tap Watch.</li>` : `<li class="lede">No players match. Clear the search or loosen the filters.</li>`;
+  if (s !== SORTS.pick) return shown.map(p => playerRow(p, s[2](p), s[3](p))).join("");
   const order = state.pl.dir === "asc" ? [...VERDICT_ORDER].reverse() : VERDICT_ORDER;
   const byWord = {}; shown.forEach(p => { const w = (verdict(p) || {}).word || "Don’t buy"; (byWord[w] = byWord[w] || []).push(p); });
   return order.filter(w => byWord[w]).map(w => `<li class="vgroup ${(verdict(byWord[w][0]) || {}).tone || ""}"><b>${esc(VERDICT_HEAD[w])}</b><span>${byWord[w].length}</span></li>` + byWord[w].map(p => playerRow(p, s[2](p), "pick score")).join("")).join("");
@@ -2217,7 +2231,13 @@ function addToSquad(id){
   if (ids.filter(x => P[x].t === p.t).length >= 3){ toast(`You already have 3 players from ${T[p.t].name}.`); return false; }
   ids.push(id); state.plan = null; state.chipPlan = null; saveSquad(); toast(`${p.n} added to your squad`); return true;
 }
-function removeFromSquad(id){ state.squad.ids = state.squad.ids.filter(x => x !== id); state.plan = null; state.chipPlan = null; saveSquad(); toast(`${P[id].n} removed`); }
+let REMOVED = null;
+function removeFromSquad(id){ REMOVED = {ids: [...state.squad.ids], left: state.squad.ids.filter(x => x !== id)}; state.squad.ids = [...REMOVED.left]; state.plan = null; state.chipPlan = null; saveSquad(); actionToast(`${P[id].n} removed from your squad here (nothing changes on FPL)`, "Undo", "undoremove"); }
+function undoRemove(){
+  const u = REMOVED; REMOVED = null; $("#toast").classList.remove("on", "act"); if (!u || u.left.join() !== state.squad.ids.join()) return;   // changed since: leave it
+  state.squad.ids = u.ids; state.plan = null; state.chipPlan = null; saveSquad(); render(); toast("Put back in your squad");
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-undoremove]")) undoRemove(); });
 
 /* ---------- model ---------- */
 const SOURCE_ROLE = {
@@ -2372,14 +2392,13 @@ function openPlayer(id){
   const tabs = `<div class="seg ptabs" role="group" aria-label="Player sections">${[["overview","Overview"],["stats","Stats"],["fixtures","Fixtures"],["role","Role"]].map(([k, l]) => `<button data-ptab="${k}" data-pid="${p.id}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   const star = `<button class="starbtn" data-watch="${p.id}" aria-pressed="${isWatched(p.id)}">${isWatched(p.id) ? "★ Watching" : "☆ Watch"}</button>`;
   const body = {
-    overview: () => `${verdictLine(p)}${planSaleNote(p)}${p.next ? triple(p) : ""}${disagreeLine(p)}${cardLine(p)}${outcomeLine(p)}${statusChips(p)}${betterOptions(p)}${playerWeek(p)}${p.hot_fpl_off ? `<p class="sub">FPL’s own projection (${f1(p.fpl_ep)}) is left out this week because he scored 10+ in one of his last three games; straight after a haul it has overrated players by about 60% in testing.</p>` : ""}${p.summary ? `<p class="lede">${esc(p.summary)}</p>` : ""}
+    overview: () => `${newsBox(p)}${verdictLine(p)}${planSaleNote(p)}${p.next ? triple(p) : ""}${disagreeLine(p)}${cardLine(p)}${outcomeLine(p)}${statusChips(p)}${betterOptions(p)}${playerWeek(p)}${summaryText(p) ? `<p class="lede">${esc(summaryText(p))}</p>` : ""}
   ${plainCard(p)}
-  ${p.news ? `<div class="callout">${esc(p.news)}</div>` : ""}
-  ${n ? `<div class="versus"><div class="big">${f1(p.ep[0])}</div><div class="sm">projected for GW${GWS[0]}<br>${esc(fxText(p.t, GWS[0]))}${p.fpl_ep != null ? `<br>FPL’s own projection: ${f1(p.fpl_ep)}` : ""}</div></div>
+  ${n && cantPlay(p) ? (p.ep6 >= 1 ? pointBlocks(p) : "") : n ? `<div class="versus"><div class="big">${f1(p.ep[0])}</div><div class="sm">projected for GW${GWS[0]}<br>${esc(fxText(p.t, GWS[0]))}${p.fpl_ep != null ? `<br>FPL’s own projection: ${f1(p.fpl_ep)}` : ""}</div></div>
   ${scorerOdds(p)}${bkLine(p)}${pointBlocks(p)}` : `<p class="lede">No fixture in GW${GWS[0]}.</p>`}`,
     stats: () => `${n ? `${labBlock(p)}<h3>Why</h3>${whyList(p)}${ctxBlock(p)}
   <dl class="kv" style="margin-top:12px"><dt>Expected minutes</dt><dd>${Math.round(p.mins * p.av[0] * (n.rot || 1))}</dd><dt>Expected goals, assists</dt><dd>${f2(n.xg)}, ${f2(n.xa)}</dd><dt>Goal or assist</dt><dd>${pct(n.ret)}</dd>
-    ${p.pos <= 3 ? `<dt>Clean sheet</dt><dd>${pct(n.cs)}</dd>` : ""}${p.pos >= 2 ? `<dt>DEFCON (${f1(n.dc_proj)} projected)</dt><dd>${pct(n.dc_p)}</dd>` : ""}</dl>${range}${matchup}` : ""}${shotMapHtml(p)}
+    ${p.pos <= 3 ? `<dt>Clean sheet</dt><dd>${pct(n.cs)}</dd>` : ""}${p.pos >= 2 ? `<dt>DEFCON points (${f1(n.dc_proj)} actions expected)</dt><dd>${pct(dcReal(p))}</dd>` : ""}</dl>${range}${matchup}` : ""}${shotMapHtml(p)}
   ${pctRows.length ? `<h3>${term("pct", "Percentiles")} among ${POS_LONG[p.pos]}s</h3>${radar([p])}<p class="lede">Against every ${POS_LONG[p.pos]} with at least 360 minutes. The centre line is the median.</p>${pctRows.map(([k,l,v]) => pbar(l, v, p.pct[k], `${ord(p.pct[k])} pct`)).join("")}` : ""}
   ${luck}${opinions(p)}
   <h3>Season so far</h3><dl class="kv"><dt>Points</dt><dd>${s.pts ?? 0}</dd><dt>Minutes (starts)</dt><dd>${s.mins ?? 0} (${s.starts ?? 0} of ${s.games ?? 0})</dd>
@@ -2391,7 +2410,7 @@ function openPlayer(id){
     role: () => `<p class="lede">${typeTag(p)}</p>${outcomeLine(p)}${p.pos >= 2 ? pieLine(p) : ""}${roleTracker(p)}
   <div class="statline"><span>${term("ms", "Minutes security")}: <b class="ms-t ${minutesSecurity(p).level}">${{green: "High", yellow: "Medium", red: "Low"}[minutesSecurity(p).level]}</b>. ${esc(minutesSecurity(p).text)}.</span>
 
-    ${(() => { const v = variance(p); return v ? `<span>Last ${v.games} games: ${f1(v.xg)} xG and ${f1(v.xa)} xA, for ${v.goals} goal${v.goals === 1 ? "" : "s"} and ${v.ast} assist${v.ast === 1 ? "" : "s"}. ${v.unlucky ? `<b>${term("variance", "Due a return")}</b>: about ${f1(v.gap)} points of returns missing.` : v.lucky ? "He’s scored well above his chances lately, which rarely lasts." : "Returns are in line with his chances."}</span>` : ""; })()}
+    ${(() => { const v = variance(p); return v ? `<span>Last ${v.games === 1 ? "game" : `${v.games} games`}: ${f1(v.xg)} xG and ${f1(v.xa)} xA, for ${v.goals} goal${v.goals === 1 ? "" : "s"} and ${v.ast} assist${v.ast === 1 ? "" : "s"}. ${v.unlucky ? `<b>${term("variance", "Due a return")}</b>: about ${f1(v.gap)} points of returns missing.` : v.lucky ? "He’s scored well above his chances lately, which rarely lasts." : "Returns are in line with his chances."}</span>` : ""; })()}
     <span>Next fixture at a glance: ${gradeChips(p.t, GWS[0])}</span></div>
   ${rot}${n ? minutesEditor(p) : ""}`,
   };
@@ -2399,9 +2418,21 @@ function openPlayer(id){
   <div class="clubbar" style="--club:${clubCol(p.t)}"></div>${star}${shareBtn("p", p.id)}<h2 id="sheetTitle">${msDot(p)}${dot(p.t)}${esc(p.n)}${penTag(p)}${p.edited ? ' <span class="chip">Your minutes</span>' : ""}</h2><p class="sub">${posLab(p.pos)} ${esc(T[p.t].name)}, ${money(p.price)}, ${f1(p.own)}% owned</p>
   ${tabs}
   ${(body[tab] || body.overview)()}
-  ${sheetFoot(`${inSquad ? `<button class="primary" data-remove="${p.id}" data-close="1">Remove</button>` : `<button class="primary" data-add="${p.id}">Add to squad</button>`}
-    <button class="ghost" data-cmp="${p.id}">${inCmp ? "Uncompare" : "Compare"}</button>`)}`;
+  ${sheetFoot(`<button class="primary" data-cmp="${p.id}">${inCmp ? "Uncompare" : "Compare"}</button>
+    ${inSquad ? `<button class="ghost" data-remove="${p.id}" data-close="1">Remove</button>` : `<button class="ghost" data-add="${p.id}">Add</button>`}`)}`;
   showSheet();
+}
+// the news, first thing under the tabs; a doubt's projection already allows for the chance he's out
+function newsBox(p){
+  const news = (p.news || "").trim().replace(/\.+$/, ""), a = p.av ? p.av[0] : 1, ep = p.ep[0] || 0; if (!news) return "";
+  const allow = p.st === "d" && a > 0 && a < 1 && ep >= 0.1 ? ` The ${f1(ep)} points for GW${GWS[0]} already allow for that${p.edited ? "" : `; if he were sure to be fit, he’d be on about ${f1(ep / a)}`}.` : "";
+  return `<div class="callout">${esc(news)}.${allow}</div>`;
+}
+// the engine's plain summary, minus what the page has already said (the gap with FPL) and what the news contradicts
+function summaryText(p){
+  const out = cantPlay(p), gap = !!disagreeLine(p), flagged = p.st !== "a";
+  return (p.summary || "").replace(/([.!?])\s+(?=[A-Z])/g, "$1\n").split("\n").filter(x =>
+    !(gap && /^(Big gap with FPL|FPL’s figure)/.test(x)) && !(flagged && /bench or rotate|^He usually starts|^His minutes are the big risk/.test(x)) && !(out && /^(This week|He’s the )/.test(x))).join(" ");
 }
 function ctxBlock(p){
   if (!p.ctx || !p.ctx.length) return "";
@@ -2462,15 +2493,17 @@ function openCompare(){
     ["Team pie, next " + GWS.length + " (xG)", p => pieSlice(p).pie, f1, 1], ["His slice of it", p => pieSlice(p).slice, pct, 1], ["Penalty taker", p => p.taker ? 1 : 0, v => v ? "Yes" : "No", 1],
     ["Price", p => p.price, v => money(v), -1], ["Ownership", p => p.own, v => f1(v) + "%", 0], ["npxG per 90", p => (p.season||{}).npxg90 || 0, f2, 1], ["xA per 90", p => (p.season||{}).xa90 || 0, f2, 1],
     ["Box touches per 90", p => (p.season||{}).box90 || 0, f1, 1], ["Share of team xG", p => p.share_g, pct, 1], ["Expected minutes", p => p.mins, v => Math.round(v), 1],
-    ["DEFCON chance", p => p.next ? p.next.dc_p : 0, pct, 1], ["Goals minus xG", p => (p.season||{}).mins ? p.season.goals - p.season.xg_total : 0, sgn, 0], ["Points per £m (6 GWs)", p => p.ep6 / p.price, f1, 1]];
+    ["DEFCON chance", p => dcReal(p), pct, 1], ["Goals minus xG", p => (p.season||{}).mins ? p.season.goals - p.season.xg_total : 0, sgn, 0], ["Points per £m (6 GWs)", p => p.ep6 / p.price, f1, 1]];
   const leads = ps.map(() => 0), keyLeads = ps.map(() => []);
   const body = rows.map(([label, fn, fmt, dir]) => { const vals = ps.map(fn); let lead = -1;
-    if (dir){ const best = dir > 0 ? Math.max(...vals) : Math.min(...vals); if (vals.filter(v => Math.abs(v - best) < 1e-9).length === 1){ lead = vals.indexOf(best); leads[lead]++; keyLeads[lead].push(label.toLowerCase()); } }
+    // only a lead you can see in the rounded figures counts
+    if (dir){ const best = vals.indexOf(dir > 0 ? Math.max(...vals) : Math.min(...vals)), shown = vals.map(fmt); if (shown.filter(x => x === shown[best]).length === 1){ lead = best; leads[lead]++; keyLeads[lead].push(/^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label); } }
     return `<tr><td>${label}</td>${vals.map((v,i) => `<td class="${i === lead ? "lead" : ""}">${fmt(v)}</td>`).join("")}</tr>`; }).join("");
   const order = ps.map((p,i) => i).sort((a,b) => ps[b].ep6 - ps[a].ep6), first = ps[order[0]], second = ps[order[1]];
   const ceil = [...ps].sort((a,b) => haul(b) - haul(a))[0];
-  const verdict = `On projected points over ${GWS.length} gameweeks, <b>${esc(first.n)}</b> leads ${esc(second.n)} by ${f1(first.ep6 - second.ep6)}. ${esc(first.n)} wins ${leads[order[0]]} of the ${rows.filter(r => r[3]).length} head-to-head measures${keyLeads[order[0]].length ? `, including ${keyLeads[order[0]].slice(0, 3).join(", ")}` : ""}.` +
-    (ceil !== first ? ` ${esc(ceil.n)} has the higher ceiling this week: ${pct(haul(ceil))} chance of a haul against ${pct(haul(first))}.` : "") +
+  const lead6 = f1(+f1(first.ep6) - +f1(second.ep6));
+  const verdict = `${lead6 === "0.0" ? `<b>${esc(first.n)}</b> and ${esc(second.n)} are level on projected points over ${GWS.length} gameweeks.` : `On projected points over ${GWS.length} gameweeks, <b>${esc(first.n)}</b> leads ${esc(second.n)} by ${lead6}.`} ${esc(first.n)} wins ${leads[order[0]]} of the ${rows.filter(r => r[3]).length} head-to-head measures${keyLeads[order[0]].length ? `, including ${keyLeads[order[0]].slice(0, 3).join(", ")}` : ""}.` +
+    (ceil !== first && pct(haul(ceil)) !== pct(haul(first)) ? ` ${esc(ceil.n)} has the higher ceiling this week: ${pct(haul(ceil))} chance of a haul against ${pct(haul(first))}.` : "") +
     (Math.abs(first.price - second.price) >= 0.5 ? ` The price gap is ${money(Math.abs(first.price - second.price))}.` : "");
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Head to head</h2><p class="verdict">${verdict}</p>${whyAhead(ps[0], ps[1])}
   <div class="scroller"><table class="cmp"><thead><tr><th></th>${ps.map(p => `<th>${esc(p.n)}<div class="sub">${T[p.t].short}, ${esc(fxText(p.t, GWS[0]))}</div></th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
@@ -3363,8 +3396,8 @@ function plannerPanel(squad){
       <button class="lockbtn" data-ruletoggle="lock" data-pid="${p.id}" aria-pressed="${!!(r && r.kind === "lock")}">${r && r.kind === "lock" ? "Locked" : "Lock"}</button>
       <label class="sellsel"><select data-sellsel="${p.id}" aria-label="Sell ${esc(p.n)} by">${gwOpts(r && r.kind === "sell" ? r.gw : "")}</select></label></div>`; }).join("");
   const others = [...RULES.buy.map(r => ({id: r.id, txt: "buy by GW" + r.gw})), ...RULES.ban.map(id => ({id, txt: "banned"}))].filter(x => P[x.id]);
-  const q = (state.ruleQ || "").trim().toLowerCase();
-  const found = q.length >= 2 ? D.players.filter(p => available(p) && !squad.includes(p) && (p.n.toLowerCase().includes(q) || p.fn.toLowerCase().includes(q))).sort((a,b) => b.ep6 - a.ep6).slice(0, 6) : [];
+  const q = norm(state.ruleQ);
+  const found = q.length >= 2 ? D.players.filter(p => available(p) && !squad.includes(p) && nameMatch(p, q)).sort((a,b) => b.ep6 - a.ep6).slice(0, 6) : [];
   const chipRow = k => hasChip(k) ? `<label class="chiprow"><span>${CHIP_LONG[k]}</span><select data-chipsel="${k}">${[["off","Not in this plan"],["auto","Solver decides"]].map(([v, l]) => `<option value="${v}" ${RULES.chips[k] === v ? "selected" : ""}>${l}</option>`).join("")}${GWS.map(g => `<option value="${g}" ${String(RULES.chips[k]) === String(g) ? "selected" : ""}>Play in GW${g}</option>`).join("")}</select></label>` : "";
   return `<div class="plantabs" role="tablist">${PLANS.map((p, i) => `<button role="tab" aria-selected="${i === ACTIVE}" data-planswitch="${i}">${esc(p.name)}${p.result ? ` <small>+${f1(p.result.gain)}</small>` : ""}</button>`).join("")}${PLANS.length < 8 ? `<button data-plannew="copy" aria-label="New draft">+ New</button>` : ""}</div>
     <div class="rules">
@@ -3524,8 +3557,10 @@ function scorelines(lh, la, n = 3){
   return out.sort((a,b) => b[2] - a[2]).slice(0, n);
 }
 const scoreText = (lh, la) => scorelines(lh, la).map(([i, j, p]) => `${i}–${j} (${pct(p)})`).join(", ");
+// no part in the coming gameweek: injured, suspended or gone (a doubtful player still has a chance)
+const cantPlay = p => p.st !== "a" && !((p.av && p.av[0]) > 0);
 function playerWeek(p){
-  const n = p.next; if (!n) return "";
+  const n = p.next; if (!n || cantPlay(p)) return "";
   const O = T[n.opp], tm = T[p.t], f = (FX[p.t][GWS[0]] || [])[0];
   const peers = D.players.filter(q => q.pos === p.pos && q.next && available(q));
   const rk = (key) => 1 + peers.filter(q => q.next[key] > n[key] + 1e-9).length;
@@ -3536,13 +3571,13 @@ function playerWeek(p){
     const tough = oR >= 15 ? `${where}, who concede ${f2(O.xga)} xG a game, ${oR === 20 ? "the fewest in the league" : `the ${ord(21 - oR)}-fewest`}` :
       oR <= 6 ? `${where}, who concede ${f2(O.xga)} xG a game, ${oR === 1 ? "the most in the league" : `the ${ord(oR)}-most`}` : `${where}, an average defence (${f2(O.xga)} xG conceded a game)`;
     const share = `takes ${pct(p.share_g)} of ${tm.name}’s expected goals`;
-    const r = rk("xg");
-    lines.push(`This week ${esc(p.n)} ${tough}. ${oR >= 15 ? "But he" : "He"} ${share}, so ${f2(n.xg)} xG is ${r === 1 ? "the highest" : `the ${ord(r)}-highest`} of any ${POS_LONG[p.pos]} this week, with a ${pct(n.ret)} chance of a goal or assist.`);
+    const r = rk("xg");   // the rank is only worth saying near the top
+    lines.push(`This week ${esc(p.n)} ${tough}. ${oR >= 15 && r <= 20 ? "But he" : "He"} ${share}, ${r <= 20 ? `so ${f2(n.xg)} xG is ${r === 1 ? "the highest" : `the ${ord(r)}-highest`} of any ${POS_LONG[p.pos]} this week,` : `which makes ${f2(n.xg)} xG this week,`} with ${anNum(pct(n.ret))} chance of a goal or assist.`);
   }
   if (p.pos <= 2){
-    const r = rk("cs");
-    lines.push(`${p.pos >= 3 || p.share_g >= 0.08 ? "At the back, " : `This week ${esc(p.n)} ${n.home ? "plays at home to" : "goes away to"} ${esc(O.name)}. `}${esc(tm.name)} have a ${pct(n.cs)} chance of a clean sheet, ${r === 1 ? "the best" : `the ${ord(r)}-best`} of any team this week${O.r_xgf <= 6 ? `, against one of the league’s stronger attacks (${f2(O.xgf)} xG a game)` : O.r_xgf >= 15 ? `, against one of the weakest attacks (${f2(O.xgf)} xG a game)` : ""}.`);
-    if (p.pos === 2 && n.dc_p >= 0.3) lines.push(`He also has a ${pct(n.dc_p)} chance of DEFCON points.`);
+    const csAll = D.teams.map(t => (FX[t.id][GWS[0]] || [])[0]).filter(Boolean).map(x => Math.exp(-x.la)), r = 1 + csAll.filter(v => v > n.cs + 0.0051).length, nT = csAll.length;   // clubs, not players
+    lines.push(`${p.pos >= 3 || p.share_g >= 0.08 ? "At the back, " : `This week ${esc(p.n)} ${n.home ? "plays at home to" : "goes away to"} ${esc(O.name)}. `}${esc(tm.name)} have ${anNum(pct(n.cs))} chance of a clean sheet, ${r === 1 ? "the best" : r >= nT ? "the lowest" : `the ${ord(r)}-best`} of the ${nT} teams this week${O.r_xgf <= 6 ? `, against one of the league’s stronger attacks (${f2(O.xgf)} xG a game)` : O.r_xgf >= 15 ? `, against one of the weakest attacks (${f2(O.xgf)} xG a game)` : ""}.`);
+    if (p.pos === 2 && dcReal(p) >= 0.3) lines.push(`He also has ${anNum(pct(dcReal(p)))} chance of DEFCON points.`);
   }
   if (f) lines.push(`Most likely scores, ${esc(tm.short)} first: ${scoreText(f.lf, f.la)}.`);
   return `<p class="verdict" style="font-size:16px">${lines.join(" ")}</p>`;
@@ -3736,10 +3771,10 @@ function whyAhead(a, b){
   if (!a.bd6 || !b.bd6) return "";
   const keys = Object.keys(BD_LABELS), tot = k => (a.bd6[k] || 0) - (b.bd6[k] || 0);
   const diffs = keys.map(k => [k, tot(k)]).filter(([, v]) => Math.abs(v) >= 0.2).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
-  const sum = keys.reduce((s, k) => s + tot(k), 0), lead = sum >= 0 ? a : b, other = lead === a ? b : a, sign = lead === a ? 1 : -1;
+  const lead = (a.ep6 || 0) >= (b.ep6 || 0) ? a : b, other = lead === a ? b : a, sign = lead === a ? 1 : -1;
   const parts = diffs.map(([k, v]) => `${BD_LABELS[k]} ${v * sign >= 0 ? "+" : "−"}${f1(Math.abs(v))}`);
   const pa = pieSlice(a), pb = pieSlice(b);
-  return `<p class="verdict" style="font-size:16px">On the model’s numbers over the next ${GWS.length}, <b>${esc(lead.n)}</b> is ahead of ${esc(other.n)} by ${f1(Math.abs(sum))}: ${parts.join(", ")}.</p>
+  return `${parts.length ? `<p class="verdict" style="font-size:16px">${f1((a.ep6 || 0) - (b.ep6 || 0)) === "0.0" || f1((b.ep6 || 0) - (a.ep6 || 0)) === "0.0" ? `Where <b>${esc(lead.n)}</b> and ${esc(other.n)} differ` : `Where <b>${esc(lead.n)}</b>’s lead comes from`}: ${parts.join(", ")}.</p>` : ""}
     <p class="lede">In pie and slice terms: ${esc(a.n)} gets ${pct(pa.slice)} of ${esc(T[a.t].short)}’s ${f1(pa.pie)} expected goals${a.taker ? " plus penalties" : ""}; ${esc(b.n)} gets ${pct(pb.slice)} of ${esc(T[b.t].short)}’s ${f1(pb.pie)}${b.taker ? " plus penalties" : ""}. ${teamTrendText(a.t)}; ${teamTrendText(b.t)}.</p>`;
 }
 
@@ -4094,12 +4129,12 @@ function wholeAppViews(){
 /* ---------- v6.10: plain expected card, verdict badges, team tiles, quality map ---------- */
 // 1. One bar: the expected number is solid, the what-ifs are a lighter "maybe" range around it
 function plainCard(p){
-  if (!p.next) return "";
+  if (!p.next || cantPlay(p)) return "";
   const w = whatIfs(p), base = w.base, fc = base + w.form, vc = base + w.venue;
   const lo = Math.min(base, fc, vc), hi = Math.max(base, fc, vc), max = Math.max(hi, 1) * 1.15, X = v => 100 * v / max;
   const tm = T[p.t], O = T[p.next.opp], oside = p.next.home ? "away" : "home", ov = O[oside];
-  let formTxt;
-  if (Math.abs(w.form) < 0.1) formTxt = `${esc(tm.name)} are making about as many chances as usual, so recent form doesn’t change this.`;
+  let formTxt = "";
+  if (Math.abs(w.form) < 0.1) formTxt = "";
   else if (w.form > 0) formTxt = `${esc(tm.name)} have been making more chances than usual lately. If that keeps up, he could get about ${f1(w.form)} more.`;
   else formTxt = `${esc(tm.name)} have been making fewer chances than usual lately. If that carries on, he could get about ${f1(-w.form)} less.`;
   let venueTxt = "";
@@ -4107,12 +4142,12 @@ function plainCard(p){
     const where = oside === "away" ? "away from home" : "at home";
     if (p.pos >= 3) venueTxt = w.venue < 0 ? `${esc(O.name)} are hard to score against ${where} (${f2(ov.xga)} xGC a game), so this could be nearer ${f1(vc)}.` : `${esc(O.name)} are easy to score against ${where} (${f2(ov.xga)} xGC a game), so this could be nearer ${f1(vc)}.`;
     else venueTxt = w.venue < 0 ? `${esc(O.name)} are dangerous ${where} (${f2(ov.xgf)} xG a game), so this could be nearer ${f1(vc)}.` : `${esc(O.name)} offer little ${where} (${f2(ov.xgf)} xG a game), so this could be nearer ${f1(vc)}.`;
-  } else if (ov) venueTxt = `Their home and away records don’t change much this week.`;
+  }
   return `<div class="plaincard"><div class="head"><b>Expected this week</b><span class="big">${f1(base)}</span></div>
     <div class="pbar3" role="img" aria-label="Expected ${f1(base)} points, could be ${f1(lo)} to ${f1(hi)}"><i class="solid" style="width:${X(base)}%"></i>${hi - lo >= 0.1 ? `<i class="maybe" style="left:${X(lo)}%;width:${X(hi) - X(lo)}%"></i>` : ""}</div>
     ${hi - lo >= 0.1 ? `<div class="sub">Could be ${f1(lo)} to ${f1(hi)}</div>` : ""}
-    <ul class="plainlist"><li><b>If the run continues:</b> ${formTxt}</li>${venueTxt ? `<li><b>Based on ${p.next.home ? "home" : "away"} games only:</b> ${venueTxt}</li>` : ""}</ul>
-    <p class="sub trust">The solid bar is the most reliable number. The lighter part is a rough guide.</p>
+    ${formTxt || venueTxt ? `<ul class="plainlist">${formTxt ? `<li><b>If the run continues:</b> ${formTxt}</li>` : ""}${venueTxt ? `<li><b>Based on ${p.next.home ? "home" : "away"} games only:</b> ${venueTxt}</li>` : ""}</ul>` : `<p class="sub">Recent form and home or away records barely change it.</p>`}
+    ${hi - lo >= 0.1 ? `<p class="sub trust">The solid bar is the most reliable number. The lighter part is a rough guide.</p>` : ""}
     <div class="tline">${trendPill(p.t)}${formStrip(p.t, 84)}</div></div>`;
 }
 
@@ -4129,7 +4164,7 @@ function buildVerdicts(){
   D.players.forEach(p => {
     const s = pick(p), ms = minutesSecurity(p), out_ = p.st === "i" || p.st === "s" || p.st === "u", posN = POS_LONG[p.pos];
     const rot = p.next && p.next.rot < 0.9;
-    const reasons = [], weak = [];
+    const reasons = [], weak = [], newsTxt = (p.news || "unavailable").replace(/[.\s]+$/, "");
     if (s){
       const ahead = s.val;
       reasons.push(ahead >= 0.5 ? `${f1(ahead)} points ahead of a typical nailed ${posN} at ${money(p.price)} over the next ${GWS.length}` : ahead <= -0.5 ? `${f1(-ahead)} points behind a typical nailed ${posN} at his price` : `about level with a typical ${posN} at his price`);
@@ -4144,13 +4179,16 @@ function buildVerdicts(){
       const budget = (sellPriceOf(p) || p.price) + bank, ps = planSellGw(p.id);
       const repl = pool.filter(q => q.pos === p.pos && !owned.has(q.id) && !banned.has(q.id) && q.price <= budget + 1e-9 && minutesSecurity(q).level === "green").sort((a,b) => b.ep6 - a.ep6)[0];
       const gain = repl ? repl.ep6 - p.ep6 - 1.5 : 0;   // what a free transfer is worth, roughly
-      if (out_){ word = "Sell"; strength = "Strong"; reasons.unshift(p.news || "unavailable"); }
+      // a second keeper is meant to sit on the bench: no Sell for that while your other keeper is fit and starting
+      const first = p.pos === 1 && !out_ ? state.squad.ids.map(id => P[id]).find(q => q && q !== p && q.pos === 1 && q.st === "a" && minutesSecurity(q).level !== "red" && q.ep6 > p.ep6) : null;
+      if (out_){ word = "Sell"; strength = "Strong"; reasons.unshift(newsTxt); }
+      else if (first){ word = "Hold"; strength = "Lean"; reasons.length = weak.length = 0; reasons.push(`Backup keeper: fine to leave while ${first.n} is starting`); }
       else if (ms.level === "red"){ word = "Sell"; strength = "Lean"; reasons.unshift("rarely starting"); }
       else if (gain >= 3){ word = "Sell"; strength = gain >= 7 ? "Strong" : "Lean"; reasons.unshift(`${repl.n} would add ${f1(gain + 1.5)} over ${GWS.length} for money you have${gain < 4 ? ` (borderline: the line is 4.5, so small changes can flip this)` : ""}`); }
       else { word = "Hold"; strength = s && s.score >= 70 ? "Strong" : "Lean"; if (repl && gain >= 2) weak.push(`borderline: ${repl.n} would add ${f1(gain + 1.5)} over ${GWS.length}; he’d become a sell at 4.5`); }
       tone = word === "Sell" ? "down" : "flat";
     } else if (!s || out_){
-      word = "Don’t buy"; tone = "down"; strength = "Strong"; if (out_) reasons.unshift(p.news || "unavailable");
+      word = "Don’t buy"; tone = "down"; strength = "Strong"; if (out_) reasons.unshift(newsTxt);
     } else if (s.score >= 85 && ms.level === "green" && !rot){
       word = "Buy"; tone = "up"; strength = s.score >= 93 ? "Strong" : "Lean";
     } else if (s.score >= 65 || (s.score >= 85)){
@@ -4287,7 +4325,7 @@ function actualPts(id, gw){ const p = P[id]; if (!p || !p.form) return null; con
 function reviewCard(){
   let st = {}; try { st = JSON.parse(localStorage.getItem(REVIEW_STORE) || "{}"); } catch(e) {}
   const done = Object.values(st.snaps || {}).filter(s => D.meta.last_gw >= s.gw).sort((a,b) => b.gw - a.gw);
-  if (!done.length) return `<section class="review"><b>How did we do?</b><span class="sub"> Your first review appears here once GW${GWS[0]} has been played.</span></section>`;
+  if (!done.length) return phase() === "review" && liveCard() ? "" : `<section class="review"><b>How did we do?</b><span class="sub"> Your first review appears here once GW${GWS[0]} has been played.</span></section>`;
   const s = done[0];
   const xiProj = s.xi.reduce((a, id) => a + (s.ep[id] || 0), 0) + (s.cap ? s.ep[s.cap] || 0 : 0);
   const xiAct = s.xi.reduce((a, id) => a + (actualPts(id, s.gw) || 0), 0) + (s.cap ? actualPts(s.cap, s.gw) || 0 : 0);
@@ -4420,7 +4458,7 @@ function pointsSentence(p, bd, six){
 }
 state.pbView = "week";
 function pointBlocks(p){
-  const six = state.pbView === "six" && p.bd6, bd = six ? p.bd6 : p.next && p.next.breakdown; if (!bd) return "";
+  const away = cantPlay(p), six = (away || state.pbView === "six") && p.bd6, bd = six ? p.bd6 : p.next && p.next.breakdown; if (!bd) return "";
   const unit = six ? 1 : 0.5, typ = typicalBreakdown(p.pos, six);
   const rows = PB_ORDER.map(([k, l, c]) => ({k, l, c, v: Math.max(0, bd[k] || 0), t: typ[k] || 0})).filter(r => r.v >= unit * 0.5 || r.t >= unit).sort((a,b) => b.v - a.v);
   const neg = (bd.gc || 0) + (bd.cards || 0);
@@ -4431,7 +4469,7 @@ function pointBlocks(p){
     if (tn > 0 && tn < filled) cells.splice(tn, 0, `<span class="tmark" title="A typical nailed ${POS_LONG[p.pos]} gets ${f1(r.t)}"></span>`);
     return `${cells.join("")}${Array.from({length: hollow}, () => `<i class="ghost" style="border-color:${r.c}"></i>`).join("")}${n > maxN ? "<small>…</small>" : ""}`; };
   const t = playerType(p, bd);
-  return `<div class="pblocks"><div class="head"><b>Where his points come from</b>${seg("pbview", [["week","This week"],["six","Next " + GWS.length]], six ? "six" : "week", "Period")}</div>
+  return `<div class="pblocks"><div class="head"><b>Where his points come from</b>${away ? "" : seg("pbview", [["week","This week"],["six","Next " + GWS.length]], six ? "six" : "week", "Period")}</div>
     <div class="pbtop">${t ? `<span class="ptype" style="color:${t.c};border-color:${t.c}">${esc(t.t)}</span>` : ""}<span class="pbtotal">${f1(total)}<small>${six ? "over " + GWS.length + " GWs" : "this week"}</small></span></div>
     <div class="pbrows">${rows.map(r => `<span class="pbl">${r.l}</span><div class="pbb">${blocks(r)}</div><b>${f1(r.v)}</b>`).join("")}
       ${neg < -0.05 ? `<span class="pbl">Deductions</span><div class="pbb"><span class="sub">goals conceded and cards</span></div><b style="color:var(--down)">−${f1(-neg)}</b>` : ""}</div>
@@ -4557,18 +4595,27 @@ function openTransferOut(outId){
   const base = new Set(state.squad.ids), sell = (base.has(outId) ? sellPriceOf(o) : null) || o.price;
   const budget = +(sell + st.bank).toFixed(1), banned = new Set(RULES.ban || []);
   const clubs = {}; draftIdsAt(i).forEach(id => { if (P[id] && id !== outId) clubs[P[id].t] = (clubs[P[id].t] || 0) + 1; });
-  const q = (state.tq || "").trim().toLowerCase();
-  const gainOf = c => { let d = 0; for (let k = i; k < GWS.length; k++) d += (c.ep[k] || 0) - (o.ep[k] || 0); return d; };
+  const q = norm(state.tq);
+  // what he adds to the whole team each week over the plan window: the same sum the drafted moves use
+  const end = Math.min(GWS.length, i + planN()), draftSq = GWS.map((_, j) => draftSquadAt(j)), byValue = state.tqSort === "value";
+  const sqWith = c => j => draftSq[j].includes(c) ? draftSq[j] : draftSq[j].map(p => p === o ? c : p);
+  const gains = new Map(), week = c => { if (!gains.has(c.id)) gains.set(c.id, teamDiff(o, c, i, end, sqWith(c))); return gains.get(c.id); };
+  const gainOf = c => week(c).reduce((a, b) => a + b, 0), plain = c => c.ep.slice(i, end).reduce((a, b) => a + (b || 0), 0);
+  // how often he'd be in your best XI over the window
+  const roleOf = c => { const n = end - i, m = draftSq.slice(i, end).filter((s, k) => { const sq = sqWith(c)(i + k); return sq.length !== 15 || !sq.includes(c) || bxi(sq, i + k).xi.includes(c); }).length;
+    return m >= n ? "" : m === 0 ? (c.pos === 1 ? "only your backup keeper" : "only on your bench") : `in your XI ${m} of ${n}`; };
   const defs = {}; draftIdsAt(i).forEach(id => { const q = P[id]; if (q && id !== outId && q.pos <= 2) defs[q.t] = (defs[q.t] || 0) + 1; });
   const limitOk = c => (!RULES.gkMax || c.pos !== 1 || c.price <= RULES.gkMax + 1e-9) && (!RULES.defClub || c.pos > 2 || (defs[c.t] || 0) < RULES.defClub);
   const list = D.players.filter(c => c.pos === o.pos && !ids.has(c.id) && !banned.has(c.id) && available(c) && c.price <= budget + 1e-9 && (clubs[c.t] || 0) < 3 && limitOk(c)
-    && (!q || c.n.toLowerCase().includes(q) || T[c.t].short.toLowerCase() === q || T[c.t].name.toLowerCase().includes(q)))
-    .sort((a,b) => ((pick(b) || {}).score || 0) - ((pick(a) || {}).score || 0) || gainOf(b) - gainOf(a)).slice(0, 30);
+    && (!q || nameMatch(c, q) || clubMatch(T[c.t], q)))
+    .sort((a,b) => (byValue ? ((pick(b) || {}).score || 0) - ((pick(a) || {}).score || 0) : 0) || (Math.abs(gainOf(b) - gainOf(a)) >= 0.05 ? gainOf(b) - gainOf(a) : plain(b) - plain(a))).slice(0, 30);
+  const paysHit = !st.free && st.n >= st.ftBefore, firstLoss = byValue ? -1 : list.findIndex(c => gainOf(c) <= -0.05);
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Replace ${esc(o.n)}</h2>
-    <p class="sub">${RULES.defClub && o.pos <= 2 ? `This draft allows ${RULES.defClub} defensive player${RULES.defClub === 1 ? "" : "s"} per club. ` : ""}${RULES.gkMax && o.pos === 1 ? `This draft’s keeper limit is ${money(RULES.gkMax)}. ` : ""}${POS_LONG[o.pos]}s up to ${money(budget)} for GW${g} (${money(sell)} from selling him plus ${money(st.bank)} in the bank). Sorted by pick score; the number is points gained from GW${g} to GW${GWS[GWS.length - 1]}. Banned players and clubs you already have three from are left out.</p>
+    <p class="sub">${RULES.defClub && o.pos <= 2 ? `This draft allows ${RULES.defClub} defensive player${RULES.defClub === 1 ? "" : "s"} per club. ` : ""}${RULES.gkMax && o.pos === 1 ? `This draft’s keeper limit is ${money(RULES.gkMax)}. ` : ""}Up to ${money(budget)}. Points are what he adds to your team${end - i > 1 ? `, GW${g} to GW${GWS[end - 1]}` : ` in GW${g}`}.</p>
+    ${seg("tqsort", [["points","Most points"],["value","Best value"]], byValue ? "value" : "points", "Sort replacements")}
     <input type="search" id="tq" placeholder="Search a name or club" value="${esc(state.tq || "")}" aria-label="Search replacements" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;background:var(--bg)">
-    ${!st.free && st.n >= st.ftBefore ? `<p class="hitnote">No free transfers left in GW${g}: this one costs <b>−4</b>. Only players gaining <b>4+</b> over the window pay for it; the payback week is shown under each.</p>` : ""}
-    <ul class="list" id="tqlist">${list.map(c => { const d = gainOf(c); return `<li><button class="row" data-draftin="${c.id}" data-draftout="${outId}"><div><div class="name">${msDot(c)}${dot(c.t)}${esc(c.n)} ${verdictPill(c)}</div><div class="sub">${T[c.t].short}, ${money(c.price)}, ${esc(fxText(c.t, g))}${!st.free && st.n >= st.ftBefore ? (() => { let cum = 0, pay = null; for (let j = i; j < GWS.length; j++){ cum += (c.ep[j] || 0) - (o.ep[j] || 0); if (pay == null && cum >= 4) pay = GWS[j]; } return pay ? ` · <b class="upc">pays back by GW${pay}</b>` : ` · <b class="downc">doesn’t pay back</b>`; })() : ""}</div></div><div class="metric" style="color:var(--${d >= 0 ? "up" : "down"})">${d >= 0 ? "+" : "−"}${f1(Math.abs(d))}<small>pts</small></div></button></li>`; }).join("") || `<li class="lede">Nobody fits the budget and club limit.</li>`}</ul>${sheetFoot()}`;
+    ${paysHit ? `<p class="hitnote">No free transfers left in GW${g}: this one costs <b>−4</b>. Only players gaining <b>4+</b> over the window pay for it; the payback week is shown under each.</p>` : ""}
+    <ul class="list" id="tqlist">${list.map((c, k) => { const d = gainOf(c), v = verdict(c), role = roleOf(c); return `${k === firstLoss ? `<li class="vgroup"><b>Would cost you points</b></li>` : ""}<li><button class="row" data-draftin="${c.id}" data-draftout="${outId}"><div><div class="name">${msDot(c)}${dot(c.t)}${esc(c.n)} ${d <= -0.05 && v && v.word === "Buy" ? "" : verdictPill(c)}</div><div class="sub">${T[c.t].short}, ${money(c.price)}, ${esc(fxText(c.t, g))}${role ? ` · ${role}` : ""}${paysHit ? (() => { let cum = 0, pay = null; week(c).forEach((x, j) => { cum += x; if (pay == null && cum >= 4) pay = GWS[i + j]; }); return pay ? ` · <b class="upc">pays back by GW${pay}</b>` : ` · <b class="downc">doesn’t pay back</b>`; })() : ""}</div></div><div class="metric" style="color:var(--${d > -0.05 ? "up" : "down"})">${sgn(d)}<small>pts</small></div></button></li>`; }).join("") || `<li class="lede">${q ? "Nobody by that name fits. He may be over your budget, banned in this draft, or at a club you already have three from." : "Nobody fits the budget and club limit."}</li>`}</ul>${sheetFoot()}`;
   showSheet();
   const inp = $("#tq"); if (inp && state.tq) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
 }
@@ -4903,18 +4950,18 @@ function leagueInsights(){
 }
 // quick player views (moved from the Home page)
 const QUICK = {
-  diff: ["Differentials", "Owned by under 10% of managers, ranked by projected points over the next six.", p => p.own < 10 && p.mins >= 45, "six"],
+  diff: ["Differentials", () => `Owned by under 10% of managers, ranked by projected points over the next ${aheadN() === 1 ? "gameweek" : `${aheadN()} gameweeks`}.`, p => p.own < 10 && p.mins >= 45, "six"],
   form: ["In form", "Most FPL points over the last four games.", p => true, "form4"],
-  due: ["Due a return", "Chances running well ahead of returns lately: goals and assists should follow.", p => true, "due"],
+  due: ["Due a return", "Chances running well ahead of returns lately: goals and assists should follow.", p => !!(variance(p) || {}).unlucky, "due"],
   disagree: ["Disagreements", "Where our projection for this gameweek differs most from FPL’s. When we’re lower, we’ve usually been right; see “Do our disagreements pay?” on the Model page.", p => p.fpl_ep != null && p.next && Math.abs(p.ep[0] - p.fpl_ep) >= 1.5, "gapabs"],
   watch: ["Watchlist", "Players you’ve starred. Open any player and tap ☆ Watch to add him, or tap it again to remove him.", p => isWatched(p.id), "next"],
 };
 function statusChips(p){
-  const out = [], f4 = (p.form || []).slice(-4).reduce((s, r) => s + r[6], 0), xg = (p.season && p.season.xg) || null, g = (p.season && p.season.goals) || null;
-  if (p.own < 10) out.push(`<span class="schip">Differential: ${f1(p.own)}% owned</span>`);
+  const out = [], f4 = (p.form || []).slice(-4).reduce((s, r) => s + r[6], 0), S = p.season || {}, pk = (p.shots || []).filter(x => x[5]), open = !p.shots ? 0 : pk.reduce((s, x) => s + x[2], 0), g = S.goals == null ? null : S.goals - pk.filter(x => x[3] === "g").length, xg = S.xg_total == null ? null : S.xg_total - open, np = pk.length ? ", penalties aside" : "";   // penalties say little about finishing
+  if (p.own < 10 && available(p)) out.push(`<span class="schip">Differential: ${f1(p.own)}% owned</span>`);
   if (f4 >= 24) out.push(`<span class="schip up">In form: ${f4} pts in his last 4</span>`);
-  if (xg != null && g != null && g - xg >= 2) out.push(`<span class="schip warn">Running hot: ${g} goals from ${f1(xg)} xG</span>`);
-  if (xg != null && g != null && xg - g >= 1.5) out.push(`<span class="schip info">Due a return: ${g} goals from ${f1(xg)} xG</span>`);
+  if (xg != null && g != null && g - xg >= 2) out.push(`<span class="schip warn">Running hot this season: ${plural(g, "goal")} from ${f1(xg)} xG${np}</span>`);
+  if (xg != null && g != null && xg - g >= 1.5 && p.mins >= 45 && !cantPlay(p)) out.push(`<span class="schip info">Under his chances this season: ${plural(g, "goal")} from ${f1(xg)} xG${np}</span>`);
   return out.length ? `<div class="schips">${out.join("")}</div>` : "";
 }
 
@@ -4971,23 +5018,24 @@ const onBanEdge = p => p.cards && p.cards.y === p.cards.need - 1 && p.cards.left
 function cardChip(p){ return onBanEdge(p) ? `<span class="chip warn" title="One more league yellow by his club’s ${ordinal(p.cards.by)} match means a ${p.cards.ban}-match ban">${icon("card", "ycard")}${p.cards.y} yellows</span>` : ""; }
 function cardLine(p){
   if (!p.cards || p.cards.left <= 0 || p.cards.y < p.cards.need - 2) return "";
-  const c = p.cards, club = T[p.t].name, more = c.need - c.y;
-  return `<p class="oline"><span class="chip warn">${icon("card", "ycard")}${c.y} yellow card${c.y === 1 ? "" : "s"}</span> ${more === 1 ? "One more" : `${more} more`} league booking${more === 1 ? "" : "s"} in ${esc(club)}’s next ${c.left} league match${c.left === 1 ? "" : "es"} (up to their ${ordinal(c.by)}) means a <b>${c.ban}-match ban</b>. From how often he’s booked, there’s about a <b>${pct(c.risk)}</b> chance a ban starts in the next ${GWS.length} gameweeks; his projections for later weeks already allow for it. ${term("cards", "The rules")}</p>`;
+  const c = p.cards, club = T[p.t].name, more = c.need - c.y; if (more > 1 && !(c.risk >= 0.05)) return "";   // two bookings away and unlikely: not worth a paragraph
+  return `<p class="oline"><span class="chip warn">${icon("card", "ycard")}${c.y} yellow card${c.y === 1 ? "" : "s"}</span> ${more === 1 ? "One more" : `${more} more`} league booking${more === 1 ? "" : "s"} in ${esc(club)}’s next ${c.left} league match${c.left === 1 ? "" : "es"} (up to their ${ordinal(c.by)}) means a <b>${c.ban}-match ban</b>. From how often he’s booked, there’s about ${anNum(pct(c.risk)).replace(" ", " <b>")}</b> chance a ban starts in the next ${GWS.length} gameweeks; his projections for later weeks already allow for it. ${term("cards", "The rules")}</p>`;
 }
 // the one tag a row shows depends on the list you're looking at
 function rowTag(p){
-  if (onBanEdge(p)) return cardChip(p);
-  const tab = (location.hash || "#week").slice(1), q = tab === "players" ? state.pl.quick : null;
+  const tab = (location.hash || "#week").slice(1), q = tab === "players" ? state.pl.quick : null;   // a quick view's own figure comes first
   if (q === "diff") return `<span class="chip">${f1(p.own)}% owned</span>`;
   if (q === "form") return `<span class="chip up">${(p.form || []).slice(-4).reduce((s, r) => s + r[6], 0)} pts in last 4</span>`;
+  if (q === "due") return `${varianceChip(p)}${onBanEdge(p) ? " " + cardChip(p) : ""}`;
+  if (onBanEdge(p) && !(q === "watch" && p.st !== "a")) return cardChip(p);
   if (q === "watch") return watchNote(p);
   return varianceChip(p) || outcomeTag(p) || typeTag(p);
 }
 // bookmakers' anytime goalscorer price, shown for comparison only
 function scorerOdds(p){
-  if (!p.gs || !p.next) return "";
+  if (!p.gs || !p.next || cantPlay(p)) return "";
   const ours = 1 - Math.exp(-(p.next.xg || 0));
-  return `<p class="sub bookline"><b>To score this week:</b> bookmakers’ prices imply about <b>${pct(p.gs.p)}</b> (average of ${p.gs.n} bookmaker${p.gs.n === 1 ? "" : "s"}, before their margin); our model says <b>${pct(ours)}</b>. Shown for comparison; it doesn’t change the projection.</p>`;
+  return `<p class="sub bookline"><b>To score this week:</b> bookmakers’ prices imply about <b>${pct(p.gs.p)}</b> (average of ${plural(p.gs.n, "bookmaker")}); our model says <b>${pct(ours)}</b>. These prices run high: from GW11 to GW16, likely starters priced at 30% or more averaged 39%, and about 27% scored. Shown for comparison; they don’t change the projection.</p>`;
 }
 // status strip: live, just finished, deadline close, or quiet
 function hoursToDeadline(){
@@ -5017,12 +5065,10 @@ function freshness(){
 }
 // search from anywhere
 function searchResults(){
-  const q = (state.gq || "").trim().toLowerCase();
-  if (q.length < 2) return `<p class="sub">Type at least two letters of a player or team.</p>`;
-  const norm = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const nq = norm(q);
-  const teams = D.teams.filter(t => norm(t.name).includes(nq) || t.short.toLowerCase() === q).slice(0, 4);
-  const players = D.players.filter(p => norm(p.n).includes(nq) || (p.fn && norm(p.fn).includes(nq))).sort((a,b) => b.ep6 - a.ep6).slice(0, 10);
+  const nq = norm(state.gq);
+  if (nq.length < 2) return `<p class="sub">Type at least two letters of a player or team.</p>`;
+  const teams = D.teams.filter(t => clubMatch(t, nq)).slice(0, 4);
+  const players = D.players.filter(p => nameMatch(p, nq)).sort((a,b) => b.ep6 - a.ep6).slice(0, 10);
   if (!teams.length && !players.length) return `<p class="sub">Nothing found for “${esc(state.gq)}”.</p>`;
   return `${teams.length ? `<h3>Teams</h3><ul class="list">${teams.map(t => `<li><button class="row" data-team="${t.id}"><div><div class="name">${dot(t.id)}${esc(t.name)}</div></div><div class="metric">${t.att_score}<small>attack</small></div></button></li>`).join("")}</ul>` : ""}
     ${players.length ? `<h3>Players</h3><ul class="list">${players.map(p => playerRow(p, f1(p.ep[0]), `GW${GWS[0]}`)).join("")}</ul>` : ""}`;
@@ -5063,6 +5109,7 @@ const TIPS = {
 function tipSeen(k){ try { return (JSON.parse(localStorage.getItem(TIP_STORE) || "{}"))[k]; } catch(e) { return true; } }
 function tipDone(k){ try { const o = JSON.parse(localStorage.getItem(TIP_STORE) || "{}"); o[k] = 1; localStorage.setItem(TIP_STORE, JSON.stringify(o)); } catch(e) {} }
 function placeTip(name){
+  if (name === "players" && state.plView && state.plView !== "list") return;   // it describes the main list
   if (!TIPS[name] || tipSeen(name)) return;
   try { if (!localStorage.getItem(GUIDE_STORE)) return; } catch(e) { return; }
   const h = $("#view h2"); if (!h || $("#view .ctip")) return;
@@ -5396,17 +5443,19 @@ function setAhead(n){ state.ahead = n; try { localStorage.setItem(AHEAD_STORE, S
 // the planner has its own window, kept with each draft and changed only by the slider beside Solve: transfer gains use it too
 const planN = () => Math.max(1, Math.min(GWS.length, (RULES && RULES.H) || 6));
 // the weeks slider: drag to choose; the label follows as you drag, the page updates when you let go
-function weeksLabel(v, max, list){ return {lab: v === 1 ? (max > GWS.length ? "One week" : "Next gameweek") : `Next ${v} weeks`, range: v === 1 && max > GWS.length ? "use the arrows to pick the week" : `GW${list[0]} to GW${list[Math.min(v, list.length) - 1]}`}; }
+function weeksLabel(v, max, list){ return {lab: v === 1 ? (max > GWS.length ? "One week" : "Next gameweek") : `Next ${v} weeks`, range: v === 1 ? (max > GWS.length ? "use the arrows to pick the week" : `GW${list[0]}`) : `GW${list[0]} to GW${list[Math.min(v, list.length) - 1]}`}; }
 const FXLIST = () => LONG.slice(0, 10);   // the fixtures slider looks up to ten weeks ahead
 function weeksSlider(ctx){
-  const fx = ctx === "fx", list = fx ? FXLIST() : GWS, max = list.length, v = Math.min(state.ahead || 6, max), L = weeksLabel(v, max, list);
+  const fx = ctx === "fx", list = fx ? FXLIST() : GWS, max = list.length, onPl = ctx === "pl" && (location.hash || "").includes("players");
+  // on Players it shows the weeks the figures cover: next week's projection is one week, whatever the look-ahead
+  const v = onPl && plSort() === "next" ? 1 : Math.min(state.ahead || 6, max), L = weeksLabel(v, max, list);
   const formMode = ctx === "pl" && state.swMode === "form" && state.fxMode === "swings" && (location.hash || "").includes("fixtures");
   if (formMode){ const L2 = {lab: `Last ${v} game${v === 1 ? "" : "s"}`, range: "each team’s most recent"};
     return `<div class="wks"><div class="wkhead"><b id="wkl-${ctx}">${L2.lab}</b><small id="wkr-${ctx}">${L2.range}</small></div>
       <input type="range" class="wkrange" id="wk-${ctx}" data-ctx="${ctx}" min="1" max="${max}" step="1" value="${v}" aria-label="How many recent games to show" style="--pct:${max > 1 ? 100 * (v - 1) / (max - 1) : 0}%">
       <div class="wkticks" aria-hidden="true">${list.map((g, k) => `<span class="${k < v ? "on" : ""}">${k + 1}</span>`).join("")}</div></div>`; }
   const capNote = !fx && (state.ahead || 6) > GWS.length ? `<p class="sub wknote">Projections go ${GWS.length} weeks ahead, so this uses ${GWS.length}. Fixtures can look up to ${FXLIST().length} weeks ahead.</p>` : "";
-  return `<div class="wks"><div class="wkhead"><b id="wkl-${ctx}">${L.lab}</b><small id="wkr-${ctx}">${L.range}</small></div>
+  return `<div class="wks ${onPl ? "slimwk" : ""}"><div class="wkhead"><b id="wkl-${ctx}">${L.lab}</b><small id="wkr-${ctx}">${L.range}</small></div>
     <input type="range" class="wkrange" id="wk-${ctx}" data-ctx="${ctx}" min="1" max="${max}" step="1" value="${v}" aria-label="How many weeks to look ahead" aria-valuetext="${L.lab}" style="--pct:${max > 1 ? 100 * (v - 1) / (max - 1) : 0}%">
     <div class="wkticks" aria-hidden="true">${list.map((g, k) => `<span class="${k < v ? "on" : ""}">${k + 1}</span>`).join("")}</div>${capNote}</div>`;
 }
@@ -5428,7 +5477,7 @@ function confidence(p){
   if (["i","s","u"].includes(p.st)) lv = "Low";
   const ep = p.ep[0] || 0;
   return {lv, c: lv === "High" ? "up" : lv === "Medium" ? "warn" : "down", miss: CONF_REL[lv] * ep,
-    why: `${st >= 5 && games >= 5 ? "started all of his last five" : `started ${st} of his last ${games || 5}`}${p.st === "d" ? ", and he’s flagged as doubtful" : ""}`};
+    why: ms.starts == null && ms.games == null ? (p.st === "u" ? "not at the club now" : ["i","s"].includes(p.st) ? "out for now" : "no league minutes yet") : `${st >= 5 && games >= 5 ? "started all of his last five" : `started ${st} of his last ${games || 5}`}${p.st === "d" ? ", and he’s flagged as doubtful" : ""}`};
 }
 const confPill = p => { const c = confidence(p); return `<span class="apill ${c.c}">${c.lv} confidence</span>`; };
 // the three-part header: expected, risk, confidence, with an evidence line
@@ -5439,7 +5488,7 @@ function triple(p){
       <div><small>Expected</small><b>${f1(p.ep[0])}</b><em>GW${GWS[0]}</em></div>
       <div><small>Risk</small><b>${s ? pct(s.blank) + " blank" : "–"}</b><em>${s ? pct(s.haul) + " chance of 10+" : ""}</em></div>
       <div><small>Confidence</small><b class="${c.c === "up" ? "upc" : c.c === "down" ? "downc" : "warnc"}">${c.lv}</b><em>${esc(c.why)}</em></div></div>
-    <p class="evid">${icon("flask")} <span>Evidence: ${s ? "3,000 simulations of his next match · " : ""}${(p.form || []).length} league games this season · ${bookUsed ? "bookmaker odds in the fixture forecast · " : ""}projections tested on ${nTest} gameweeks. A typical week can miss by about ${f1(c.miss)} points either way. ${term("confidence", "About confidence")}</span></p>`;
+    ${cantPlay(p) ? "" : `<p class="evid">${icon("flask")} <span>Evidence: ${s ? "3,000 simulations of his next match · " : ""}${plural((p.season && p.season.apps) ?? (p.form || []).length, "league game")} this season · ${bookUsed ? "bookmaker odds in the fixture forecast · " : ""}projections tested on ${nTest} gameweeks. A typical week can miss by about ${f1(c.miss)} points either way. ${term("confidence", "About confidence")}</span></p>`}`;
 }
 // your three decisions
 function threeDecisions(){
@@ -5453,8 +5502,10 @@ function threeDecisions(){
   const rows = [];
   if (cap){ const c = confidence(cap), f = (FX[cap.t][GWS[0]] || [])[0];
     rows.push(row("crown", `Captain ${esc(cap.n)}`, `${f1(cap.ep[0])} expected${f ? `, ${f.home ? "home to" : "away at"} ${esc(T[f.opp].name)}` : ""}${C.vice ? `; ${esc(C.vice.n)} vice` : ""}`, `<span class="apill ${c.c}">${c.lv} confidence</span>`, `data-goto="captain" data-capsrc="squad"`)); }
-  if (move){ const lab = moveDecision(move.o, move.c, 0, ftNow < 1);
-    rows.push(row("swap", `${esc(move.o.n)} → ${esc(move.c.n)}`, esc(lab.say[0].toUpperCase() + lab.say.slice(1)), decisionPill(lab), `data-open="${move.c.id}"`)); }
+  const plan = planNow();
+  if (plan) rows.push(row("swap", esc(plan.title), esc(plan.sub), plan.pill, `data-goto="squad" data-squadview="mine"`));
+  else if (move){ const lab = homeMove(move, ftNow);
+    rows.push(row("swap", `${esc(move.o.n)} → ${esc(move.c.n)}`, esc(lab.say), lab.pill, `data-goto="squad" data-squadview="mine"`)); }
   else rows.push(row("swap", "Hold your transfer", ftNow >= 1 ? "No move clearly beats saving it" : "No move is worth a hit", `<span class="apill up">Save it</span>`, `data-goto="squad"`));
   if (hurt.length) rows.push(row("alert", hurt.length === 1 ? `${esc(hurt[0].n)} is flagged` : `${hurt.length} flagged in your XI`, esc((hurt[0].news || "Check the news before the deadline").slice(0, 70)), `<span class="apill down">Check</span>`, `data-open="${hurt[0].id}"`));
   else if (edge) rows.push(row("card", `${esc(edge.n)} on ${edge.cards.y} yellows`, `About a ${pct(edge.cards.risk)} chance of a ban in the next ${GWS.length} GWs`, `<span class="apill warn">Watch</span>`, `data-open="${edge.id}"`));
@@ -5462,12 +5513,28 @@ function threeDecisions(){
   else rows.push(row("ok", "Nothing urgent", "No flags, bans or price falls in your squad", `<span class="apill up">All clear</span>`, `data-goto="squad"`));
   return `<section class="decide"><div class="twhead"><b>Your three decisions for GW${GWS[0]}</b><span class="dlt">${deadlineText()}</span></div>${rows.join("")}</section>`;
 }
+// the draft's solved plan for the coming gameweek, if it's still current: Home shows that rather than its own quick look
+function planNow(){
+  const r = RULES && RULES.result; if (!r || (r.s || 0) !== 0 || !resultLive()) return null;
+  const st = r.steps[0]; if (!st) return null;
+  const ps = x => (x || []).map(id => P[id]).filter(Boolean), pairs = pairsOf({sells: ps(st.sells), buys: ps(st.buys)});
+  const c = st.chip, n = pairs.length;
+  return c === "wc" || c === "fh" ? {title: c === "wc" ? "Play your Wildcard" : "Play your Free Hit", sub: `${RULES.name}’s plan for GW${GWS[0]}`, pill: `<span class="apill up">Your plan</span>`}
+    : n ? {title: `${n === 1 ? "" : `${n} transfers: `}${pairs.map(([o, x]) => `${o.n} → ${x.n}`).join(", ")}`, sub: `${n === 1 ? "Make this transfer" : "Make these transfers"}, from ${RULES.name}’s plan${st.hits ? `. Costs −${st.hits * 4}` : ""}`, pill: `<span class="apill up">Your plan</span>`}
+    : {title: "Save your transfer", sub: `${RULES.name}’s plan makes no move in GW${GWS[0]}`, pill: `<span class="apill up">Your plan</span>`};
+}
+// without a plan, a strong single move is a lead to check, not an instruction: the solver also weighs up waiting a week
+function homeMove(move, ft){
+  const m = moveDecision(move.o, move.c, 0, ft < 1), firm = m.best === "now" && (m.w === "Worth doing" || m.w === "Take the hit");
+  if (!firm) return {pill: decisionPill(m), say: m.say[0].toUpperCase() + m.say.slice(1)};
+  return {pill: `<span class="apill up">Best single move</span>`, say: `${sgn(m.now)}${m.hit ? " after the −4" : ""}${m.weeks > 1 ? `, if kept ${m.weeks} weeks` : ""}. Check it with the solver`};
+}
 // disagreements with FPL's projection
 function disagreeLine(p){
   if (p.fpl_ep == null || !p.next) return "";
-  const gap = p.ep[0] - p.fpl_ep; if (Math.abs(gap) < 1.5) return "";
+  const gap = p.ep[0] - p.fpl_ep; if (Math.abs(gap) < 1.5 || cantPlay(p)) return "";
   const R = D.meta.disagree && (D.meta.disagree.last || D.meta.disagree.this), side = R && (gap < 0 ? R.lower : R.higher);
-  const why = gap < 0 && p.hot_fpl_off ? " FPL’s figure is chasing his recent haul." : gap < 0 ? " FPL leans more on his recent points; we lean on his chances and the fixture." : " FPL leans more on his recent points; his chances and the fixture point higher.";
+  const why = gap < 0 && p.hot_fpl_off ? " He scored 10+ in one of his last three games, and straight after a haul FPL has overrated players by about 60% in testing." : gap < 0 ? " FPL leans more on his recent points; we lean on his chances and the fixture." : " FPL leans more on his recent points; his chances and the fixture point higher.";
   return `<p class="dline">${icon("eye")} <span>We’re <b>${f1(Math.abs(gap))} ${gap < 0 ? "below" : "above"}</b> FPL’s projection on him (${f1(p.fpl_ep)}).${why}${side ? ` When we’ve been ${gap < 0 ? "lower" : "higher"} by 1.5+, we were closer ${pct(side.closer)} of the time.` : ""}</span></p>`;
 }
 function disagreeHtml(){
@@ -5491,7 +5558,7 @@ function outcomeStrip(p, opts = {}){
   const seg = (w, cls, big, small) => w >= 0.07 ? `<span class="${cls}" style="width:${100 * w}%"><b>${pct(w)}</b>${small}</span>` : `<span class="${cls}" style="width:${100 * w}%" title="${pct(w)} ${small}"></span>`;
   return `<div class="ostrip" role="img" aria-label="${pct(b)} chance of 2 points or fewer, ${pct(m)} chance of 3 to 9, ${pct(h)} chance of 10 or more">${seg(b, "r", 0, "blank")}${seg(m, "m", 0, "3 to 9 points")}${seg(h, "g", 0, "10+")}</div>
     ${[b, m, h].some(x => x > 0 && x < 0.07) ? `<p class="oleg"><i class="r"></i>${pct(b)} blank <i class="m"></i>${pct(m)} 3 to 9 points <i class="g"></i>${pct(h)} 10+</p>` : ""}
-    ${opts.plain === false ? "" : `<p class="sub ostext">If this week were played ten times, he’d blank about ${r10(b)}, score 3 to 9 about ${r10(m)} times, and haul 10+ about ${r10(h)} time${r10(h) === 1 ? "" : "s"}.${opts.captain ? " As captain the points double." : ""}</p>`}`;
+    ${opts.plain === false ? "" : `<p class="sub ostext">If this week were played ten times, he’d blank about ${plural(r10(b), "time")}, score 3 to 9 about ${plural(r10(m), "time")}, and haul 10+ about ${r10(h)} time${r10(h) === 1 ? "" : "s"}.${opts.captain ? " As captain the points double." : ""}</p>`}`;
 }
 const elLine = p => p.el ? `Owned by ${pct(p.el.own)} of the top ${D.meta.elite.n} managers${eliteCaptainsKnown() ? ` and captained by ${pct(p.el.cap)} of them` : ""}.` : "";
 function rankSafety(p){
@@ -5581,10 +5648,11 @@ function captainHome(){
 }
 function transferHome(){
   const squad = state.squad.ids.map(id => P[id]).filter(Boolean); if (squad.length !== 15) return "";
-  const ft = ftCount(), move = transferIdeas(squad)[0];
+  const ft = ftCount(), plan = planNow(), move = plan ? null : transferIdeas(squad)[0];
+  if (plan) return homeCard("swap", "Transfer", `<span class="hl"><b>${esc(plan.title)}</b> ${plan.pill}</span><span class="sub">${esc(plan.sub)}.</span>${ftMeter(ft)}`, `data-goto="squad" data-squadview="mine"`);
   if (!move) return homeCard("swap", "Transfer", `<span class="hl"><b>Save your transfer</b> <span class="apill up">Hold</span></span><span class="sub">No move beats ${ft >= 1 ? "keeping the free transfer" : "waiting for a free one"} over the next ${planN()} GW${planN() === 1 ? "" : "s"}.</span>`, `data-goto="squad" data-squadview="mine"`);
-  const lab = moveDecision(move.o, move.c, 0, ft < 1);
-  return homeCard("swap", "Transfer", `<span class="hl"><b>${esc(move.o.n)} → ${esc(move.c.n)}</b> ${decisionPill(lab)}</span><span class="sub">${esc(lab.say[0].toUpperCase() + lab.say.slice(1))}.</span>${ftMeter(ft)}`, `data-open="${move.c.id}"`);
+  const lab = homeMove(move, ft);
+  return homeCard("swap", "Transfer", `<span class="hl"><b>${esc(move.o.n)} → ${esc(move.c.n)}</b> ${lab.pill}</span><span class="sub">${esc(lab.say)}.</span>${ftMeter(ft)}`, `data-goto="squad" data-squadview="mine"`);
 }
 function alertsHome(){
   const squad = state.squad.ids.map(id => P[id]).filter(Boolean); if (squad.length !== 15) return "";
@@ -5670,10 +5738,10 @@ function pricesView(){
   return `<p class="lede">Net transfers this gameweek; big numbers relative to ownership usually mean a price change is near.</p><h3>Most bought</h3><ul class="list">${up.map(row).join("")}</ul><h3>Most sold</h3><ul class="list">${down.map(row).join("")}</ul>`;
 }
 function defconView(){
-  const pos = state.pl.pos, pool = D.players.filter(p => available(p) && (p.pos === 2 || p.pos === 3) && (!pos || p.pos === pos) && p.next).sort((a,b) => b.next.dc_p - a.next.dc_p).slice(0, 15);
-  return `<p class="lede">The chance of reaching the defensive-contribution threshold in GW${GWS[0]}: his own hit rate, adjusted for how much defending the opponent forces.</p>
-    <ul class="list">${pool.map(p => `<li><button class="row prow2" data-open="${p.id}"><div><div class="name">${esc(p.n)} ${verdictPill(p)}</div><div class="sub">${posLab(p.pos)} ${T[p.t].short}, ${money(p.price)}, ${esc(fxText(p.t, GWS[0]))}</div>
-      <div class="pbar2"><i style="width:${100 * p.next.dc_p}%;background:#378ADD"></i></div></div><div class="metric">${pct(p.next.dc_p)}<small>${f1(p.next.dc_proj)} pts</small></div></button></li>`).join("")}</ul>`;
+  const pos = state.pl.pos, pool = D.players.filter(p => available(p) && (p.pos === 2 || p.pos === 3) && (!pos || p.pos === pos) && p.next).sort((a,b) => dcReal(b) - dcReal(a)).slice(0, 15);
+  return `<p class="lede">The chance of earning the 2 DEFCON points in GW${GWS[0]}, including the chance he plays: his own hit rate, adjusted for how much defending the opponent forces.</p>
+    <ul class="list">${pool.map(p => `<li><button class="row prow2" data-open="${p.id}"><div><div class="name">${esc(p.n)}${flag(p)} ${verdictPill(p)}</div><div class="sub">${posLab(p.pos)} ${T[p.t].short}, ${money(p.price)}, ${esc(fxText(p.t, GWS[0]))} · ${f1(p.next.dc_proj)} actions expected</div>
+      <div class="pbar2"><i style="width:${100 * dcReal(p)}%;background:#378ADD"></i></div></div><div class="metric">${pct(dcReal(p))}<small>chance</small></div></button></li>`).join("")}</ul>`;
 }
 function byPosView(){
   const pool = D.players.filter(p => available(p) && p.next), g = GWS[0];
@@ -6026,8 +6094,8 @@ function solveBar(){
 }
 // the Rules sheet
 function rulesFound(squad){
-  const q = (state.ruleQ || "").trim().toLowerCase(), gwOpts = (sel, label) => `<option value="">${label}</option>${GWS.map(g => `<option value="${g}" ${+sel === g ? "selected" : ""}>GW${g}</option>`).join("")}`;
-  const found = q.length >= 2 ? D.players.filter(p => available(p) && !squad.includes(p) && (p.n.toLowerCase().includes(q) || (p.fn || "").toLowerCase().includes(q))).sort((a,b) => b.ep6 - a.ep6).slice(0, 6) : [];
+  const q = norm(state.ruleQ), gwOpts = (sel, label) => `<option value="">${label}</option>${GWS.map(g => `<option value="${g}" ${+sel === g ? "selected" : ""}>GW${g}</option>`).join("")}`;
+  const found = q.length >= 2 ? D.players.filter(p => available(p) && !squad.includes(p) && nameMatch(p, q)).sort((a,b) => b.ep6 - a.ep6).slice(0, 6) : [];
   return found.map(p => { const r = ruleFor(p.id);
     return `<div class="rrow2"><span><b>${esc(p.n)}</b> <small>${T[p.t].short} ${POS[p.pos]} ${money(p.price)}</small></span><span class="rctl"><select class="mini-sel ${r && r.kind === "buy" ? "on" : ""}" data-buysel="${p.id}" aria-label="Buy ${esc(p.n)} by">${gwOpts(r && r.kind === "buy" ? r.gw : "", "Buy by…")}</select>
       <button class="mini-btn ${r && r.kind === "ban" ? "on" : ""}" data-ruletoggle="ban" data-pid="${p.id}" aria-pressed="${!!(r && r.kind === "ban")}">${r && r.kind === "ban" ? "Banned" : "Ban"}</button></span></div>`; }).join("");
@@ -6392,8 +6460,8 @@ function madeState(){
 }
 function madeFound(){
   if (!MK.out) return `<p class="sub">Pick who went out first.</p>`;
-  const q = MK.q.trim().toLowerCase(), o = P[MK.out], have = new Set(madeState().ids); if (q.length < 2) return "";
-  return D.players.filter(p => p.pos === o.pos && !have.has(p.id) && (p.n.toLowerCase().includes(q) || (p.fn || "").toLowerCase().includes(q))).sort((a, b) => b.ep6 - a.ep6).slice(0, 6)
+  const q = norm(MK.q), o = P[MK.out], have = new Set(madeState().ids); if (q.length < 2) return "";
+  return D.players.filter(p => p.pos === o.pos && !have.has(p.id) && nameMatch(p, q)).sort((a, b) => b.ep6 - a.ep6).slice(0, 6)
     .map(p => `<div class="rrow2"><span><b>${esc(p.n)}</b> ${T[p.t].short} ${money(p.price)}</span><span class="rctl"><button class="mini-btn" data-madein="${p.id}">He came in</button></span></div>`).join("") || `<p class="sub">No ${POS_LONG[o.pos]} found by that name.</p>`;
 }
 function drawMade(){
@@ -6467,7 +6535,7 @@ function planSaleInfo(id){
 }
 function planSaleNote(p){
   const s = planSaleInfo(p.id); if (!s) return "";
-  return `<p class="plannote">${esc(RULES.name)}’s plan sells him in GW${s.gw}${s.buys.length ? ` to fund ${(n => n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0])(s.buys.map(x => esc(x.n)))}` : ""}. That’s a squad decision, not a verdict on him.${state.exact ? ` <button class="term" data-goto="squad" data-squadview="mine">See the plan</button>` : ""}</p>`;
+  return `<p class="plannote">${esc(RULES.name)}’s plan sells him in GW${s.gw}${s.buys.length ? ` to fund ${(n => n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0])(s.buys.map(x => esc(x.n)))}` : ""}.${(verdict(p) || {}).word === "Sell" ? "" : " That’s a squad decision, not a verdict on him."}${state.exact ? ` <button class="term" data-goto="squad" data-squadview="mine">See the plan</button>` : ""}</p>`;
 }
 // risk setting for the solver: Balanced is the tested one; the others trade a little average for safety or upside
 const RISK_TXT = {safe: "Safe: avoids players who often blank (uses each player’s blank chance from this week’s simulations)", balanced: "Balanced: the most points on average, the setting tested for accuracy", aggressive: "Aggressive: favours big-haul chances (each week’s chance of 10+)"};
@@ -6504,8 +6572,9 @@ function chipCall(k, c){
   const now = GWS[0], ends = c.half - now <= 2 ? `Ends GW${c.half}` : "";
   if (k === "tc"){ const t = c.tcBest; if (!t || !t.p) return null;
     const near = c.tc.filter(x => x.g !== t.g && Math.abs((x.gain + 6*x.haul) - (t.gain + 6*t.haul)) < 0.5);
+    const level = c.tc.filter(x => x.g !== t.g && x.gain >= t.gain && x.haul < t.haul).sort((a, b) => b.gain - a.gain)[0];   // more points on average, but less chance of a huge week
     const close = near.length > 0, pick = close && near[0].g < t.g ? near[0] : t;
-    return {status: close ? "Close call" : pick.g === now ? "Use now" : ends || "Hold", cls: close ? "cl" : pick.g === now ? "go" : ends ? "ex" : "rd", g: t.g, gain: t.gain, sub: `${esc(t.p.n)} v ${esc(fxText(t.p.t, t.g))}`}; }
+    return {status: close ? "Close call" : pick.g === now ? "Use now" : ends || "Hold", cls: close ? "cl" : pick.g === now ? "go" : ends ? "ex" : "rd", g: t.g, gain: t.gain, sub: `${esc(t.p.n)} v ${esc(fxText(t.p.t, t.g))}${level ? `. About level with GW${level.g}, with a bigger chance of 30+` : ""}`}; }
   if (k === "bb"){ const b = c.bbBest; if (!b) return null;
     return {status: b.g === now && b.gain >= 8 ? "Use now" : ends || "Hold", cls: b.g === now && b.gain >= 8 ? "go" : ends ? "ex" : "rd", g: b.g, gain: b.gain, sub: "Your bench’s best week"}; }
   if (k === "fh"){ const h = c.fhBest; if (!h) return null; const worth = h.gain > 4;
@@ -7182,7 +7251,7 @@ function leadersView(){
 }
 // ---------- player odds (SportsGameOdds), for comparison only
 function bkLine(p){
-  if (!p.bk || !p.next) return "";
+  if (!p.bk || !p.next || cantPlay(p)) return "";
   const ours = 1 - Math.exp(-(p.next.xg || 0)), bits = [p.bk.g != null ? `<b>${pct(p.bk.g)}</b> to score` : "", p.bk.a != null ? `<b>${pct(p.bk.a)}</b> to assist` : "", p.bk.s != null ? `<b>${pct(p.bk.s)}</b> a shot on target` : ""].filter(Boolean);
   if (!bits.length) return "";
   return `<p class="sub bookline"><b>Bookmakers’ player odds:</b> ${bits.join(" · ")}${p.bk.n ? ` (${p.bk.n} bookmaker${p.bk.n === 1 ? "" : "s"})` : ""}. Our model: ${pct(ours)} to score. Collected to test whether they’d sharpen the projections; not used in them yet.</p>`;
@@ -7207,7 +7276,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
+  const el = e.target.closest("[data-tqsort],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -7354,6 +7423,7 @@ document.addEventListener("click", e => {
   else if (d.fdir){ state.pl.dir = d.fdir; refreshFilters(); }
   else if (d.filters){ openFilters(); }
   else if (d.sortpick){ if (state.pl.sort === d.sortpick) state.pl.dir = state.pl.dir === "asc" ? "desc" : "asc"; else { state.pl.sort = d.sortpick; state.pl.dir = "desc"; } state.pl.limit = 50; render(); openFilters(); }
+  else if (d.tqsort){ state.tqSort = d.tqsort; if (state.tqOut) openTransferOut(state.tqOut); }
   else if (d.draftoutsheet){ state.tq = ""; state.tqOut = +d.draftoutsheet; openTransferOut(+d.draftoutsheet); }
   else if (d.draftin){ closeSheet(); if (chipAt(GWS[state.pitchGw]) === "fh"){ toast(`GW${GWS[state.pitchGw]} is your Free Hit week: that squad lasts one week, so add transfers in another gameweek`); return; }
     draftChange(() => { addDraftMove(+d.draftout, +d.draftin); }, `${P[+d.draftout].n} → ${P[+d.draftin].n} added to ${RULES.name}`); }
@@ -7410,8 +7480,8 @@ document.addEventListener("input", e => {
     e.target.style.setProperty("--pct", `${list.length > 1 ? 100 * (v - 1) / (list.length - 1) : 0}%`);
     document.querySelectorAll(`#wk-${ctx} ~ .wkticks span`).forEach((sp, k) => sp.classList.toggle("on", k < v)); }
   if (e.target.id === "gq"){ state.gq = e.target.value; const r = $("#gqres"); if (r) r.innerHTML = searchResults(); }
-  if (e.target.id === "plq"){ state.pl.q = e.target.value; state.pl.limit = 50; const s = SORTS[state.pl.sort], list = filtered(state.pl).sort((a,b) => s[1](b) - s[1](a));
-    $("#pllist").innerHTML = listHtml(list); const pc = $("#plcount"); if (pc) pc.textContent = `${list.length} players`; const m = document.querySelector("[data-more]"); if (m) m.hidden = list.length <= state.pl.limit; }
+  if (e.target.id === "plq"){ state.pl.q = e.target.value; state.pl.limit = 50; const list = plList();
+    $("#pllist").innerHTML = listHtml(list); const pc = $("#plcount"); if (pc) pc.textContent = plural(list.length, "player"); const m = document.querySelector("[data-more]"); if (m) m.hidden = list.length <= state.pl.limit; }
   if (e.target.id === "bank"){ state.squad.bank = Math.max(0, parseFloat(e.target.value) || 0); saveSquad(); }
   if (e.target.id === "ft"){ state.squad.ft = Math.max(0, Math.min(5, parseInt(e.target.value) || 0)); saveSquad(); }
 });
@@ -7427,7 +7497,8 @@ document.addEventListener("change", e => {
   if (e.target.id === "fsortsel"){ state.pl.sort = e.target.value; state.pl.dir = "desc"; state.pl.quick = null; state.pl.limit = 50; refreshFilters(); return; }
   if (e.target.classList && e.target.classList.contains("wkrange") && e.target.id !== "tmwin"){ const v = +e.target.value;
     if (e.target.dataset.ctx === "sq"){ const had = !!state.exact; RULES.H = v; saveRules(); VERDICTS = null; render(); if (had && !state.exact) toast(`Plan cleared: solve again for ${v} week${v === 1 ? "" : "s"}`); announce(`Planning over ${v} week${v === 1 ? "" : "s"}`); return; }
-    setAhead(v); if (state.pl.sort === "next" || state.pl.sort === "six") state.pl.sort = Math.min(v, GWS.length) === 1 ? "next" : "six"; render(); announce(`Looking ahead ${v} week${v === 1 ? "" : "s"}`); }
+    setAhead(v); if ((location.hash || "").includes("players") && state.pl.quick === "watch") state.pl.watchAhead = Math.min(v, GWS.length) > 1;
+    else if (state.pl.sort === "next" || state.pl.sort === "six") state.pl.sort = Math.min(v, GWS.length) === 1 ? "next" : "six"; render(); announce(`Looking ahead ${v} week${v === 1 ? "" : "s"}`); }
   if (e.target.id === "tmwin"){ state.tWin = TWIN[+e.target.value] || 0; render(); }
   if (e.target.id === "msortsel"){ state.mSort = e.target.value; render(); }
   if (e.target.id === "spsortsel"){ state.spSort = e.target.value; render(); }
