@@ -35,6 +35,7 @@ import argparse
 import datetime as dt
 import os
 import hashlib
+import http.client
 import json
 import sys
 import math
@@ -168,7 +169,24 @@ def zone_of(x, y):
 
 
 # =========================================================== data loading
+class DataUnavailable(RuntimeError):
+    """A data file exists (or may exist) but couldn't be downloaded. Stops the run, so a gameweek can't quietly vanish."""
+
+
+READ_PAUSES = (3, 10, 25)      # seconds to wait before each retry
+
+
+def _fetch_csv(url):
+    import io
+    import urllib.request
+    with urllib.request.urlopen(url, timeout=60) as r:
+        return pd.read_csv(io.BytesIO(r.read()))
+
+
 def _read(url: str, cache: Path | None, max_age: float | None = 6 * 3600) -> pd.DataFrame:
+    """One CSV file. Only a 404 means the file isn't there (an empty table); any other failure is retried and then
+    stops the run. Until December 2026 every network error counted as "not there", so a failed download could remove
+    a gameweek without a word."""
     path = None
     if cache:
         cache.mkdir(parents=True, exist_ok=True)
@@ -178,10 +196,26 @@ def _read(url: str, cache: Path | None, max_age: float | None = 6 * 3600) -> pd.
                 return pd.read_csv(path)
             except pd.errors.EmptyDataError:
                 return pd.DataFrame()
-    try:
-        df = pd.read_csv(url)
-    except (urllib.error.HTTPError, urllib.error.URLError, pd.errors.EmptyDataError):
-        df = pd.DataFrame()
+    df, err = None, None
+    for wait in (0, *READ_PAUSES):
+        if wait:
+            print(f"Retrying in {wait}s: {url} ({err})")
+            time.sleep(wait)
+        try:
+            df = _fetch_csv(url)
+            break
+        except pd.errors.EmptyDataError:
+            df = pd.DataFrame()
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                df = pd.DataFrame()
+                break
+            err = f"HTTP {e.code}"
+        except (OSError, http.client.HTTPException, pd.errors.ParserError, UnicodeDecodeError) as e:   # timeouts, dropped or cut-off downloads
+            err = f"{type(e).__name__}: {e}"[:160]
+    if df is None:
+        raise DataUnavailable(f"{url} could not be downloaded after {len(READ_PAUSES) + 1} tries ({err})")
     if path is not None:
         df.to_csv(path, index=False)
     return df
@@ -243,7 +277,10 @@ def load_core(season: str = SEASON, cache: Path | None = None, cups: bool = True
     pg = pd.concat(pgs, ignore_index=True) if pgs else pd.DataFrame()
     pm = pd.concat(pms, ignore_index=True) if pms else pd.DataFrame()
     sh = pd.concat(shots, ignore_index=True) if shots else pd.DataFrame()
-    hist = build_history(pg, pm, players, fixtures)
+    before = rd(f"{CORE.format(season=PREV_SEASON)}/players.csv") if season == SEASON else pd.DataFrame()
+    was = dict(zip(before["player_code"], before["team_code"].map(code2id))) if {"player_code", "team_code"} <= set(before.columns) else {}
+    was = {i: int(was[c]) for i, c in zip(players["id"], players["player_code"]) if pd.notna(was.get(c))} if "player_code" in players else {}
+    hist = build_history(pg, pm, players, fixtures, match_clubs(pm, sh, players, fixtures, was))
     shots_df = attribute_shots(build_shots(sh, fixtures), hist)
     if cups:
         cups, cup_mins = load_cups(base, cache, code2id)
@@ -287,7 +324,55 @@ def load_cups(base, cache, code2id):
     return cups, cm[["player", "match", "comp", "kickoff", "minutes"]]
 
 
-def build_history(pg, pm, players, fixtures):
+def match_clubs(pm, sh, players, fixtures, was=None):
+    """Which club each player played for in each past match, for anyone who has moved between Premier League clubs.
+    The match file names the match but not the side, so: his clubs over the season are the shortest run of moves that
+    fits every match he was in and ends at his club today. Where that leaves two answers (one match before a move, or
+    a match between his old and new clubs), the side his shots were recorded for decides, then the goals his team let in,
+    then his club last season (was: {player: club}). If it's still a toss-up, the match is left as it was before.
+    {(player, gameweek): club}, only where it isn't his current club."""
+    if pm.empty or fixtures.empty:
+        return {}
+    fx = fixtures.assign(id=fixtures["id"].astype(str)).drop_duplicates("id").set_index("id")
+    now = dict(zip(players["id"], players["team"]))
+    pm = pm.assign(m=pm["match_id"].astype(str), p=pd.to_numeric(pm["player_id"], errors="coerce"))
+    pm = pm[pm["m"].isin(fx.index) & pm["p"].isin(now)]
+    pm = pm.assign(h=pm["m"].map(fx["team_h"]), a=pm["m"].map(fx["team_a"]), ko=pm["m"].map(fx["kickoff"]), ev=pm["m"].map(fx["event"]), t=pm["p"].map(now))
+    movers = set(pm.loc[(pm["t"] != pm["h"]) & (pm["t"] != pm["a"]), "p"])
+    if not movers:
+        return {}
+    side = {}
+    if len(sh) and {"player_id", "is_home", "match_id"} <= set(sh.columns):
+        s = sh[pd.to_numeric(sh["player_id"], errors="coerce").isin(movers)]
+        for m, p, home in zip(s["match_id"].astype(str), pd.to_numeric(s["player_id"]), _bool(s["is_home"])):
+            side[(int(p), m)] = home
+    for r in pm[pm["p"].isin(movers)].itertuples():       # a full match: the goals against him were the other side's score
+        mins, ga = pd.to_numeric(getattr(r, "minutes_played", None), errors="coerce"), pd.to_numeric(getattr(r, "team_goals_conceded", None), errors="coerce")
+        hs, as_ = fx.at[r.m, "hs"], fx.at[r.m, "as"]
+        if (int(r.p), r.m) not in side and mins >= 90 and hs != as_ and ga in (hs, as_):
+            side[(int(r.p), r.m)] = ga == as_
+    out = {}
+    for pid, g in pm[pm["p"].isin(movers)].sort_values("ko").groupby("p"):
+        cur = int(g["t"].iloc[0])
+        best = {cur: (0, [()])}            # club after this match -> (cost, every cheapest run of clubs from here on), going back in time
+        for r in g.iloc[::-1].itertuples():
+            step = {}
+            for club, home in ((int(r.h), True), (int(r.a), False)):
+                known = side.get((int(pid), r.m))
+                extra = (60 if known is not None and known != home else 0) + (1 if club not in (cur, (was or {}).get(int(pid))) else 0)
+                costs = {nxt: c + extra + 100 * (club != nxt) for nxt, (c, _) in best.items()}
+                low = min(costs.values())
+                step[club] = (low, [(club, *path) for nxt, c in costs.items() if c == low for path in best[nxt][1]][:50])
+            best = step
+        low = min(c for c, _ in best.values())
+        runs = [p for c, ps in best.values() if c == low for p in ps]
+        for i, r in enumerate(g.itertuples()):
+            if len({p[i] for p in runs}) == 1 and runs[0][i] != cur:
+                out[(int(pid), int(r.ev))] = runs[0][i]
+    return out
+
+
+def build_history(pg, pm, players, fixtures, clubs=None):
     """One row per player per finished match, FPL scoring stats plus match detail."""
     if pg.empty:
         return pd.DataFrame()
@@ -296,7 +381,7 @@ def build_history(pg, pm, players, fixtures):
                   "defensive_contribution", "expected_goals", "expected_assists", "clean_sheets"])
     team_of = dict(zip(players["id"], players["team"]))
     pg = pg.rename(columns={"id": "element"})
-    pg["team"] = pg["element"].map(team_of)
+    pg["team"] = [(clubs or {}).get((e, g), team_of.get(e)) for e, g in zip(pg["element"], pg["gw"])]   # the club he played for then
     pg = pg.dropna(subset=["team"])
     pg["team"] = pg["team"].astype(int)
 
@@ -439,6 +524,12 @@ def overlay_api(ds):
             print(f"Match data is {ds.behind} gameweek(s) behind the official game")
     except Exception:  # noqa: BLE001
         ds.behind = 0
+    try:   # FPL's own calendar: deadlines, and which gameweek it says is next
+        ds.deadlines = {int(e["id"]): pd.Timestamp(e["deadline_time"]) for e in boot.get("events", []) if e.get("deadline_time")}
+        ds.fpl_next = next((int(e["id"]) for e in boot.get("events", []) if e.get("is_next")), None)
+    except Exception as e:  # noqa: BLE001
+        print("FPL's deadlines couldn't be read:", e)
+        ds.deadlines, ds.fpl_next = {}, None
     p = ds.players.set_index("id")
     for col in ["status", "news", "chance_of_playing_next_round", "selected_by_percent", "penalties_order",
                 "corners_and_indirect_freekicks_order", "ep_next", "transfers_in_event", "transfers_out_event",
@@ -457,19 +548,30 @@ def overlay_api(ds):
         import requests
         fx = fpl_session().get(f"{API}/fixtures/", timeout=20).json()
         pairs = {(r.team_h, r.team_a): r.Index for r in ds.fixtures.itertuples()}
-        ds.unscheduled = []
+        ds.unscheduled, added, lost = [], [], []
         for f in fx:
             idx = pairs.get((f["team_h"], f["team_a"]))
-            if idx is None:
-                continue
             if f.get("event") is None:
                 ds.unscheduled.append(dict(h=int(f["team_h"]), a=int(f["team_a"])))
-                ds.fixtures.loc[idx, "event"] = 99
+                if idx is not None:
+                    ds.fixtures.loc[idx, "event"] = 99
+            elif idx is None and (f.get("finished") or f.get("finished_provisional")):
+                lost.append(f)          # played, but our match data doesn't have it: data_checks() stops the run
+            elif idx is None:           # still to play and not in our match data (a rearranged game): take FPL's word
+                added.append({"id": f"fpl-{f.get('id')}", "event": int(f["event"]), "team_h": int(f["team_h"]), "team_a": int(f["team_a"]),
+                              "kickoff": pd.Timestamp(f["kickoff_time"]) if f.get("kickoff_time") else pd.NaT, "finished": False})
             else:
                 ds.fixtures.loc[idx, "event"] = int(f["event"])
                 if f.get("kickoff_time"):
                     ds.fixtures.loc[idx, "kickoff"] = pd.Timestamp(f["kickoff_time"])
         ds.fixtures = ds.fixtures[ds.fixtures["event"] != 99]
+        if added:
+            ds.fixtures = pd.concat([ds.fixtures, pd.DataFrame(added).reindex(columns=ds.fixtures.columns).astype(
+                {"team_h": int, "team_a": int, "event": int, "finished": bool})], ignore_index=True)
+            print(f"{len(added)} coming matches weren't in the match data, taken from the official fixture list")
+        if lost:
+            print(f"{len(lost)} matches already played are missing from the match data")
+        ds.fixtures_live = True
     except Exception as e:  # noqa: BLE001
         print("Official fixture list not reachable:", e)
     ds.source = "FPL Core Insights, with live prices and news from the official FPL API"
@@ -1071,7 +1173,24 @@ def percentiles(rates, keys):
 
 
 # ============================================================ projection
-def availability(p, gw_dates, gws):
+def news_date(news, words, near):
+    """The date after `words` in FPL's news ("Suspended until 2 Jan"), in the year closest to `near`. None if there isn't one."""
+    m = re.search(rf"{words} (\d{{1,2}}) ([A-Z][a-z]{{2}})", news)
+    if not m:
+        return None
+    for y in (near.year, near.year + 1, near.year - 1):
+        try:
+            d = dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {y}", "%d %b %Y")
+        except ValueError:
+            continue
+        if -60 <= (d - near).days <= 300:
+            return d.date()
+    return None
+
+
+def availability(p, gw_dates, gws, club_days=None):
+    """Chance he's available for each gameweek. club_days: {gameweek: [dates of his club's matches]}, so a suspension
+    ends on his own club's calendar, not on the gameweek's first kick-off."""
     status = str(p.get("status", "a"))
     chance = p.get("chance_of_playing_next_round")
     chance = 1.0 if chance is None or pd.isna(chance) else float(chance) / 100
@@ -1081,19 +1200,20 @@ def availability(p, gw_dates, gws):
         # an available player is fully available: FPL leaves the chance blank for them, but some saved snapshots
         # record that blank as 0, which made backtests think nobody would play
         return [1.0] * len(gws)
-    if status == "s":
-        return [0.0] + [1.0] * (len(gws) - 1)
     news = _text(p.get("news"))
-    back = re.search(r"[Ee]xpected back (\d{1,2}) ([A-Z][a-z]{2})", news)
-    if back and gw_dates:
-        first = min(gw_dates.values())
-        try:
-            ret = dt.datetime.strptime(f"{back.group(1)} {back.group(2)} {first.year}", "%d %b %Y")
-            if ret.date() < first.date() - dt.timedelta(days=60):
-                ret = ret.replace(year=first.year + 1)
-            return [0.0 if gw_dates.get(g) is None or gw_dates[g].date() < ret.date() else 0.85 for g in gws]
-        except ValueError:
-            pass
+    if status == "s":
+        # Out for the coming gameweek and for every club match before the date FPL gives ("Suspended until 2 Jan");
+        # he can play on the day itself. Both seasons: 43 player-weeks of a longer ban that used to be projected as
+        # fully available, and nobody played.
+        free = news_date(news, "[Uu]ntil", min(gw_dates.values())) if gw_dates else None
+        out = [0.0]
+        for g in gws[1:]:
+            days = (club_days or {}).get(g) or ([gw_dates[g].date()] if gw_dates.get(g) else [])
+            out.append(sum(d >= free for d in days) / len(days) if free and days else 1.0)
+        return out
+    ret = news_date(news, "[Ee]xpected back", min(gw_dates.values())) if gw_dates else None
+    if ret:
+        return [0.0 if gw_dates.get(g) is None or gw_dates[g].date() < ret else 0.85 for g in gws]
     ramp = [chance]
     for _ in range(len(gws) - 1):
         ramp.append(min(1.0, ramp[-1] + 0.25))
@@ -1227,6 +1347,10 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
     gw_dates = {g: upcoming.loc[upcoming.event == g, "kickoff"].min().to_pydatetime().replace(tzinfo=None)
                 for g in gws if (upcoming.event == g).any() and upcoming.loc[upcoming.event == g, "kickoff"].notna().any()}
     by_team = {g: {} for g in gws}
+    club_days = {}
+    for r in upcoming[upcoming["kickoff"].notna()].itertuples():
+        for t_ in (r.team_h, r.team_a):
+            club_days.setdefault(int(t_), {}).setdefault(r.event, []).append(r.kickoff.date())
     # each club's league match number for every upcoming fixture, for the booking-ban rules
     played = {}
     for r in fx[fx["finished"]].itertuples():
@@ -1255,7 +1379,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
             continue
         po = p.get("penalties_order")
         r = dict(r, taker=po is not None and not pd.isna(po) and int(po) == 1, pen_rate=tm.get("pen", {}).get(team, 0.0))
-        av = availability(p, gw_dates, gws)
+        av = availability(p, gw_dates, gws, club_days.get(team))
         neutral, _ = fixture_points(r, mu, mu, 1.0, 1.0)
         neutral_ret = sum(v for k, v in neutral.items() if k not in ("app", "cards", "gc")) or 1e-6
         ep, nxt, sims, rot_notes, epf = [], None, [], [], []
@@ -1452,6 +1576,58 @@ def ordinal(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
+def a_an(num):
+    """"a 25%", "an 8%", "an 11%", "an 18%", "an 80%"."""
+    return f"{'an' if re.match(r'(8|11|18)(?!\d)|8\d(?!\d)', str(num)) else 'a'} {num}"
+
+
+def blend_words(w):
+    """How much the bookmakers count, for "the projection ..."."""
+    return "gives each an equal say" if 0.45 <= w <= 0.55 else f"counts the odds for {w:.0%} and the model for {1 - w:.0%}"
+
+
+def news_words(news):
+    """FPL's news as part of a sentence: "Knee injury - 25% chance of playing" -> "knee injury, 25% chance of playing"."""
+    s = re.sub(r"\s+", " ", _text(news)).strip().rstrip(".")
+    s = s.replace(" - Unknown return date", ", no return date yet").replace(" - Expected back", ", expected back").replace(" - ", ", ")
+    return s[0].lower() + s[1:] if len(s) > 1 and s[1].islower() and not s.startswith("Achilles") else s
+
+
+def news_line(name, status, news, missed):
+    """The first sentence about a player who isn't fully available. missed: the coming gameweeks a suspension rules him
+    out of. Returns (sentence, is he out)."""
+    w = news_words(news)
+    if status in ("u", "n"):
+        why = w if re.match(r"(has|is|was) ", w) else ""
+        return f"{name} {why or 'isn’t in his club’s squad'}, so he can’t be picked.", True
+    if status == "s":
+        until = re.search(r"until (.+)$", w)
+        return f"{name} is suspended{f' until {until.group(1)}' if until else ''} and misses {_list_names([f'GW{g}' for g in missed])}.", True
+    if status == "i":
+        return f"{name} is out{f' ({w})' if w else ''}.", True
+    return f"{name} is a doubt{f' ({w})' if w else ''}. This week’s projection allows for that.", False
+
+
+def starts_line(season, last5, p60):
+    """What he has actually started, then a warning (or some hope) where the minutes model sees it differently.
+    last5: started or not in his last five league games."""
+    n, k = len(last5), sum(last5)
+    games = "league game" if n == 1 else f"{n} league games"
+    if season.get("games") and season.get("starts") == season["games"]:
+        txt = f"He has started all {season['games']} league games."
+    elif n and k == n:
+        txt = f"He has started all of the last {games}."
+    elif k == 0:
+        txt = f"He hasn’t started any of the last {games}"
+    else:
+        txt = f"He has started {k} of the last {games}"
+    pct = f"{p60:.0%}"
+    if k <= 2:
+        return txt.rstrip(".") + (f", though we give him {a_an(pct)} chance of 60+ minutes this week." if p60 >= 0.7 else ": his minutes are the big risk.")
+    txt = txt.rstrip(".") + "."
+    return txt + (f" Even so, we give him only {a_an(pct)} chance of 60+ minutes this week." if p60 < 0.6 else "")
+
+
 def most_phrase(rank, n=20):
     return "the most in the league" if rank == 1 else f"the {ordinal(rank)}-most" if rank <= n / 2 else \
         ("the fewest in the league" if rank == n else f"the {ordinal(n + 1 - rank)}-fewest")
@@ -1519,11 +1695,14 @@ def explain(item, teams, ttab, prof, pct, tm=None):
                 None, 1.2)
     if pos in DEFCON_THRESHOLD and r["dc_games"] >= 2 and (pos != 4):
         gen = O.get("gen", 1.0)
-        tone = "up" if nx["dc_p"] >= 0.45 else "flat"
+        dc = nx["breakdown"].get("defcon", 0.0) / DEFCON_POINTS      # the chance he earns the points, including whether he plays (dc_p assumes he does)
+        tone = "up" if dc >= 0.45 else "flat"
+        busy = ("make opponents defend about as much as the average side" if abs(gen - 1) < 0.005 else
+                f"make opponents do {abs(gen - 1):.0%} {'more' if gen >= 1 else 'less'} defending than average")
         add(tone, "DEFCON",
             f"Hit the threshold in {r['dc_hits']} of {r['dc_games']} full matches ({s['dc90']:.1f} per 90). "
-            f"{O['name']} make opponents do {abs(gen - 1):.0%} {'more' if gen >= 1 else 'less'} defending than average, "
-            f"so {nx['dc_p']:.0%} chance this week.", pstat("dc90", "DEFCON per 90"), 1.6 if tone == "up" else 0.8)
+            f"{O['name']} {busy}. That makes it {a_an(f'{dc:.0%}')} chance of the {DEFCON_POINTS} points this week, including the chance he plays.",
+            pstat("dc90", "DEFCON per 90"), 1.6 if tone == "up" else 0.8)
     if pos == 1:
         add("flat", "Saves", f"{O['name']} take {ot['xgf']:.2f} xG per match; he makes about "
             f"{r['save_ratio']:.1f} saves for every 1 xG faced.", None, 1.0)
@@ -1575,7 +1754,7 @@ def explain(item, teams, ttab, prof, pct, tm=None):
     if s.get("goals") is not None and s["mins"] >= 450:
         gap = s["goals"] - s.get("xg_total", 0)
         if abs(gap) >= 1.8:
-            add("flat", "Finishing", f"{s['goals']} goals from {s['xg_total']:.1f} xG this season "
+            add("flat", "Finishing", f"{s['goals']} goal{'' if s['goals'] == 1 else 's'} from {s['xg_total']:.1f} xG this season "
                 f"({'+' if gap > 0 else '−'}{abs(gap):.1f}). The model works from chances, not goals, so it "
                 f"{'expects him to score less often from here' if gap > 0 else 'thinks the goals should come'}.", None, 1.1)
 
@@ -1592,9 +1771,8 @@ def explain(item, teams, ttab, prof, pct, tm=None):
         mf, ma_ = fixture_lambdas(tm, team, opp) if nx["home"] else fixture_lambdas(tm, opp, team)[::-1]
         win = book["ph"] if nx["home"] else book["pa"]
         add("up" if bf > mf + 0.15 else "down" if bf < mf - 0.15 else "flat", "Bookmakers",
-            f"The odds give {T['name']} a {win:.0%} chance of winning and {bf:.2f} expected goals "
-            f"({ba:.2f} against). The model alone said {mf:.2f}; the projection blends the two "
-            f"{BOOK_WEIGHT:.0%} to {1 - BOOK_WEIGHT:.0%} in favour of the market.", None, 1.6)
+            f"The odds give {T['name']} {a_an(f'{win:.0%}')} chance of winning and {bf:.2f} expected goals "
+            f"({ba:.2f} against). The model alone said {mf:.2f}; the projection {blend_words(BOOK_WEIGHT)}.", None, 1.6)
 
     pen = p.get("penalties_order")
     if pen is not None and not pd.isna(pen) and int(pen) >= 2 and r.get("pen_xg", 0) >= 0.7:
@@ -1609,7 +1787,7 @@ def explain(item, teams, ttab, prof, pct, tm=None):
 
     av = item["av"][0]
     if av < 1:
-        add("down", "Availability", f"{_text(p.get('news')) or 'Flagged'}. The projection assumes a {av:.0%} chance he plays.",
+        add("down", "Availability", f"{_text(p.get('news')) or 'Flagged'}. The projection assumes {a_an(f'{av:.0%}')} chance he plays.",
             None, 3)
     if s["games"]:
         if r["p60"] < 0.7 and av >= 1:
@@ -1689,6 +1867,7 @@ def cap_team_minutes(ds, rates, cap=TEAM_MINUTES):
 
 def fit_and_project(ds, gws, detail=False, simulate=False, book=None, refs=None):
     tm = team_model(ds)
+    fill_totals(book, tm)
     tm["book"] = book or {}
     tm["refs"] = refs or {}
     prof, league = team_profiles(ds, tm)
@@ -1721,14 +1900,79 @@ def actual_points(ds, k):
     return actual, set(done["team_h"]) | set(done["team_a"])
 
 
+AVG_PULL = 3     # games' worth of one point each in the simple average
+
+
+def simple_average(ds):
+    """The yardstick anyone could work out: a player's points per club game this season, pulled towards 1 point (as if
+    he'd had AVG_PULL more games of 1), times his chance of being fit. ds: the data before the deadline (at_cutoff).
+    {player: points}"""
+    done = ds.fixtures[ds.fixtures["finished"]]
+    games = pd.concat([done["team_h"], done["team_a"]]).value_counts().to_dict()
+    pts = ds.hist.groupby("element")["event_points"].sum().to_dict() if len(ds.hist) else {}
+    return {int(p["id"]): (pts.get(int(p["id"]), 0) + AVG_PULL) / (games.get(int(p["team"]), 0) + AVG_PULL) * availability(p, {}, [0])[0]
+            for p in ds.players.to_dict("records")}
+
+
+def top_pick(df, col):
+    """Points from picking the player with the highest `col` as captain; players tied at the top share the pick."""
+    d = df[df[col].notna()]
+    if d.empty:
+        return None, 0
+    top = d[d[col] >= d[col].max() - 1e-9]
+    v = round(float(top.pts.mean()), 1)
+    return (int(v) if v == int(v) else v), len(top)
+
+
+def extra_scores(df):
+    """One gameweek's other measures, for us, FPL and the simple average, on the same players as the average error.
+    rmse: typical miss with big misses counted more. rank: how well the order of players matched the order of their
+    points (0 none, 1 perfect). df: ours, fpl, avg, pts."""
+    both = df[((df.ours >= 1) | (df.fpl.fillna(0) >= 1)) & df.fpl.notna()]
+    if not len(both):
+        return {}
+    out = dict(mae_avg=round(float((both.avg - both.pts).abs().mean()), 3))
+    for col, tail in (("ours", ""), ("fpl", "_fpl"), ("avg", "_avg")):
+        out["rmse" + tail] = round(float(((both[col] - both.pts) ** 2).mean()) ** 0.5, 3)
+        c = both[col].corr(both.pts, method="spearman") if len(both) >= 5 else np.nan
+        out["rank" + tail] = round(float(c), 3) if pd.notna(c) else None
+        out[f"cap{tail}_pts"] = top_pick(df, col)[0]
+    return out
+
+
+def extra_summary(weeks):
+    """Season totals of extra_scores: every gameweek counts once; rmse is pooled over them."""
+    out = {}
+    for tail in ("", "_fpl", "_avg"):
+        for key, name in (("mae", "mae"), ("rmse", "rmse"), ("rank", "rank"), ("cap", "cap")):
+            v = [w.get(f"cap{tail}_pts" if key == "cap" else key + tail) for w in weeks]
+            v = np.array([x for x in v if x is not None], dtype=float)
+            if len(v):
+                out[name + tail] = round(float(np.sqrt((v ** 2).mean()) if key == "rmse" else v.mean()), 2 if key == "cap" else 3)
+    return out
+
+
+def last_season_scores(prev, acc):
+    """extra_scores for last season from the saved backtest: its projections, FPL's and the points are in stack_rows, so
+    nothing is projected again. {gameweek: scores}"""
+    out = {}
+    d = pd.DataFrame([r[:7] for r in acc.get("stack_rows") or []], columns=["gw", "ours", "fpl", "pts", "xgi", "pos", "id"])
+    d["fpl"] = pd.to_numeric(d["fpl"], errors="coerce")
+    for k, g in d.groupby("gw"):
+        avg = simple_average(at_cutoff(prev, int(k) - 1))
+        out[int(k)] = extra_scores(g.assign(avg=[avg.get(int(i), 0.0) for i in g["id"]]))
+    return out
+
+
 def score_week(df, k):
-    """Compare one gameweek's projections with what happened. df: id, n, pos, ours, fpl, pts, mins."""
+    """Compare one gameweek's projections with what happened. df: id, n, pos, ours, fpl, avg, pts, mins."""
     pool = df[(df.ours >= 1) | (df.fpl.fillna(0) >= 1)]
     both = pool.dropna(subset=["fpl"])
     played = both[both.mins > 0]
     best = df.sort_values("pts", ascending=False).iloc[0]
     cap = df.sort_values("ours", ascending=False).iloc[0]
     fcap = both.sort_values("fpl", ascending=False).iloc[0] if len(both) else None
+    (cap_pts, cap_n), (fcap_pts, fcap_n) = top_pick(df, "ours"), top_pick(both, "fpl")
     by_pos = {}
     for pos in (1, 2, 3, 4):
         b = both[both.pos == pos]
@@ -1742,8 +1986,9 @@ def score_week(df, k):
         corr_fpl=round(float(played.fpl.corr(played.pts, method="spearman")), 3) if len(played) > 5 else None,
         top10=round(float(df.nlargest(10, "ours").pts.mean()), 2),
         top10_fpl=round(float(both.nlargest(10, "fpl").pts.mean()), 2) if len(both) else None,
-        cap=dict(n=cap.n, proj=round(cap.ours, 1), pts=int(cap.pts)),
-        cap_fpl=dict(n=fcap.n, proj=round(fcap.fpl, 1), pts=int(fcap.pts)) if fcap is not None else None,
+        cap=dict(n=cap.n, proj=round(cap.ours, 1), pts=cap_pts, tied=cap_n),       # tied: players level at the top; pts is their average
+        cap_fpl=dict(n=fcap.n, proj=round(fcap.fpl, 1), pts=fcap_pts, tied=fcap_n) if fcap is not None else None,
+        **(extra_scores(df) if "avg" in df else {}),
         best=dict(n=best.n, pts=int(best.pts)), by_pos=by_pos,
         over=[dict(n=r.n, proj=round(r.ours, 1), pts=int(r.pts)) for r in pool.assign(d=pool.ours - pool.pts).nlargest(3, "d").itertuples()],
         under=[dict(n=r.n, proj=round(r.ours, 1), pts=int(r.pts)) for r in pool.assign(d=pool.pts - pool.ours).nlargest(3, "d").itertuples()],
@@ -1763,6 +2008,7 @@ def summarise(weeks):
         cap_fpl=round(float(np.mean([w["cap_fpl"]["pts"] for w in weeks if w["cap_fpl"]])), 2),
         best=round(float(np.mean([w["best"]["pts"] for w in weeks])), 2),
         wins=int(sum(1 for w in weeks if w["mae_fpl"] is not None and w["mae"] < w["mae_fpl"])),
+        **{k: v for k, v in extra_summary(weeks).items() if k not in ("mae", "mae_fpl", "cap", "cap_fpl")},
     )
 
 
@@ -1774,14 +2020,9 @@ def backtest(ds, first=4):
         if cut.players.empty:
             continue
         tm_k, *_, proj = fit_and_project(cut, [k], detail=True)
-        for r in ds.fixtures[ds.fixtures["finished"] & (ds.fixtures["event"] == k)].rename(columns={"as": "as_"}).itertuples():
-            row = getattr(ds, "results_odds", {}).get(r.id)
-            lam = closing_lambdas(row) if row else None
-            if lam:
-                mh, ma = fixture_lambdas(tm_k, r.team_h, r.team_a, gw=k)
-                calib_odds.append((mh, lam[0], int(r.hs)))
-                calib_odds.append((ma, lam[1], int(r.as_)))
+        calib_odds += odds_rows_for(ds, tm_k, k)
         actual, played_teams = actual_points(ds, k)
+        avg = simple_average(cut)
         rows = []
         for it in proj:
             pid = int(it["p"]["id"])
@@ -1790,7 +2031,7 @@ def backtest(ds, first=4):
             a = actual.loc[pid] if pid in actual.index else None
             fpl = it["p"].get("ep_next")
             rows.append(dict(id=pid, n=_text(it["p"].get("web_name")), pos=it["r"]["pos"], ours=it["ep"][0],
-                             fpl=float(fpl) if fpl is not None and not pd.isna(fpl) else None,
+                             fpl=float(fpl) if fpl is not None and not pd.isna(fpl) else None, avg=avg.get(pid, 0.0),
                              pts=float(a["pts"]) if a is not None else 0.0, mins=float(a["mins"]) if a is not None else 0.0))
             nx = it.get("next") or {}
             if it["ep"][0] >= 0.5 or (rows[-1]["fpl"] or 0) >= 0.5:
@@ -1832,15 +2073,17 @@ def disagreement_record(rows, gap=1.5):
 
 
 def lab_tuning(rows):
-    """Our own points system, learned from the backtests.
+    """Our own points system, learned from the backtests. rows: (season, *stack row).
     1. Lab points: a blend of the structural model and FPL's own expected points, with the weight
        that best predicted actual points.
     2. Lab captain score: Lab points plus kappa x expected goal involvements. Goals and assists are
        where hauls come from, so this rewards upside. Kappa is the value whose top pick each
        gameweek scored the most actual points."""
-    df = pd.DataFrame(rows, columns=["gw", "ours", "fpl", "pts", "xgi", "pos", "id"])
+    df = pd.DataFrame(rows, columns=["season", "gw", "ours", "fpl", "pts", "xgi", "pos", "id"])
     df = df[df.fpl.notna()]
-    if df.gw.nunique() < 5:
+    week = ["season", "gw"]           # GW10 of last season and GW10 of this one are two different weeks
+    n_weeks = df.groupby(week).ngroups
+    if n_weeks < 5:
         return None
     best_w, best_err, errs = 0.0, None, {}
     for w in [x / 20 for x in range(0, 11)]:
@@ -1849,22 +2092,29 @@ def lab_tuning(rows):
         errs[w] = e
         if best_err is None or e < best_err - 1e-9:
             best_w, best_err = w, e
+    # FPL's figure is only mixed in for a real improvement: 0.01 points or more on average, and at least two standard
+    # errors over the gameweeks. A tie at the third decimal isn't a reason to use it.
+    tested = best_w
+    if best_w:
+        saved = ((df.ours - df.pts).abs() - ((1 - best_w) * df.ours + best_w * df.fpl - df.pts).abs()).groupby([df.season, df.gw]).mean()
+        if errs[0.0] - errs[best_w] < 0.01 or saved.mean() < 2 * saved.std() / math.sqrt(len(saved)):
+            best_w = 0.0
     df["lab"] = (1 - best_w) * df.ours + best_w * df.fpl
     caps = {}
     for kappa in KAPPAS:
-        picks = df.assign(score=df.lab + kappa * df.xgi).sort_values("score", ascending=False).groupby("gw").head(1)
+        picks = df.assign(score=df.lab + kappa * df.xgi).sort_values("score", ascending=False).groupby(week).head(1)
         caps[kappa] = round(float(picks.pts.mean()), 3)
     # with ~35 captain picks, a gap of under half a point a week is one lucky pick, so keep the simplest setting
     # (no bonus) unless a bonus is clearly better
     top = max(caps.values())
     best_k = min(k for k in caps if caps[k] >= top - 0.5)
-    fpl_picks = df.sort_values("fpl", ascending=False).groupby("gw").head(1)
-    best_pick = df.sort_values("pts", ascending=False).groupby("gw").head(1)
-    return dict(w_fpl=best_w, kappa=best_k, n=len(df), gws=int(df.gw.nunique()),
+    fpl_picks = [top_pick(g, "fpl")[0] for _, g in df.groupby(week)]
+    best_pick = df.sort_values("pts", ascending=False).groupby(week).head(1)
+    return dict(w_fpl=best_w, w_tested=tested, kappa=best_k, n=len(df), gws=n_weeks,
                 mae_model=round(float((df.ours - df.pts).abs().mean()), 3),
                 mae_lab=round(float((df.lab - df.pts).abs().mean()), 3),
                 mae_fpl=round(float((df.fpl - df.pts).abs().mean()), 3),
-                cap=caps, cap_fpl=round(float(fpl_picks.pts.mean()), 3), cap_best=round(float(best_pick.pts.mean()), 3))
+                cap=caps, cap_fpl=round(float(np.mean(fpl_picks)), 3), cap_best=round(float(best_pick.pts.mean()), 3))
 
 
 
@@ -2285,6 +2535,14 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
     mrisk = tm.get("mrisk") or {}
     if mrisk:
         print("Minutes risk flags:", ", ".join(f"{_text(ds.players.set_index('id').at[q, 'web_name'])} ({v['by']})" for q, v in mrisk.items()))
+    last5 = {int(pid): [bool(a > 0 or b >= 60) for a, b in zip(g["starts"].tail(5), g["minutes"].tail(5))] for pid, g in ds.hist.groupby("element")}
+    # each club's main goal threat: the biggest share of its expected goals among available players expected to play 45+ minutes
+    threat = {}
+    for pid, it in proj_by_id.items():
+        if str(it["p"].get("status", "a")) == "a" and it["r"]["emins"] >= 45 and it["r"]["share_g"] > 0:
+            t = int(it["p"]["team"])
+            if t not in threat or it["r"]["share_g"] > proj_by_id[threat[t]]["r"]["share_g"]:
+                threat[t] = pid
     player_sum = {}
     for pid, it in proj_by_id.items():
         r = it["r"]
@@ -2293,9 +2551,20 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
             continue
         pos = r["pos"]
         team = names.get(int(it["p"]["team"]), "his team")
-        bits = []
-        if pos == 4 or r["share_g"] >= 0.25:
-            role = f"{team}’s main goal threat, taking {r['share_g']:.0%} of their expected goals"
+        name, status = _text(it["p"].get("web_name")), str(it["p"].get("status", "a") or "a")
+        bits, out_ = [], False
+        if status != "a":
+            line, out_ = news_line(name, status, it["p"].get("news"), [g for g, a in zip(gws, it["av"]) if a == 0] or gws[:1])
+            bits.append("In plain terms: " + line)
+            if status in ("u", "n"):
+                player_sum[pid] = bits[0]
+                continue
+        if threat.get(int(it["p"]["team"])) == pid:
+            role = f"{team}’s main goal threat, taking {r['share_g']:.0%} of their expected goals when he plays"
+        elif pos == 4:
+            role = f"one of {team}’s forwards, taking {r['share_g']:.0%} of their expected goals when he plays"
+        elif r["share_g"] >= 0.25:
+            role = f"one of {team}’s biggest goal threats, taking {r['share_g']:.0%} of their expected goals when he plays"
         elif pos == 3 and r["share_a"] >= 0.15:
             role = f"one of {team}’s chief creators, with {r['share_a']:.0%} of their expected assists"
         elif pos == 3:
@@ -2308,25 +2577,25 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
             role = "a defender whose points depend mainly on clean sheets"
         else:
             role = "a goalkeeper whose points come from clean sheets and saves"
-        bits.append(f"In plain terms: {_text(it['p'].get('web_name'))} is {role}.")
-        if r["p60"] >= 0.9:
-            bits.append("He’s nailed on when fit.")
-        elif r["p60"] >= 0.6:
-            bits.append("He usually starts, but not always.")
-        elif r["emins"] > 0:
-            bits.append("His minutes are the big risk: he isn’t a regular starter right now.")
-        mr = mrisk.get(pid)
+        bits.append(f"In plain terms: {name} is {role}." if status == "a" else f"He’s {role}.")
+        if status == "a":
+            bits.append(starts_line(s_, last5.get(pid, []), r["p60"]))
+        mr = mrisk.get(pid) if status == "a" else None
         if mr:
             area = {1: "in goal", 2: "in defence", 3: "in midfield", 4: "up front"}[mr["pos"]]
             bits.append(f"Minutes risk: {mr['by']} is back {'from injury ' if mr['injury'] else ''}and competing for a place {area}.")
         avg = sum(it["ep"][:len(gws)]) / max(1, len(it["ep"][:len(gws)]))
-        if avg > 0.5:
+        if status != "a":
+            pass                # his numbers for this week are about the news, not the fixture
+        elif it["next"] is None:
+            bits.append(f"He has no match in GW{gws[0]}.")
+        elif avg > 0.5:
             ch = it["ep"][0] / avg - 1
             bits.append("This week looks better than his average over the next six." if ch >= 0.12 else
                         "This week is weaker than his average over the next six, so he may be one to bench or rotate." if ch <= -0.12 else
                         "This week is about his normal level.")
         rk, n = pos_rank.get(pid, (None, None))
-        if rk:
+        if rk and not out_:
             bits.append((f"He’s the best {POS_NAME[pos][:-1]} this week on Lab points, out of {n}." if rk == 1 else
                          f"He’s the {ordinal(rk)}-best {POS_NAME[pos][:-1]} this week out of {n}, on Lab points.") if rk <= 15 else "")
         player_sum[pid] = " ".join(b for b in bits if b)
@@ -2409,6 +2678,7 @@ def live_record(folder, ds):
             continue
         actual, played_teams = actual_points(ds, k)
         team_of = dict(zip(ds.players["id"], ds.players["team"]))
+        avg = simple_average(at_cutoff(ds, k - 1))
         rows = []
         for pid, (ours, fpl, haul) in snap["proj"].items():
             pid = int(pid)
@@ -2416,7 +2686,7 @@ def live_record(folder, ds):
                 continue
             a = actual.loc[pid] if pid in actual.index else None
             rows.append(dict(id=pid, n=_text(name_of.get(pid)), pos=int(pos_of.get(pid, 3)), ours=ours, fpl=fpl,
-                             pts=float(a["pts"]) if a is not None else 0.0, mins=float(a["mins"]) if a is not None else 0.0))
+                             avg=avg.get(pid, 0.0), pts=float(a["pts"]) if a is not None else 0.0, mins=float(a["mins"]) if a is not None else 0.0))
         if rows:
             week, _ = score_week(pd.DataFrame(rows), k)
             week["saved"] = snap["saved"]
@@ -2571,8 +2841,8 @@ def decisions_vs_luck(raw, ds, stack_rows):
         gw, pin, pout = t["event"], t["element_in"], t["element_out"]
         if chips.get(gw) in ("wildcard", "freehit") or gw not in proj_gws:
             continue
-        end = next((u["event"] - 1 for u in tr[k + 1:] if u["element_out"] == pin), last)
-        span = [g for g in range(gw, end + 1) if g <= last and g in proj_gws]
+        end = next((u["event"] - 1 for u in tr[k + 1:] if u["element_out"] == pin and chips.get(u["event"]) != "freehit"), last)      # as in season_audit
+        span = [g for g in range(gw, end + 1) if g <= last and g in proj_gws and chips.get(g) != "freehit"]
         if not span:
             continue
         e = sum(ours.get((g, pin), 0.0) - ours.get((g, pout), 0.0) for g in span)
@@ -2629,8 +2899,9 @@ def season_audit(raw, ds):
         gw, pin, pout = t["event"], t["element_in"], t["element_out"]
         if chips.get(gw) in ("wildcard", "freehit"):
             continue
-        end = next((u["event"] - 1 for u in tr[k + 1:] if u["element_out"] == pin), last)
-        weeks = [g for g in range(gw, end + 1) if g <= last]
+        # a Free Hit's moves undo themselves, so they never end an earlier signing, and that week is left out of the count
+        end = next((u["event"] - 1 for u in tr[k + 1:] if u["element_out"] == pin and chips.get(u["event"]) != "freehit"), last)
+        weeks = [g for g in range(gw, end + 1) if g <= last and chips.get(g) != "freehit"]
         a = sum(pts.get((pin, g), 0) for g in weeks)
         b = sum(pts.get((pout, g), 0) for g in weeks)
         cost = hits.get(gw, 0) / max(1, n_by_gw.get(gw, 1))
@@ -2868,20 +3139,69 @@ def upcoming_referees(teams, fixtures_df):
 
 
 # ============================================================ odds calibration
-def fit_book_weight(rows):
-    """Choose the model/market blend that best predicted actual goals (Poisson log loss)."""
-    if len(rows) < 40:
+def odds_rows_for(ds, tm, k):
+    """For every finished match of gameweek k with closing odds, one row per side: our expected goals before the
+    deadline, the market's, and the goals scored."""
+    rows = []
+    for r in ds.fixtures[ds.fixtures["finished"] & (ds.fixtures["event"] == k)].rename(columns={"as": "as_"}).itertuples():
+        row = getattr(ds, "results_odds", {}).get(r.id)
+        lam = closing_lambdas(row) if row else None
+        if lam:
+            mh, ma = fixture_lambdas(tm, r.team_h, r.team_a, gw=k)
+            rows += [(mh, lam[0], int(r.hs)), (ma, lam[1], int(r.as_))]
+    return rows
+
+
+def fill_last_season_odds(prev, acc, cache_file=None, first=4):
+    """Last season's saved backtest was made without football-data.co.uk, so it has no odds rows. When the site is
+    reachable, work them out from the team ratings alone and add them to the saved file. Nothing else in it changes:
+    the projections and accuracy figures stay as they were, and an empty list never replaces a filled one."""
+    if acc.get("odds_rows") or not getattr(prev, "results_odds", None):
+        return acc.get("odds_rows") or []
+    rows = []
+    for k in range(first, int(prev.fixtures.loc[prev.fixtures["finished"], "event"].max()) + 1):
+        rows += odds_rows_for(prev, team_model(at_cutoff(prev, k - 1)), k)
+    rows = [[round(m, 4), round(b, 4), g] for m, b, g in rows]
+    if not rows:
+        return []
+    acc["odds_rows"] = rows
+    if cache_file and cache_file.exists():
+        saved = json.loads(cache_file.read_text())
+        saved["odds_rows"] = rows
+        tmp = cache_file.with_suffix(".tmp")
+        tmp.write_text(json.dumps(saved, separators=(",", ":"), default=str))
+        tmp.replace(cache_file)
+    print(f"Last season's closing odds added to the saved backtest: {len(rows) // 2} matches")
+    return rows
+
+
+BOOK_START = 0.5      # where the blend stands while the seasons disagree (this season's best fit, December 2026)
+
+
+def fit_book_weight(rows, last=()):
+    """Choose the model/market blend that best predicted actual goals (Poisson log loss). rows: this season's matches,
+    last: last season's. The loss is nearly flat in the middle, so with both seasons the weight only leaves
+    BOOK_START if the new one is better in each of them."""
+    rows, last = list(rows), list(last)
+    both = rows + last
+    if len(both) < 40:
         return None
-    def loss(w):
+    def loss(w, part):
         tot = 0.0
-        for m, k, g in rows:
+        for m, k, g in part:
             lam = max(0.05, w * k + (1 - w) * m)
             tot += lam - g * math.log(lam) + math.lgamma(g + 1)
-        return tot / len(rows)
+        return tot / len(part)
     grid = [round(x * 0.05, 2) for x in range(21)]
-    losses = {w: loss(w) for w in grid}
-    best = min(losses, key=losses.get)
-    return dict(w=best, n=len(rows), model=round(losses[0.0], 4), market=round(losses[1.0], 4), blend=round(losses[best], 4))
+    losses = {w: loss(w, both) for w in grid}
+    fitted = best = min(losses, key=losses.get)
+    if len(rows) >= 40 and len(last) >= 40 and any(loss(best, p) >= loss(BOOK_START, p) for p in (rows, last)):
+        best = BOOK_START
+    fit = dict(w=best, n=len(both), model=round(losses[0.0], 4), market=round(losses[1.0], 4), blend=round(losses[best], 4),
+               fitted=fitted, matches=len(both) // 2, this=len(rows) // 2, last=len(last) // 2)
+    print(f"Bookmaker odds count for {best:.0%} from {fit['matches']} matches ({fit['this']} this season, {fit['last']} last season; "
+          f"best fit {fitted:.0%}; error: model {fit['model']}, market {fit['market']}, blend {fit['blend']})")
+    return fit
 
 
 def closing_lambdas(r):
@@ -3055,14 +3375,34 @@ def _pois(lam, k):
     return math.exp(-lam) * lam ** k / math.factorial(k)
 
 
-def implied_goals(p_home, p_away, p_over):
-    """Expected goals for each side that reproduce the bookmakers' match and over/under 2.5 prices."""
+def over_chance(mu, line):
+    """The fair chance behind an "over" price on any goals line, for a match with mu expected goals. A half line is
+    simply the chance of more goals than that. A whole line hands the stake back if the total lands on it, and a
+    quarter line is half a bet on each of the two lines either side (2.75 is 2.5 and 3)."""
+    parts = [line] if abs(line * 2 - round(line * 2)) < 1e-9 else [line - 0.25, line + 0.25]
+    win = refund = 0.0
+    for x in parts:
+        below = sum(_pois(mu, k) for k in range(math.ceil(x)))         # fewer goals than the line
+        same = _pois(mu, int(round(x))) if abs(x - round(x)) < 1e-9 else 0.0
+        win += (1 - below - same) / len(parts)
+        refund += same / len(parts)
+    return win / (1 - refund)
+
+
+def goals_from_line(p_over, line=2.5):
+    """Total expected goals that reproduce an over/under price on this line."""
     lo, hi = 0.2, 7.0
-    for _ in range(60):                       # total goals from the over/under price
+    for _ in range(60):
         mid = (lo + hi) / 2
-        over = 1 - sum(_pois(mid, k) for k in range(3))
-        lo, hi = (mid, hi) if over < p_over else (lo, mid)
-    mu = (lo + hi) / 2
+        lo, hi = (mid, hi) if over_chance(mid, line) < p_over else (lo, mid)
+    return (lo + hi) / 2
+
+
+def implied_goals(p_home, p_away, p_over=None, mu=None):
+    """Expected goals for each side that reproduce the bookmakers' match prices and either their over/under 2.5 price
+    or a total worked out already (mu)."""
+    if mu is None:
+        mu = goals_from_line(p_over)
     target = p_home - p_away
     lo, hi = 0.03, 0.97
     for _ in range(60):                       # split between the sides from the match odds
@@ -3105,6 +3445,9 @@ def odds_from_football_data(csv_text_or_df, look):
 
 
 def odds_from_odds_api(events, look):
+    """Bookmaker averages for each match. Any total-goals line counts (2.5, 3, 3.25...): until December 2026 only an
+    exact 2.5 did, so the matches expected to have most goals were thrown away. With no total at all, the result odds
+    are kept and lh and la stay None; fill_totals() then uses the model's own total."""
     out = {}
     for ev in events:
         h, a = look.get(_team_key(ev.get("home_team"))), look.get(_team_key(ev.get("away_team")))
@@ -3117,17 +3460,37 @@ def odds_from_odds_api(events, look):
                 if m["key"] == "h2h" and {ev["home_team"], ev["away_team"], "Draw"} <= set(prices):
                     h2h.append(_devig(prices[ev["home_team"]], prices["Draw"], prices[ev["away_team"]]))
                 if m["key"] == "totals":
-                    o = [x for x in m["outcomes"] if x.get("point") == 2.5]
-                    pr = {x["name"]: x["price"] for x in o}
-                    if {"Over", "Under"} <= set(pr):
-                        tot.append(_devig(pr["Over"], pr["Under"])[0])
-        if h2h and tot:
+                    lines = {}
+                    for x in m.get("outcomes", []):
+                        pt = x.get("point")
+                        if x.get("price") and isinstance(pt, (int, float)) and 0.5 <= pt <= 8 and abs(pt * 4 - round(pt * 4)) < 1e-9:
+                            lines.setdefault(float(pt), {})[x["name"]] = x["price"]
+                    tot += [(pt, _devig(pr["Over"], pr["Under"])[0]) for pt, pr in lines.items() if {"Over", "Under"} <= set(pr)]
+        if h2h:
             ph, pd_, pa = (float(np.mean([x[i] for x in h2h])) for i in range(3))
-            po = float(np.mean(tot))
-            lh, la = implied_goals(ph, pa, po)
-            out[(h, a)] = dict(lh=round(lh, 3), la=round(la, 3), ph=round(ph, 3), pd=round(pd_, 3), pa=round(pa, 3),
-                               po=round(po, 3), src=f"The Odds API ({len(h2h)} bookmakers)", date=ev.get("commence_time"))
+            by_line = {}
+            for pt, p in tot:
+                by_line.setdefault(pt, []).append(p)
+            row = dict(lh=None, la=None, ph=round(ph, 3), pd=round(pd_, 3), pa=round(pa, 3), po=None,
+                       src=f"The Odds API ({len(h2h)} bookmakers)", date=ev.get("commence_time"))
+            if by_line:
+                mu = sum(len(v) * goals_from_line(float(np.mean(v)), pt) for pt, v in by_line.items()) / len(tot)
+                lh, la = implied_goals(ph, pa, mu=mu)
+                row.update(lh=round(lh, 3), la=round(la, 3), po=round(over_chance(mu, 2.5), 3))
+            print(f"Odds API: {ev.get('home_team')} v {ev.get('away_team')}: "
+                  + (f"goals lines {', '.join(f'{pt:g} ({len(v)})' for pt, v in sorted(by_line.items()))}" if by_line
+                     else "no goals line, so the total comes from our model"))
+            out[(h, a)] = row
     return out
+
+
+def fill_totals(book, tm):
+    """Matches with result odds but no total-goals price: the bookmakers' win and draw chances, our model's total."""
+    for (h, a), b in (book or {}).items():
+        if b.get("lh") is None:
+            mu = sum(fixture_lambdas(tm, h, a))
+            lh, la = implied_goals(b["ph"], b["pa"], mu=mu)
+            b.update(lh=round(lh, 3), la=round(la, 3), po=round(over_chance(mu, 2.5), 3), src=b["src"] + ", total from our model")
 
 
 SCORER_MARKET = "player_goal_scorer_anytime"      # The Odds API: soccer player props, US bookmakers, one event per call
@@ -3413,7 +3776,7 @@ def fetch_odds(teams, upcoming_pairs):
             if r.ok:
                 got = odds_from_odds_api(r.json(), look)
                 odds.update(got)
-                # v6.61: say which events couldn't be used (a team name not recognised, or no 2.5 goals line)
+                # v6.61: say which events couldn't be used (a team name not recognised, or no result odds)
                 for ev in r.json():
                     h_, a_ = look.get(_team_key(ev.get("home_team"))), look.get(_team_key(ev.get("away_team")))
                     if not h_ or not a_:
@@ -3435,7 +3798,7 @@ def fetch_odds(teams, upcoming_pairs):
     try:
         fd = pd.read_csv(FD_FIXTURES)
         fd.columns = [c.lstrip("\ufeff") for c in fd.columns]
-        missing = set(upcoming_pairs) - set(odds)
+        missing = set(upcoming_pairs) - {k for k, v in odds.items() if v["lh"] is not None}
         if missing:        # v6.61: fill any match the Odds API didn't price, not only when it priced none
             got = {k: v for k, v in odds_from_football_data(fd, look).items() if k in missing}
             odds.update(got)
@@ -3584,9 +3947,18 @@ def import_all_leagues(my_id, cur_gw, first_id=None, max_leagues=None, around=10
 
 
 # ================================================================== main
-def next_gameweeks(fixtures, now):
-    """The first gameweek whose deadline (90 minutes before its first kick-off) is still ahead."""
+def deadline_times(fixtures, deadlines=None):
+    """Each gameweek's deadline: FPL's own when it's known, otherwise 90 minutes before the gameweek's first kick-off."""
     starts = fixtures[fixtures["kickoff"].notna()].groupby("event")["kickoff"].min() - pd.Timedelta(90, unit="min")
+    for g, d in (deadlines or {}).items():
+        if g in starts.index:
+            starts[g] = d
+    return starts
+
+
+def next_gameweeks(fixtures, now, deadlines=None):
+    """The first gameweek whose deadline is still ahead, and the ones after it."""
+    starts = deadline_times(fixtures, deadlines)
     future = starts[starts > now]
     first = int(future.index.min()) if len(future) else int(fixtures["event"].max())
     return list(range(first, min(39, first + HORIZON)))
@@ -3598,7 +3970,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     sources = {}
     done = ds.fixtures[ds.fixtures["finished"]]
     now = max(pd.Timestamp.now(tz="UTC"), done["kickoff"].max() + pd.Timedelta(1, unit="min"))
-    gws = next_gameweeks(ds.fixtures, now)
+    gws = next_gameweeks(ds.fixtures, now, getattr(ds, "deadlines", None))
     long_gws = list(range(gws[0], 39))
     pending = ds.fixtures[~ds.fixtures["finished"] & (ds.fixtures["event"] < gws[0])]
     up = ds.fixtures[~ds.fixtures["finished"] & ds.fixtures["event"].isin(long_gws)]
@@ -3629,6 +4001,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     if prev is not None and with_backtest:
         cache_file = Path(history) / f"backtest_{PREV_SEASON}.json" if history else None
         cached = json.loads(cache_file.read_text()) if cache_file and cache_file.exists() else None
+        saved_odds = (cached or {}).get("odds_rows") or []
         if cached and cached.get("model", "2026.12-a") != MODEL_VERSION:
             print(f"Last season's backtest cache is for model {cached.get('model', '2026.12-a')}, not {MODEL_VERSION}: "
                   "re-running it (with this run's minutes coefficients, so not fully out of sample)")
@@ -3637,16 +4010,19 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
             prev_acc = cached
         else:
             prev_acc = backtest(prev)
-            prev_acc["odds_rows"] = prev_acc.get("odds_rows", [])
+            prev_acc["odds_rows"] = prev_acc.get("odds_rows") or saved_odds      # an offline run must not lose them
             prev_acc["model"] = MODEL_VERSION
             if cache_file:
                 cache_file.parent.mkdir(parents=True, exist_ok=True)
                 cache_file.write_text(json.dumps(prev_acc, separators=(",", ":"), default=str))
-    lab = lab_tuning([tuple(r) for r in (acc or {}).get("stack_rows", []) + (prev_acc or {}).get("stack_rows", [])])
+        try:
+            fill_last_season_odds(prev, prev_acc, cache_file)
+        except Exception as e:  # noqa: BLE001
+            print("Last season's closing odds not added:", e)
+    lab = lab_tuning([(s, *r) for s, a in ((SEASON, acc), (PREV_SEASON, prev_acc)) for r in (a or {}).get("stack_rows", [])])
     disagree = dict(this=disagreement_record((acc or {}).get("stack_rows", [])), last=disagreement_record((prev_acc or {}).get("stack_rows", [])))
     sources["FPL Lab score tuning"] = bool(lab)
-    rows = (acc or {}).get("odds_rows", []) + (prev_acc or {}).get("odds_rows", [])
-    fit = fit_book_weight([tuple(r) for r in rows])
+    fit = fit_book_weight([tuple(r) for r in (acc or {}).get("odds_rows", [])], [tuple(r) for r in (prev_acc or {}).get("odds_rows", [])])
     if fit:
         BOOK_WEIGHT = min(0.9, max(0.3, fit["w"]))
     sources["Closing odds calibration"] = bool(fit)
@@ -3842,10 +4218,16 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
             special.append(dict(gw=g, doubles=doubles, blanks=blanks))
     first_ko = min((f["ko"] for f in fixtures if f["gw"] == gws[0] and f["ko"]), default=None)
 
+    prev_weeks = []
+    if prev_acc:
+        more = last_season_scores(prev, prev_acc)
+        prev_weeks = [{"gw": w.get("gw"), "mae": w.get("mae"), "mae_fpl": w.get("mae_fpl"), **more.get(w.get("gw"), {})} for w in prev_acc.get("weeks", [])]
+
     data = dict(
         meta=dict(generated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), source=ds.source,
                   model_version=MODEL_VERSION, proxy=(os.environ.get("FPL_PROXY_URL") or "").rstrip("/") or None, beacon=(os.environ.get("CF_BEACON_TOKEN") or "").strip() or None, commit=(os.environ.get("GITHUB_SHA") or "")[:7] or None,
-                  last_gw=tm["last_gw"], gws=gws, first_kickoff=first_ko, matches=int(len(tm["m"])),
+                  last_gw=tm["last_gw"], gws=gws, first_kickoff=first_ko,
+                  deadlines=[dict(gw=int(g), at=d.isoformat()) for g, d in deadline_times(ds.fixtures, getattr(ds, "deadlines", None)).items() if g in gws], matches=int(len(tm["m"])),
                   pending=[dict(h=int(r.team_h), a=int(r.team_a), gw=int(r.event),
                                 ko=r.kickoff.isoformat() if pd.notna(r.kickoff) else None) for r in pending.itertuples()],
                   mu_h=round(tm["mu_h"], 3), mu_a=round(tm["mu_a"], 3), sims=SIM_N,
@@ -3855,14 +4237,14 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
                   unscheduled=getattr(ds, "unscheduled", []),
                   source_notes=SOURCE_NOTES, disagree=disagree, fpl_gap=fpl_gap, no_odds=no_odds, minutes_capped=tm.get("minutes_capped", {}), avail_decay=AVAIL_DECAY if USE_AVAIL_DECAY else None, haul_test=HAUL_TEST, venue=VENUE_TEST, form_test=FORM_TEST, future_test=FUTURE_TEST, breakout_test=BREAKOUT_TEST, trend_calls=calls, home_adv=round(tm["mu_h"] / tm["mu_a"] - 1, 3),
                   odds=dict(n=len(book), src=sorted({v["src"] for v in book.values()}), weight=BOOK_WEIGHT, fit=fit),
-                  sgo=bk_meta,
+                  sgo=bk_meta, data_check=data_checks(ds, gws),
                   refs=dict(league=ref_league, n=len(ref_table)), sources=sources, lab=lab,
                   elite=dict(gw=elite["gw"], n=elite["n"], chips=elite["chips"]) if elite else None),
         teams=list(teams.values()), fixtures=fixtures, players=players,
         accuracy={k: v for k, v in acc.items() if k not in ("odds_rows", "stack_rows")} if acc else None,
-        accuracy_prev=dict({k: v for k, v in prev_acc.items() if k in ("summary", "calibration")},
+        accuracy_prev=dict(calibration=prev_acc.get("calibration"), summary={**(prev_acc.get("summary") or {}), **extra_summary(prev_weeks)},
                            # v6.55: one row per gameweek (error only) for the accuracy page's strips
-                           weeks=[{"gw": w.get("gw"), "mae": w.get("mae"), "mae_fpl": w.get("mae_fpl")} for w in prev_acc.get("weeks", [])])
+                           weeks=prev_weeks)
                       if prev_acc else None,
         referees=[dict(name=k, **v) for k, v in sorted(ref_table.items(), key=lambda kv: -kv[1]["pens"])],
         live=live_record(history, ds),
@@ -3991,6 +4373,8 @@ def fpl_gap_check(players):
             continue
         gap = round(ours - fpl, 1)
         out.append(dict(id=p["id"], n=p["n"], ours=round(ours, 1), fpl=round(fpl, 1), gap=gap))
+        if p.get("st") in ("i", "s", "u", "n"):
+            continue            # he's out: the summary already starts with why, and FPL's figure is just catching up
         line = (f"Big gap with FPL: we have {ours:.1f} this week, FPL has {fpl:.1f}. FPL’s figure follows his recent points; "
                 "ours is built from his chances, minutes and the fixture. "
                 + ("Worth checking his news and whether he’s starting." if gap > 0 else
@@ -4003,9 +4387,100 @@ def fpl_gap_check(players):
     return out
 
 
+STATS_GRACE_H = 36       # hours after kick-off before a match without player stats counts as a fault, not a delay
+MIN_CLUB_PLAYERS = 9     # a club always uses 11 or more; fewer rows than this means its stats are missing
+
+
+def data_checks(ds, gws, now=None):
+    """Is the match data complete? Catches a gameweek, a stats file or a shots file that went missing on the way in.
+    Returns (passed, failed) lines for sanity_checks. A postponed match is fine: FPL lists it without a gameweek, or
+    in its new one. A match that has only just finished gets STATS_GRACE_H hours for its stats to arrive."""
+    ok, bad = [], []
+    fx = ds.fixtures
+    now = pd.Timestamp.now(tz="UTC") if now is None else now
+    n_teams = len(ds.teams)
+    total, off = n_teams * (n_teams - 1), len(getattr(ds, "unscheduled", []) or [])
+    live = getattr(ds, "fixtures_live", False)
+    short = total - len(fx) - off
+    done = fx[fx["finished"]]
+    last = int(done["event"].max()) if len(done) else 0
+    per = fx.groupby("event").size()
+    # without FPL's own list we can't tell a postponed match from a missing one, so allow a few
+    if short > (0 if live else 3):
+        thin = [f"GW{g} has {int(per.get(g, 0))}" for g in range(1, 39) if per.get(g, 0) < n_teams // 2]
+        bad.append(f"{len(fx)} of {total - off} matches loaded ({', '.join(thin[:6]) or 'no gameweek looks short'}): a gameweek’s file is missing")
+    elif short < 0:
+        bad.append(f"{len(fx)} matches loaded, more than the {total - off} there should be")
+    else:
+        moved = [f"GW{g} ({int(per.get(g, 0))})" for g in range(1, last + 1) if per.get(g, 0) != n_teams // 2]
+        ok.append(f"all {len(fx)} matches loaded" + (f", {off} without a date yet" if off else "") + (f", {short} unaccounted for" if short > 0 else "")
+                  + (f"; gameweeks without {n_teams // 2} matches: {', '.join(moved)}" if moved else ""))
+    names = dict(zip(ds.teams["id"], ds.teams["short_name"]))
+    due = done[done["kickoff"].isna() | (done["kickoff"] < now - pd.Timedelta(STATS_GRACE_H, unit="h"))]
+    h = ds.hist[ds.hist["minutes"] > 0] if len(ds.hist) else ds.hist
+    have = h.groupby(["event", "team"])["element"].nunique().to_dict() if len(h) else {}
+    missing = {}
+    for r in due.itertuples():
+        for t in (r.team_h, r.team_a):
+            if have.get((r.event, t), 0) < MIN_CLUB_PLAYERS:
+                missing.setdefault(int(r.event), set()).add(names.get(t, "?"))
+    if missing:
+        bad.append("player stats missing for " + "; ".join(
+            f"GW{g}: {', '.join(sorted(v)) if len(v) <= 4 else str(len(v)) + ' clubs'}" for g, v in sorted(missing.items())))
+    else:
+        ok.append(f"player stats in for every club in all {due['event'].nunique()} finished gameweeks")
+    with_shots = set(ds.shots["fixture"]) if len(ds.shots) else set()
+    no_shots = due[~due["id"].isin(with_shots)]
+    detail = h.groupby("event")["touches"].apply(lambda s: s.notna().mean()).to_dict() if len(h) and "touches" in h else {}
+    no_detail = [g for g in sorted(due["event"].unique()) if detail.get(g, 0.0) < 0.5]
+    if len(no_shots) >= 3 or no_detail:
+        bad.append("match detail missing: " + "; ".join(
+            ([f"no shots for {len(no_shots)} matches (GW{', GW'.join(str(g) for g in sorted(no_shots['event'].unique()))})"] if len(no_shots) >= 3 else [])
+            + ([f"no player match stats for GW{', GW'.join(str(g) for g in no_detail)}"] if no_detail else [])))
+    else:
+        ok.append("shots and player match stats in for every finished gameweek" + (f" (no shots for {len(no_shots)} match{'es' if len(no_shots) > 1 else ''})" if len(no_shots) else ""))
+    nxt = getattr(ds, "fpl_next", None)
+    if nxt and gws:
+        dls = getattr(ds, "deadlines", {}) or {}
+        near = any(abs((now - dls[g]).total_seconds()) < 3 * 3600 for g in (nxt, nxt - 1, gws[0]) if g in dls)   # FPL switches over a little after each deadline
+        if gws[0] == nxt or (near and abs(gws[0] - nxt) == 1):
+            ok.append(f"coming gameweek (GW{gws[0]}) agrees with FPL")
+        else:
+            bad.append(f"we think GW{gws[0]} is next, FPL says GW{nxt}")
+    return ok, bad
+
+
+SHIFT_WARN = 0.25        # points: average change in next-gameweek projections that's worth a look
+
+
+def projection_shift(folder, data):
+    """How far projections moved since the last run for the same gameweek: the average change for players we had on
+    2+ points. A warning only: 3 of 59 real runs moved by 0.33 for good reasons."""
+    path = Path(folder) / "last_run.json" if folder else None
+    if not path or not path.exists():
+        return None
+    try:
+        old = json.loads(path.read_text())
+        if old.get("gw") != data["meta"]["gws"][0]:
+            return None
+        ch = [abs((p["ep"][0] or 0) - old["players"][str(p["id"])][0]) for p in data["players"]
+              if p.get("ep") and str(p["id"]) in old["players"] and (old["players"][str(p["id"])][0] or 0) >= 2]
+    except Exception as e:  # noqa: BLE001
+        print("Projection shift not measured:", e)
+        return None
+    if len(ch) < 50:
+        return None
+    s = round(float(np.mean(ch)), 3)
+    print(f"Projections moved {s} points on average since the last run" + (" - WARNING: more than usual, worth a look" if s > SHIFT_WARN else ""))
+    return s
+
+
 def sanity_checks(data):
     """Checks a run must pass before it replaces the live data. Returns (passed, failed) lists of plain-English lines."""
-    ok, bad = [], []
+    ok, bad = (list(x) for x in data["meta"].get("data_check") or ([], []))
+    shift = data["meta"].get("shift")
+    if shift is not None:
+        ok.append(f"projections moved {shift:.2f} points on average since the last run" + (" (more than usual)" if shift > SHIFT_WARN else ""))
     def check(cond, good, fail):
         (ok if cond else bad).append(good if cond else fail)
     ps = data.get("players", [])
@@ -4070,6 +4545,22 @@ def mcp_export(data):
                 teams=teams, fixtures=fixtures, players=players)
 
 
+def status_export(data):
+    """site/status.json: a few hundred bytes for the timer that starts the data and live runs (timer/, a Cloudflare
+    Worker): when the data was made, and the deadlines and kick-offs of the coming six gameweeks plus any match still to be
+    played in the one in progress. All times are UTC. Built from data.json alone, so a live run can make it again."""
+    m, z = data["meta"], lambda t: pd.Timestamp(t).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
+    kos = {(f["gw"], z(f["ko"])) for f in data["fixtures"] if f.get("ko") and f["gw"] in m["gws"]}
+    dls = {d["gw"]: z(d["at"]) for d in m.get("deadlines") or []}
+    for g in m["gws"]:                                # data.json from before deadlines were saved in it
+        first = min((k for gw, k in kos if gw == g), default=None)
+        if g not in dls and first:
+            dls[g] = z(pd.Timestamp(first) - pd.Timedelta(90, unit="min"))
+    left = {z(f["ko"]) for f in m.get("pending") or [] if f.get("ko")}
+    return dict(generated=z(m["generated"]), last_gw=m["last_gw"], next_gw=m["gws"][0],
+                deadlines=[dict(gw=g, at=dls[g]) for g in sorted(dls)], kickoffs=sorted({k for _, k in kos} | left))
+
+
 def main():
     import os
     ap = argparse.ArgumentParser()
@@ -4093,9 +4584,14 @@ def main():
         overlay_api(ds)
     data = build(ds, history=args.history, team_id=args.team_id, league_id=args.league_id, odds=not args.no_odds,
                  prev=prev, cache=cache, online=not args.offline)
-    write_snapshot(args.history, data)
-    data["changes"] = run_changes(args.history, data)
-    deadline_reminder(data, args.history, os.environ.get("NTFY_TOPIC"), os.environ.get("PAGES_URL"))
+    # check first: a run that fails must not touch the saved projections either
+    data["meta"]["shift"] = projection_shift(args.history, data)
+    passed, failed = sanity_checks(data)
+    data["meta"].pop("data_check", None)
+    if not failed:
+        write_snapshot(args.history, data)
+        data["changes"] = run_changes(args.history, data)
+        deadline_reminder(data, args.history, os.environ.get("NTFY_TOPIC"), os.environ.get("PAGES_URL"))
     # v6.49: the site is public. A manager's own team, leagues and rivals are loaded on each visitor's device (through
     # the FPL proxy in worker/), so FPL_TEAM_ID only feeds the owner's deadline notification and is never published.
     team_loaded = bool(data.get("my"))
@@ -4103,7 +4599,6 @@ def main():
         data.pop(k, None)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    passed, failed = sanity_checks(data)
     data["meta"]["checks"] = dict(passed=passed, failed=failed, at=data["meta"]["generated"])
     if failed:
         # keep yesterday's numbers live; record why, and fail the run so GitHub emails you
@@ -4119,10 +4614,11 @@ def main():
     text = json.dumps(data, separators=(",", ":"), default=str, allow_nan=False)
     json.loads(text)                                  # the file must be valid, strict JSON
     out.write_text(text)
-    try:                                              # the AI connector's compact copy (mcp/); never blocks the run
-        (out.parent / "mcp.json").write_text(json.dumps(json_safe(mcp_export(data)), separators=(",", ":"), default=str, allow_nan=False))
-    except Exception as e:
-        print("mcp.json not written:", e)
+    for name, make in (("mcp.json", mcp_export), ("status.json", status_export)):   # the AI connector's compact copy (mcp/) and the timer's dates (timer/); never block the run
+        try:
+            (out.parent / name).write_text(json.dumps(json_safe(make(data)), separators=(",", ":"), default=str, allow_nan=False))
+        except Exception as e:
+            print(f"{name} not written:", e)
     acc = data["accuracy"]["summary"] if data["accuracy"] else {}
     print(f"Wrote {out}: {len(data['players'])} players, GW{data['meta']['gws'][0]}-{data['meta']['gws'][-1]}, "
           f"data to GW{data['meta']['last_gw']}. Backtest MAE {acc.get('mae')} vs FPL {acc.get('mae_fpl')}. "
