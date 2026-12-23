@@ -106,6 +106,16 @@ before hits.
 - The solver was left alone, because halving later weeks did no better (above). The plan card and
   glossary tell people to treat the gains as optimistic.
 
+## Model changes put through the same replay (23 Dec 2026)
+
+Shipped planner settings, 48 squads, same starting squads for every model, this season GW4-16
+(13 GWs) and last season GW4-38 (35 GWs). ± is a 4-week block bootstrap standard error.
+
+| Model | This season | Last season | Kept? |
+|---|---|---|---|
+| 2026.12-c (defenders’ DEFCON data fixed, penalties passed down FPL’s order) against 2026.12-b | −0.2 ± 5.6 | +48.9 ± 20.3 (39 better, 8 worse) | Yes |
+| … plus FPL assists per expected assist by position (forwards about 1.4 to 1.5x, fitted on the other season) | −6.5 ± 4.5 | +9.9 ± 9.8 | No: the seasons disagree |
+
 ## Outside research (for context)
 
 - open-fpl-solver (open source) counts the backup keeper at 3% and the subs at 21% / 6% /

@@ -76,6 +76,9 @@ TEAM_ALIASES = {   # bookmaker spellings -> FPL names
 }
 DECAY = 0.92                 # recency weight for player rates
 TEAM_DECAY = 0.95            # recency weight for team ratings (0.95 predicted goals best; heavier recency did worse)
+# What players projected 2+ actually scored as a share of the projection, for the coming week and each of the five after
+# it (both seasons' re-runs pooled). Later weeks fall short because everyone is projected as if fit. Information only.
+LATER_SHARE = [1.01, 0.95, 0.92, 0.89, 0.88, 0.86]
 HAUL_TEST = dict(n=1516, fpl_proj=5.77, ours=3.81, actual=3.55, best_w=0.0)   # players with a 10+ score in their last three
 BREAKOUT_TEST = dict(n=123, beat_again=0.38, avg_next=-0.07, threshold=0.4)   # surprise runs: two games well above forecast
 # Availability over time: how much less often a player who's in the team today is still playing 60+ minutes
@@ -372,6 +375,31 @@ def match_clubs(pm, sh, players, fixtures, was=None):
     return out
 
 
+def fix_defender_defcon(h, pos):
+    """FPL counts a defender's defensive contributions as clearances, blocks, interceptions and tackles. In 2025/26 the
+    source files also counted ball recoveries for GW2 to GW10 (811 rows, 269 of them wrongly reaching 10), so add the
+    parts up ourselves. `pos`: each row's position. Returns the column to use."""
+    if not {"clearances_blocks_interceptions", "tackles"} <= set(h.columns):
+        return h["defensive_contribution"]
+    parts = h[["clearances_blocks_interceptions", "tackles"]].apply(pd.to_numeric, errors="coerce")
+    return h["defensive_contribution"].where((pos != 2) | parts.isna().any(axis=1), parts.sum(axis=1))
+
+
+def points_check(h, pos):
+    """Do each row's parts add up to FPL's points? Returns the gameweeks with rows that don't."""
+    cols = ["minutes", "goals_scored", "assists", "clean_sheets", "goals_conceded", "saves", "yellow_cards", "red_cards", "bonus",
+            "own_goals", "penalties_saved", "penalties_missed", "defensive_contribution", "event_points"]
+    if not set(cols) <= set(h.columns):
+        return {}
+    v = h[cols].apply(pd.to_numeric, errors="coerce").fillna(0)
+    m = v.minutes
+    pts = ((m > 0).astype(int) + (m >= 60) + pos.map(GOAL) * v.goals_scored + ASSIST * v.assists + pos.map(CLEAN_SHEET) * v.clean_sheets
+           - (pos <= 2) * (v.goals_conceded // 2) + (pos == 1) * (v.saves // 3) - v.yellow_cards - 3 * v.red_cards + v.bonus
+           + DEFCON_POINTS * (v.defensive_contribution >= pos.map(DEFCON_THRESHOLD).fillna(999))
+           - 2 * v.own_goals + 5 * v.penalties_saved - 2 * v.penalties_missed)
+    return {int(g): int(n) for g, n in h.loc[pts != v.event_points, "gw"].value_counts().sort_index().items()}
+
+
 def build_history(pg, pm, players, fixtures, clubs=None):
     """One row per player per finished match, FPL scoring stats plus match detail."""
     if pg.empty:
@@ -384,8 +412,15 @@ def build_history(pg, pm, players, fixtures, clubs=None):
     pg["team"] = [(clubs or {}).get((e, g), team_of.get(e)) for e, g in zip(pg["element"], pg["gw"])]   # the club he played for then
     pg = pg.dropna(subset=["team"])
     pg["team"] = pg["team"].astype(int)
-
+    pos = pg["element"].map(dict(zip(players["id"], players["element_type"])))
+    pg["defensive_contribution"] = fix_defender_defcon(pg, pos)
     done = fixtures[fixtures["finished"]]
+    games = pd.concat([done["event"] * 100 + done["team_h"], done["event"] * 100 + done["team_a"]]).value_counts()
+    one = (pd.to_numeric(pg["gw"], errors="coerce") * 100 + pg["team"]).map(games) == 1   # the files hold one row for both matches of a double
+    off = points_check(pg[one], pos[one])
+    if off:
+        print(f"Points that don't add up from their parts (rows by gameweek): {off}")
+
     slot = {}
     for r in done.sort_values("kickoff").itertuples():
         slot.setdefault((r.event, r.team_h), (r.id, r.team_a, True, r.kickoff))
@@ -938,6 +973,12 @@ MINUTES_COEF = [   # [1-59 minutes, 60+ minutes] against not playing, one per fe
     [-1.664, 0.045, -0.121, -0.133, 0.166, -0.398, 2.079, 0.571, -1.773, 0.305, 1.022, 0.477, -2.864, 0.412, 0.573],
     [-2.719, 0.298, -0.419, -1.351, 0.297, 0.969, 1.851, 0.131, -2.079, 0.618, 1.303, 3.706, -0.224, 0.141, 0.629],
 ]
+# The same model fitted on this season only (to GW14). Last season's backtest always uses this one, so those games are
+# never scored with settings that were fitted on them (see backtest_last_season).
+MINUTES_COEF_THIS_SEASON = [
+    [-1.216, 1.031, 0.441, -0.519, -0.156, -0.343, 0.941, 0.386, -1.725, 0.254, 1.297, 1.03, -3.774, 0.381, 0.529],
+    [-2.382, 1.407, -0.419, -1.548, -0.48, 0.881, 1.154, 0.436, -2.086, 0.862, 1.623, 4.33, -0.286, 0.132, 0.385],
+]
 MINS_IF_START, MINS_IF_SUB = 85.5, 22.3       # average minutes when a player gets 60+, and when he gets 1-59
 MINUTES_TEST = dict(rows=dict(last=22230, this=7314),
                     brier_60=dict(rule=[0.1127, 0.1124], model=[0.0991, 0.0958]),        # [this season, last season]
@@ -1254,19 +1295,72 @@ def style_factor(profile, opp_prof):
     return f, drivers
 
 
+# FPL gives more assists than xA suggests (rebounds, won penalties, deflections), forwards most of all: FPL assists for
+# each projected assist, both seasons pooled. Used in the simulations (chances of 10+ and of a blank). Switched OFF for
+# expected points after a season replay with factors fitted on the other season: squared error fell in both seasons
+# (-0.0060 se 0.0031; -0.0041 se 0.0019) and forwards' bias shrank (-0.27 to -0.20; -0.17 to -0.09), but average error
+# rose in every gameweek (+0.0084; +0.0091) and the planner replay was mixed: -6.5 points a team this season (se 4.5 by
+# gameweek, 13 weeks) and +9.9 last season (se 9.8, 35 weeks). Worth another look with more gameweeks.
+ASSIST_FACTOR = {1: 1.0, 2: 1.07, 3: 1.10, 4: 1.43}
+ASSIST_FACTOR_IN_POINTS = False
+# When the first-choice penalty taker is out or off the pitch, the next on FPL's list takes them. Before model 2026.12-c
+# nobody got them. It hands out 21 penalty xG over GW4 to GW16 instead of 13 (23 were taken). Squared error fell, within
+# noise (-0.0036 se 0.0047; -0.0090 se 0.0050), and average error rose (+0.002; +0.006): it's here because it fixes a mistake.
+PEN_PASS_DOWN = True
+
+
+def pen_weight(r):
+    """The chance a penalty is his while he's on the pitch: 1 for the first choice, for the others the chance that everyone
+    above them is off it."""
+    return r["pen_w"] if PEN_PASS_DOWN and "pen_w" in r else float(bool(r.get("taker")))
+
+
+def penalty_shares(players, rates, avs, n):
+    """Who takes the penalties in each gameweek, from that week's availability (so they return to the first choice when he
+    does). Each taker on FPL's list gets them for the time those above him are expected to be off the pitch; whatever is left
+    is split among team-mates by their share of team xG. Returns {player id: [weight per gameweek]}."""
+    def on_pitch(pid, r, i):
+        em, se = r["emins"], r.get("season") or {}
+        if avs[pid][0] < 0.5 < avs[pid][i] and se.get("starts", 0) >= 5:
+            # his expected minutes are low only because he's been out: once he's back, assume his usual minutes a game
+            em = max(em, min(87.0, se["mins"] / max(1, se["apps"])))
+        return min(1.0, em * avs[pid][i] / 90)
+
+    teams = {}
+    for p in players:
+        r = rates.get(int(p["id"]))
+        if r:
+            o = p.get("penalties_order")
+            teams.setdefault(int(p["team"]), []).append((99 if o is None or pd.isna(o) else int(o), int(p["id"]), r))
+    out = {}
+    for sq in teams.values():
+        listed = sorted((x for x in sq if x[0] < 99), key=lambda x: x[:2])
+        others = [x for x in sq if x[0] == 99 and x[2]["pos"] != 1]
+        for i in range(n):
+            left = 1.0
+            for _, pid, r in listed:
+                out.setdefault(pid, []).append(left)
+                left *= 1 - on_pitch(pid, r, i)
+            tot = sum(r["share_g"] * r["emins"] * avs[pid][i] / 90 for _, pid, r in others)
+            for _, pid, r in others:
+                out.setdefault(pid, []).append(min(1.0, left * r["share_g"] / tot) if tot > 0 else 0.0)
+    return out
+
+
 def fixture_points(r, lam_for, lam_against, gen, avail, style=1.0, extra_xg=0.0):
     pos = r["pos"]
     p60, p1 = r["p60"] * avail, r["p1"] * avail
     mf = r["emins"] * avail / 90
     pen_team = r.get("pen_rate", 0.0) * min(1.6, lam_for / 1.35)        # the team's expected penalty xG in this match
     lam_np = max(0.05, lam_for - pen_team)
-    xg_pen = (pen_team + extra_xg) * mf if r.get("taker") else 0.0
+    xg_pen = (pen_team + extra_xg) * mf * pen_weight(r)
     xg_np = r["share_g"] * lam_np * mf * style
     xg = xg_np + xg_pen
     xa = r["share_a"] * lam_for * mf
+    af = ASSIST_FACTOR[pos] if ASSIST_FACTOR_IN_POINTS else 1.0
     cs_prob = math.exp(-lam_against)
     pts = {
-        "app": 2 * p60 + p1, "goals": GOAL[pos] * xg_np, "pens": GOAL[pos] * xg_pen, "assists": ASSIST * xa,
+        "app": 2 * p60 + p1, "goals": GOAL[pos] * xg_np, "pens": GOAL[pos] * xg_pen, "assists": ASSIST * xa * af,
         "cs": CLEAN_SHEET[pos] * p60 * cs_prob,
         "gc": -p60 * e_floor_div(lam_against, 2) if pos in (1, 2) else 0.0,
         "saves": p60 * e_floor_div(r["save_ratio"] * lam_against, 3) if pos == 1 else 0.0,
@@ -1278,7 +1372,7 @@ def fixture_points(r, lam_for, lam_against, gen, avail, style=1.0, extra_xg=0.0)
         dc_p = odds / (1 + odds)
     pts["defcon"] = DEFCON_POINTS * p60 * dc_p
     detail = dict(xg=xg, xa=xa, cs=cs_prob, dc_p=dc_p * avail, dc_cond=dc_p, dc_proj=r["dc90"] * gen * mf,
-                  ret=1 - math.exp(-(xg + xa)), lf=lam_for, la=lam_against, style=style, pen_extra=extra_xg * mf,
+                  ret=1 - math.exp(-(xg + xa * af)), lf=lam_for, la=lam_against, style=style, pen_extra=extra_xg * mf * pen_weight(r),
                   xg_np=xg_np, xg_pen=xg_pen, lam_np=lam_np)
     return pts, detail
 
@@ -1289,7 +1383,7 @@ def default_rates(pos):
                 p60=0.0, p1=0.0, profile=None, np_xg=0.0, pen_xg=0.0, season=None)
 
 
-MODEL_VERSION = "2026.12-b"   # bump when the projection model changes (not for app-only changes)
+MODEL_VERSION = "2026.12-c"   # bump when the projection model changes (not for app-only changes)
 CARD_BANS = True
 # Premier League booking bans (2026/27): five league yellows within a club's first 19 league matches = one-match
 # ban; ten up to and including match 32 = two-match ban. Served in the next league match(es); cup cards don't count.
@@ -1372,16 +1466,20 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
         by_team[r.event].setdefault(r.team_a, []).append((r.team_h, False, la, lh))
     mu = (tm["mu_h"] + tm["mu_a"]) / 2
     out = []
-    for p in ds.players.to_dict("records"):
+    squad = ds.players.to_dict("records")
+    avs = {int(p["id"]): availability(p, gw_dates, gws, club_days.get(int(p["team"]))) for p in squad}
+    pen_w = penalty_shares(squad, rates, avs, len(gws)) if PEN_PASS_DOWN else {}
+    for p in squad:
         pid, team, pos = int(p["id"]), int(p["team"]), int(p["element_type"])
         r = rates.get(pid) or default_rates(pos)
         if str(p.get("status")) == "u" and r["season"] is None:
             continue
         po = p.get("penalties_order")
         r = dict(r, taker=po is not None and not pd.isna(po) and int(po) == 1, pen_rate=tm.get("pen", {}).get(team, 0.0))
-        av = availability(p, gw_dates, gws, club_days.get(team))
-        neutral, _ = fixture_points(r, mu, mu, 1.0, 1.0)
-        neutral_ret = sum(v for k, v in neutral.items() if k not in ("app", "cards", "gc")) or 1e-6
+        av, pw = avs[pid], pen_w.get(pid)
+        if pw:
+            r["pen_w"] = pw[0]
+        nxt_r = r
         ep, nxt, sims, rot_notes, epf = [], None, [], [], []
         comp6 = {}
         rf = dict(r, p60=1.0, p1=0.0, emins=88.0)      # the same player if he starts and plays 88 minutes
@@ -1392,6 +1490,10 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                                      risk_slots=sum(1 for i, g, k in slots if i < HORIZON))
         ban_av = {(i, k): v for (i, g, k), v in zip(slots, b_av)}
         for i, g in enumerate(gws):
+            if pw:
+                r, rf = dict(r, pen_w=pw[i]), dict(rf, pen_w=pw[i])
+            neutral, _ = fixture_points(r, mu, mu, 1.0, 1.0)
+            neutral_ret = sum(v for k, v in neutral.items() if k not in ("app", "cards", "gc")) or 1e-6
             total, total_full = 0.0, 0.0
             sim_total = np.zeros(SIM_N) if simulate_gws else None
             for k_fx, (opp, home, lf, la) in enumerate(by_team[g].get(team, [])):
@@ -1405,8 +1507,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                 sf, drivers = style_factor(r["profile"], prof.get(opp, {}).get("def"))
                 ref = tm.get("refs", {}).get((team, opp) if home else (opp, team))
                 extra = 0.0
-                pen_order = p.get("penalties_order")
-                if ref and ref.get("league") and pen_order is not None and not pd.isna(pen_order) and int(pen_order) == 1:
+                if ref and ref.get("league") and pen_weight(r) > 0:
                     extra = (ref["pens"] - ref["league"]) * lf / max(lf + la, 1e-6) * PEN_XG
                 pts, det = fixture_points(rr, lf, la, tm["gen"][opp], av[i], sf, extra)
                 ret = sum(v for k, v in pts.items() if k not in ("app", "cards", "gc"))
@@ -1435,7 +1536,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                 epf.append(round(total_full, 2))
             if simulate_gws:
                 sims.append(sim_total)
-        out.append(dict(p=p, r=r, ep=ep, av=av, next=nxt, sims=sims, rot_notes=rot_notes, epf=epf, cards=cards,
+        out.append(dict(p=p, r=nxt_r, ep=ep, av=av, next=nxt, sims=sims, rot_notes=rot_notes, epf=epf, cards=cards,
                         comp6={k_: round(v_, 2) for k_, v_ in comp6.items()}))
     return out
 
@@ -1459,6 +1560,22 @@ def ep_hint(r):
     return r["emins"] >= 30
 
 
+# Average bonus points by position, [under 60 minutes, 60+][goals 0, 1, 2+][assists 0, 1+][clean sheet no, yes; goalkeepers
+# and defenders only], from both seasons; rare cases lean on a simple rule. It decides which simulated games the bonus goes
+# to. A player's average bonus, and so his expected points, stays the same. The old rule (1 + 2 x goals + assists + clean
+# sheet) spread it over ordinary games, so the chance of 10+ came out about 40% too low.
+BONUS_TABLE = {
+    1: [[[[0.04, 0.45], [0.8, 1.15]], [[1.7, 2.05], [2.4, 2.75]], [[3.0, 3.0], [3.0, 3.0]]], [[[0.02, 0.83], [0.72, 1.24]], [[1.7, 2.05], [2.4, 2.75]], [[3.0, 3.0], [3.0, 3.0]]]],
+    2: [[[[0.0, 0.45], [0.18, 1.15]], [[0.63, 2.05], [2.4, 2.75]], [[3.0, 3.0], [3.0, 3.0]]], [[[0.01, 0.46], [0.26, 1.73]], [[0.75, 2.32], [1.86, 2.75]], [[2.43, 3.0], [3.0, 3.0]]]],
+    3: [[[[0.0, 0.45], [0.09, 1.15]], [[0.58, 2.05], [2.26, 2.75]], [[2.67, 3.0], [3.0, 3.0]]], [[[0.02, 0.45], [0.63, 1.15]], [[1.54, 2.05], [2.36, 2.75]], [[2.9, 3.0], [2.94, 3.0]]]],
+    4: [[[[0.0, 0.45], [0.18, 1.15]], [[1.0, 2.05], [2.47, 2.75]], [[2.94, 3.0], [3.0, 3.0]]], [[[0.0, 0.45], [0.18, 1.15]], [[1.54, 2.05], [2.29, 2.75]], [[2.91, 3.0], [3.0, 3.0]]]],
+}
+# Measured with the table and assist factors from the other season, players projected 2+: [said, now says, happened] and
+# the change in log loss with its standard error by gameweek (lower is better).
+SIM_TEST = dict(haul=dict(this=[0.033, 0.045, 0.052], last=[0.031, 0.043, 0.052], change=dict(this=[-0.0088, 0.0021], last=[-0.0057, 0.0008])),
+                blank=dict(this=[0.572, 0.607, 0.575], last=[0.566, 0.601, 0.592], change=dict(this=[0.0012, 0.0014], last=[-0.0018, 0.0010])))
+
+
 def simulate_fixture(r, lf, la, dc_cond, bonus_exp, avail, style, rng, n=SIM_N):
     """One fixture played n times: minutes, goals, assists, clean sheet, saves, DEFCON, cards, bonus."""
     pos = r["pos"]
@@ -1468,8 +1585,8 @@ def simulate_fixture(r, lf, la, dc_cond, bonus_exp, avail, style, rng, n=SIM_N):
     m_sub = min(59.0, max(10.0, (r["emins"] - 87 * r["p60"]) / r["p1"])) if r["p1"] > 0.02 else 25.0
     mins = np.where(full, 87.0, np.where(sub, m_sub, 0.0))
     pen_team = r.get("pen_rate", 0.0) * min(1.6, lf / 1.35)
-    g = rng.poisson(r["share_g"] * max(0.05, lf - pen_team) * style * mins / 90) + (rng.poisson(pen_team * mins / 90) if r.get("taker") else 0)
-    a = rng.poisson(r["share_a"] * lf * mins / 90)
+    g = rng.poisson(r["share_g"] * max(0.05, lf - pen_team) * style * mins / 90) + rng.poisson(pen_team * pen_weight(r) * mins / 90)
+    a = rng.poisson(r["share_a"] * ASSIST_FACTOR[pos] * lf * mins / 90)
     conc = rng.poisson(la, n)
     cs = full & (conc == 0)
     pts = np.where(full, 2, np.where(sub, 1, 0)) + GOAL[pos] * g + ASSIST * a + CLEAN_SHEET[pos] * cs
@@ -1480,7 +1597,7 @@ def simulate_fixture(r, lf, la, dc_cond, bonus_exp, avail, style, rng, n=SIM_N):
     if pos in DEFCON_THRESHOLD:
         pts = pts + DEFCON_POINTS * (full & (rng.random(n) < dc_cond))
     pts = pts - (rng.random(n) < r["yc90"] * mins / 90)
-    w = (1 + 2 * g + a + (cs & (pos <= 2))) * (mins > 0)
+    w = np.asarray(BONUS_TABLE[pos])[full.astype(int), np.minimum(g, 2), np.minimum(a, 1), (cs & (pos <= 2)).astype(int)] * (mins > 0)
     k = bonus_exp / w.mean() if w.mean() > 0 else 0.0
     return pts + np.minimum(3, rng.poisson(k * w))
 
@@ -1763,7 +1880,7 @@ def explain(item, teams, ttab, prof, pct, tm=None):
         hot = ref["pens"] >= 0.28
         add("up" if nx["pen_extra"] > 0 else "down", "Referee",
             f"{ref['name']} gives {ref['pens']:.2f} penalties a game over {ref['n']} matches (league {ref['league']:.2f}). "
-            f"As first-choice taker that moves his expected goals {'up' if nx['pen_extra'] > 0 else 'down'} "
+            f"{'As first-choice taker' if r.get('taker') else 'With his share of the penalties'} that moves his expected goals {'up' if nx['pen_extra'] > 0 else 'down'} "
             f"{abs(nx['pen_extra']):.2f}.", None, 1.8 if hot else 0.9)
     book = (tm or {}).get("book", {}).get((team, opp) if nx["home"] else (opp, team))
     if book:
@@ -1775,9 +1892,13 @@ def explain(item, teams, ttab, prof, pct, tm=None):
             f"({ba:.2f} against). The model alone said {mf:.2f}; the projection {blend_words(BOOK_WEIGHT)}.", None, 1.6)
 
     pen = p.get("penalties_order")
-    if pen is not None and not pd.isna(pen) and int(pen) >= 2 and r.get("pen_xg", 0) >= 0.7:
+    pw = r.get("pen_w", 0.0) if PEN_PASS_DOWN and not r.get("taker") else 0.0
+    if pw >= 0.5:      # the players above him are out or unlikely to be on the pitch this week
+        add("up", "Penalties", (f"{ordinal(int(pen))} on FPL’s penalty list" if pen is not None and not pd.isna(pen) else "Not on FPL’s penalty list") +
+            f", but the players above him are out or not expected to play much, so he’d take {'' if pw >= 0.97 else f'about {pw:.0%} of '}the penalties while he’s on the pitch.", None, 1.8)
+    elif pen is not None and not pd.isna(pen) and int(pen) >= 2 and r.get("pen_xg", 0) >= 0.7:
         add("down", "Penalties", f"He’s scored or taken penalties this season ({r['pen_xg']:.1f} xG from the spot), but FPL now lists him "
-            f"as {ordinal(int(pen))} choice, so the projection gives him no penalty threat.", None, 2.2)
+            f"as {ordinal(int(pen))} choice, so the projection only gives him penalties when those above him are off the pitch.", None, 2.2)
     if pen is not None and not pd.isna(pen) and int(pen) == 1:
         add("up", "Penalties", "First-choice penalty taker." +
             (f" Penalties have added {r['pen_xg']:.2f} xG this season." if r["pen_xg"] > 0 else ""), None, 1.3)
@@ -2052,6 +2173,23 @@ def backtest(ds, first=4):
                 cal.append(dict(lo=lo, hi=hi if hi < 99 else None, n=len(b), proj=round(float(b.ours.mean()), 2),
                                 actual=round(float(b.pts.mean()), 2)))
     return dict(summary=summarise(weeks), weeks=weeks, calibration=cal, odds_rows=calib_odds, stack_rows=stack)
+
+
+def backtest_last_season(prev, cache=None):
+    """Last season's backtest with the minutes settings fitted on this season only, so it stays a test on unseen games.
+    Ordinary runs don't load last season's cup matches (midweek rotation needs them), so they're fetched here."""
+    global MINUTES_COEF
+    if prev.cups.empty:
+        try:
+            cups, cup_mins = load_cups(CORE.format(season=PREV_SEASON), cache, prev.code2id)
+            prev = SimpleNamespace(**{**vars(prev), "cups": cups, "cup_mins": cup_mins})
+        except Exception as e:      # extra detail only: the backtest still runs without it
+            print("Last season's cup matches not loaded:", e)
+    shipped, MINUTES_COEF = MINUTES_COEF, MINUTES_COEF_THIS_SEASON
+    try:
+        return backtest(prev)
+    finally:
+        MINUTES_COEF = shipped
 
 
 # ============================================================ FPL Lab score
@@ -4004,12 +4142,12 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         saved_odds = (cached or {}).get("odds_rows") or []
         if cached and cached.get("model", "2026.12-a") != MODEL_VERSION:
             print(f"Last season's backtest cache is for model {cached.get('model', '2026.12-a')}, not {MODEL_VERSION}: "
-                  "re-running it (with this run's minutes coefficients, so not fully out of sample)")
+                  "re-running it (with minutes settings fitted on this season only, so it stays out of sample)")
             cached = None
         if cached:
             prev_acc = cached
         else:
-            prev_acc = backtest(prev)
+            prev_acc = backtest_last_season(prev, cache)
             prev_acc["odds_rows"] = prev_acc.get("odds_rows") or saved_odds      # an offline run must not lose them
             prev_acc["model"] = MODEL_VERSION
             if cache_file:
@@ -4235,7 +4373,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
                   rules=dict(ft_max=5, hit=4, chip_half_end=19, squad_max_per_club=3),
                   horizon=HORIZON, long_gws=long_gws, special=special,
                   unscheduled=getattr(ds, "unscheduled", []),
-                  source_notes=SOURCE_NOTES, disagree=disagree, fpl_gap=fpl_gap, no_odds=no_odds, minutes_capped=tm.get("minutes_capped", {}), avail_decay=AVAIL_DECAY if USE_AVAIL_DECAY else None, haul_test=HAUL_TEST, venue=VENUE_TEST, form_test=FORM_TEST, future_test=FUTURE_TEST, breakout_test=BREAKOUT_TEST, trend_calls=calls, home_adv=round(tm["mu_h"] / tm["mu_a"] - 1, 3),
+                  source_notes=SOURCE_NOTES, disagree=disagree, fpl_gap=fpl_gap, no_odds=no_odds, minutes_capped=tm.get("minutes_capped", {}), avail_decay=AVAIL_DECAY if USE_AVAIL_DECAY else None, haul_test=HAUL_TEST, later=LATER_SHARE, sim_test=SIM_TEST, venue=VENUE_TEST, form_test=FORM_TEST, future_test=FUTURE_TEST, breakout_test=BREAKOUT_TEST, trend_calls=calls, home_adv=round(tm["mu_h"] / tm["mu_a"] - 1, 3),
                   odds=dict(n=len(book), src=sorted({v["src"] for v in book.values()}), weight=BOOK_WEIGHT, fit=fit),
                   sgo=bk_meta, data_check=data_checks(ds, gws),
                   refs=dict(league=ref_league, n=len(ref_table)), sources=sources, lab=lab,
@@ -4439,6 +4577,12 @@ def data_checks(ds, gws, now=None):
             + ([f"no player match stats for GW{', GW'.join(str(g) for g in no_detail)}"] if no_detail else [])))
     else:
         ok.append("shots and player match stats in for every finished gameweek" + (f" (no shots for {len(no_shots)} match{'es' if len(no_shots) > 1 else ''})" if len(no_shots) else ""))
+    # the source can stop updating altogether: those matches are left out (nobody is counted as having missed them), so publish, but say so
+    late = fx[~fx["finished"] & fx["kickoff"].notna() & (fx["kickoff"] < now - pd.Timedelta(STATS_GRACE_H, unit="h"))]
+    if len(late):
+        gl = ", ".join(f"GW{int(g)}" for g in sorted(late["event"].unique()))
+        ok.append(f"WARNING: no results yet for {len(late)} match{'es' if len(late) > 1 else ''} already played ({gl}): the match data is behind, so projections leave them out")
+        print(f"::warning::No results yet for {len(late)} matches already played ({gl}): the match data is behind")
     nxt = getattr(ds, "fpl_next", None)
     if nxt and gws:
         dls = getattr(ds, "deadlines", {}) or {}
