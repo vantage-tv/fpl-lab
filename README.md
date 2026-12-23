@@ -159,9 +159,9 @@ Team profiles with tabs and shot maps, each team's talisman, Triple Captain opti
 <img src="docs/screenshots/09-squad-pitch.png" width="220" align="right" alt="Squad pitch">
 
 - **Your team on a pitch**, in club-coloured shirts, with captain, vice-captain, swaps and minutes edits, for any gameweek.
-- **Draft transfers on the pitch**: tap a player, choose *Transfer out*, and pick from affordable replacements ranked by pick score. Free transfers, bank, hits and the six-week points change update as you go. Plan several weeks ahead in separate drafts (A, B, C…).
-- **The planner**: lock players, sell-by and buy-by rules, bans, chips and settings. An **exact optimiser** (the HiGHS solver, running in your browser) finds the best six-week plan around your choices and leads with this week’s decision: each move’s gain to your whole team, how often it survives eight re-runs with the numbers shaken up, and a “Not this move” button. It counts the bench by how often each sub really plays and skips moves worth under 2 points; both rules were tested by replaying two seasons (about +29 points over last season, about +5 over 11 weeks of this one).
-- **Chip calendar**: the best week for Triple Captain, Bench Boost and Free Hit. Weeks are compared as if the player stays fit, with a **risk-of-waiting** note alongside.
+- **Draft transfers on the pitch**: tap a player, choose *Transfer out*, and pick from affordable replacements ranked by the points they'd add to your team. Free transfers, bank, hits and the points change update as you go. Plan several weeks ahead in separate drafts (A, B, C…).
+- **The planner**: lock players, sell-by and buy-by rules, bans, chips and settings. An **exact optimiser** (the HiGHS solver, running in your browser) finds the best six-week plan around your choices and leads with this week’s decision: each move’s gain to your whole team, how often it survives eight re-runs with the numbers shaken up, and a “Not this move” button. It counts the bench by how often each sub really plays and skips moves worth under 2 points; both rules were tested by replaying two seasons (about +25 points over last season, give or take 16, and about +5 over 11 weeks of this one). It works in the background while you carry on, and proves its plan is within 0.05 projected points of the best available from the players it considers, unless it says it ran out of time.
+- **Chips page**: the best week for each chip you have left, chosen together because you can only play one a gameweek. Weeks are compared as if the player stays fit, with a **risk-of-waiting** note alongside.
 - **Health check, best XI, squad fixture grid and season review** (transfers, captains, bench points, rank).
 - **Mini leagues**: every classic league you're in, in a dropdown. For each one: your rank, the points to catch the manager above, the leader's weak spot, threats (their players you don't have), your edge, and **"to get ahead"** picks few of them own.
 
@@ -211,7 +211,7 @@ Each player's next match is simulated 3,000 times to give haul chance (10+), bla
 <details>
 <summary><b>Lab points and the captain ranking</b></summary>
 
-Lab points are the model's own projection. FPL's published projection was tested as an extra ingredient: it made predictions slightly worse, and straight after a haul it badly overrated players (forecasting 5.8 for players who went on to average 3.6), so it's never used there. Elsewhere the tuner re-checks it on every run and only uses it if it clearly helps (at least 0.01 points off the average miss, and more than chance would explain). At the moment it counts for 0%. For captains, plain projected points picked the best captains; adding a bonus for goals and assists didn't help.
+Lab points are the model's own projection. FPL's published projection was tested as an extra ingredient: it made predictions slightly worse, and straight after a haul it badly overrated players (forecasting 5.8 for players who went on to average 3.6), so it's never used there. Elsewhere the tuner re-checks it on every run and only uses it if it clearly helps (at least 0.01 points off the average miss, and more than chance would explain). At the moment it counts for 0%. For captains, plain projected points picked the best captains; a bonus for goals and assists gained too little to trust.
 </details>
 
 <details>
@@ -226,19 +226,21 @@ Weeks further ahead are projected as if each player stays fit. Injuries, suspens
 
 | | FPL Lab | FPL's own projections |
 |---|---|---|
-| **Average error per player, last season** (35 gameweeks) | **1.97 points** | 2.22 points |
+| **Average error per player, last season** (35 gameweeks) | **1.95 points** | 2.22 points |
 | Gameweeks where FPL Lab was more accurate | **35 of 35** | |
 | **Average error, this season** (GW4 to GW16) | **2.02 points** | 2.24 points |
 | Gameweeks where FPL Lab was more accurate, this season | **13 of 13** | |
-| **Captain pick, average points a week** (last season) | **7.4** | 5.0 (FPL's top pick) |
-| **Captain pick, average points a week** (this season, GW4 to GW16) | **7.6** | 6.3 (FPL's top pick) |
+| **Captain pick, average points a week** (last season) | **7.3** | 5.2 (FPL's top pick) |
+| **Captain pick, average points a week** (this season, GW4 to GW16) | **7.6** | 5.4 (FPL's top pick) |
 
 Error by position, last season:
 
 | | Goalkeepers | Defenders | Midfielders | Forwards |
 |---|---|---|---|---|
-| FPL Lab | **1.85** | **2.18** | **1.82** | **1.94** |
-| FPL | 2.17 | 2.39 | 2.09 | 2.19 |
+| FPL Lab | **1.86** | **2.14** | **1.83** | **1.96** |
+| FPL | 2.17 | 2.40 | 2.10 | 2.20 |
+
+How a plain average of each player's points compares: its typical miss is slightly smaller than ours (1.93 last season, 1.98 this), because forecasting low suits that measure when most scores are 2 or less. FPL Lab does better where it matters for picking a team: putting players in the right order (0.47 against 0.39 last season, where 1 is perfect), fewer very big misses, and captains (7.3 points a week against 6.6).
 
 These are backtests: the model is re-run as it would have looked before each deadline, using only the data available then. When the minutes model was tested, it was fitted on one season and scored on the other, so the improvement isn't the model marking its own work; the live app uses a fit on both. A live log also scores the forecasts actually saved before each deadline: over the first seven (GW10 to GW16) the typical miss was 2.08 points against FPL's 2.24, closer in all seven. Seven weeks is still a small sample.
 
@@ -248,9 +250,11 @@ These are backtests: the model is re-run as it would have looked before each dea
 |---|---|
 | Separate home and away strength in the projections | Worse on 369 matches; kept as an optional what-if view |
 | Extra weight on the last four games | Worse on 370 matches; kept as an optional what-if view |
-| Blending in FPL's own projection | No measurable gain: 0% and 5% are within 0.001 points; tuned automatically each run |
+| Blending in FPL's own projection | No measurable gain (0% and 5% are within 0.001 points), so it counts for 0%; re-checked each run |
 | A results-based Elo rating (like ClubElo) | Slightly worse than the xG-based ratings |
-| A captain bonus for goals and assists | No better than plain projected points |
+| A captain bonus for goals and assists | Under 0.5 points a week, too little to trust |
+| FPL's extra assists for forwards in the projections | The two seasons disagree when a planner uses it, so it only shapes the chances of a big score |
+| Heavier costs for yellow and red cards | Smaller typical miss but bigger large misses in both seasons |
 | Boosting players rested in midweek | Worse; they simply lose the rotation flag |
 | Momentum from short hot streaks | Teams beating their forecast over two games kept it up only 38% of the time |
 | Scaling down the highest forecasts | Fitted on one season, it made the other season slightly worse in all six tests; the real cause was minutes, now fixed |

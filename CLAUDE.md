@@ -90,7 +90,8 @@ The Model tab lists which sources each run actually used (`meta.sources`).
   of the best, currently 0 (plain Lab points). Earlier notes below that say
   60/40 or kappa 3 are history (fixed in v6.20-6.21 after a backtest fault).
 - Bookmaker odds for the coming round are blended at the weight fitted from
-  closing odds (`fit_book_weight`), currently about 90% market.
+  closing odds (`fit_book_weight`), about 50% since v6.64 (refitted each run; it only leaves 50% if both seasons
+  agree).
 - Future weeks are projected as if each player is fit (USE_AVAIL_DECAY =
   False); booking-ban risk is applied (CARD_BANS, v6.31). The 990 team
   minutes cap (v6.30) is OFF since v6.48 (see below). MODEL_VERSION in the engine is shown on the Model
@@ -1388,12 +1389,13 @@ that deadline, week-one moves made, ACTUAL points scored (auto-subs, vice rule);
   the whole team over the window on its own (`moveImpact`, leave-one-out on the plan squads); smaller buys are
   blocked (`blockAt0`) and the plan re-solved, up to 4 rounds. Exempt: forced buy-by moves and funding moves (a
   loss on its own when there are 2+ moves). Blocked moves show as "Too small to use a transfer on this week"
-  (`res.skipped`). Replay on top of the above: +18.6 ± 4.8 last season (34 of 48 teams better), −0.9 this season.
+  (`res.skipped`). Replay on top of the above: +18.6 ± 4.8 last season (34 of 48 teams better; about ± 9 with gameweeks resampled, see v6.64), −0.9 this season.
   This is what stops keeper-for-keeper swaps (Dubravka → Tzolakis +0.7); a keeper ban was rejected (about −6).
 - **Rejected in the replay**: a cost on every transfer (−11.0), other solvers' weekly saved-transfer value
   (−9.9), the 0.5 / 2-point week-one bars, 1 / 1.5 / 3-point move minimums, and capping week-one transfers after
   blocking small moves (−5.0: it wastes free transfers). All together v the old planner: +4.9 ± 2.9 this season
-  (11 GWs; few teams piled up transfers) and +29.2 ± 7.2 last season. Solves take about 2-12 s on a desktop.
+  (11 GWs; few teams piled up transfers) and +29.2 ± 7.2 last season (about ± 16 with gameweeks
+  resampled, see v6.64). Solves take about 2-12 s on a desktop.
 - **Display** (module "v6.62: the plan, this week first", `planTimeline`): `weekOneCard` leads (Make this
   transfer / Make these N transfers / Save your transfer / Play your Wildcard or Free Hit) with the edge against
   waiting a week; one `moveCard` per move with its real gain to the team ("to your team"), weekly gain bars, a
@@ -1443,3 +1445,141 @@ Charles asked for the solver to work from the week the planner is on, so he can 
 - Not replayed: the season replay tested week-one decisions; planning from a later week uses the same solver and
   checks on projections a week further out, which are less certain (the card says so).
 - APP_VERSION 6.63, What's new line, glossary "solver" entry. Service worker cache fpl-lab-v17.
+
+## Changes in v6.64 (24 Dec 2026, model 2026.12-c)
+
+Charles asked for a full review of the app (54 findings, plus seven for the planner), then for everything in it to be
+built. v6.63 was never published on its own: it goes out as part of this release. The names below are where to look;
+the evidence for each decision is with it.
+
+**Rules that are easy to break**
+
+- One plan, one answer: Home (`planNow`, `captainNow`), the strip above the pitch and the plan card all read the solved
+  plan while `resultLive()`. `rememberResult` stores what Home needs (cap, ft, late); add to it, don't work it out again.
+- One chip order: every chip week shown comes from `chipOrder(c).pick` (Chips page, chip sheets, Squad link, Home), or
+  from `chipFixed(k)` when the draft has set the week.
+- `guardPlan()` also drops a plan that starts in a locked gameweek.
+- The service worker never answers data.json or live.json; the app keeps its own copy (`fpllab-data`) and says so when
+  it falls back to it. A failed check sets DATA_AT = 0 so the next tick tries again.
+- Phone emulation widens the window to fit, so test for sideways scrolling against the width you asked for.
+- Transfer out sorts by points added to the whole team (`teamDiff`); "Best value" is the old pick-score order.
+
+### Model 2026.12-c
+
+- **Defenders' DEFCON** (`fix_defender_defcon`, called in `build_history`): adds up clearances, blocks, interceptions and tackles, because the 2025/26 files also counted recoveries for GW2-10 (811 rows, 269 wrongly at 10+). `points_check` logs rows whose parts don't add up to FPL's points (double gameweeks skipped). Last season MAE 1.966 -> 1.947, defender bias +0.21 -> +0.05; this season -0.002.
+- **Penalties** (`penalty_shares`, `pen_weight`, `PEN_PASS_DOWN`): passed down FPL's order for each gameweek from that week's availability; the rest is split by share of team xG; same rule in `simulate_fixture`. A taker who has been out counts at his usual minutes once he's back (5+ starts). Hands out 21 penalty xG over GW4-16, not 13 (23 taken). Squared error within noise, MAE slightly worse (+0.002, +0.006): kept because it fixes a mistake.
+- Both together in the planner replay: -0.2 +/- 5.6 this season, +48.9 +/- 20.3 last season (research/planner/README.md).
+- **Assist factor in expected points: tested, OFF** (`ASSIST_FACTOR_IN_POINTS`). Squared error and forward bias improved in both seasons, MAE got worse, replay -6.5 +/- 4.5 this season and +9.9 +/- 9.8 last. Worth another look with more gameweeks.
+- **Simulations** (`BONUS_TABLE`, `ASSIST_FACTOR`, `SIM_TEST`, exported as `meta.sim_test`): bonus goes to the games that earn it, and FPL's extra assists (forwards 1.43x) count here only. With settings from the other season, haul chance 3.3% -> 4.5% (5.2% happened) and 3.1% -> 4.3% (5.2%); haul log loss better by 0.0088 and 0.0057; blank log loss +0.0012 (se 0.0014) and -0.0018 (se 0.0010). Players projected 4.5+: blank 35% -> 42%, 41% happened. Still low for keepers' hauls, a little high for forwards' blanks. Tag cut-offs refitted in the app.
+- **Heavier card costs: rejected** (MAE better, squared error worse in both seasons).
+- **Last season's backtest** (`backtest_last_season`, `MINUTES_COEF_THIS_SEASON`): always uses minutes settings fitted on this season only, and loads last season's cup matches; reruns by itself when MODEL_VERSION changes. MAE 1.953 v FPL 2.221, 35 of 35 weeks, captain 7.34 v 5.17 (tied picks share points). When MINUTES_COEF is refitted, refit MINUTES_COEF_THIS_SEASON too.
+- `meta.later` (`LATER_SHARE`): share of the projection delivered by weeks ahead: 1.01, 0.95, 0.92, 0.89, 0.88, 0.86. Information only.
+
+Outcome tags moved with it: Ceiling haul 14%+ and blank under 38%; Boom or bust blank 48%+; Safe floor blank 26% or less.
+
+### Engine and data checks
+
+- **Downloads and checks**: `_read` tries 4 times (READ_PAUSES); only a 404 or an empty file is "missing", anything else raises `DataUnavailable`. `overlay_api` stores `ds.deadlines`, `ds.fpl_next`, `ds.fixtures_live` and adds coming matches our source lacks. `data_checks(ds, gws)` (STATS_GRACE_H = 36, MIN_CLUB_PLAYERS = 9) and `projection_shift` (warning only, SHIFT_WARN = 0.25) feed `sanity_checks`. `main()` checks BEFORE write_snapshot, run_changes and deadline_reminder.
+- **Suspensions**: `news_date`, `availability(p, gw_dates, gws, club_days)`: out until the date in the news, by his club's own match days. 50 changed player-weeks over two seasons, nobody played.
+- **Past clubs**: `match_clubs` and `build_history(..., clubs=)`: matches before a move count for the old club; toss-ups are left as they were.
+- **Odds**: `over_chance`, `goals_from_line`, `implied_goals`, `fill_totals`: any goals line, or result odds alone with the model's total. `fill_last_season_odds` adds last season's closing odds to the saved backtest. BOOK_START = 0.5; `fit_book_weight` needs both seasons to beat 0.5 (details in meta.odds.fit). Not yet run on real odds.
+- **Accuracy**: `simple_average` (AVG_PULL = 3), `extra_scores`, `last_season_scores`. Weekly fields mae_avg, rmse, rmse_fpl, rmse_avg, rank, rank_fpl, rank_avg, cap_pts, cap_fpl_pts, cap_avg_pts; tied captain picks share points. With the 2026.12-c model, this season (GW4-16) MAE 2.017, FPL 2.241, simple average 1.983; RMSE 2.844 / 3.195 / 2.982; ranking 0.425 / 0.321 / 0.357; captain 7.62 / 5.35 / 4.88. Last season MAE 1.953 / 2.221 / 1.934; RMSE 2.792 / 3.152 / 2.942; ranking 0.471 / 0.336 / 0.385; captain 7.34 / 5.17 / 6.57. The simple average wins on MAE because low forecasts suit MAE; don't claim we beat it there.
+- **lab_tuning**: rows are (season, *row); FPL weight only if at least 0.01 and 2 SE better (`w_tested`). Currently 0.
+- **Player text**: `news_words`, `news_line` (summary starts with the news when status isn't "a"), `starts_line` (facts from the last 5, then a warning when p60 disagrees), one "main goal threat" a club (highest share_g among players who are fit or only a doubt, with 45+ expected minutes), `blend_words`, `a_an`. The DEFCON reason uses breakdown defcon / 2, which includes the chance he plays (dc_p assumes he does). No fpl_gap sentence for players who are out.
+- **Season review**: `season_audit` and `decisions_vs_luck` ignore Free Hit moves and leave that week out; keep in step with seasonAuditJs and decisionsVsLuckJs.
+- **status.json**: `status_export(data)` works from data.json alone (live.py --extras calls it); `deadline_times`; `meta.deadlines` = [{gw, at}], FPL's own when known, otherwise first kick-off minus 90 minutes.
+- **Tests**: `python3 tests/test_engine.py` (42 tests, a few seconds, no internet). Run after any engine change.
+- FPL status "n" (at the club but not available, for example against his parent club) is out this week and back on FPL's
+  date; only "u" means he can't be picked. `SCORER_DAYS` = 2 (was 4) keeps The Odds API inside 500 requests a month.
+- If the match source stops updating, the run still publishes, warns (safety checks and a GitHub annotation), and the page
+  says which gameweeks aren't in the numbers.
+
+### Running the site
+
+- **Timer** (`timer/`, Worker `fpl-lab-timer`, cron every 5 minutes): `dataSlots`, `liveSlots`, `due`, `handled`, `problems`, `tell`, `tick`. Starts update.yml and live.yml through workflow_dispatch. Data slots (UTC): 02:05, 08:00, 18:00; hourly from 12h to 2h before a deadline, then 90 and 40 minutes before, and 60 after. Daily slots are dropped near a deadline, and nothing starts from 10 minutes before a deadline until 60 after (FPL is closed). Live slots: each quarter hour up to 150 minutes after a kick-off. No storage: a slot counts as done when status.json's `generated` is later than it, or GitHub lists a dispatched run since it. A missed data slot can start up to 3 hours late; only the latest slot counts; a failed run isn't retried; a cancelled one is started once more. Without status.json it runs about every 3 hours. ntfy alerts, at most one per problem every 4 hours (it asks ntfy what was already sent). Secrets: GITHUB_TOKEN (repository secret TIMER_GITHUB_TOKEN) and NTFY_TOPIC. Not yet run live. GitHub's own schedule stays as the backup and skips when the site's data is under 50 minutes old.
+- **Why**: GitHub skipped or delayed most scheduled runs in Dec 2026; data was 21.5 hours old at GW13's deadline.
+- **Workflows**: the `pages` concurrency group sits on the publishing jobs only and never cancels a running job. live.yml has a separate `check` job. `.github/check_site.py` runs before both publishes: index.html and data.json are required, the rest warn.
+- **Live runs** publish the whole site folder, so `engine/live.py --extras site` rebuilds mcp.json (and status.json if the engine has `status_export(data)`) from data.json. Before this, every live run removed mcp.json (about 92 of 278 hours, 12 to 23 Dec).
+- **site-worker**: page and data files are no-cache with 304 replies (the page has no ETag, so it relies on If-Modified-Since); X-Frame-Options and frame-ancestors block framing.
+- **sw.js**: page and install files are fetched with no-cache. The solver has its own cache, `fpl-lab-solver-<fingerprint>`; when vendor/ changes, check_site.py prints the new name to use. App code must not go in vendor/. `fpllab-data` (last good data) is never cleared.
+- **Connector 1.1.0**: spare copy of mcp.json in Cloudflare's cache for a day, plain errors, tools looked up with Object.hasOwn, honest track record wording.
+- **crowd_watch**: scores every finished week, copes with a missing file in their run, keeps earlier calls. GW16 and GW17 have no transfer, hold or avoid calls saved ( look for “no transfer calls read” in the next run's log).
+- **requirements.txt** is pinned to the versions from the 22 Dec run.
+- **Tests**: `node tests/timer.test.mjs`, `node tests/connector.test.mjs` (a few seconds, no internet).
+- FPL_TEAM_ID belongs in a secret: GitHub prints variables in the public log.
+- `.github/workflows/tests.yml` runs all four test suites on every push that touches the code.
+
+### Planner
+
+- **Free transfers:** a Wildcard or Free Hit week keeps the count unchanged, with no extra one (`teamFromApi`, `team_from_api`, the connector's `managerTeam`, `buildLP`, `replayDraft`). Checked on 48 real histories, 649 team-weeks: the old rule was contradicted 4 times, the new one 0; 37 of 48 teams had too many. `ftCount()` is the only way to read `state.squad.ft` (null counts as 1, 0 stays 0).
+- **`MYDATA_V`** (now 2): raise it when the import works something out differently and every saved team refreshes once. `correctStoredFt()` then fixes unconfirmed counts, asks again about confirmed ones and leaves user-set ones.
+- **`replayDraft(R)`** replays drafted moves week by week (ids, n, ftBefore, left, hits, bank, chip, free, moves as indexes, plus `.bad`). `draftIdsAt`, `draftSquadAt`, `draftState`, `draftRules` and `movesLine` all use it and take an optional draft. Change a draft only through `draftChange(fn, msg)`: it prunes moves that no longer fit (`pruneMoves`), saves, and offers Undo (`undoDraftChange`).
+- **Plan guard:** `planSig(R, s)` is what a plan was made from; `guardPlan()` runs in `saveRules()` and at the top of `viewMine()` and drops a plan that no longer matches, with `state.planNote` saying why. Don't set `state.exact = null` by hand; change the input and let the guard work. `resultLive(R)` says whether a stored result still applies. `PLAN_OF` keeps each draft's plan while the app is open.
+- **Solver:** `runSolve()` (button) calls `solveExact()`. The plan that waits is solved first, gap 0.0005. Flags: `limit`, `rough` (small-move checks skipped), `outOfTime` (only the waiting plan was found). `planOk()` rejects results without a real 15, 11 and captain. `weekLimits` lifts the 3-a-week limit only for weeks with more drafted or forced moves. An impossible set of rules sets `err.why`, the rule kind to change. How sure needs `SURE_MIN` = 5 finished re-runs.
+- **Five free transfers, one or two-week plans:** the bars are unchanged (dropping them gained nothing in replays), but the unfiltered plan is offered as the alternative and the card says it costs nothing.
+- **Chips:** `RULES.chips` is this half's set (week, "auto", "off"); `RULES.chips2` is the next set (weeks only, from GW20). Use `setChip`, `clearChipAt`, `chipsFor(g)`, `chipHalf()` and `solveChips`. `tidyPlans()` runs after the data or team loads: it clears past chip weeks and rules and moves chips2 across after the half.
+- **Window:** `planN()` (each draft's `RULES.H`, default 6, Squad slider only) is separate from `aheadN()` (Players and Fixtures).
+- **Transfers already made:** `state.squad.made = {gw, moves: [{out, in, price}], was}`; sheet `openMade` / `drawMade` / `saveMade` / `undoMade`. It is replaced when FPL's squad for that gameweek loads.
+- **Tests:** `NODE_PATH=$(npm root -g) node tests/planner.test.js [group]`, about 75 seconds; `FULL=1` adds 40 random option sets. Fixtures hold no names or team IDs.
+- **Slow phones:** at a 5x slowdown the 15-second limit isn't enough for six weeks (61 and 27 seconds needed). A shorter player list didn't finish either when tried.
+
+### Background solving and the plan card
+
+Planner solving (module after newHighs): `solverFiles()` fetches vendor/highs.js and highs.wasm (or the inlined copies), compiles once and builds a blob worker from `[buildLP, branchBound, planSolve, solveData].map(String)`. Those four functions must stay self-contained: only BENCH_GK, BENCH_SLOTS and each other. `workerJob` = one worker per solve, terminated at the end; `solveJob(d, lim, live)` retries once and falls back to the page (15 s cap). `live()` is polled every 200 ms; false throws CANCELLED. CANCELLED and DOWNLOAD must be rethrown by any catch in solveExact.
+- Model: only s, x, f, chips, ft (and z when needed) are whole numbers. `planSolve`/`branchBound` replace HiGHS's search and prove plans to GAP_PTS = 0.05 points. The smaller model with HiGHS's own search was NOT faster. If HiGHS's createModel is missing, solveData falls back to h.solve.
+- Evidence: 52 cases against the first model (tests/fixtures/reference-model.js) within 0.022 points, 47 with the same week-one moves. Replay re-run with this solver: 0.0 / -4.3 (squads ±3.2, with gameweeks ±5.8) v the shipped one; +5.0 / +25.0 v the old planner. Speed: 28.4 to 13.7 s and 12.9 to 7.1 s on a busy machine; freeze 8.9 to 0.12 s; 0.24 s with the page slowed 4 times.
+- UI: `askRow`, `solveBtns`, `drawSolving`, `stopSolve`, `planReady`, `findAlts`, `seeded`, `moveWord` (one set of labels), `shortStay`, `capLine`, `HONEST`. moveDecision takes n (moves that week) and uses that week's free transfers for later weeks. How sure: seeded noise, silent until all 8 are done, solid at 7+.
+- viewMine no longer runs transferIdeas outside the old plan mode (it was slowing every Squad redraw).
+- Tests: `node tests/planner.test.js`, about 80 s; FULL=1 adds the 52-case comparison (about 7 min).
+Corrections to the v6.62 figures: +29.2 ±7.2 counts squads only, about ±16 with gameweeks resampled; +4.9 ±2.9 is about ±4 to 5; the 2-point bar +18.6 ±4.8 is about ±9; the 1-point bar with bench weights on is +9.0 ±13 last season and -2.7 this season. About 24 variants were tried on the same two seasons, so the winner's margin is probably flattering. Moves delivered 0.46 of the projected gain (first week 0.85, later weeks 0.33; last season 10.9 projected and 6.1 actual, this season 10.7 and 1.5).
+
+### Loading and state
+
+- Boot: `loadData()` shows the last good copy (`lastGood()`, Cache API) if that gameweek’s deadline hasn’t passed, then `fetchData()` (cache "no-cache" plus ETag, 30 s limit until the server answers). `setData(data)` does everything that comes from the data file, clears the caches worked out from it (TEAM_FORM, XG_BINS, CS_BINS, ROLE_NORM, VAR_RATIO, TEAM_SHOTS) and the plans, and runs on every swap. `start()` adds the one-time set-up. Any new cache worked out from D must be cleared in setData.
+- Newer numbers: `NEW_DATA`, `offerData()` (swap if not `busy()`, no plan on screen and near the top, else the #newnums button), `swapData()`. `checkData()` for later checks.
+- Background redraws must call `softRender()`, not `render()`: it waits while someone is typing, has a sheet open, is dragging or solving; `flushRedraw()` runs on sheet close and focus out.
+- `tick()` each minute and `wake()` on return: live.json after 5 min, data.json after 30.
+- Deadline: `gwLocked()`, `firstOpen()` (0, or 1 once the first gameweek is locked), `nextNumbers()`, `lockedCard()`. planStart() is never before firstOpen(). `nextNumbers()` assumes daily runs at 08:00 and 18:00 UTC: change it if the schedule changes. When state.squad.syncedGw >= the locked gameweek, the free-transfer count is already next week’s, so draftState doesn’t add one.
+- Chips: `chipPlanSteps()` is a generator; `chipPlan()` runs it in one go, `chipPlanSoon()` in pieces for Home (#chipslot).
+- Saved settings: `STORE_SHAPES` near the top checks each store once, before anything reads it; importSettings uses the same list and skips fpllab.proxy.v1. Add new object or list stores there. `resetStores()` keeps the FPL ID, league, guide, version, home-screen and relay entries.
+- Drawing errors: render() catches them and shows `drawError()`.
+- Import: `fplBatchTwice()`, `badReply()` (404 isn’t a failure). importMine is all or nothing; `syncMyTeam(force)` always replaces the squad when the person loads a team. `retryLeague()`, LEAGUE_FAIL.
+- Sheets: `sheetHistory()` pushes one history entry ({sheet: 1}); popstate closes the sheet; `sheetClosed()` removes the entry.
+- Solver files: loadHighs throws Error("DOWNLOAD"); `solveErrorHtml()` shows it.
+- seasonAuditJs and decisionsVsLuckJs leave out Free Hit weeks and ignore Free Hit sales. The engine’s Python season_audit was not changed.
+- Measured (4x slower processor, 1.6 Mbps, 150 ms): first visit 5.5s to 4.2s, returning 4.1s to 0.87s.
+
+### Players, player pages, Home
+
+- Helpers: `anNum(n)` (a/an before a figure), `plural(n, one, many)`, `norm` / `nameMatch(p, nq)` / `clubMatch(t, nq)` for EVERY name search (43 special-letter names tested), `dcReal(p)` = DEFCON chance allowing for minutes (use it, not the raw figure), `cantPlay(p)` = flagged and 0% this week.
+- Player page: `newsBox(p)` is first on Overview; `summaryText(p)` filters the engine's summary by matching sentence openings (“Big gap with FPL”, “FPL’s figure”, “He usually starts”, “His minutes are the big risk”, “bench or rotate”, “This week”, “He’s the”). If the engine wording changes, update it. `disagreeLine` is the only FPL-gap paragraph.
+- `statusChips` uses `season.xg_total` with penalties removed through the penalty flag in `p.shots` (there is no `season.xg`).
+- Players page: `plSort()` (sort in force, including quick views), `plKeep(pl)` (filters, quick view, 270-minute floor for npxg/xa/box unless searching), `plList()`. `QUICK[k][1]` may be a function. The slider shows 1 when sorting by next gameweek; `state.pl.watchAhead` handles the watchlist. `.plsticky` holds only positions and the summary; the floating button is gone; `.slimwk` is the compact slider.
+- Transfer out: gains come from `teamDiff` on the draft's squad each week over `planN()`; `state.tqSort` = points | value.
+- `buildVerdicts`: a backup keeper is Hold while the other owned keeper is fit, starting and projected higher. The 4.5-point Sell line still compares two players; test before changing it.
+- Home: `planNow()` returns the draft's plan for this gameweek only when `resultLive()` and it starts from the first week; `homeMove()` words the single best move. “Do it now” remains only on drafted moves.
+- `removeFromSquad` offers Undo (`undoRemove`, `data-undoremove`).
+- Evidence: scan of 540 players: impossible ranks 216 to 0, “a 18%” 45 to 0, −0.0 36 to 0, median Overview 411 to 373 words. Pinned block 351 to 106px on iPhone 13.
+
+### Fixtures, Teams, Chips, Season, Accuracy
+
+- Swings: `swingNote(vals, a, up, N, gap)` writes the turning-week line (72 labels checked, 0 false).
+- One-week Fixtures: `.tick.wk1`, `oneRunCell`.
+- List rules: `goodGet(p)` (fit, and not Sell or Don't buy) for every get list; `strongKeep(p)` (Buy, or Hold 85+) never appears under move on.
+- Team text: `artFor`, `aPct`; talisman rank is among all regular players (`talismanRank`). MANAGER_CHANGES badges end after `MGR_GAMES` = 6 league games.
+- Chips: `chipOrder(c)` tries every way of giving held chips one week each and keeps the best. Returns pick, gain, left, tie, leftAlt, near, wcGain. TC is compared as extra points + 6 x haul chance; totals shown are points. The Wildcard joins only when the set is about to expire (3 weeks or fewer, or no more weeks than chips) or it gains 12+; it is counted to the last main week and later chips use its squad (`wcAt` from `chipPlanSteps`). `chipMoved`, `chipCallOwn`, `chipNextHtml` (next set preview, 8 weeks). The three-chip example gives 19.97, matching the reviewer.
+- Set pieces: `spFit`, `spFirst` (first taker who can play); chip class is `.spmain` (`.top` clashed with the page header).
+- Tips show only on a page's main view (`TEAM_VIEWS` in `placeTip`).
+- Dark pills use CSS variables --inf/--inft, --wrn/--wrnt, --hotb/--hott, --coldb/--coldt.
+- Accuracy page: `accuracyHero` pools both re-runs. It reads per-week mae_avg, rmse*, rank*, cap_pts, cap_fpl_pts and cap_avg_pts from D.accuracy.weeks and D.accuracy_prev.weeks when present, otherwise corr and the summaries. `calByPos()` uses season_hist. `oddsShare()` and `oddsFit()` read meta.odds.
+- `laterCut(n)` / `laterNote(n)`: later-weeks sentence from meta.later (list of six shares, coming week first, or {shares: [...]}); shown only when present and 2%+.
+- Correct the old notes: the bookmaker weight is about 50% this season (not 90%), fitted on 130 matches of this season.
+
+### Still open
+
+- Not tested: a real iPhone or Android phone, Safari, a live match, a real deadline, the timer and the new workflows on
+  GitHub and Cloudflare, bookmaker parsing on live replies.
+- Left out on purpose: a new match-card design (needs a mock-up first) and a Sell verdict based on whole-team gain (the
+  4.5-point line needs its own test).
+- Next idea, waiting for Charles's answer: add the 2024/25 season (in FPL Core Insights; no shots file) and test whether
+  it improves predictions.
