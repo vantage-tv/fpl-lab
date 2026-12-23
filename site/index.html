@@ -1206,7 +1206,8 @@ dialog.psheet .sheet{padding-top:6px}
 .mclab{font-size:11px;font-weight:700;color:var(--muted);margin:8px 0 3px}
 .wdl2{display:flex;height:22px;border-radius:7px;overflow:hidden;font-size:11px;font-weight:800;color:#fff}
 .wdl2 span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 1px rgba(0,0,0,.35)}
-.wdl2 span.dr{background:#888780}.wdl2.wbk{opacity:.75;height:18px;font-size:10.5px}
+.wdl2 span.dr{background:#888780}.wdl2.wbk{height:18px;font-size:10.5px}
+.wdl2 span.dk{color:#101522;text-shadow:none}.wdl2 i{font-style:normal;white-space:pre}
 .mwhy{font-size:12.5px;background:#FAEEDA;color:#633806;border-radius:8px;padding:6px 9px;margin:8px 0 0}
 .mgrid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:10px}
 .mside{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);line-height:1.45;min-width:0}.mside b{color:var(--ink);font-size:13px}.mside.r{text-align:right}
@@ -1371,6 +1372,21 @@ details.tcwk[open] .ch{transform:rotate(180deg)}
 .hbar span{font-weight:800;font-size:12px;width:28px;text-align:right}
 .tcnote{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.35}
 .tcplan{display:block;box-sizing:border-box;width:100%;min-height:0;margin-top:8px;font:inherit;font-weight:700;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--ink);cursor:pointer}
+
+/* app shell: new numbers waiting, notes after a deadline, bigger tap areas, narrow phones, large text */
+.newnums{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:19;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;min-height:42px;padding:0 18px;width:max-content;max-width:92vw;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.newnums[hidden]{display:none}
+.locknote{margin:0 0 8px}
+.decide p.sub{margin:8px 0 10px}
+.solvefail{padding:14px;margin:12px 0}.solvefail p{margin:0 0 10px}
+.footlinks a{padding:9px 0}
+.term{padding:6px 0;margin:-6px 0}
+.tlink{padding:7px 0;margin:-7px 0}
+g[data-team]:focus-visible,g[data-open]:focus-visible{outline:3px solid var(--me);outline-offset:1px}
+nav.tabs{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pp2{-webkit-text-size-adjust:120%;text-size-adjust:120%}
+.hc2 .hl b,.steps b{overflow-wrap:anywhere}
+@media (max-width:359px){.pp2{min-width:0}.wdl2 span.thin i{display:none}}
 </style>
 </head>
 <body>
@@ -1391,6 +1407,7 @@ details.tcwk[open] .ch{transform:rotate(180deg)}
 </div>
 <nav class="tabs" aria-label="Sections"><div class="in"><a href="#week"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></a><a href="#players"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Players</span></a><a href="#fixtures"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></svg><span>Fixtures</span></a><a href="#captain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M5 18l-1-10 5 4 3-7 3 7 5-4-1 10"/></svg><span>Captain</span></a><a href="#teams"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Teams</span></a><a href="#squad"><svg viewBox="0 0 24 24"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg><span>Squad</span></a></div></nav>
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
+<button class="newnums" id="newnums" data-newnums="1" hidden></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1403,6 +1420,41 @@ const STORE = "fpllab.squad.v1";
 const CHIP_NAMES = {wildcard:"Wildcard", freehit:"Free Hit", bboost:"Bench Boost", "3xc":"Triple Captain"};
 const DIST_LABELS = ["≤0","1","2","3","4","5","6","7","8","9","10","11–12","13–14","15–17","18+"];
 let D, T = {}, P = {}, FX = {}, GWS = [], LONG = [], BINS = [];
+// Saved settings are checked once, before anything reads them. Each entry returns the value as it is, a repaired copy
+// when part of it is damaged, or undefined when it can't be used (it goes back to the default). Import uses the same list.
+const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const numList = x => !Array.isArray(x) ? undefined : x.every(Number.isFinite) ? x : x.filter(Number.isFinite);
+const objOf = ok => x => !isObj(x) ? undefined : Object.values(x).every(ok) ? x : Object.fromEntries(Object.entries(x).filter(([, v]) => ok(v)));
+function planShape(p){
+  if (!isObj(p)) return undefined;
+  const fix = {}, list = (k, f) => { if (k in p){ const v = f(p[k]); if (v !== p[k]) fix[k] = v || []; } }, objs = x => !Array.isArray(x) ? [] : x.every(isObj) ? x : x.filter(isObj);
+  ["lock","ban"].forEach(k => list(k, numList)); ["buy","sell","moves"].forEach(k => list(k, objs));
+  if ("chips" in p && !isObj(p.chips)) fix.chips = {tc: "off", bb: "off", fh: "off", wc: "off"};
+  if ("name" in p && typeof p.name !== "string") fix.name = "Draft A";
+  if (p.result && !(isObj(p.result) && Array.isArray(p.result.steps))) fix.result = null;
+  return Object.keys(fix).length ? {...p, ...fix} : p;
+}
+const STORE_SHAPES = {
+  "fpllab.squad.v1": x => !isObj(x) ? undefined : numList(x.ids) === x.ids && x.ids && (x.bank == null || Number.isFinite(+x.bank)) && (x.chips == null || isObj(x.chips)) ? x
+    : {...x, ids: numList(x.ids) || [], bank: Number.isFinite(+x.bank) ? +x.bank : 0, chips: isObj(x.chips) ? x.chips : undefined},
+  "fpllab.watch.v1": numList,
+  "fpllab.mins.v1": objOf(e => isObj(e) && Number.isFinite(e.m)),
+  "fpllab.paid.v1": objOf(Number.isFinite),
+  "fpllab.plans.v2": x => { if (!isObj(x) || !Array.isArray(x.plans)) return undefined; const p = x.plans.map(planShape).filter(Boolean);
+    return !p.length ? undefined : p.length === x.plans.length && p.every((q, i) => q === x.plans[i]) && p[x.active || 0] ? x : {...x, plans: p, active: p[x.active] ? x.active : 0}; },
+  "fpllab.rules.v1": planShape,
+  "fpllab.mydata.v1": x => isObj(x) && isObj(x.my) && Array.isArray(x.my.ids) && (x.leagues == null || Array.isArray(x.leagues)) ? x : undefined,
+  "fpllab.review.v1": x => { if (!isObj(x) || !isObj(x.snaps)) return undefined; const sn = objOf(s => isObj(s) && isObj(s.ep) && isObj(s.v) && Array.isArray(s.xi))(x.snaps); return sn === x.snaps ? x : {...x, snaps: sn}; },
+  "fpllab.track.v1": objOf(isObj),
+  "fpllab.seen.v1": x => isObj(x) && isObj(x.p) ? x : undefined,
+  "fpllab.tips.v1": x => isObj(x) ? x : undefined,
+};
+let STORE_FIXED = 0;   // how many had to be repaired or reset on this visit
+try { Object.entries(STORE_SHAPES).forEach(([k, shape]) => {
+  const raw = localStorage.getItem(k); if (raw == null) return;
+  let was, v; try { was = JSON.parse(raw); v = shape(was); } catch(e) {}
+  if (v !== undefined && v === was) return;
+  STORE_FIXED++; if (v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }); } catch(e) {}
 const state = {gwView:"captains", capMode:"lab", pl:{q:"",pos:0,max:0,sort:"next",dir:"desc",limit:50}, fxMode:"split", fxWin:6, fxSort:"total", teamView:"strength", teamSort:"att",
   squad:loadSquad(), compare:[], plan:null, squadView:"mine", chipPlan:null};
 
@@ -1431,7 +1483,7 @@ function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on
 
 /* ---------- data ---------- */
 function prep(data){
-  D = data; GWS = D.meta.gws; LONG = D.meta.long_gws || GWS;
+  D = data; GWS = D.meta.gws; LONG = D.meta.long_gws || GWS; T = {}; P = {}; FX = {};
   D.teams.forEach(t => { T[t.id] = t; FX[t.id] = {}; LONG.forEach(g => FX[t.id][g] = []); });
   D.players.forEach(p => P[p.id] = p);
   D.fixtures.forEach(f => { if (!FX[f.h][f.gw]) return; FX[f.h][f.gw].push({opp:f.a, home:true, lf:f.lh, la:f.la, f}); FX[f.a][f.gw].push({opp:f.h, home:false, lf:f.la, la:f.lh, f}); });
@@ -1561,11 +1613,12 @@ function render(){
   let tab = (location.hash || "#week").slice(1);
   if (tab === "future"){ state.fxMode = "swings"; state.swMode = "trend"; tab = "fixtures"; history.replaceState(null, "", "#fixtures"); }
   const name = VIEWS[tab] ? tab : "week";
-  const strip = $("#statusStrip"); if (strip) strip.innerHTML = statusStrip();
+  drawStrip();
   if (state.lastTab !== name){ if (state.lastTab) announce(`${{week: "Home", players: "Players", fixtures: "Fixtures", captain: "Captain", teams: "Teams", squad: "Squad", model: "Model accuracy", settings: "Settings", about: "About"}[name] || name} page`); state.lastTab = name; }
   freshness();
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + name ? "page" : "false"));
-  $("#view").innerHTML = (name === "week" ? homeCommand() : "") + VIEWS[name]();
+  let html; try { html = (name === "week" ? homeCommand() : "") + VIEWS[name](); } catch(e){ html = drawError(e); }
+  $("#view").innerHTML = html; state.redrawDue = false;
   placeTip(name);
   restoreFolds();
   if (state.fadeTab !== name){ const v = $("#view"); v.classList.remove("vfade"); void v.offsetWidth; v.classList.add("vfade"); state.fadeTab = name; }
@@ -1580,6 +1633,7 @@ function render(){
   const h2 = $("#view h2");
   if (h2){
     h2.insertAdjacentHTML("beforeend", ` <button class="infobtn" data-key="1" aria-label="Colour key">i</button>`);
+    if (gwLocked() && (name === "captain" || (name === "squad" && state.squadView === "chips"))) h2.insertAdjacentHTML("afterend", `<p class="quietline">GW${GWS[0]} is locked, so this can’t change it now. ${nextNumbers()}</p>`);
     if (whatIfOn()) h2.insertAdjacentHTML("afterend", `<p class="quietline">Showing: ${[state.formMode ? "if form continues" : "", state.venueMode ? "home/away view" : ""].filter(Boolean).join(" and ")}. <button class="term" data-goto="model">Change</button></p>`);
   }
   renderCompareBar();
@@ -1627,7 +1681,7 @@ function openCompass(){
   const midX = (L + R) / 2, midY = (Tp + B) / 2;
   const dots = mapDots(pool.map(p => ({id: p.id, label: p.n, x: xs(blank(p)), y: ys(haul(p)), fill: colours(p.t)[0] === "#F5F5F5" ? colours(p.t)[1] : colours(p.t)[0]})), [L, R, Tp, B]).replace(/data-team=/g, "data-open=");
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Captain compass</h2><p class="lede">This week’s ten strongest captain options. Further right is safer (less chance of 2 or fewer); higher up is a bigger chance of 10+. Tap a player for his page.</p>
-    <svg class="fmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Captain options by safety and haul chance">
+    <svg class="fmap" viewBox="0 0 ${W} ${H}" role="group" aria-label="Captain options by safety and haul chance">
       <rect x="${L}" y="${Tp}" width="${midX - L}" height="${midY - Tp}" class="qz qz-a"/><rect x="${midX}" y="${Tp}" width="${R - midX}" height="${midY - Tp}" class="qz qz-g"/>
       <rect x="${L}" y="${midY}" width="${midX - L}" height="${B - midY}" class="qz qz-n"/><rect x="${midX}" y="${midY}" width="${R - midX}" height="${B - midY}" class="qz qz-b"/>
       <text x="${L + 6}" y="${Tp + 14}" class="qlab" data-q="a">Risky but explosive</text><text x="${R - 6}" y="${Tp + 14}" class="qlab" text-anchor="end" data-q="g">Safe and explosive</text>
@@ -2010,7 +2064,9 @@ function optimiseSquad(budget, idxs, get){
   }
   return {squad, value: cur, spent};
 }
-function chipPlan(squad, plan){
+function chipPlan(squad, plan){ const it = chipPlanSteps(squad, plan); let r; do r = it.next(); while (!r.done); return r.value; }
+// the same work in short pieces (a pause at each yield), so Home can run it after drawing without freezing the page
+function* chipPlanSteps(squad, plan){
   const half = GWS[0] <= D.meta.rules.chip_half_end ? D.meta.rules.chip_half_end : 38;
   const win = LONG.filter(g => g <= half), idx = g => LONG.indexOf(g);
   const sqAt = g => { let s = squad; if (plan) for (const st of plan.best.steps.filter(x => x.gw <= g)) for (const m of st.moves) s = s.map(p => p.id === m.o.id ? m.c : p); return s; };
@@ -2018,7 +2074,8 @@ function chipPlan(squad, plan){
   const tc = win.map(g => { const b = bestXI(sqAt(g), idx(g), epL); const c = b.cap; return {g, gain: c ? epL(c, idx(g)) : 0, p: c, haul: c && c.haul_long ? c.haul_long[idx(g)] || 0 : 0, dgw: !!(specialFor(g) && c && specialFor(g).doubles.includes(c.t))}; });
   const bb = win.map(g => ({g, gain: bestXI(sqAt(g), idx(g), epL).benchSum, dgw: !!(specialFor(g) && specialFor(g).doubles.length)}));
   const fhWeeks = win.filter((g, k) => k < GWS.length || specialFor(g));
-  const fh = fhWeeks.map(g => { const i = idx(g), opt = optimiseSquad(budget, [i], epL); return {g, gain: opt.value - bestXI(sqAt(g), i, epL).total, total: opt.value, squad: opt.squad, blank: !!(specialFor(g) && specialFor(g).blanks.length)}; });
+  const fh = []; for (const g of fhWeeks){ yield; const i = idx(g), opt = optimiseSquad(budget, [i], epL); fh.push({g, gain: opt.value - bestXI(sqAt(g), i, epL).total, total: opt.value, squad: opt.squad, blank: !!(specialFor(g) && specialFor(g).blanks.length)}); }
+  yield;
   const wc = optimiseSquad(budget, GWS.map((g,i) => i));
   const best = (arr, f = x => x.gain) => [...arr].sort((a,b) => f(b) - f(a))[0];
   return {half, win, sqAt, budget, tc, bb, fh, wc: {gain: wc.value - horizon(squad), squad: wc.squad},
@@ -2062,8 +2119,8 @@ function viewRivals(){
   if (!D.my) return `<div class="empty-state"><p class="name" style="margin:0 0 6px">Load your FPL team to see your mini-league rivals.</p>
     <p class="lede">Every league you’re in comes across, with the managers closest to you: their squads, captains and chips, the players they own that you don’t, and your edge.</p>${proxyUrl() ? `<button class="primary" data-connect="1">Load my FPL team</button>` : ""}</div>`;
   if (!D.leagues || !D.leagues.length) return `<div class="empty-state"><p class="name" style="margin:0 0 6px">You’re not in any mini-leagues yet.</p><p class="lede">Join or create one on the FPL site, then tap Refresh now on the settings page (or wait for the next hourly refresh) and it appears here.</p></div>`;
-  if (R && !R.entries && R.rows && !R.failed){ if (!R.loading) loadLeagueEntries(R).then(() => render()); return `${leaguePicker()}<div class="empty-state"><p class="name" style="margin:0 0 6px">Loading ${esc(R.name)}…</p><p class="lede">Reading the squads, captains and chips of the managers closest to you.</p></div>`; }
-  if (!R || !R.entries || !R.entries.length) return `${leaguePicker()}<div class="empty-state"><p class="name" style="margin:0 0 6px">${R && R.failed ? `Couldn’t load ${esc(R.name)} just now.` : "No managers to show in this league yet."}</p><p class="lede">${R && R.failed ? esc(R.failed) : ""}</p></div>`;
+  if (R && !R.entries && R.rows && !R.failed){ if (!R.loading) loadLeagueEntries(R).then(softRender); return `${leaguePicker()}<div class="empty-state"><p class="name" style="margin:0 0 6px">Loading ${esc(R.name)}…</p><p class="lede">Reading the squads, captains and chips of the managers closest to you.</p></div>`; }
+  if (!R || !R.entries || !R.entries.length) return `${leaguePicker()}<div class="empty-state"><p class="name" style="margin:0 0 6px">${R && R.failed ? `Couldn’t load ${esc(R.name)} just now.` : "No managers to show in this league yet."}</p><p class="lede">${R && R.failed ? esc(R.failed) : ""}</p>${R && R.failed ? `<button class="primary" data-leagueretry="1">Try again</button>` : ""}</div>`;
   const mine = new Set(state.squad.ids), rivals = R.entries.filter(e => !e.me), n = rivals.length || 1;
   const owners = {}, caps = {};
   rivals.forEach(e => { e.ids.forEach(id => owners[id] = (owners[id] || 0) + 1); if (e.cap) caps[e.cap] = (caps[e.cap] || 0) + 1; });
@@ -2074,7 +2131,7 @@ function viewRivals(){
   const proj = ids => { const sq = ids.map(id => P[id]).filter(Boolean); return sq.length === 15 ? [bestXI(sq, 0).total, horizon(sq)] : null; };
   const me = myXI ? [bestXI(myXI, 0).total, horizon(myXI)] : null;
   const chipsLeft = e => Object.entries(CHIP_NAMES).filter(([k]) => !e.chips_used.some(c => c.name === k && (GWS[0] <= 19 ? c.gw <= 19 : c.gw >= 20))).map(([,l]) => l);
-  return `${leaguePicker()}<p class="lede">${esc(R.name)}, as of GW${R.gw}. Rival ownership counts the ${rivals.length} managers shown below${R.entries.length < (R.size || 0) ? ", the ones closest to you" : ""}.</p>${leagueInsights()}
+  return `${leaguePicker()}<p class="lede">${esc(R.name)}, as of GW${R.gw}. Rival ownership counts the ${rivals.length} managers shown below${R.entries.length < (R.size || 0) ? ", the ones closest to you" : ""}.${R.missing ? ` ${R.missing} more couldn’t be loaded just now.` : ""}</p>${leagueInsights()}
   <h3>Their players you don’t have</h3><p class="lede">Ranked by how much each one is likely to cost you: rival ownership times projected points over ${GWS.length} gameweeks.</p>
   <ul class="list">${threats.map(id => { const p = P[id]; return playerRow(p, pct(share(id)), "of rivals", true, `<div class="sub">${f1(p.ep6)} projected over ${GWS.length} GWs${caps[id] ? `; captained by ${caps[id]} of them` : ""}</div>`); }).join("") || `<li class="lede">No player is owned by a quarter of your rivals that you don’t have.</li>`}</ul>
   <h3>Your edge</h3><ul class="list">${edges.map(id => playerRow(P[id], pct(share(id)), "of rivals", false, `<div class="sub">${f1(P[id].ep6)} projected over ${GWS.length} GWs</div>`)).join("") || `<li class="lede">Add your squad on the My team tab to see your differentials.</li>`}</ul>
@@ -2144,8 +2201,8 @@ function viewMine(mode = "team"){
   ${teamRow1()}${teamRow2()}
   ${state.sqShow === "list" ? `<div class="slotlist">${slots}</div>` : state.sqShow === "fx" ? `<p class="sub">Each player’s next opponents, coloured for his position: attackers by goals expected, defenders and keepers by clean-sheet chance.</p>${squadFixtureGrid(squad)}` : pitchView(squad)}
   ${solveBar()}
-  ${state.exact ? planTimeline(state.exact) : state.solveError ? `<p class="lede">The solver couldn’t run here (${esc(state.solveError)}), so this is the quick planner instead.</p>${planHtml}` : ""}
-  ${(() => { const c = ensureChipPlan(); if (!c) return ""; const bits = ["tc","bb","fh","wc"].filter(hasChip).map(k => { const x = chipCall(k, c); return x ? `${CHIP_LONG[k]}: ${x.cls === "go" ? "use now" : k === "wc" ? "hold" : "GW" + x.g}` : ""; }).filter(Boolean);
+  ${state.exact ? planTimeline(state.exact) : state.solveError ? solveErrorHtml(planHtml) : ""}
+  ${(() => { const c = CHIP_KEYS.some(hasChip) ? ensureChipPlan() : {}; if (!c) return ""; const bits = ["tc","bb","fh","wc"].filter(hasChip).map(k => { const x = chipCall(k, c); return x ? `${CHIP_LONG[k]}: ${x.cls === "go" ? "use now" : k === "wc" ? "hold" : "GW" + x.g}` : ""; }).filter(Boolean);
     return `<button class="optrow chlink" data-squadview="chips">${icon("flask")} <span><b>Chips</b><small>${bits.length ? bits.join(" · ") : "All played in this set"}</small></span></button>`; })()}
   <div class="optgrid sqlinks">${b.cap ? `<button class="optrow" data-goto="captain" data-capsrc="squad">${icon("crown")} Why ${esc(b.cap.n)} as captain? Compare all five options</button>` : ""}</div>
   <details class="fold" data-fold="health"><summary><b>Health check</b><span>${health.length ? `${health.length} note${health.length === 1 ? "" : "s"}` : "Nothing to flag"}</span></summary>${health.length ? `<ul class="health">${health.map(([t, s]) => `<li>${toneDot(t)}<span>${s}</span></li>`).join("")}</ul>` : `<p class="lede">No injuries, rotation worries or price falls.</p>`}</details>
@@ -2448,7 +2505,7 @@ function showSheet(){
     if (WIDE.matches){ d.classList.add("side"); d.show(); document.body.classList.add("sheet-open"); }
     else { d.classList.remove("side"); d.showModal(); }
   }
-  SHEET_KEY = key;
+  SHEET_KEY = key; sheetHistory();
   setTimeout(() => { const h = $("#sheetTitle"); if (h && !d.contains(document.activeElement)){ h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); } }, 30);
   // opening a sheet focuses its first button, which can scroll it to the middle; put it back
   if (document.activeElement && d.contains(document.activeElement)) document.activeElement.blur();
@@ -2463,6 +2520,21 @@ function closeSheet(){
   if (!d.open || REDUCED){ done(); return; }
   d.classList.add("closing"); CLOSE_T = setTimeout(done, 160);
 }
+// a history entry for the open sheet, so the back button or a swipe back closes it and leaves the page behind as it was
+let SHEET_HASH = "";
+const atSheet = () => !!(history.state && history.state.sheet);
+function sheetHistory(){
+  if (atSheet()) return; SHEET_HASH = location.hash;
+  try { history.scrollRestoration = "manual"; history.pushState({sheet: 1}, ""); } catch(e) {}
+}
+window.addEventListener("popstate", () => { const d = $("#sheet"), open = d.open && !d.classList.contains("closing");
+  if (atSheet()){ if (!open) history.back(); }                      // an entry whose sheet has gone: step over it
+  else if (open && location.hash === SHEET_HASH) closeSheet(); });  // back from the sheet; moving to another tab leaves a side panel open
+// closed by a button, a swipe down or Escape: take its history entry away too, unless closing it led to another page
+function sheetClosed(){ setTimeout(() => { if (!$("#sheet").open && atSheet()) history.back(); }, 0); }
+document.addEventListener("keydown", e => { const d = $("#sheet");
+  if (e.key !== "Escape" || !d.open || !d.classList.contains("side") || (e.target.matches && e.target.matches("input[type=search]") && e.target.value)) return;
+  e.preventDefault(); closeSheet(); });
 function returnFocus(){ const o = SHEET_OPENER; SHEET_OPENER = null; if (o && document.contains(o) && o.focus) try { o.focus({preventScroll: true}); } catch(e) {} }
 
 // FPL Lab exact transfer solver: a mixed-integer programme solved with HiGHS.
@@ -2853,10 +2925,12 @@ let HIGHS = null;
 async function loadHighs(){
   if (HIGHS) return HIGHS;
   if (!window.HighsFactory){
-    await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "vendor/highs.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    await new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "vendor/highs.js"; s.onload = ok; s.onerror = () => { s.remove(); bad(new Error("DOWNLOAD")); }; document.head.appendChild(s); });
+    if (typeof window.Module !== "function") throw new Error("DOWNLOAD");   // a sign-in page or a broken file came back instead
     window.HighsFactory = window.Module;
   }
-  HIGHS = await window.HighsFactory(highsOptions());
+  try { HIGHS = await window.HighsFactory(highsOptions()); }
+  catch(e){ throw /fetch|wasm|network|load|abort/i.test(String((e && e.message) || e)) ? new Error("DOWNLOAD") : e; }
   return HIGHS;
 }
 /* ---------- planner: drafts, rules, chips, settings ---------- */
@@ -3098,7 +3172,7 @@ function EPW(p, i){ return i < p.ep.length ? (p.ep[i] || 0) : (p.ep_long && p.ep
 function GWW(i){ return LONG[i] != null ? LONG[i] : GWS[i]; }
 function bxi(sq, i){ return i < GWS.length ? bestXI(sq, i) : bestXI(sq, i, EPW); }
 // the week the planner solves from: the pitch's gameweek
-function planStart(){ return Math.max(0, Math.min(GWS.length - 1, state.pitchGw || 0)); }
+function planStart(){ return Math.max(firstOpen(), Math.min(GWS.length - 1, state.pitchGw || 0)); }
 function startPoint(s, R = RULES){
   if (!s) return {s: 0, squad: state.squad.ids.map(id => P[id]).filter(Boolean), bank: Number(state.squad.bank || 0), ft: ftCount(), before: []};
   const ws = draftState(R).weeks, ms = draftMoves(R);
@@ -3612,14 +3686,14 @@ function mapDots(pts, bounds){
     }
     boxes.push(best.b); out.push(Object.assign({}, p, {lx: best.x, ly: best.y, anchor: best.anchor}));
   });
-  return out.map(p => `<g data-team="${p.id}" style="cursor:pointer"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${p.fill}" stroke="var(--surface)" stroke-width="1.5"/><text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" class="mlab" text-anchor="${p.anchor}">${esc(p.label)}</text></g>`).join("");
+  return out.map(p => `<g data-team="${p.id}" role="button" tabindex="0" aria-label="${esc(p.label)}" style="cursor:pointer"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${p.fill}" stroke="var(--surface)" stroke-width="1.5"/><text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" class="mlab" text-anchor="${p.anchor}">${esc(p.label)}</text></g>`).join("");
 }
 function formMap(){
   const W = 360, H = 270, L = 34, R = 350, Tp = 12, B = 232, xs = v => L + (R - L) * v / 100, ys = r => { const c = Math.max(0.55, Math.min(1.45, r)); return Tp + (B - Tp) * (1.45 - c) / 0.9; };
   const midY = ys(1), midX = xs(50);
   const dots = mapDots(D.teams.map(t => { const x = teamTrend(t.id);
     return {id: t.id, label: t.short, x: xs(t.att_score), y: ys(x.ratio), fill: x.ratio >= 1.08 ? "#D85A30" : x.ratio <= 0.92 ? "#378ADD" : "#888780"}; }), [L, R, Tp, B]);
-  return `<svg class="fmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Form map: attack quality across, recent trend up">
+  return `<svg class="fmap" viewBox="0 0 ${W} ${H}" role="group" aria-label="Form map: attack quality across, recent trend up">
     <rect x="${L}" y="${Tp}" width="${midX - L}" height="${midY - Tp}" class="qz qz-a"/><rect x="${midX}" y="${Tp}" width="${R - midX}" height="${midY - Tp}" class="qz qz-g"/>
     <rect x="${L}" y="${midY}" width="${midX - L}" height="${B - midY}" class="qz qz-n"/><rect x="${midX}" y="${midY}" width="${R - midX}" height="${B - midY}" class="qz qz-b"/>
     <text x="${L + 6}" y="${Tp + 14}" class="qlab" data-q="a">Weak but hot</text><text x="${R - 6}" y="${Tp + 14}" class="qlab" text-anchor="end" data-q="g">Strong and hot</text>
@@ -3866,7 +3940,14 @@ function exportSettings(){
 function importSettings(file){
   const r = new FileReader();
   r.onload = () => { try { const j = JSON.parse(r.result); if (!j || j.app !== "FPL Lab" || !j.data) throw new Error("not an FPL Lab settings file");
-      Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith("fpllab.")) localStorage.setItem(k, v); }); toast("Settings restored. Reloading…"); setTimeout(() => location.reload(), 700); }
+      if (!isObj(j.data)) throw new Error("the settings in it are damaged");
+      let done = 0, left = 0;
+      Object.entries(j.data).forEach(([k, v]) => { if (!k.startsWith("fpllab.") || k === PROXY_STORE) return;   // never take the relay address from a file
+        let out = typeof v === "string" ? v : undefined;
+        if (out !== undefined && STORE_SHAPES[k]){ let x; try { x = STORE_SHAPES[k](JSON.parse(v)); } catch(e) {} out = x === undefined ? undefined : JSON.stringify(x); }
+        if (out === undefined) left++; else { localStorage.setItem(k, out); done++; } });
+      if (!done) throw new Error("nothing in it could be used");
+      toast(`Settings restored${left ? `, except ${left} damaged item${left === 1 ? "" : "s"}` : ""}. Reloading…`); setTimeout(() => location.reload(), left ? 1800 : 700); }
     catch(e){ toast("That file couldn’t be read: " + e.message); } };
   r.readAsText(file);
 }
@@ -3985,7 +4066,7 @@ function teamTile(t, sortLine = ""){
 function qualityMap(){
   const W = 360, H = 290, L = 34, R = 346, Tp = 22, B = 250, xs = v => L + 12 + (R - L - 24) * v / 100, ys = v => B - 12 - (B - Tp - 24) * v / 100, midX = xs(55), midY = ys(55);
   const dots = mapDots(D.teams.map(t => ({id: t.id, label: t.short, x: xs(t.att_score), y: ys(t.def_score), fill: colours(t.id)[0] === "#F5F5F5" ? colours(t.id)[1] : colours(t.id)[0]})), [L, R, Tp, B]);
-  return `<svg class="fmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Quality map: attack across, defence up">
+  return `<svg class="fmap" viewBox="0 0 ${W} ${H}" role="group" aria-label="Quality map: attack across, defence up">
     <rect x="${midX}" y="${Tp}" width="${R - midX}" height="${midY - Tp}" class="qz qz-g"/><rect x="${L}" y="${Tp}" width="${midX - L}" height="${midY - Tp}" class="qz qz-b"/>
     <rect x="${midX}" y="${midY}" width="${R - midX}" height="${B - midY}" class="qz qz-a"/><rect x="${L}" y="${midY}" width="${midX - L}" height="${B - midY}" class="qz qz-n"/>
     <text x="${R - 6}" y="${Tp + 14}" class="qlab" text-anchor="end" data-q="g">Target both</text><text x="${L + 6}" y="${Tp + 14}" class="qlab" data-q="b">Defenders only</text>
@@ -4004,7 +4085,7 @@ function squadFixtureGrid(squad){
     return `<td class="c">${l.map(f => { const k = p.pos >= 3 ? xgClass(f.lf) : csClass(Math.exp(-f.la)); return `<span class="gcell d${k}" title="${esc(T[f.opp].name)} ${f.home ? "home" : "away"}: ${p.pos >= 3 ? f1(f.lf) + " goals expected" : pct(Math.exp(-f.la)) + " clean sheet"}">${esc(T[f.opp].short)}<small>${f.home ? "H" : "A"}</small></span>`; }).join("")}</td>`; };
   return `<h3>Your squad’s fixtures</h3><p class="lede">Attackers coloured by the chance to score, defenders and keepers by the chance of a clean sheet. Green is good. Tap a player for his page.</p>
     <div class="scroller"><table class="tick sgrid"><thead><tr><th scope="col">Player</th>${gws.map(g => `<th scope="col">GW${g}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(p => `<tr data-open="${p.id}" style="cursor:pointer"><td>${msDot(p)}${esc(p.n)} ${verdictPill(p)}</td>${gws.map(g => cell(p, g)).join("")}</tr>`).join("")}</tbody></table></div>`;
+    <tbody>${rows.map(p => `<tr data-open="${p.id}" style="cursor:pointer"><td>${msDot(p)}<span role="button" tabindex="0">${esc(p.n)}</span> ${verdictPill(p)}</td>${gws.map(g => cell(p, g)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 // captain confidence: how clear the gap is between the top two
 function capConfidence(caps){
@@ -4099,10 +4180,14 @@ state.live = null;
 try { const lid = localStorage.getItem("fpllab.league.v1"); if (lid && D.leagues) { const i = D.leagues.findIndex(l => String(l.id) === lid); if (i >= 0) setLeague(i); } } catch(e) {}
 // open on Home, unless the page is just being refreshed
 try { const nav = performance.getEntriesByType("navigation")[0]; if ((!nav || nav.type !== "reload") && !/[?&][pt]=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.search + "#week"); } catch(e) {}
+let LIVE_AT = 0;   // when live.json was last asked for
 function loadLive(){
   if (location.protocol === "file:") return;
+  LIVE_AT = Date.now();
   fetch("live.json?" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
-    if (j && j.gw){ state.live = j; delete state.live.my; attachLiveMine(); render(); }
+    if (!j || !j.gw || (state.live && state.live.updated === j.updated && state.live.done === j.done)) return;
+    state.live = j; delete state.live.my; if (!D) return;   // start() attaches it if it came first
+    attachLiveMine(); if (onHome()) softRender(); else drawStrip();
   }).catch(() => {});
 }
 // install-as-app
@@ -4457,7 +4542,7 @@ function viewSplit(){
       <p class="sub" style="text-align:center;margin-top:-4px">${(() => { const c = D.teams.map(t => (FX[t.id][LONG[wk]] || []).length); const dbl = c.filter(x => x > 1).length, bl = c.filter(x => x === 0).length; return dbl || bl ? `${dbl ? `${dbl} team${dbl === 1 ? "" : "s"} play twice` : ""}${dbl && bl ? ", " : ""}${bl ? `${bl} team${bl === 1 ? "" : "s"} don’t play` : ""} this week.` : "Every team plays once this week."; })()}</p>` : ""}
     <div class="hchips">${chip(`Best for ${both ? "both" : def ? "defenders" : "attackers"}:`, best, "up")}${chip("Getting better:", turns, "info")}${chip("Avoid:", worst, "down")}</div>
     <div class="scroller fxgrid"><table class="tick splitt onet ${both ? "bothm" : ""}"><thead><tr><th scope="col">Team</th><th scope="col">${runHead}</th>${win.map(g => `<th scope="col">GW${g}</th>`).join("")}</tr></thead>
-    <tbody>${teams.map(t => `<tr><td data-team="${t.id}" style="cursor:pointer">${dot(t.id)}${t.short}${mine[t.id] ? `<i class="mine" title="You own ${mine[t.id]} of their players">${mine[t.id]}</i>` : ""}</td>
+    <tbody>${teams.map(t => `<tr><td data-team="${t.id}" style="cursor:pointer"><span role="button" tabindex="0" aria-label="${esc(t.name)}${mine[t.id] ? `, you own ${mine[t.id]}` : ""}">${dot(t.id)}${t.short}${mine[t.id] ? `<i class="mine" title="You own ${mine[t.id]} of their players">${mine[t.id]}</i>` : ""}</span></td>
         ${runCell(t)}${fxs(t).map((l, k) => cell(l, win[k])).join("")}</tr>`).join("")}</tbody></table></div>
     <div class="legend">Better <i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i><i class="d5"></i> Worse</div>
     <p class="sub">${Object.keys(mine).length ? `<i class="mine">2</i> beside a team is how many of your players play for them. ` : ""}Tap any fixture for the match.</p>`;
@@ -4522,6 +4607,7 @@ function viewFormTable(){
 function greeting(){
   const h = new Date().getHours(), part = h < 12 ? "Morning" : h < 18 ? "Afternoon" : "Evening";
   const name = D.my && D.my.first_name ? `, ${esc(D.my.first_name)}` : "";
+  if (gwLocked()) return `<div class="greet"><b>${part}${name}.</b> GW${GWS[0]}’s deadline has passed${state.squad.ids.length === 15 ? ", so your team is locked in" : ""}.</div>`;
   return `<div class="greet"><b>${part}${name}.</b> This is your GW${GWS[0]} at a glance: your captain, your best move, and anything that needs your attention before ${esc(deadlineDay())}.</div>`;
 }
 function deadlineDay(){
@@ -4606,7 +4692,7 @@ function liveCard(){
       <div class="sub">${capLine}${best ? ` Best: ${esc(P[best.id] ? P[best.id].n : "")} ${best.pts * best.mult}.` : ""}${worst ? ` Worst: ${esc(P[worst.id] ? P[worst.id].n : "")} ${worst.pts * worst.mult}.` : ""}</div>
       <div class="liverows">${played.map(x => `<span class="lp">${esc(P[x.id] ? P[x.id].n : "")} <b>${x.pts * x.mult}</b></span>`).join("")}</div></section>`;
   }
-  return `<section class="livecard"><div class="twhead"><b>Live GW${L.gw}</b><span>Updated ${dayTime(L.updated)}</span></div>
+  return `<section class="livecard"><div class="twhead"><b>Live GW${L.gw}</b><span class="lage">${liveAge(L)}</span></div>
     <div class="livebig">${m.total}<small>points${m.hits ? `, −${m.hits} hits` : ""}</small></div>
     <div class="sub">${cap ? `Captain ${esc(cap)}: ${m.captain_pts} (×${m.mult || 2}). ` : ""}${m.bonus ? `Provisional bonus +${m.bonus}. ` : ""}${m.subs && m.subs.length ? `Auto-subs: ${m.subs.map(s => `${esc(P[s.in] ? P[s.in].n : "")} on for ${esc(P[s.out] ? P[s.out].n : "")}`).join(", ")}.` : ""}</div>
     <div class="liverows">${played.map(x => `<span class="lp ${x.played ? "" : "wait"}">${esc(P[x.id] ? P[x.id].n : "")} <b>${x.pts * x.mult}</b></span>`).join("")}</div></section>`;
@@ -4654,11 +4740,11 @@ function setLeague(i){
   if (!D.leagues || !D.leagues[i]) return;
   state.leagueIdx = i; D.rivals = D.leagues[i];
   try { localStorage.setItem("fpllab.league.v1", String(D.leagues[i].id)); } catch(e) {}
-  if (!D.rivals.entries && !D.rivals.new) loadLeagueEntries(D.rivals).then(() => render());
+  if (!D.rivals.entries && !D.rivals.new) loadLeagueEntries(D.rivals).then(softRender);
 }
 function leaguePicker(){
   if (!D.leagues || D.leagues.length < 2) return "";
-  return `<label class="sortsel">League <select id="leaguesel" aria-label="Choose a mini league">${D.leagues.map((l, i) => `<option value="${i}" ${D.rivals && D.rivals.id === l.id ? "selected" : ""}>${esc(l.name)}${l.kind === "h2h" ? " · head-to-head" : ""}${l.new ? " · starts next gameweek" : l.my_rank ? ` (you’re ${ordinal(l.my_rank)})` : ""}</option>`).join("")}</select></label>`;
+  return `<label class="sortsel">League <select id="leaguesel" aria-label="Choose a mini league">${D.leagues.map((l, i) => `<option value="${i}" ${D.rivals && D.rivals.id === l.id ? "selected" : ""}>${esc(l.name)}${l.kind === "h2h" ? " · head-to-head" : ""}${l.new ? " · starts next gameweek" : l.failed ? " · couldn’t load" : l.my_rank ? ` (you’re ${ordinal(l.my_rank)})` : ""}</option>`).join("")}</select></label>`;
 }
 function leagueInsights(){
   const R = D.rivals; if (!R || !R.entries) return "";
@@ -4779,7 +4865,8 @@ function statusStrip(){
   const over = L && (L.done || D.meta.last_gw >= L.gw);
   const liveNow = L && !over && Date.now() - new Date(L.updated).getTime() < 36 * 36e5;
   let cls = "", left = dl, right = "";
-  if (liveNow){ cls = "live"; left = `● GW${L.gw} live`; right = `${L.my.total} points`; }
+  if (liveNow){ cls = "live"; left = `● GW${L.gw} live`; right = `${L.my.total} points, ${ago(L.updated)}`; }
+  else if (h != null && h <= 0){ left = `GW${g} is locked`; right = nextNumbers(true); }
   else if (h != null && h > 0 && h <= 48){ cls = "soon"; left = dl;
     const sq = state.squad.ids.map(id => P[id]).filter(Boolean), flagged = sq.length === 15 ? bestXI(sq, 0).xi.filter(p => p.st !== "a").length : 0;
     right = flagged ? `${flagged} flagged in your XI` : "Check your team"; }
@@ -4789,9 +4876,9 @@ function statusStrip(){
 }
 function freshness(){
   const el = $("#dataNote"); if (!el || !D) return;
-  const age = (Date.now() - new Date(D.meta.generated).getTime()) / 36e5, stale = age > 16;
+  const age = (Date.now() - new Date(D.meta.generated).getTime()) / 36e5, stale = age > 16 && !CHECKING;
   el.classList.toggle("stale", stale);
-  el.textContent = `Built on every match and shot up to GW${D.meta.last_gw}. Updated ${dayTime(D.meta.generated)}.${stale ? ` That’s ${age >= 48 ? Math.round(age / 24) + " days" : Math.round(age) + " hours"} ago, so an update may have been missed.` : ""}`;
+  el.textContent = `Built on every match and shot up to GW${D.meta.last_gw}. Updated ${dayTime(D.meta.generated)}.${stale ? ` That’s ${age >= 48 ? Math.round(age / 24) + " days" : Math.round(age) + " hours"} ago, so an update may have been missed.` : CHECKING ? " Checking for newer numbers…" : ""}`;
 }
 // search from anywhere
 function searchResults(){
@@ -5223,6 +5310,7 @@ function triple(p){
 function threeDecisions(){
   const squad = state.squad.ids.map(id => P[id]).filter(Boolean);
   if (squad.length !== 15) return "";
+  if (gwLocked()) return lockedCard();
   const C = captainPair(), cap = C.best, move = transferIdeas(squad)[0], ftNow = ftCount();
   const xi = bestXI(squad, 0).xi, hurt = xi.filter(p => p.st !== "a"), edge = squad.filter(onBanEdge).sort((a,b) => b.cards.risk - a.cards.risk)[0];
   const falling = squad.filter(p => p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] <= -100)[0];
@@ -5237,7 +5325,7 @@ function threeDecisions(){
   else if (edge) rows.push(row("card", `${esc(edge.n)} on ${edge.cards.y} yellows`, `About a ${pct(edge.cards.risk)} chance of a ban in the next ${GWS.length} GWs`, `<span class="apill warn">Watch</span>`, `data-open="${edge.id}"`));
   else if (falling) rows.push(row("trend", `${esc(falling.n)}’s price may fall`, "Sell before it drops if you were planning to", `<span class="apill warn">Watch</span>`, `data-open="${falling.id}"`));
   else rows.push(row("ok", "Nothing urgent", "No flags, bans or price falls in your squad", `<span class="apill up">All clear</span>`, `data-goto="squad"`));
-  return `<section class="decide"><div class="twhead"><b>Your three decisions for GW${GWS[0]}</b><span>${deadlineText()}</span></div>${rows.join("")}</section>`;
+  return `<section class="decide"><div class="twhead"><b>Your three decisions for GW${GWS[0]}</b><span class="dlt">${deadlineText()}</span></div>${rows.join("")}</section>`;
 }
 // disagreements with FPL's projection
 function disagreeLine(p){
@@ -5284,7 +5372,7 @@ function compassSvg(pool){
   const xs = b => L + (R - L) * (bmax - b) / Math.max(0.01, bmax - bmin), ys = h => B - (B - Tp) * (h - hmin) / Math.max(0.01, hmax - hmin);
   const midX = (L + R) / 2, midY = (Tp + B) / 2;
   const dots = mapDots(pool.map(p => ({id: p.id, label: p.n, x: xs(blank(p)), y: ys(haul(p)), fill: colours(p.t)[0] === "#F5F5F5" ? colours(p.t)[1] : colours(p.t)[0]})), [L, R, Tp, B]).replace(/data-team=/g, "data-open=");
-  return `<svg class="fmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Captain options by safety and haul chance">
+  return `<svg class="fmap" viewBox="0 0 ${W} ${H}" role="group" aria-label="Captain options by safety and haul chance">
       <rect x="${L}" y="${Tp}" width="${midX - L}" height="${midY - Tp}" class="qz qz-a"/><rect x="${midX}" y="${Tp}" width="${R - midX}" height="${midY - Tp}" class="qz qz-g"/>
       <rect x="${L}" y="${midY}" width="${midX - L}" height="${B - midY}" class="qz qz-n"/><rect x="${midX}" y="${midY}" width="${R - midX}" height="${B - midY}" class="qz qz-b"/>
       <text x="${L + 6}" y="${Tp + 14}" class="qlab" data-q="a">Risky but explosive</text><text x="${R - 6}" y="${Tp + 14}" class="qlab" text-anchor="end" data-q="g">Safe and explosive</text>
@@ -5378,9 +5466,10 @@ function alertsHome(){
     <span class="achips">${items.slice(0, 8).map(([t, txt, id]) => `<button class="achip ${t}" data-open="${id}">${esc(txt)}</button>`).join("")}</span></div></section>`;
 }
 function chipsHome(){
-  const squad = state.squad.ids.map(id => P[id]).filter(Boolean); if (squad.length !== 15) return "";
-  try { if (!state.chipPlan) state.chipPlan = chipPlan(squad, state.plan); } catch(e){ return ""; }
-  const c = state.chipPlan, have = state.squad.chips || {}, g = GWS[0];
+  const squad = state.squad.ids.map(id => P[id]).filter(Boolean), have = state.squad.chips || {};
+  if (squad.length !== 15 || !(have.freehit || have.bboost || have["3xc"])) return "";
+  if (!state.chipPlan){ chipPlanSoon(); return `<div id="chipslot"></div>`; }   // filled in once it's worked out
+  const c = state.chipPlan, g = GWS[0];
   const opts = [have.freehit && c.fhBest && c.fhBest.gain > 4 ? ["Free Hit", c.fhBest.g, c.fhBest.gain] : null, have.bboost && c.bbBest ? ["Bench Boost", c.bbBest.g, c.bbBest.gain] : null, have["3xc"] && c.tcBest ? ["Triple Captain", c.tcBest.g, c.tcBest.gain] : null].filter(Boolean).sort((a,b) => a[1] - b[1]);
   const soon = opts.filter(o => o[1] - g <= 2);
   if (!soon.length) return "";
@@ -5398,8 +5487,9 @@ function noTeamHome(){
 }
 function homeCommand(){
   const ph = phase(), live = liveCard(), rev = reviewCard();
-  const label = {live: "Live mode", review: "Review mode", deadline: "Deadline mode"}[ph];
-  const decide = `${threeDecisions()}${xiGlance()}${captainHome()}${transferHome()}${alertsHome()}${chipsHome()}${leaguesHome()}`;
+  const locked = gwLocked(), label = {live: "Live mode", review: "Review mode", deadline: locked ? `GW${GWS[0]} is locked` : "Deadline mode"}[ph];
+  const decide = locked ? `${lockedCard()}${xiGlance()}${alertsHome()}${leaguesHome()}`
+    : `${threeDecisions()}${xiGlance()}${captainHome()}${transferHome()}${alertsHome()}${chipsHome()}${leaguesHome()}`;
   const order = ph === "deadline" ? `${decide}${live}${rev}` : `${live}${rev}${decide}`;
   return `${greeting()}<p class="modeline">${label}</p>${whatsNewBanner()}${noTeamHome()}${order}${a2hsHome()}${aboutLink()}`;
 }
@@ -5717,7 +5807,7 @@ function putPlanOnPitch(only){
 }
 function solveBar(){
   const n = ruleCount(RULES), s = planStart(), sp = s ? startPoint(s) : null;
-  const from = sp ? `<p class="sub startline">From ${esc(RULES.name)} as it stands before GW${GWS[s]} (the week on your pitch): ${sp.ft} free transfer${sp.ft === 1 ? "" : "s"}, ${money(sp.bank)} in the bank. <button class="term" data-solvefrom="0">Solve from GW${GWS[0]} instead</button></p>` : "";
+  const from = sp ? `<p class="sub startline">From ${esc(RULES.name)} as it stands before GW${GWS[s]} (the week on your pitch): ${sp.ft} free transfer${sp.ft === 1 ? "" : "s"}, ${money(sp.bank)} in the bank.${s > firstOpen() ? ` <button class="term" data-solvefrom="${firstOpen()}">Solve from GW${GWS[firstOpen()]} instead</button>` : ""}</p>` : "";
   const busy = state.solving && state.solving.R === RULES ? state.solving.msg : "", notes = [state.tidyNote, state.planNote].filter(Boolean);
   return `<section class="solvebar">${planOverSlider()}<div class="sb2"><button class="primary" data-solve="1" ${busy ? "disabled" : ""}>${busy ? esc(busy) : s ? `Solve from GW${GWS[s]}` : `Solve ${esc(RULES.name)}`}</button><button class="secbtn" data-rules="1">Rules${n ? ` · ${n}` : ""}</button></div>
     <div class="riskrow"><span class="sub">Risk</span>${seg("risk", [["safe","Safe"],["balanced","Balanced"],["aggressive","Aggressive"]], RULES.risk || "balanced", "Risk setting")}</div>
@@ -5826,7 +5916,7 @@ function teamRow2(){
   const i = state.pitchGw || 0, mode = state.sqShow || "pitch";
   return `<div class="row2">${seg("sqshow", [["pitch","Pitch"],["list","List"],["fx","Fixtures"]], mode, "Show your squad as")}
     ${mode === "pitch" ? `<span class="gwmini"><button class="ibtn" data-gwstep="-1" ${i === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${GWS[i]}</b><button class="ibtn" data-gwstep="1" ${i === GWS.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button>
-      <button class="ibtn" data-pmenu="1" aria-label="Chip, numbers on shirts and draft actions">⋯</button></span>` : ""}</div>`;
+      <button class="ibtn" data-pmenu="1" aria-label="Chip, numbers on shirts and draft actions">⋯</button></span>` : ""}</div>${mode === "pitch" && gwLocked() ? `<p class="sub locknote">GW${GWS[0]} is locked${i === 0 ? ": its deadline has passed, so changes here don’t count" : `, so plans start from GW${GWS[firstOpen()]}`}. ${nextNumbers()}</p>` : ""}`;
 }
 function openPitchMenu(){
   const g = GWS[state.pitchGw || 0], chip = chipAt(g), opts = [["", "None"], ...chipsFor(g).map(k => [k, CHIP_LONG[k]])];
@@ -6066,7 +6156,7 @@ function openFtFix(){
 // v6.54: free transfers have to be confirmed once per gameweek before planning (they can't be read from FPL)
 const FTOK_STORE = "fpllab.ftok.v1";
 const ftKey = () => D.my ? `${D.my.id}:${GWS[0]}` : "";
-const ftChecked = () => { if (!D.my) return true; try { return localStorage.getItem(FTOK_STORE) === ftKey(); } catch(e) { return true; } };
+const ftChecked = () => { if (!D.my || gwLocked()) return true; try { return localStorage.getItem(FTOK_STORE) === ftKey(); } catch(e) { return true; } };
 const ftConfirm = () => { try { localStorage.setItem(FTOK_STORE, ftKey()); } catch(e) {} };
 function ftCheckCard(where){
   const ft = Number(state.squad.ft || 0), f0 = fplFT(), ok = ftChecked();
@@ -6322,7 +6412,7 @@ function planChip(k, g, pid){
     saveRules(); closeSheet(); render(); DRAFT_UNDO = before;
     actionToast(`${CHIP_LONG[k]} saved for GW${g}. The planner reaches GW${GWS[GWS.length - 1]}, so it isn’t part of this plan yet.${also}`, "Undo", "undomove"); return; }
   RULES.H = Math.min(GWS.length, Math.max(RULES.H || 1, GWS.indexOf(+g) + 1));
-  saveRules(); state.squadView = "mine"; state.pitchGw = 0; closeSheet();
+  saveRules(); state.squadView = "mine"; state.pitchGw = firstOpen(); closeSheet();
   const go = () => setTimeout(() => { const b = $(".solvebar [data-solve]"); if (b){ b.scrollIntoView({behavior: "smooth", block: "center"}); b.click(); } }, 80);
   if (location.hash === "#squad"){ render(); go(); } else { location.hash = "#squad"; setTimeout(go, 200); }
   toast((k === "wc" ? `Building your wildcard team for GW${g}…` : k === "fh" ? `Building your Free Hit team for GW${g}…` : buy ? `${CHIP_LONG[k]} planned for GW${g}, buying ${P[pid].n} by then. The solver picks the captain; change it on the pitch if you want him. Solving…` : `${CHIP_LONG[k]} planned for GW${g}. Solving…`) + also);
@@ -6434,11 +6524,18 @@ function matchTag(f, o){
   const tot = f.lh + f.la, fav = Math.max(o.w, o.l);
   return fav >= 0.6 ? ["One-sided", "info"] : tot >= 3.0 ? ["Open game", "warn"] : tot <= 2.3 ? ["Tight game", ""] : null;
 }
+// black or white, whichever reads better on a club colour
+function inkOn(hex){
+  const h = hex.replace("#", ""), n = parseInt(h.length === 3 ? h.split("").map(x => x + x).join("") : h, 16), c = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const l = 0.2126 * c(n >> 16 & 255) + 0.7152 * c(n >> 8 & 255) + 0.0722 * c(n & 255);
+  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0575 ? "#fff" : "#101522";
+}
 function matchCard(f){
   const H = T[f.h], A = T[f.a], g = f.gw;
   const lhM = f.mh != null ? f.mh : f.lh, laM = f.ma != null ? f.ma : f.la, ours = outcome(lhM, laM), b = f.book, bk = b ? {w: b.ph != null ? b.ph : outcome(b.lh, b.la).w, d: b.pd != null ? b.pd : outcome(b.lh, b.la).d, l: b.pa != null ? b.pa : outcome(b.lh, b.la).l} : null;
   const col = id => { const c = colours(id); return c[0] === "#F5F5F5" ? c[1] : c[0]; };
-  const bar = (o, faded) => `<div class="wdl2 ${faded ? "wbk" : ""}"><span style="width:${100 * o.w}%;background:${col(f.h)}">${o.w >= 0.12 ? `${esc(H.short)} ${pct(o.w)}` : ""}</span><span class="dr" style="width:${100 * o.d}%">${o.d >= 0.12 ? `Draw ${pct(o.d)}` : ""}</span><span style="width:${100 * o.l}%;background:${col(f.a)}">${o.l >= 0.12 ? `${esc(A.short)} ${pct(o.l)}` : ""}</span></div>`;
+  const part = (w, c, t, cls = "") => `<span class="${cls} ${inkOn(c) === "#fff" ? "" : "dk"} ${w < 0.2 ? "thin" : ""}" style="width:${100 * w}%;background:${c}">${w >= 0.12 ? `<i>${t} </i>${pct(w)}` : ""}</span>`;
+  const bar = (o, faded) => `<div class="wdl2 ${faded ? "wbk" : ""}">${part(o.w, col(f.h), esc(H.short))}${part(o.d, "#888780", "Draw", "dr")}${part(o.l, col(f.a), esc(A.short))}</div>`;
   let badge = "", why = "";
   if (bk){ const dw = bk.w - ours.w, dl = bk.l - ours.l, big = Math.max(Math.abs(dw), Math.abs(dl));
     if (big >= 0.08){ const t = Math.abs(dw) >= Math.abs(dl) ? [H, dw, ours.w, bk.w] : [A, dl, ours.l, bk.l];
@@ -7140,11 +7237,11 @@ document.addEventListener("change", e => {
   if (e.target.id === "bank" || e.target.id === "ft"){ state.plan = null; state.chipPlan = null; render(); }
   if (e.target.dataset && e.target.dataset.chip){ state.squad.chips[e.target.dataset.chip] = e.target.checked; saveSquad(); if (state.chipPlan) render(); }
 });
-window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { if (NEW_DATA && !state.exact && !$("#sheet").open && !solving()) swapData(); else render(); window.scrollTo(0, 0); });
 loadLive(); registerApp();
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-match]")){ e.preventDefault(); e.target.click(); } });
 $("#sheet").addEventListener("click", e => { if (e.target === $("#sheet")) closeSheet(); });
-$("#sheet").addEventListener("close", () => { document.body.classList.remove("sheet-open"); SHEET_KEY = null; returnFocus(); });
+$("#sheet").addEventListener("close", () => { document.body.classList.remove("sheet-open"); SHEET_KEY = null; returnFocus(); sheetClosed(); flushRedraw(); });
 document.addEventListener("click", e => { const a = e.target.closest("nav.tabs a"); if (a && a.getAttribute("href") === (location.hash || "#week")){ e.preventDefault(); window.scrollTo({top: 0, behavior: "smooth"}); } });
 
 /* ---------- v6.49: your own team, loaded on this device through the FPL proxy (worker/) ----------
@@ -7169,7 +7266,7 @@ function fplError(status){
     : status === 503 ? "FPL is updating right now (it does this around deadlines). Try again in a few minutes."
     : status === 429 ? "Too many requests just now. Wait a minute and try again."
     : status === 403 ? "This site isn’t allowed to use the FPL connection yet."
-    : `FPL didn’t answer properly (${status}). Try again in a few minutes.`);
+    : `FPL didn’t answer properly${+status ? ` (${status})` : ""}. Try again in a few minutes.`);
   e.status = status; return e;
 }
 async function fplBatch(paths){
@@ -7177,11 +7274,21 @@ async function fplBatch(paths){
   const uniq = [...new Set(paths)], out = {};
   for (let i = 0; i < uniq.length; i += BATCH_MAX){
     const q = uniq.slice(i, i + BATCH_MAX).map(p => "p=" + encodeURIComponent(p)).join("&");
-    let r;
-    try { r = await fetch(`${base}/batch?${q}`); } catch(e) { throw new Error("Couldn’t reach FPL just now. Check your connection and try again."); }
+    let r, j; const lost = () => new Error("Couldn’t reach FPL just now. Check your connection and try again.");
+    try { r = await fetch(`${base}/batch?${q}`); } catch(e) { throw lost(); }
     if (!r.ok) throw fplError(r.status);
-    Object.assign(out, await r.json());
+    try { j = await r.json(); } catch(e) { throw lost(); }      // a Wi-Fi sign-in page, for example, instead of data
+    if (!isObj(j)) throw lost();
+    Object.assign(out, j);
   }
+  return out;
+}
+// a page FPL couldn't send this time; 404 isn't one of those (a new manager has no picks yet)
+const badReply = x => x == null || !!(x.error && x.error !== 404);
+// the same, asking once more for any page that failed
+async function fplBatchTwice(paths){
+  const out = await fplBatch(paths), again = [...new Set(paths)].filter(p => badReply(out[p]));
+  if (again.length){ await new Promise(ok => setTimeout(ok, 1200)); try { Object.assign(out, await fplBatch(again)); } catch(e) {} }
   return out;
 }
 const okJson = x => x && !x.error ? x : null;
@@ -7246,8 +7353,9 @@ function seasonAuditJs(history, transfers, pk){
   tr.forEach((t, k) => {
     const gw = t.event, pin = t.element_in, pout = t.element_out;
     if (chips[gw] === "wildcard" || chips[gw] === "freehit") return;
-    const nxt = tr.slice(k + 1).find(u => u.element_out === pin), end = nxt ? nxt.event - 1 : last;
-    const weeks = []; for (let g = gw; g <= Math.min(end, last); g++) weeks.push(g);
+    // a Free Hit's moves undo themselves, so they never end an earlier signing, and that week is left out of the count
+    const nxt = tr.slice(k + 1).find(u => u.element_out === pin && chips[u.event] !== "freehit"), end = nxt ? nxt.event - 1 : last;
+    const weeks = []; for (let g = gw; g <= Math.min(end, last); g++) if (chips[g] !== "freehit") weeks.push(g);
     const a = weeks.reduce((s, g) => s + shPts(pin, g), 0), b = weeks.reduce((s, g) => s + shPts(pout, g), 0);
     const cost = (hits[gw] || 0) / Math.max(1, nBy[gw] || 1);
     rows.push({gw, inn: myPname(pin), out: myPname(pout), pin, pout, weeks: weeks.length, pts_in: a, pts_out: b, hit: Math.round(cost * 10) / 10,
@@ -7292,8 +7400,8 @@ function decisionsVsLuckJs(history, transfers, pk){
   tr.forEach((t, k) => {
     const gw = t.event, pin = t.element_in, pout = t.element_out;
     if (chips[gw] === "wildcard" || chips[gw] === "freehit" || !projGws.has(gw)) return;
-    const nxt = tr.slice(k + 1).find(u => u.element_out === pin), end = nxt ? nxt.event - 1 : last;
-    const span = []; for (let g = gw; g <= end; g++) if (g <= last && projGws.has(g)) span.push(g);
+    const nxt = tr.slice(k + 1).find(u => u.element_out === pin && chips[u.event] !== "freehit"), end = nxt ? nxt.event - 1 : last;   // as in seasonAuditJs
+    const span = []; for (let g = gw; g <= end; g++) if (g <= last && projGws.has(g) && chips[g] !== "freehit") span.push(g);
     if (!span.length) return;
     const e = span.reduce((s, g) => s + shProj(pin, g) - shProj(pout, g), 0), a = span.reduce((s, g) => s + shPts(pin, g) - shPts(pout, g), 0);
     trs.push({gw, inn: myPname(pin), out: myPname(pout), weeks: span.length, exp: Math.round(e * 10) / 10, act: a});
@@ -7306,19 +7414,22 @@ function decisionsVsLuckJs(history, transfers, pk){
 // engine: import_all_leagues. Standings for every league now; each league's managers (squads, captains, chips) only
 // when that league is opened, so a first visit asks FPL for a few dozen pages rather than hundreds.
 const LEAGUE_PAGE_SIZE = 50;
+const LEAGUE_FAIL = "FPL didn’t send this league just now. It can happen when FPL is busy, mostly around deadlines.";
 async function loadLeaguesJs(entry, cur, me){
   const lg = entry.leagues || {};
   const list = [...(lg.classic || []).filter(l => l.league_type !== "s").map(l => ({...l, kind: "classic"})),
                 ...(lg.h2h || []).filter(l => l.league_type !== "s").map(l => ({...l, kind: "h2h"}))];
   if (!list.length) return [];
   const path = l => `leagues-${l.kind === "h2h" ? "h2h" : "classic"}/${l.id}/standings/`;
-  const got = await fplBatch(list.map(path));
+  const got = await fplBatchTwice(list.map(path)).catch(() => ({}));
   const pages = list.map(l => {
     const st = (okJson(got[path(l)]) || {}).standings || {}, rows = st.results || [], rank = l.entry_rank || 0;
     return rank && rank > rows.length && st.has_next ? `${path(l)}?page_standings=${Math.floor((rank - 1) / LEAGUE_PAGE_SIZE) + 1}` : null;
   });
-  const more = pages.some(Boolean) ? await fplBatch(pages.filter(Boolean)) : {};
+  const more = pages.some(Boolean) ? await fplBatchTwice(pages.filter(Boolean)).catch(() => ({})) : {};
   return list.map((l, i) => {
+    if (badReply(got[path(l)]) || (pages[i] && badReply(more[pages[i]])))   // not "new": it couldn't be read this time
+      return {id: l.id, name: l.name, kind: l.kind, gw: cur, my_rank: l.entry_rank || null, entries: null, rows: null, failed: LEAGUE_FAIL};
     const first = okJson(got[path(l)]) || {}, st = first.standings || {}, rank = l.entry_rank || 0;
     let rows = (st.results || []).slice();
     if (pages[i]){ const extra = ((okJson(more[pages[i]]) || {}).standings || {}).results || []; const top = rows.slice(0, 3); rows = top.concat(extra.filter(r => !top.some(t => t.entry === r.entry))); }
@@ -7334,8 +7445,10 @@ async function loadLeagueEntries(L){
   L.loading = true; L.failed = false;
   try {
     const pk = e => `entry/${e}/event/${L.gw}/picks/`, hs = e => `entry/${e}/history/`;
-    const got = await fplBatch(L.rows.flatMap(r => [pk(r.entry), hs(r.entry)]));
-    const me = +myId();
+    const got = await fplBatchTwice(L.rows.flatMap(r => [pk(r.entry), hs(r.entry)]));
+    const me = +myId(), missing = L.rows.filter(r => badReply(got[pk(r.entry)]));
+    if (missing.length > L.rows.length / 2 || missing.some(r => r.entry === me)) throw new Error(LEAGUE_FAIL);
+    L.missing = missing.length;
     L.entries = L.rows.map(r => {
       const picks = okJson(got[pk(r.entry)]), hist = okJson(got[hs(r.entry)]) || {};
       if (!picks) return null;
@@ -7348,6 +7461,15 @@ async function loadLeagueEntries(L){
     saveMine();
   } catch(e) { L.failed = e.message; }
   L.loading = false;
+}
+// "Try again" on a league that couldn't be read
+async function retryLeague(L){
+  if (!L || L.loading) return;
+  if (!L.rows){ L.loading = true;
+    const [N] = await loadLeaguesJs({leagues: {[L.kind === "h2h" ? "h2h" : "classic"]: [{id: L.id, name: L.name, entry_rank: L.my_rank}]}}, L.gw, +myId()).catch(() => []);
+    if (N) Object.assign(L, {failed: null}, N); L.loading = false; saveMine(); }
+  else L.failed = null;
+  await loadLeagueEntries(L);
 }
 // engine/live.py: auto_subs and the captain rule, applied to your picks with the shared live points
 function validXiJs(xi){
@@ -7381,13 +7503,15 @@ function liveMine(L){
 function attachLiveMine(){ if (state.live){ state.live.my = liveMine(state.live); } }
 
 // saving and restoring
+let MINE_AT = 0, MINE_RUN = 0, MINE_TRY = 0;   // when the team was read from FPL; the latest import; the last background attempt
 function saveMine(){
   if (!D.my) return;
-  try { localStorage.setItem(MYDATA_STORE, JSON.stringify({v: MYDATA_V, id: myId(), at: Date.now(), gw: GWS[0], my: D.my, leagues: D.leagues || []})); } catch(e) {}
+  try { localStorage.setItem(MYDATA_STORE, JSON.stringify({v: MINE_V, id: myId(), at: MINE_AT, gw: GWS[0], my: D.my, leagues: D.leagues || []}, (k, v) => k === "loading" ? undefined : v)); } catch(e) {}
 }
 // Raise MYDATA_V when the import works something out differently: every saved team is then refreshed once.
 // 2: free transfers no longer count an extra one after a Wildcard or Free Hit week.
 const MYDATA_V = 2;
+let MINE_V = 1;   // the version the team in use was worked out with
 // after that refresh, correct the number in the squad, unless you set or confirmed it yourself: then it stays and we ask again
 function correctStoredFt(old){
   if (!old || !old.my || (old.v || 1) >= MYDATA_V || String(old.id) !== String(D.my.id) || old.my.gw !== D.my.gw || old.my.ft === D.my.ft || madeNow()) return;
@@ -7400,33 +7524,52 @@ function readMine(){ try { return JSON.parse(localStorage.getItem(MYDATA_STORE) 
 // before prep(): put the saved import into the data, so the rest of the app sees D.my, D.leagues and D.rivals as before
 function attachMine(data){
   data.my = null; data.leagues = null; data.rivals = null;     // never trust personal data in the shared file
+  if (D && D.my){ data.my = D.my; data.leagues = D.leagues; data.rivals = D.rivals; return; }   // newer numbers, same team
   const s = readMine(), id = myId();
   if (!s || !id || String(s.id) !== String(id) || !s.my) return;
-  data.my = s.my; data.leagues = s.leagues || [];
+  data.my = s.my; data.leagues = s.leagues || []; MINE_AT = s.at || 0; MINE_V = s.v || 1;
+  data.leagues.forEach(l => { if (l.rows) l.failed = null; });
   if (data.leagues.length){
     let i = 0; try { const lid = localStorage.getItem("fpllab.league.v1"); const k = data.leagues.findIndex(l => String(l.id) === lid); if (k >= 0) i = k; } catch(e) {}
     data.rivals = data.leagues[i];
   }
 }
-function syncMyTeam(){
-  if (!D.my || !D.my.ids || D.my.ids.length !== 15) return;
-  if (state.squad.ids.length && (state.squad.syncedGw || 0) >= D.my.gw && String(state.squad.syncedId || "") === String(D.my.id)) return;
-  const changed = state.squad.ids.length && D.my.ids.some(id => !state.squad.ids.includes(id));
+// force: the person has just loaded this team, so it always replaces the squad. Otherwise only for a later gameweek,
+// another team, or a squad with players missing (a tap on Remove used to leave 14 with no way back).
+function syncMyTeam(force = false){
+  const sq = state.squad; if (!D.my || !D.my.ids) return;
+  if (D.my.ids.length !== 15){   // a new manager has no players until their first deadline: don't keep the last team's
+    if (!D.my.ids.length && sq.syncedId && String(sq.syncedId) !== String(D.my.id)){
+      state.squad = {ids: [], bank: D.my.bank || 0, ft: 1, chips: Object.assign({}, D.my.chips), syncedId: D.my.id}; saveSquad(); state.plan = state.chipPlan = state.exact = null; }
+    return; }
+  if (!force && sq.ids.length === 15 && (sq.syncedGw || 0) >= D.my.gw && String(sq.syncedId || "") === String(D.my.id)) return;
+  const changed = sq.ids.length && D.my.ids.some(id => !sq.ids.includes(id));
   applyMyTeam(false); state.squad.syncedGw = D.my.gw; state.squad.syncedId = D.my.id; saveSquad();
-  if (changed) setTimeout(() => toast(`Updated to your GW${D.my.gw} team from FPL`), 600);
+  state.chipPlan = null; if (changed){ state.exact = null; state.lu = {}; }
+  // read after this gameweek's deadline: the squad already has the week's transfers, so drafts of them are done with
+  if (D.my.gw >= GWS[0] && PLANS.some(p => (p.moves || []).some(m => m.gw <= D.my.gw))){ PLANS.forEach(p => { if (p.moves) p.moves = p.moves.filter(m => m.gw > D.my.gw); }); persistPlans(); }
+  if (changed && !force) setTimeout(() => toast(`Updated to your GW${D.my.gw} team from FPL`), 600);
 }
 // the whole import: about a dozen requests to the proxy for most managers
-async function importMine(id, progress = () => {}){
-  const nextGw = GWS[0];
+// all or nothing: if FPL sends only part of it, the saved team stays as it was and the error says to try again
+async function importMine(id, progress = () => {}, force = false){
+  const run = ++MINE_RUN, still = () => { if (run !== MINE_RUN) throw Object.assign(new Error("Another team was loaded"), {quiet: true}); };
   progress("Reading your team…");
-  const base = await fplBatch([`entry/${id}/`, `entry/${id}/history/`, `entry/${id}/transfers/`]);
-  const entry = base[`entry/${id}/`];
+  const base = await fplBatchTwice([`entry/${id}/`, `entry/${id}/history/`, `entry/${id}/transfers/`]); still();
+  let entry = base[`entry/${id}/`];
   if (!entry || entry.error) throw fplError(entry ? entry.error : 0);
-  const history = okJson(base[`entry/${id}/history/`]) || {current: [], chips: []}, transfers = okJson(base[`entry/${id}/transfers/`]) || [];
+  const history = base[`entry/${id}/history/`], transfers = base[`entry/${id}/transfers/`];
+  if (!isObj(history) || history.error || !Array.isArray(transfers)) throw fplError(503);
+  const played = Math.max(0, ...(history.current || []).map(r => r.event));
+  if (played && played < (entry.current_event || 0)) entry = {...entry, current_event: played};   // just after a deadline, before FPL has added the new gameweek
+  const nextGw = Math.max(GWS[0], (entry.current_event || 0) + 1);
   const cur = entry.current_event || nextGw - 1, gws = new Set((history.current || []).map(r => r.event));
   if (cur >= 1){ gws.add(cur); if (cur > 1) gws.add(cur - 1); }
   progress("Reading your picks and transfers…");
-  const got = gws.size ? await fplBatch([...gws].sort((a, b) => a - b).map(g => `entry/${id}/event/${g}/picks/`)) : {};
+  const got = gws.size ? await fplBatchTwice([...gws].sort((a, b) => a - b).map(g => `entry/${id}/event/${g}/picks/`)) : {}; still();
+  // the squad comes from the latest picks (the week before's after a Free Hit). Missing is normal only for someone who hasn't played yet.
+  const need = [cur, ...(chipsByGw(history)[cur] === "freehit" ? [cur - 1] : [])].filter(g => g >= 1).map(g => got[`entry/${id}/event/${g}/picks/`]);
+  if (need.some(x => badReply(x) || (played && x.error))) throw fplError(503);
   const pk = {}; gws.forEach(g => { const v = okJson(got[`entry/${id}/event/${g}/picks/`]); if (v) pk[g] = v; });
   const my = teamFromApi(id, nextGw, entry, history, pk);
   my.sell = sellingPricesJs(transfers, pk, my.ids);
@@ -7434,24 +7577,27 @@ async function importMine(id, progress = () => {}){
   try { my.luck = decisionsVsLuckJs(history, transfers, pk); } catch(e) { my.luck = null; }
   progress("Reading your mini-leagues…");
   let leagues = [];
-  try { leagues = await loadLeaguesJs(entry, cur, +id); } catch(e) { leagues = (D.leagues || []); }
+  try { leagues = await loadLeaguesJs(entry, cur, +id); } catch(e) {}
+  still();
+  // a league that couldn't be read this time keeps what was saved for it
+  if (D.my && String(D.my.id) === String(id)) leagues = leagues.map(l => l.failed ? (D.leagues || []).find(o => o.id === l.id && o.kind === l.kind && o.rows) || l : l);
   try { localStorage.setItem(MYID_STORE, String(id)); } catch(e) {}
   const old = readMine();
-  D.my = my; D.leagues = leagues;
+  D.my = my; D.leagues = leagues; MINE_AT = Date.now(); MINE_V = MYDATA_V;
   let i = 0; try { const lid = localStorage.getItem("fpllab.league.v1"); const k = leagues.findIndex(l => String(l.id) === lid); if (k >= 0) i = k; } catch(e) {}
   D.rivals = leagues[i] || null;
   saveMine();
-  if (D.rivals) loadLeagueEntries(D.rivals).then(() => render());
-  syncMyTeam(); correctStoredFt(old); tidyPlans(); attachLiveMine();
+  if (D.rivals) loadLeagueEntries(D.rivals).then(softRender);
+  syncMyTeam(force); correctStoredFt(old); tidyPlans(); attachLiveMine();
   return my;
 }
 function refreshMineIfStale(){
-  const id = myId(), s = readMine(); if (!id || !proxyUrl()) return;
+  const id = myId(), s = readMine(); if (!id || !proxyUrl() || state.myLoading) return;
   const old = !s || String(s.id) !== String(id) || Date.now() - (s.at || 0) > MY_REFRESH_MIN * 60000 || (s.gw || 0) !== GWS[0] || (s.v || 1) < MYDATA_V;
-  if (D.rivals && !D.rivals.entries) loadLeagueEntries(D.rivals).then(() => render());
-  if (!old) return;
-  state.myLoading = true;
-  importMine(id).then(() => { state.myLoading = false; render(); }).catch(() => { state.myLoading = false; });
+  if (D.rivals && !D.rivals.entries && !D.rivals.failed) loadLeagueEntries(D.rivals).then(softRender);
+  if (!old || Date.now() - MINE_TRY < 5 * 60000) return;
+  state.myLoading = true; MINE_TRY = Date.now();
+  importMine(id).then(() => { state.myLoading = false; softRender(); }).catch(() => { state.myLoading = false; });
 }
 // v6.57: forgetting the team clears everything built on it: the FPL link, the squad saved on the
 // device (players, bank, free transfers, chips), planner drafts, selling prices and the free-transfer check.
@@ -7459,7 +7605,7 @@ function refreshMineIfStale(){
 const TEAM_STORES = () => [MYID_STORE, MYDATA_STORE, "fpllab.league.v1", STORE, PLANS_STORE, "fpllab.rules.v1", PAID_STORE, FTOK_STORE];
 function forgetMine(){
   try { TEAM_STORES().forEach(k => localStorage.removeItem(k)); } catch(e) {}
-  D.my = null; D.leagues = null; D.rivals = null;
+  D.my = null; D.leagues = null; D.rivals = null; MINE_RUN++;   // and drop any load still on its way
   state.squad = loadSquad();
   resetTeamWork();
   if (state.live) state.live.my = null;
@@ -7538,9 +7684,10 @@ async function connectLoad(id){
   try {
     state.myLoading = true;
     const prev = myId();
-    const my = await importMine(id, say);
+    const my = await importMine(id, say, true);
     state.myLoading = false;
     if (prev && String(prev) !== String(id)){ resetTeamWork(); render(); }
+    else try { localStorage.removeItem(FTOK_STORE); } catch(e) {}   // back to FPL's figures, so check the free transfers again
     toast(`Loaded ${my.team}${D.leagues && D.leagues.length ? ` and ${D.leagues.length} league${D.leagues.length === 1 ? "" : "s"}` : ""}`);
     if ((location.hash || "#week") !== "#week") location.hash = "#week"; else render();
     window.scrollTo(0, 0);
@@ -7552,11 +7699,12 @@ function welcomeSheet(my){
   const sc = $("#ftcard") && $(".sheet") ? $(".sheet").scrollTop : null;
   let body = "";
   try { body = threeDecisions(); } catch(e) {}
+  const none = !(my.ids || []).length;   // joined this gameweek: FPL has no team to show until the deadline
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${esc(my.team)} is loaded</h2>
     <p class="lede">${my.first_name ? esc(my.first_name) + ", here’s" : "Here’s"} your GW${GWS[0]} at a glance: ${money(my.bank)} in the bank${Object.values(my.chips || {}).some(Boolean) ? `, chips left: ${Object.entries(my.chips).filter(([, v]) => v).map(([k]) => CHIP_FULL[k]).join(", ")}` : ""}.</p>
-    ${ftCheckCard("welcome")}
+    ${none ? `<p class="lede">FPL doesn’t show a new team’s players until its first deadline has passed. They’ll load by themselves after that; until then you can add your 15 by hand in Squad.</p>` : gwLocked() ? "" : ftCheckCard("welcome")}
     ${body}
-    <div class="sheet-foot"><button class="ghost" data-close="1">Done</button><button class="primary" data-welcomeplan="1">Plan transfers</button></div>`;
+    <div class="sheet-foot"><button class="ghost" data-close="1">Done</button>${none ? `<button class="primary" data-goto="squad" data-squadview="mine">Add players</button>` : `<button class="primary" data-welcomeplan="1">Plan transfers</button>`}</div>`;
   SHEET_KEY = null; showSheet();
   if (sc != null){ const sh = $(".sheet"); if (sh) sh.scrollTop = sc; }
 }
@@ -7582,7 +7730,7 @@ document.addEventListener("click", e => {
   else if (d.connectno){ connectReset(true); }
   else if (d.connectok){ connectLoad(d.connectok); }
   else if (d.myrefresh){ const id = myId(); if (!id || state.myLoading) return; state.myLoading = true; render();
-    importMine(id).then(() => { state.myLoading = false; render(); toast("Your team is up to date"); }).catch(err => { state.myLoading = false; render(); toast(err.message); }); }
+    importMine(id).then(() => { state.myLoading = false; render(); toast("Your team is up to date"); }).catch(err => { state.myLoading = false; render(); if (!err.quiet) toast(err.message); }); }
   else if (d.myforget){ openForget(); }
   else if (d.myforgetgo){ forgetMine(); closeSheet(); render(); toast("Your team was removed from this device"); }
 });
@@ -7609,7 +7757,7 @@ function viewAbout(){
     <ul class="steps"><li><b>Claude:</b> Settings › Connectors › Add custom connector. Name it FPL Lab and paste <b>${MCP_URL}</b>. No login.</li>
     <li><b>ChatGPT and others:</b> any assistant that takes a remote MCP server address can use the same link.</li>
     <li>It reads the same public projections as this site, and stores nothing.</li></ul>
-    <p class="lede"><button class="secondary" data-copy="${MCP_URL}">Copy the connector address</button></p>`)}
+    <p class="lede"><button class="secbtn" data-copy="${MCP_URL}">Copy the connector address</button></p>`)}
   ${fold("ab-data", "Where the data comes from", "FPL Core Insights, Fantasy Premier League, football-data.co.uk, The Odds API",
     `<ul class="steps">
     <li><b>FPL Core Insights</b> (github.com/olbauday/FPL-Core-Insights): match stats, every shot and minutes, this season and last.</li>
@@ -7659,55 +7807,207 @@ function loadBeacon(){   // optional cookie-free visit counts (Cloudflare Web An
   sc.setAttribute("data-cf-beacon", JSON.stringify({token: tok, spa: true}));
   document.head.appendChild(sc);
 }
-function start(data){
+/* ---------- refreshing: the app is often left open for days, so it keeps itself up to date ---------- */
+// the deadline of the first gameweek in the data has passed: its team is fixed, so plans start from the next one
+function gwLocked(){ const h = D ? hoursToDeadline() : null; return h != null && h <= 0; }
+function firstOpen(){ return gwLocked() && GWS.length > 1 ? 1 : 0; }
+// after a deadline the next gameweek's numbers come with the first daily run (08:00 and 18:00 UTC), give or take
+function nextNumbers(short = false){
+  if (GWS.length < 2) return "";
+  const n = new Date(), t = new Date(n); t.setUTCMinutes(0, 0, 0); t.setUTCHours(n.getUTCHours() < 8 ? 8 : n.getUTCHours() < 18 ? 18 : 32);
+  const day = t.toDateString() === n.toDateString(), am = t.getHours() < 12, when = day ? (am ? "this morning" : "this evening") : am ? "tomorrow morning" : "tomorrow evening";
+  return short ? `GW${GWS[1]} numbers ${when}` : `GW${GWS[1]}’s numbers usually arrive by ${when}.`;
+}
+function lockedCard(){
+  return `<section class="decide"><div class="twhead"><b>Next up: GW${GWS[1] || GWS[0]}</b><span></span></div><p class="sub">Your GW${GWS[0]} team can’t be changed now. ${nextNumbers()} Fresh captain, transfer and chip advice comes with them.</p>${GWS[1] ? `<button class="secbtn" data-goto="squad" data-squadview="mine">Start planning GW${GWS[1]}</button>` : ""}</section>`;
+}
+function ago(iso){
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)), h = Math.round(m / 60);
+  return m < 2 ? "just now" : m < 60 ? `${m} minutes ago` : h < 48 ? `${h} hour${h === 1 ? "" : "s"} ago` : `${Math.round(h / 24)} days ago`;
+}
+const liveAge = L => `Updated ${ago(L.updated)}${Date.now() - new Date(L.updated).getTime() > 40 * 60000 && matchOn() ? ", so it may be behind" : ""}`;
+function matchOn(){ const n = Date.now(); return [...D.fixtures, ...(D.meta.pending || [])].some(f => { const k = f.ko ? new Date(f.ko).getTime() : NaN; return k <= n && n < k + 150 * 60000; }); }
+function drawStrip(){ const s = $("#statusStrip"); if (s) s.innerHTML = statusStrip(); }
+const onHome = () => { const t = (location.hash || "#week").slice(1); return t === "week" || !VIEWS[t]; };
+
+// Redraws nobody asked for wait while someone is typing, has a sheet open, is dragging a shirt or is solving
+const typing = () => { const a = document.activeElement; return !!a && a.matches("input:not([type=checkbox]),select,textarea"); };
+const solving = () => !!state.solving || !!document.querySelector("[data-solve]:disabled,[data-alts]:disabled");
+const busy = () => typing() || $("#sheet").open || DND.active || solving();
+function softRender(){ if (busy()){ state.redrawDue = true; return; } const y = window.scrollY; render(); window.scrollTo(0, y); }
+function flushRedraw(){ setTimeout(() => { if (NEW_DATA) offerData(); else if (state.redrawDue) softRender(); }, 0); }
+document.addEventListener("focusout", () => setTimeout(flushRedraw, 400));   // after the tap that moved the focus has landed
+
+// something went wrong drawing a page: say so on that page, with a way back
+function drawError(e){
+  console.error(e);
+  return `<div class="error"><p class="name">This page couldn’t be drawn.</p><p class="lede">Try another tab first. If it keeps happening, a saved setting on this device may be damaged: resetting them usually fixes it, and your FPL ID is kept.</p>
+    <button class="secbtn" data-resetask="1">Reset saved settings</button><p class="sub">What went wrong: ${esc(String((e && e.message) || e).slice(0, 160))}</p></div>`;
+}
+function resetStores(){
+  const keep = [MYID_STORE, "fpllab.league.v1", GUIDE_STORE, VERSION_STORE, A2HS_STORE, PROXY_STORE];
+  try { Object.keys(localStorage).filter(k => k.startsWith("fpllab.") && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch(e) {}
+  location.reload();
+}
+// the solver's own files didn't download, or it stopped for another reason
+function solveErrorHtml(plan){
+  const dl = state.solveError === "DOWNLOAD";
+  return `<div class="error solvefail"><p>${dl ? "<b>Couldn’t download the solver.</b> Check your connection and try again." : `<b>The solver stopped before it finished</b> (${esc(state.solveError)}). Trying again often works.`}</p><button class="primary" data-solvefrom="${planStart()}">Try again</button></div>
+    ${plan ? `<p class="lede">Meanwhile, here’s a rough plan from the quick planner. It checks far fewer combinations, so treat it as a guide.</p>${plan}` : ""}`;
+}
+
+// chip timing for Home, worked out in short pieces once the page is up
+let CHIP_JOB = null;
+function chipPlanSoon(){
+  const key = () => JSON.stringify([D.meta.generated, state.squad.ids, state.squad.bank, state.squad.chips, MINS, state.formMode, state.venueMode]);
+  const k = key(), pl = state.plan, sq = state.squad.ids.map(id => P[id]).filter(Boolean);
+  if (CHIP_JOB && CHIP_JOB.k === k && CHIP_JOB.pl === pl) return;
+  const job = CHIP_JOB = {k, pl, it: null};
+  const step = () => {
+    if (CHIP_JOB !== job) return;
+    if (state.chipPlan || key() !== k || state.plan !== pl){ CHIP_JOB = null; fill(); return; }
+    try { job.it = job.it || chipPlanSteps(sq, pl); const r = job.it.next(); if (!r.done){ setTimeout(step, 0); return; } state.chipPlan = r.value; } catch(e){ console.error(e); }
+    CHIP_JOB = null; if (state.chipPlan) fill();
+  };
+  const fill = () => { const s = $("#chipslot"); if (s) s.outerHTML = chipsHome(); };
+  setTimeout(step, 500);
+}
+
+// Everything that comes from the data file. Runs again whenever a newer file replaces the one on screen.
+function setData(data){
+  const oldGws = GWS, pitchGw = GWS[state.pitchGw];
   attachMine(data);
+  TEAM_FORM = XG_BINS = CS_BINS = ROLE_NORM = VAR_RATIO = TEAM_SHOTS = null;
+  state.exact = state.plan = state.alts = state.stress = state.sure = state.chipPlan = null; SURE_ID++;
+  if (state.solving){ state.solving = null; SOLVE_ID++; }
   prep(data);
+  if (oldGws.length && oldGws[0] !== GWS[0]){   // a new gameweek: keep the pitch and line-up changes on the weeks they were made for
+    const by = GWS[0] - oldGws[0], lu = {}; Object.entries(state.lu).forEach(([i, v]) => { if (+i - by >= 0) lu[+i - by] = v; });
+    state.lu = lu; state.mGw = 0; state.fxOne = 0;
+  }
+  state.pitchGw = Math.max(firstOpen(), GWS.indexOf(pitchGw)); LOCKED = gwLocked();
   attachLiveMine();
   const ko = D.meta.first_kickoff;
   $("#deadline").innerHTML = `<b>GW${GWS[0]}</b>${ko ? "first kick-off " + dayTime(ko) : ""}`;
-  $("#dataNote").textContent = `Built on every match and shot up to GW${D.meta.last_gw}. Updated ${dayTime(D.meta.generated)}.`;
+  freshness();
   const pend = (D.meta.pending || []).filter(f => T[f.h] && T[f.a]);
-  if (pend.length) $("#pendingNote").innerHTML = `<p class="pending">Still to play from GW${pend[0].gw}: ${pend.map(f => `${esc(T[f.h].name)} v ${esc(T[f.a].name)}${f.ko ? ", " + dayTime(f.ko) : ""}`).join("; ")}. The numbers refresh once it’s in.</p>`;
+  $("#pendingNote").innerHTML = pend.length ? `<p class="pending">Still to play from GW${pend[0].gw}: ${pend.map(f => `${esc(T[f.h].name)} v ${esc(T[f.a].name)}${f.ko ? ", " + dayTime(f.ko) : ""}`).join("; ")}. The numbers refresh once it’s in.</p>` : "";
   if (!location.hash || location.hash === "#gameweek") history.replaceState(null, "", "#week");
   applyAccent();
   render();
+}
+// the first data to arrive also does what should happen only once a visit
+let STARTED = false, LOCKED = false;
+function start(data){
+  setData(data);
+  if (STARTED) return; STARTED = true;
   let guided = "1"; try { guided = localStorage.getItem(GUIDE_STORE); } catch(e) {}
   const shared = /[?&][pt]=\d/.test(location.search);
   openSharedLink();
   if (!guided && !shared) setTimeout(() => { if (!$("#sheet").open) openGuide(0); }, 700);
-  refreshMineIfStale();
+  if (STORE_FIXED) setTimeout(() => toast("A damaged saved setting was repaired or reset"), 1500);
   loadBeacon();
 }
-if (window.FPL_DATA) start(window.FPL_DATA);
-else loadData();
 // Load the data; tolerate stray NaN values, keep a copy of the last good file, and fall back to it if anything goes wrong.
 function parseData(text){
   try { return JSON.parse(text); }
   catch(e){ return JSON.parse(text.replace(/:\s*-?(NaN|Infinity)\b/g, ":null")); }
 }
-function loadData(){
-  const showError = why => { $("#view").innerHTML = `<div class="error"><p class="name">The data file didn’t load.</p><p class="lede">${esc(why)}. Try again in a few minutes; the data updates several times a day.</p></div>`; };
-  const fallback = why => {
-    if (!("caches" in window)) return showError(why);
-    caches.open("fpllab-data").then(c => c.match("last-good-data.json")).then(r => r ? r.text() : null).then(t => {
-      if (!t) return showError(why);
-      const d = parseData(t); start(d);
-      const n = document.createElement("p"); n.className = "pending";
-      n.textContent = `Showing the last data that loaded (${dayTime(d.meta.generated)}) because the latest update didn’t load: ${why}.`;
-      const host = $("#pendingNote"); if (host) host.prepend(n);
-    }).catch(() => showError(why));
-  };
-  fetch("data.json", {cache: "no-store"})
-    .then(r => { if (!r.ok) throw new Error(`the server said ${r.status}`); return r.text(); })
-    .then(text => {
-      let d;
-      try { d = parseData(text); } catch(e){ throw new Error("the file is damaged"); }
-      if (!d || !d.players || !d.players.length) throw new Error("the file has no players in it");
-      try { if ("caches" in window) caches.open("fpllab-data").then(c => c.put("last-good-data.json", new Response(text, {headers: {"Content-Type": "application/json"}}))); } catch(e) {}
-      try { start(d); } catch(e){ console.error(e); $("#view").innerHTML = `<div class="error"><p class="name">Something in the app broke while drawing this page.</p><p class="lede">${esc(e.message || String(e))}. Try another tab, or send this message to whoever looks after FPL Lab.</p></div>`; }
-    })
-    .catch(e => fallback(e.message || String(e)));
+let NEW_DATA = null, DATA_AT = 0, DATA_TAG = null, CHECKING = null;   // a newer file waiting; last check; the shown file's version tag; the check under way
+// the last file that loaded, unless it's damaged or missing
+async function lastGood(){
+  try { const c = await caches.open("fpllab-data"), r = await c.match("last-good-data.json"); if (!r) return null;
+    const d = parseData(await r.text()); return d && d.players && d.players.length && d.meta ? {d, tag: r.headers.get("etag")} : null; } catch(e){ return null; }
 }
+// null when the file on screen is still the latest
+async function fetchData(){
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 30000); let r, text;
+  try { r = await fetch("data.json", {cache: "no-cache", signal: stop.signal}); clearTimeout(t); }   // no-cache: ask the server, but don't download it again if it hasn't changed
+  catch(e){ clearTimeout(t); throw new Error(e && e.name === "AbortError" ? "FPL Lab took too long to answer" : "there’s no connection to FPL Lab just now"); }
+  if (!r.ok) throw new Error(`the server said ${r.status}`);
+  const tag = r.headers.get("etag"); if (D && tag && tag === DATA_TAG) return null;
+  try { text = await r.text(); } catch(e){ throw new Error("the connection dropped part-way"); }
+  let d; try { d = parseData(text); } catch(e){ throw new Error("the file is damaged"); }
+  if (!d || !d.players || !d.players.length) throw new Error("the file has no players in it");
+  try { if ("caches" in window) caches.open("fpllab-data").then(c => c.put("last-good-data.json", new Response(text, {headers: {"Content-Type": "application/json", ...(tag ? {"ETag": tag} : {})}}))).catch(() => {}); } catch(e) {}
+  if (D && d.meta.generated === D.meta.generated){ DATA_TAG = tag; return null; }
+  return {d, tag};
+}
+function tryStart(x){
+  try { DATA_TAG = x.tag; start(x.d); return true; }
+  catch(e){ console.error(e); $("#view").innerHTML = drawError(e); return false; }
+}
+async function loadData(){
+  const showError = why => { $("#view").innerHTML = `<div class="error"><p class="name">The data file didn’t load.</p><p class="lede">${esc(why.charAt(0).toUpperCase() + why.slice(1))}. Check your connection and try again.</p><button class="primary" data-reloadpage="1">Try again</button></div>`; };
+  const fresh = fetchData().then(x => ({x}), e => ({why: e.message || String(e)})); CHECKING = fresh; DATA_AT = Date.now();
+  // Returning visitors see the last numbers at once, and newer ones when they arrive. Not when that gameweek's deadline has gone: its advice is out of date.
+  const old = await Promise.race([lastGood(), fresh.then(() => null)]);
+  const ko = old && old.d.meta.first_kickoff;
+  if (old && ko && new Date(ko).getTime() - 90 * 60000 > Date.now()) tryStart(old);
+  const got = await fresh; CHECKING = null;
+  if (got.x){ if (D && STARTED){ NEW_DATA = got.x; offerData(); } else tryStart(got.x); }
+  else if (got.why){
+    let shown = !!(D && STARTED);
+    if (!shown){ const c = await lastGood(); if (c) shown = tryStart(c); else return showError(got.why); }
+    if (shown) $("#pendingNote").insertAdjacentHTML("afterbegin", `<p class="pending" id="oldnote">Showing the last numbers that loaded (${dayTime(D.meta.generated)}), because ${esc(got.why)}.</p>`);
+    DATA_AT = 0;   // ask again when the app is next opened or the connection is back
+  }
+  freshness(); refreshMineIfStale();
+}
+// later checks, while the app stays open. A failure is quiet: what's on screen stays, with its date.
+async function checkData(){
+  if (CHECKING || !STARTED) return; DATA_AT = Date.now(); CHECKING = fetchData();
+  try { const x = await CHECKING; CHECKING = null; const o = $("#oldnote"); if (o) o.remove(); if (x){ NEW_DATA = x; offerData(); } } catch(e){ CHECKING = null; }
+  freshness(); refreshMineIfStale();
+}
+// Newer numbers have arrived: put them on screen if nobody would notice the page move, otherwise say they're ready
+function offerData(){
+  if (!NEW_DATA) return;
+  if (!busy() && !state.exact && window.scrollY < 200) return swapData();
+  const b = $("#newnums"), was = b.hidden; b.hidden = false;
+  b.textContent = state.exact ? "New numbers: tap to refresh, then solve again" : "New numbers: tap to refresh";
+  if (was) announce("New numbers are ready. Use the button at the top to refresh.");
+}
+function swapData(){
+  const x = NEW_DATA; if (!x) return; NEW_DATA = null; $("#newnums").hidden = true;
+  const y = window.scrollY; if (tryStart(x)) window.scrollTo(0, y);
+}
+// once a minute, and whenever the app comes back to the front
+function tick(){
+  if (!D || !STARTED || document.hidden) return;
+  drawStrip(); freshness();
+  document.querySelectorAll(".dlt").forEach(x => x.textContent = deadlineText());
+  document.querySelectorAll(".lage").forEach(x => { if (state.live) x.textContent = liveAge(state.live); });
+  if (gwLocked() && !LOCKED){ LOCKED = true; state.pitchGw = Math.max(firstOpen(), state.pitchGw); if (state.exact && !state.exact.start) state.exact = state.alts = null; state.chipPlan = null; softRender(); }   // the deadline passed while it was open
+  const L = state.live, on = matchOn() || (L && !L.done && D.meta.last_gw < L.gw);
+  if (Date.now() - LIVE_AT > 5 * 60000 && (on || tick.woke)) loadLive();
+  if (Date.now() - DATA_AT > 30 * 60000) checkData(); else if (tick.woke || (D.my && LOCKED && D.my.gw < GWS[0])) refreshMineIfStale();   // after a deadline, until FPL shows the new gameweek’s team
+  tick.woke = false;
+}
+const wake = () => { if (!document.hidden){ tick.woke = true; tick(); } };
+document.addEventListener("visibilitychange", wake);
+window.addEventListener("pageshow", e => { if (e.persisted) wake(); });
+window.addEventListener("focus", wake);
+window.addEventListener("online", wake);
+setInterval(tick, 60000);
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-newnums],[data-leagueretry],[data-resetask],[data-resetgo],[data-reloadpage]"); if (!b) return;
+  const d = b.dataset;
+  if (d.newnums){ if ($("#sheet").open) closeSheet(); const ex = state.exact; swapData(); toast(ex ? "New numbers are in. Solve again to update your plan." : "New numbers are in"); }
+  else if (d.leagueretry){ b.disabled = true; b.textContent = "Trying again…"; retryLeague(D.rivals).then(() => { b.disabled = false; softRender(); }); }
+  else if (d.resetask){
+    $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Reset saved settings?</h2><p class="lede">Your drafts, custom minutes, watchlist, selling prices and look of the app go back to how they started. Your FPL ID stays, so your team loads again.</p>
+      <div class="sheet-foot"><button class="ghost" data-close="1">Cancel</button><button class="primary danger" data-resetgo="1">Reset settings</button></div>`; SHEET_KEY = null; showSheet(); }
+  else if (d.resetgo) resetStores();
+  else if (d.reloadpage) location.reload();
+});
+// Enter and Space on anything else that acts as a button (map dots, table cells)
+document.addEventListener("keydown", e => { const t = e.target;
+  if (e.defaultPrevented || (e.key !== "Enter" && e.key !== " ") || !t.matches || !t.matches("[role=button][tabindex]")) return;
+  e.preventDefault(); t.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true})); });
+if (atSheet()) history.back();   // reloaded with a sheet open: it isn't open any more, so drop its entry
+if (window.FPL_DATA){ start(window.FPL_DATA); refreshMineIfStale(); }
+else loadData();
 })();
 </script>
 </body>
