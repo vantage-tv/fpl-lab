@@ -162,8 +162,8 @@ Without any setup, the app reads the free weekly odds file from
 football-data.co.uk (published on Friday afternoons for weekend games and
 Tuesdays for midweek ones). For odds on every run, get a free key from
 the-odds-api.com (500 requests a month; each run uses 2, plus about 10 a day
-near a deadline for goalscorer prices, so with the timer on a busy month can
-come close to the limit) and add it under
+in the last two days before a gameweek for goalscorer prices, so with the timer on
+a busy month uses up to about 430) and add it under
 **Settings > Secrets and variables > Actions > Secrets** as `ODDS_API_KEY`.
 Odds are turned into expected goals and blended with the model for that
 gameweek's fixtures, at a weight refitted against past closing odds on every run
@@ -225,9 +225,11 @@ the connector's file or `status.json` is missing, when the site doesn't answer,
 or when GitHub refuses the token. At most one message per problem every 4 hours.
 Run the deploy workflow again after adding `NTFY_TOPIC`.
 
-To stop the timer: Cloudflare > **Workers & Pages** > `fpl-lab-timer` >
-**Settings** > **Trigger events**, and delete the cron trigger. To cut off its
-access at once, delete the token on GitHub.
+To stop the timer for good: in this repository on GitHub, **Settings > Secrets and
+variables > Actions**, delete `TIMER_GITHUB_TOKEN` (otherwise the next deploy turns
+the timer back on). Then in Cloudflare > **Workers & Pages** > `fpl-lab-timer` >
+**Settings**, delete the Worker. To cut off its access at once, also delete the token
+itself on GitHub (your own **Settings > Developer settings**).
 
 Press **Run workflow** on **Update FPL data** any time you want fresh numbers, for
 example right after a press conference. Until the timer is running, do that

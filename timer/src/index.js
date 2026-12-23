@@ -78,13 +78,15 @@ async function startRun(env, kind) {
 }
 
 // What Charles should hear about. Each has a title (which also stops repeats) and a sentence.
-// seen: {st: status.json, code: its reply, mcp: mcp.json's reply}; a reply of 0 means the site didn't answer at all.
+// seen: {st: status.json, code: its reply, mcp: mcp.json's reply}; 0 means no answer at all. A dead site usually answers
+// with Cloudflare's own error page (502, 522, 530...), so anything but a page or a "not found" counts as down.
 export function problems({ st, code, mcp }, now, error) {
   const out = [], age = st.generated == null ? null : (now - st.generated) / HOUR, h = x => x.toFixed(1).replace(/\.0$/, "");
   const dl = st.deadlines.find(d => d > now);
   if (error) out.push(["The timer can’t start runs", `${error}. If it says 401 or 403, the GitHub token has probably expired: make a new one (SETUP.md, “The timer”).`]);
-  if (!code && !mcp) out.push(["FPL Lab isn’t answering", "fpllab.co.uk didn’t reply twice in a row. Open it on your phone, then look at the Workers page on Cloudflare."]);
-  if (age == null && code === 404) out.push(["FPL Lab’s status file is missing", "The timer can’t see the deadlines, so it’s running on fixed times. Run “Update FPL data” on GitHub to put the file back."]);
+  const down = c => !c || (c >= 400 && c !== 404);
+  if (down(code) && down(mcp)) out.push(["FPL Lab isn’t answering", "fpllab.co.uk didn’t load twice in a row. Open it on your phone, then look at the Workers page on Cloudflare."]);
+  if (age == null && (code === 404 || code === 200)) out.push(["FPL Lab’s status file is missing", "The timer can’t see the deadlines, so it’s running on fixed times. Run “Update FPL data” on GitHub to put the file back."]);
   else if (age != null && dl && dl - now <= 6 * HOUR && age > 3) out.push(["Old data before the deadline", `The site’s data is ${h(age)} hours old and the deadline is in ${h((dl - now) / HOUR)} hours. Run “Update FPL data” on GitHub.`]);
   else if (age > 14) out.push(["FPL Lab’s data is old", `The last update was ${h(age)} hours ago. Look at the “Update FPL data” runs on GitHub.`]);
   if (mcp === 404) out.push(["The connector’s data is missing", "mcp.json isn’t on the site, so Claude and ChatGPT can’t read FPL Lab. The next data run puts it back."]);

@@ -107,6 +107,16 @@ class DataChecks(unittest.TestCase):
         ds.fixtures.loc[ds.fixtures.id == "m4-1", "kickoff"] = NOW - pd.Timedelta(5, unit="h")
         self.assertEqual(self.bad(ds), [])
 
+    def test_later_matches_can_still_be_filling_in(self):
+        ds = league()      # one match of the gameweek two days ago, the others just over and without their match detail yet
+        late = (ds.fixtures.event == 4) & (ds.fixtures.id != "m4-1")
+        ds.fixtures.loc[ds.fixtures.id == "m4-1", "kickoff"] = NOW - pd.Timedelta(40, unit="h")
+        ds.fixtures.loc[late, "kickoff"] = NOW - pd.Timedelta(5, unit="h")
+        ds.hist.loc[ds.hist.fixture.isin(set(ds.fixtures[late].id)), "touches"] = float("nan")
+        self.assertEqual(self.bad(ds), [])
+        ds.hist.loc[ds.hist.event == 4, "touches"] = float("nan")
+        self.assertIn("no player match stats for GW4", self.bad(ds)[0])
+
     def test_failed_checks_reach_the_safety_net(self):
         data = dict(meta=dict(gws=[5], data_check=(["fine"], ["gone"]), shift=0.4), players=[], fixtures=[])
         ok, bad = E.sanity_checks(data)
@@ -161,6 +171,11 @@ class Availability(unittest.TestCase):
         self.assertEqual(self.av("", "a", chance=0), [1] * 4)
         self.assertEqual(self.av("Knock - 75% chance of playing", "d", chance=75), [0.75, 1, 1, 1])
         self.assertEqual(self.av("Has joined another club", "u"), [0] * 4)
+
+    def test_not_available_this_week(self):
+        self.assertEqual(self.av("Ineligible to face parent club - Expected back 27 Dec", "n"), [0, 1, 1, 1])
+        self.assertEqual(self.av("International duty - Expected back 2 Jan", "n"), [0, 0, 0.85, 0.85])
+        self.assertEqual(self.av("International duty", "n"), [0] * 4)
 
 
 class MatchClubs(unittest.TestCase):
@@ -362,6 +377,10 @@ class Wording(unittest.TestCase):
         self.assertEqual(E.news_line("Xhaka", "i", "Calf injury - Unknown return date", [17]), ("Xhaka is out (calf injury, no return date yet).", True))
         self.assertEqual(E.news_line("Gomes", "s", "Suspended until 2 Jan", [17, 18]), ("Gomes is suspended until 2 Jan and misses GW17 and GW18.", True))
         self.assertEqual(E.news_line("Drameh", "u", "Has joined Genoa permanently", [17]), ("Drameh has joined Genoa permanently, so he can’t be picked.", True))
+        line, out_ = E.news_line("Garnacho", "n", "Ineligible to face parent club - Expected back 27 Dec", [17])
+        self.assertTrue(out_ and line.startswith("Garnacho isn’t available this week (") and "can’t be picked" not in line, line)
+        line, out_ = E.news_line("Giles", "i", "Calf injury - Expected back 26 Dec", [17], back=True)
+        self.assertTrue(not out_ and "should be back in time" in line, line)
         self.assertEqual(E.news_line("Dovin", "u", "not included in squad.", [17])[0], "Dovin isn’t in his club’s squad, so he can’t be picked.")
         self.assertEqual(E.news_line("Ekitiké", "i", "Achilles injury - Unknown return date", [17])[0], "Ekitiké is out (Achilles injury, no return date yet).")
 

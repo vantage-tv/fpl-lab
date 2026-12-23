@@ -603,6 +603,7 @@ def overlay_api(ds):
         if added:
             ds.fixtures = pd.concat([ds.fixtures, pd.DataFrame(added).reindex(columns=ds.fixtures.columns).astype(
                 {"team_h": int, "team_a": int, "event": int, "finished": bool})], ignore_index=True)
+            ds.fixtures["kickoff"] = pd.to_datetime(ds.fixtures["kickoff"], utc=True)     # a match without a kick-off time yet would turn the column into text
             print(f"{len(added)} coming matches weren't in the match data, taken from the official fixture list")
         if lost:
             print(f"{len(lost)} matches already played are missing from the match data")
@@ -1235,13 +1236,19 @@ def availability(p, gw_dates, gws, club_days=None):
     status = str(p.get("status", "a"))
     chance = p.get("chance_of_playing_next_round")
     chance = 1.0 if chance is None or pd.isna(chance) else float(chance) / 100
-    if status in ("u", "n"):
+    if status == "u":
         return [0.0] * len(gws)
     if status == "a":
         # an available player is fully available: FPL leaves the chance blank for them, but some saved snapshots
         # record that blank as 0, which made backtests think nobody would play
         return [1.0] * len(gws)
     news = _text(p.get("news"))
+    if status == "n":
+        # At the club but not available: usually a loan player facing his parent club, sometimes away with his country.
+        # Out this week, then back on the date FPL gives; without a date, out for every week shown, as before.
+        ret = news_date(news, "[Ee]xpected back", min(gw_dates.values())) if gw_dates else None
+        ok = 1.0 if re.search(r"parent club", news, re.I) else 0.85
+        return [0.0] + [ok if ret and gw_dates.get(g) and gw_dates[g].date() >= ret else 0.0 for g in gws[1:]]
     if status == "s":
         # Out for the coming gameweek and for every club match before the date FPL gives ("Suspended until 2 Jan");
         # he can play on the day itself. Both seasons: 43 player-weeks of a longer ban that used to be projected as
@@ -1710,16 +1717,20 @@ def news_words(news):
     return s[0].lower() + s[1:] if len(s) > 1 and s[1].islower() and not s.startswith("Achilles") else s
 
 
-def news_line(name, status, news, missed):
+def news_line(name, status, news, missed, back=False):
     """The first sentence about a player who isn't fully available. missed: the coming gameweeks a suspension rules him
-    out of. Returns (sentence, is he out)."""
+    out of. back: injured, but due back in time for the coming gameweek. Returns (sentence, is he out)."""
     w = news_words(news)
-    if status in ("u", "n"):
+    if status == "n":            # at the club but not available: facing his parent club, or away with his country
+        return f"{name} isn’t available this week{f' ({w})' if w else ''}.", True
+    if status == "u":
         why = w if re.match(r"(has|is|was) ", w) else ""
         return f"{name} {why or 'isn’t in his club’s squad'}, so he can’t be picked.", True
     if status == "s":
         until = re.search(r"until (.+)$", w)
         return f"{name} is suspended{f' until {until.group(1)}' if until else ''} and misses {_list_names([f'GW{g}' for g in missed])}.", True
+    if status == "i" and back:
+        return f"{name} has been out{f' ({w})' if w else ''} but should be back in time for this gameweek. The projection allows for that.", False
     if status == "i":
         return f"{name} is out{f' ({w})' if w else ''}.", True
     return f"{name} is a doubt{f' ({w})' if w else ''}. This week’s projection allows for that.", False
@@ -1812,7 +1823,7 @@ def explain(item, teams, ttab, prof, pct, tm=None):
                 None, 1.2)
     if pos in DEFCON_THRESHOLD and r["dc_games"] >= 2 and (pos != 4):
         gen = O.get("gen", 1.0)
-        dc = nx["breakdown"].get("defcon", 0.0) / DEFCON_POINTS      # the chance he earns the points, including whether he plays (dc_p assumes he does)
+        dc = int(round(nx["breakdown"].get("defcon", 0.0), 2) / DEFCON_POINTS * 100 + 0.5 + 1e-9) / 100     # the chance he earns the points, including whether he plays (dc_p assumes he does); rounded as the app rounds it
         tone = "up" if dc >= 0.45 else "flat"
         busy = ("make opponents defend about as much as the average side" if abs(gen - 1) < 0.005 else
                 f"make opponents do {abs(gen - 1):.0%} {'more' if gen >= 1 else 'less'} defending than average")
@@ -2674,10 +2685,10 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
     if mrisk:
         print("Minutes risk flags:", ", ".join(f"{_text(ds.players.set_index('id').at[q, 'web_name'])} ({v['by']})" for q, v in mrisk.items()))
     last5 = {int(pid): [bool(a > 0 or b >= 60) for a, b in zip(g["starts"].tail(5), g["minutes"].tail(5))] for pid, g in ds.hist.groupby("element")}
-    # each club's main goal threat: the biggest share of its expected goals among available players expected to play 45+ minutes
+    # each club's main goal threat: the biggest share of its expected goals among players who are fit or only a doubt, and expected to play 45+ minutes
     threat = {}
     for pid, it in proj_by_id.items():
-        if str(it["p"].get("status", "a")) == "a" and it["r"]["emins"] >= 45 and it["r"]["share_g"] > 0:
+        if str(it["p"].get("status", "a") or "a") in ("a", "d") and it["r"]["emins"] >= 45 and it["r"]["share_g"] > 0:
             t = int(it["p"]["team"])
             if t not in threat or it["r"]["share_g"] > proj_by_id[threat[t]]["r"]["share_g"]:
                 threat[t] = pid
@@ -2692,9 +2703,10 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
         name, status = _text(it["p"].get("web_name")), str(it["p"].get("status", "a") or "a")
         bits, out_ = [], False
         if status != "a":
-            line, out_ = news_line(name, status, it["p"].get("news"), [g for g, a in zip(gws, it["av"]) if a == 0] or gws[:1])
+            line, out_ = news_line(name, status, it["p"].get("news"), [g for g, a in zip(gws, it["av"]) if a == 0] or gws[:1],
+                                   back=bool(it["av"] and it["av"][0] > 0))
             bits.append("In plain terms: " + line)
-            if status in ("u", "n"):
+            if status == "u":
                 player_sum[pid] = bits[0]
                 continue
         if threat.get(int(it["p"]["team"])) == pid:
@@ -3633,7 +3645,8 @@ def fill_totals(book, tm):
 
 SCORER_MARKET = "player_goal_scorer_anytime"      # The Odds API: soccer player props, US bookmakers, one event per call
 SHOT_MAPS = True      # export each player's shots this season (position, xG, outcome) for shot maps
-SCORER_DAYS = 4                                   # only fetched this close to the gameweek, to stay inside the free quota
+SCORER_DAYS = 2                                   # only fetched this close to the gameweek (about 10 requests a day), to stay inside the 500 free ones a month
+SGO_DAYS = 4                                      # the same for SportsGameOdds, which has its own quota
 
 
 def match_scorer_names(prices, cands):
@@ -3833,7 +3846,7 @@ def fetch_sgo_props(ds, gw, history):
         return from_saved()
     first, last = fx["kickoff"].min(), fx["kickoff"].max()
     days = (first - pd.Timestamp.now(tz="UTC")).total_seconds() / 86400 if pd.notna(first) else 99
-    if days > SCORER_DAYS:
+    if days > SGO_DAYS:
         return from_saved()
     events = []
     try:
@@ -4163,6 +4176,8 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     fit = fit_book_weight([tuple(r) for r in (acc or {}).get("odds_rows", [])], [tuple(r) for r in (prev_acc or {}).get("odds_rows", [])])
     if fit:
         BOOK_WEIGHT = min(0.9, max(0.3, fit["w"]))
+        if BOOK_WEIGHT != fit["w"]:
+            print(f"Bookmaker weight held at {BOOK_WEIGHT:.0%} (limits: 30% to 90%)")
     sources["Closing odds calibration"] = bool(fit)
 
     # 4. Odds and referees for the coming fixtures
@@ -4569,7 +4584,8 @@ def data_checks(ds, gws, now=None):
         ok.append(f"player stats in for every club in all {due['event'].nunique()} finished gameweeks")
     with_shots = set(ds.shots["fixture"]) if len(ds.shots) else set()
     no_shots = due[~due["id"].isin(with_shots)]
-    detail = h.groupby("event")["touches"].apply(lambda s: s.notna().mean()).to_dict() if len(h) and "touches" in h else {}
+    hd = h[h["fixture"].isin(set(due["id"]))] if len(h) else h      # only matches past the grace period: later ones may still be filling in
+    detail = hd.groupby("event")["touches"].apply(lambda s: s.notna().mean()).to_dict() if len(hd) and "touches" in hd else {}
     no_detail = [g for g in sorted(due["event"].unique()) if detail.get(g, 0.0) < 0.5]
     if len(no_shots) >= 3 or no_detail:
         bad.append("match detail missing: " + "; ".join(
@@ -4685,7 +4701,7 @@ def mcp_export(data):
     return dict(generated=m.get("generated"), last_gw=m.get("last_gw"), gws=m.get("gws"), first_kickoff=m.get("first_kickoff"),
                 model=m.get("model_version"), rules=m.get("rules"),
                 accuracy=dict(gws=acc.get("n"), mae=acc.get("mae"), mae_fpl=acc.get("mae_fpl"), wins=acc.get("wins"),
-                              cap=acc.get("cap"), cap_fpl=acc.get("cap_fpl")),
+                              cap=acc.get("cap"), cap_fpl=acc.get("cap_fpl"), live=((data.get("live") or {}).get("summary") or {}).get("n")),
                 teams=teams, fixtures=fixtures, players=players)
 
 

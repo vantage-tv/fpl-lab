@@ -116,6 +116,12 @@ ok("runs failing on a quiet day: told after 14 hours", r.ntfy.length === 2 && z(
 r = await play(t("2026-12-24T09:00"), t("2026-12-24T19:00"), { noMcp: true, fail: true, ntfyDown: true });
 ok("ntfy won't say what was sent: at most one round every 4 hours", r.ntfy.length >= 2 && r.ntfy.length <= 3, r.ntfy.length);
 
+// ---- which message for which fault
+const none = T.parse("x"), says = (code, mcp) => T.problems({ st: none, code, mcp }, t("2026-12-24T09:00")).map(x => x[0]).join("; ");
+for (const c of [0, 500, 502, 522, 530, 403]) ok(`the site replying ${c || "nothing"}: told it isn't answering`, says(c, c) === "FPL Lab isn’t answering", says(c, c));
+ok("a status file that can't be read is reported", says(200, 200) === "FPL Lab’s status file is missing", says(200, 200));
+ok("one bad reply while the other file loads isn't an outage", says(502, 200) === "", says(502, 200));
+
 // ---- odd files, the status page
 ok("a damaged status file doesn't throw", !T.parse("x").ok && T.parse({ generated: "soon", deadlines: [{ at: "?" }, null], kickoffs: "no" }).deadlines.length === 0);
 globalThis.fetch = async (u, i = {}) => u.includes("status") ? new Response(JSON.stringify({ generated: new Date().toISOString(), deadlines: [], kickoffs: [] })) : new Response(null);

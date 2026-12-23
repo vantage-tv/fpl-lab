@@ -211,7 +211,7 @@ Each player's next match is simulated 3,000 times to give haul chance (10+), bla
 <details>
 <summary><b>Lab points and the captain ranking</b></summary>
 
-Lab points are the model's own projection. FPL's published projection was tested as an extra ingredient: it made predictions slightly worse, and straight after a haul it badly overrated players (forecasting 5.8 for players who went on to average 3.6), so it's never used there. Elsewhere the tuner re-checks it on every run and gives it 0% or 5%, which score the same to within 0.001 points. For captains, plain projected points picked the best captains; adding a bonus for goals and assists didn't help.
+Lab points are the model's own projection. FPL's published projection was tested as an extra ingredient: it made predictions slightly worse, and straight after a haul it badly overrated players (forecasting 5.8 for players who went on to average 3.6), so it's never used there. Elsewhere the tuner re-checks it on every run and only uses it if it clearly helps (at least 0.01 points off the average miss, and more than chance would explain). At the moment it counts for 0%. For captains, plain projected points picked the best captains; adding a bonus for goals and assists didn't help.
 </details>
 
 <details>
