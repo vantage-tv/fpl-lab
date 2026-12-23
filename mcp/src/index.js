@@ -118,8 +118,8 @@ async function managerTeam(d, id, ctx) {
   let ft = 1;
   (history.current || []).slice().sort((a, b) => a.event - b.event).forEach((r, k) => {
     if (k === 0) { ft = 1; return; }   // first gameweek (GW1, or later for late joiners)
-    if (chips[r.event] !== "wildcard" && chips[r.event] !== "freehit") ft = Math.max(0, ft - (+r.event_transfers || 0));
-    ft = Math.min((d.rules && d.rules.ft_max) || 5, ft + 1);
+    if (chips[r.event] === "wildcard" || chips[r.event] === "freehit") return;   // a chip week keeps what you had, without the usual extra one
+    ft = Math.min((d.rules && d.rules.ft_max) || 5, Math.max(0, ft - (+r.event_transfers || 0)) + 1);
   });
   const half = nextGw <= 19 ? [1, 19] : [20, 38];
   const used = new Set(Object.entries(chips).filter(([g]) => +g >= half[0] && +g <= half[1]).map(([, n]) => n));

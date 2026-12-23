@@ -2681,9 +2681,9 @@ def team_from_api(team_id, next_gw, entry, history, picks_for):
         if k == 0:      # the manager's first gameweek (GW1, or later for late joiners)
             ft = 1
             continue
-        if chips.get(ev) not in ("wildcard", "freehit"):
-            ft = max(0, ft - int(row.get("event_transfers", 0)))
-        ft = min(5, ft + 1)
+        if chips.get(ev) in ("wildcard", "freehit"):
+            continue    # a chip week keeps the free transfers you had, without the usual extra one
+        ft = min(5, max(0, ft - int(row.get("event_transfers", 0))) + 1)
     half = (1, 19) if next_gw <= 19 else (20, 38)
     used = {name for ev, name in chips.items() if half[0] <= ev <= half[1]}
     names = {"wildcard": "Wildcard", "freehit": "Free Hit", "bboost": "Bench Boost", "3xc": "Triple Captain"}
