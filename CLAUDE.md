@@ -1412,3 +1412,34 @@ that deadline, week-one moves made, ACTUAL points scored (auto-subs, vice rule);
   squad each week (whole-team gain), falling back to the two players' difference only without a full squad.
 - The solve button shows progress ("Checking small moves (2)…", "Comparing with saving the transfer…").
 - APP_VERSION 6.62, What's new line, glossary "solver" entry. Service worker cache fpl-lab-v16.
+
+## Changes in v6.63 (solve from the pitch's gameweek, 23 Dec 2026)
+
+Charles asked for the solver to work from the week the planner is on, so he can plan one week at a time.
+
+- **Start week** (`planStart()` = state.pitchGw, `startPoint(s)`): Solve starts from the gameweek on the pitch. For a
+  later week the squad, bank and free transfers are the draft's as it stands before that week (`draftSquadAt(s-1)`,
+  `draftState().weeks`: bank after week s-1, `ftBefore` of week s); no moves drafted before it means those transfers
+  were saved. The button reads "Solve from GW18", with a line saying what it starts from and "Solve from GW17
+  instead" (`data-solvefrom`). Chip plans (`planChip`) reset the pitch to the first week. Over budget before the
+  start week: a toast, no solve.
+- `solveExact(..., {start: s})`: epAt / capAt / rules / chips are offset (a chip fixed before the start week is left
+  out; buy-by and sell-by rules already due apply from the first week); the Lab captain score is used only when s = 0.
+  `readPlan(..., off)` gives steps ABSOLUTE week indexes (`st.t`); results carry `start`, `sq0`, `bank0`, `ft0`, which
+  How sure (`startSure`), Other plans and Not this move reuse. Week checks (MIN_EDGE, MIN_MOVE) apply to the start week.
+- **Past the six main weeks**: a window from GW18 runs to GW23 using each player's `ep_long` (same model, as if fit;
+  0 for players without it). Helpers `EPW(p, i)`, `GWW(i)` (gameweek number from LONG), `bxi(sq, i)` (bestXI with
+  EPW beyond GWS) are used across the plan module, `riskEp` and `planBase(H, s, ids)` / `planBaseOf(res)`.
+- **Draft moves**: "Put on my pitch" keeps the draft's moves before the start week, replaces the rest, marks the
+  plan's moves `src: "plan"`, leaves off moves after the pitch's last week (toast says so) and keeps the pitch on the
+  start week. `draftRules(s)` ignores `src: "plan"` moves (a new solve may change them; this also stops a "Not this
+  move" ban clashing with a plan move already on the pitch) and moves before s; editing a plan move on the pitch
+  (`addDraftMove`) makes it the user's own. Moves for weeks no longer in GWS are ignored (they used to become t = 0).
+- Card: `startLine(res)` ("Starts from Draft A with Rogers → B.Fernandes done first: 5 free transfers and £0.5m in the
+  bank for GW18"); one risk-of-waiting sentence for a later decision week instead of a box on every move; RULES.result
+  stores `s` (plan sale notes and Compare drafts use it); Other plans labels the right week and shows 0.0 not −0.0.
+- Bug caught in testing: a `const s0` inside startSure's loop shadowed the start week, so every re-run threw and
+  How sure read 0 of 8. Watch for shadowed names when adding variables to long functions.
+- Not replayed: the season replay tested week-one decisions; planning from a later week uses the same solver and
+  checks on projections a week further out, which are less certain (the card says so).
+- APP_VERSION 6.63, What's new line, glossary "solver" entry. Service worker cache fpl-lab-v17.
