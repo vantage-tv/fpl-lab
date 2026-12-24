@@ -1665,3 +1665,11 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
   research/planner/README.md. Scripts: `profiles_data.py`, `profiles.js`, `profiles_sum.py`.
 - Tests: groups “three plans”, “plans and drafts keep apart”, “controls on the planner work when tapped”, “the average team and the week boxes”, “what if and the season
   table”, “looks of the pitch”; AverageTeam in test_engine.py. Service worker cache fpl-lab-v22.
+
+## Changes in v6.69 (fixture colours)
+
+- Dark mode's `--f1` to `--f5` were too dark to tell apart (dull green, near-black, brown). They are now bright green, light green, light grey, orange
+  and red, checked for colour blindness (neighbours at least 8.9 apart). `.pitch, .fxkey` set the same five in light and dark, so the pitch never changes.
+- `fxKey()`: the Great / Good / Average / Hard / Very hard key above the pitch, for the Fixture and Next 5 views only. The note under the pitch says why one
+  match can be good for an attacker and hard for a defender. Text on a fixture colour must use its `--t` partner, never plain white.
+- Service worker cache fpl-lab-v23.

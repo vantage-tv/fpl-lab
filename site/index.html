@@ -55,8 +55,8 @@
     --up:#3DDC97; --up-soft:#16362B; --down:#FF7A63; --down-soft:#3A1F1C; --flat:#7C879A;
     --band:#FFC629; --on-band:#0F1420; --me:#8C9BFF;
     --hot:#FF6A4D; --cool:#3FB7A6; --zone:#1D2536; --chalk:#4A5670; --turf:#152230;
-    --f1:#2C9B6C; --t1:#F2FFF8; --f2:#3F6E55; --t2:#E8F7EE; --f3:#3B3B33; --t3:#EDEBDD;
-    --f4:#8D4F3A; --t4:#FFEFE8; --f5:#8F2E25; --t5:#FFE9E5;
+    --f1:#1FB573; --t1:#04140C; --f2:#8FE388; --t2:#0F1A2B; --f3:#D3D6DD; --t3:#0F1A2B;
+    --f4:#FF9A5C; --t4:#0F1A2B; --f5:#D42F37; --t5:#FFFFFF;
     --inf:#042C53; --inft:#B5D4F4; --wrn:#412402; --wrnt:#FAC775; --hotb:#4A1B0C; --hott:#F5C4B3; --coldb:#0C447C; --coldt:#E6F1FB;
   }
 }
@@ -66,8 +66,8 @@
   --up:#3DDC97; --up-soft:#16362B; --down:#FF7A63; --down-soft:#3A1F1C; --flat:#7C879A;
   --band:#FFC629; --on-band:#0F1420; --me:#8C9BFF;
   --hot:#FF6A4D; --cool:#3FB7A6; --zone:#1D2536; --chalk:#4A5670; --turf:#152230;
-  --f1:#2C9B6C; --t1:#F2FFF8; --f2:#3F6E55; --t2:#E8F7EE; --f3:#3B3B33; --t3:#EDEBDD;
-  --f4:#8D4F3A; --t4:#FFEFE8; --f5:#8F2E25; --t5:#FFE9E5;
+  --f1:#1FB573; --t1:#04140C; --f2:#8FE388; --t2:#0F1A2B; --f3:#D3D6DD; --t3:#0F1A2B;
+  --f4:#FF9A5C; --t4:#0F1A2B; --f5:#D42F37; --t5:#FFFFFF;
   --inf:#042C53; --inft:#B5D4F4; --wrn:#412402; --wrnt:#FAC775; --hotb:#4A1B0C; --hott:#F5C4B3; --coldb:#0C447C; --coldt:#E6F1FB;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -1333,7 +1333,7 @@ i.mine{background:none !important;color:var(--accent, var(--me)) !important;min-
 .chh{font-size:10.5px;color:var(--muted);text-align:center;font-weight:700;position:relative}.chh i{font-style:normal;color:var(--down);font-weight:900;margin-left:1px}
 .chlbl{font-size:12px;font-weight:800}
 .chcell{height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:inherit;font-size:10.5px;letter-spacing:-.02em;font-weight:800;color:var(--ink);border:0;padding:0;cursor:pointer}
-.chcell.v1{background:var(--f1);color:#fff}.chcell.v2{background:var(--f2)}.chcell.v3{background:var(--f3)}.chcell.v4{background:var(--sunk);color:var(--muted)}
+.chcell.v1{background:var(--f1);color:var(--t1)}.chcell.v2{background:var(--f2);color:var(--t2)}.chcell.v3{background:var(--f3);color:var(--t3)}.chcell.v4{background:var(--sunk);color:var(--muted)}
 .chcell.na{background:none;color:var(--muted);cursor:default}
 .chcell.x,.chkey i.x{background:repeating-linear-gradient(45deg,var(--sunk) 0 4px,var(--line) 4px 8px);cursor:default}
 .chcap{font-size:12px;color:var(--muted);margin:8px 0 0}
@@ -1446,7 +1446,10 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 .pitch .plines~.prow{position:relative;margin:0 0 12px;gap:2px}.pitch .pbench{border-top:1px dashed #ffffff66;padding-top:12px;margin:4px 0 0}.night .pbench{border-color:#3DDC9766}.white .pbench{border-color:var(--muted)}.pbench .shirtwrap,.pbench .pn{opacity:.86}
 .plines~.prow .pp2{flex:1 1 0;width:auto;min-width:0;max-width:96px;-webkit-text-size-adjust:none;text-size-adjust:none}.plines~.prow .pn{font-size:12px}.plines~.prow .fxc{font-size:11.5px;padding:1px 5px}.pn .bno{font-size:10.5px}
 .plines~.prow .pbadge{font-size:11px}
-.nx5{display:flex;gap:2px;align-items:flex-end;height:29px;margin-top:4px;background:#fff;border-radius:5px;padding:3px 4px 2px}.nx5 i{width:8px;border-radius:2px 2px 0 0}.nx5 .d1{background:#1C7C54}.nx5 .d2{background:#86C29C}.nx5 .d3{background:#D8D2AE}.nx5 .d4{background:#EFA587}.nx5 .d5{background:#B8392B}
+/* one set of fixture colours on the pitch, light or dark, so good and bad always look the same */
+.pitch,.fxkey{--f1:#1FB573; --t1:#04140C; --f2:#8FE388; --t2:#0F1A2B; --f3:#D3D6DD; --t3:#0F1A2B;--f4:#FF9A5C; --t4:#0F1A2B; --f5:#D42F37; --t5:#FFFFFF;}
+.fxkey{display:flex;gap:4px;margin:0 0 8px}.fxkey i{flex:1 1 0;min-width:0;font-style:normal;font-size:11px;font-weight:800;text-align:center;border-radius:4px;padding:3px 0;white-space:nowrap}
+.nx5{display:flex;gap:2px;align-items:flex-end;height:29px;margin-top:4px;background:#fff;border-radius:5px;padding:3px 4px 2px}.nx5 i{width:8px;border-radius:2px 2px 0 0}
 .cb3{display:flex;gap:2px;width:min(60px,92%);height:8px;margin-top:5px;background:#fff;border-radius:5px;padding:1px;box-sizing:content-box}.cb3 i{border-radius:3px}
 .mnb{display:block;width:min(60px,92%);height:8px;margin-top:5px;background:#D5DAE2;border-radius:5px;padding:1px;box-sizing:content-box}.mnb i{display:block;height:100%;border-radius:4px}
 .chx,.owt{font-size:11.5px;font-weight:800;border-radius:5px;padding:1px 5px;margin-top:3px;white-space:nowrap;background:#fff;color:#101522}.owt.o1{background:#101522;color:#fff;box-shadow:0 0 0 1px #ffffff55}.owt.o3{background:#FFC629}
@@ -5200,8 +5203,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.68";
+const APP_VERSION = "6.69";
 const WHATS_NEW = [
+  "Clearer fixture colours: bright green is great, red is very hard, with a key above your pitch. Dark mode now matches",
   "A new planner in Squad: safe, balanced and aggressive plans side by side, all six weeks at a glance, and every week on the pitch. What if shows your next move if a key player is out, and Season table lays the whole plan out",
   "Your points against the average team’s: a chart of what you could score this week, your chance of beating the average, and who helps or costs you",
   "Pick what’s under each player on the pitch: fixture, next five weeks, chances, how many own him or his minutes. Pitch options has colours and a big-number view",
@@ -7171,7 +7175,9 @@ function lookWords(p, i){
   const g = GWS[i], fs = (FX[p.t][g] || []).map(f => `${T[f.opp].name} ${f.home ? "at home" : "away"}`), k = LOOK.line;
   return [fs.length ? fs.join(" and ") : "no match", k === "ch" ? `${pct(haulAt(p, g))} chance of 10 or more` : k === "own" ? `${p.own < 1 ? "under 1" : Math.round(p.own)}% own him` : k === "min" ? `${pct(play60(p))} chance of 60 minutes` : ""].filter(Boolean).join(", ");
 }
-const LOOK_NOTE = {fx: "", next: "Bars are this week’s projected points and the four after. Taller is better; the colour is how hard the fixture is.", ch: "Grey is the chance he scores 2 or fewer, amber 3 to 9, green 10 or more. Later weeks show the chance of 10+ only.", own: "Dark: half of managers or more own him, so he protects your rank. Yellow: under one in six, so he can move it.", min: "His chance of playing 60 minutes or more this week. A short bar is a player to worry about."};
+const FX_WORDS = ["Great", "Good", "Average", "Hard", "Very hard"];
+const fxKey = () => LOOK.line === "fx" || LOOK.line === "next" ? `<div class="fxkey" role="img" aria-label="Fixture colours, best to worst: great, good, average, hard, very hard">${FX_WORDS.map((w, k) => `<i class="d${k + 1}">${w}</i>`).join("")}</div>` : "";
+const LOOK_NOTE = {fx: "Midfielders and forwards are coloured by the goals their team should score, defenders and keepers by the chance of a clean sheet. So one match can be good for one and hard for the other.", next: "Bars are this week’s projected points and the four after. Taller is better; the colour is how good the fixture is for his position.", ch: "Grey is the chance he scores 2 or fewer, amber 3 to 9, green 10 or more. Later weeks show the chance of 10+ only.", own: "Dark: half of managers or more own him, so he protects your rank. Yellow: under one in six, so he can move it.", min: "His chance of playing 60 minutes or more this week. A short bar is a player to worry about."};
 const PITCH_LINES = `<svg class="plines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="100"/><path d="M22 0V15H78V0M37 0V6H63V0M0 100H100M36 100A14 12 0 0 1 64 100"/></svg>`;
 function playerCard(p, m, benchNo){
   const i = m.i, show = state.pitchShow || "pts", e = EPM(p, m), gone = p.id === m.out, look = gone ? `<span class="fxw"><span class="fxc d5">Out</span></span>` : lookLine(p, i), v = m.plan ? null : verdict(p), isC = p === m.cap, tag = m.ins.has(p.id) ? `<span class="pbadge in">In</span>` : v && v.word === "Sell" ? `<span class="pbadge sell">Sell</span>` : "";
@@ -7185,7 +7191,7 @@ function pitchView(){
   const i = state.pitchGw || 0, m = weekModel(i), ex = state.exact, no = {}; let n = 0; m.bench.forEach(p => { no[p.id] = p.pos === 1 ? "GK" : String(++n); });
   const path = wiPath(i), wait = wiWait(i), early = ex && i < (ex.start || 0), what = m.plan ? (path ? `If <b>${esc(P[path.id].n)}</b> is out` : `<b>${PROFILES[ex.risk || "balanced"][0]}</b> plan`) : `<b>${esc(RULES.name)}</b>, your draft`;
   return `<div class="srcrow"><span>GW${m.g} · ${what}</span>${early ? `<button class="term" data-wkgo="${ex.start}" data-toplan="1">The plan starts in GW${GWW(ex.start)}</button>` : ex ? `<button class="term" data-pitchsrc="${state.pitchSrc === "draft" ? "plan" : "draft"}">Show ${state.pitchSrc === "draft" ? "the plan" : "my draft"}</button>` : ""}<button class="ibtn" data-pmenu="1" aria-label="Pitch options: chip, list view, colours and draft actions">⋯</button></div>
-    ${wait ? `<div class="psd"><p class="sub" role="status">${wait}</p></div>` : `${lookSeg()}
+    ${wait ? `<div class="psd"><p class="sub" role="status">${wait}</p></div>` : `${lookSeg()}${fxKey()}
     <div class="pitch ${LOOK.ground}">${PITCH_LINES}${[1,2,3,4].map(q => `<div class="prow">${m.xi.filter(p => p.pos === q).sort((a, b) => EPM(b, m) - EPM(a, m)).map(p => playerCard(p, m)).join("")}</div>`).join("")}<div class="prow pbench">${m.bench.map(p => playerCard(p, m, no[p.id])).join("")}</div></div>
     ${LOOK_NOTE[LOOK.line] ? `<p class="sub looknote">${LOOK_NOTE[LOOK.line]}</p>` : ""}`}`;
 }
