@@ -1,6 +1,7 @@
 # Planner replay test (v6.62, 20 Dec 2026)
 
-Why the planner changed, and how it was tested. Not part of the published site.
+Why the planner changed, and how it was tested. Not part of the published site. Since GW17 there’s also a live record, with
+plans saved before each deadline and scored afterwards: [live/README.md](live/README.md).
 
 > **Read this first (24 Dec 2026).** Every figure from here down to “With real prices” came from replays in which
 > players cost a tenth of their real price: `proj6.py` divided prices by ten twice, so money almost never held a

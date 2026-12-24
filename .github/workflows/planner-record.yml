@@ -1,0 +1,62 @@
+name: Planner record
+
+# What the site's planner tells a fixed panel of made-up squads to do before each deadline, and what it scored afterwards
+# (research/planner/live/README.md). Research only: it publishes nothing and shares nothing with the jobs that do. It has its own
+# queue, starts only after “Update FPL data” has finished, and only ever saves files in research/planner/live.
+#
+# Most starts end after the first look (under a minute). It records once in the last 13 hours before a deadline and again in
+# the last 105 minutes when the site has newer numbers, and scores once FPL has checked a gameweek's points.
+on:
+  workflow_run:
+    workflows: ["Update FPL data"]   # the name at the top of update.yml
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write   # to save the record
+
+concurrency:
+  group: planner-record   # not “pages”: this can never hold up or push out a run that publishes
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16   # about 2 to set up, at most 9 to solve, the rest to save
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}
+      BRANCH: ${{ github.event.repository.default_branch }}   # the code that's live and the latest saved weeks, whichever branch started this
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCH }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Is there anything to do?
+        id: look
+        run: node research/planner/live/record.js check
+      - name: Points for the last gameweek
+        if: steps.look.outputs.score == 'true'
+        run: node research/planner/live/record.js score || echo "::warning::Couldn't score the last gameweek; the next run tries again"
+      - name: Install Playwright and Chromium (the planner runs in a browser, as it does for visitors)
+        if: steps.look.outputs.record == 'true'
+        run: npm install --global playwright@1.63.0 && playwright install --with-deps --only-shell chromium
+      - name: Ask the site's planner about every squad
+        if: steps.look.outputs.record == 'true'
+        run: NODE_PATH=$(npm root -g) node research/planner/live/record.js record --minutes 9
+      - name: Save the record
+        if: ${{ !cancelled() && (steps.look.outputs.record == 'true' || steps.look.outputs.score == 'true') }}
+        run: |
+          git config user.name "fpl-lab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add research/planner/live
+          if git diff --cached --quiet; then echo "Nothing new to save"; exit 0; fi
+          git commit -m "Planner record"
+          # The data runs save to the same branch, so it may have moved on: put this on top and try again. Only this job
+          # writes to research/planner/live, so the two can't clash.
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin "${BRANCH}" && git push origin "HEAD:${BRANCH}"; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            echo "Push attempt $i failed, trying again"; sleep $((i * 4))
+          done
+          echo "::error::The planner record couldn't be saved"; exit 1
