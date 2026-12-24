@@ -1614,3 +1614,16 @@ Corrections to the v6.62 figures: +29.2 ±7.2 counts squads only, about ±16 wit
   the club, banned, draft limits). A line names the top scorer at any price when he can't be bought. 30 at a time (`state.tqN`, Show more).
 - What he adds to the team stays on every row, because the most points that week isn't always the best move. Classes `.tqbar .tqtop .tqoff .tqno`.
   Test group "transfer out". Service worker cache fpl-lab-v20.
+
+## Changes in v6.67 (Transfer out, after an independent check of v6.66)
+
+- `openTransferOut` now replays a trial copy of the draft for every player (`withMove` + `replayDraft`), so the money, the −4, "to your team" and
+  who can be bought are exactly what tapping him gives. Don't work any of these out separately again.
+- `withMove(ms, g, outId, inId)` is the one place that adds or edits a drafted move (`addDraftMove` uses it). Replacing someone bought this week, or
+  bringing back someone sold this week, edits the move already there: A→X and B→Y, then X→B, becomes A→Y. No extra transfer, no lost move.
+- Notes above the list: the −4 (only when it's real), a later week's −4 this causes, and later drafted moves it takes off. A Free Hit week shows a
+  message instead of a list. `replayDraft` weeks carry `owned` (players held since the start, for selling prices).
+- Search redraws only `#tqres` (mode "typing"), so the box keeps its cursor; switches keep the focus themselves. On wide screens the sheet follows the
+  pitch (`followTransferOut`, mode "follow"), and rows carry `data-draftgw`, so a move always lands in the gameweek shown on the sheet.
+- Any price also lists players you already own ("in your squad"). Value shows the pick score as the big number. Greyed rows keep readable text.
+- Test group "transfer out with a draft": 120 random moves checked against the replayed draft. Service worker cache fpl-lab-v21.

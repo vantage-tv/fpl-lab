@@ -566,7 +566,7 @@ nav.tabs a{font-size:10.5px}
 .dirtag{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:2px}
 .vgroup{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 6px;border-bottom:2px solid var(--line);list-style:none}
 .tqbar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:8px 0 2px}.tqbar .seg{display:flex;flex-wrap:nowrap;margin:0}.sheet .tqbar .seg button{flex:1 1 auto;padding:5px 4px;min-height:34px;min-width:0}@media(max-width:350px){.sheet .tqbar .seg button{font-size:12.5px;padding:5px 2px}}
-.tqoff{opacity:.62;cursor:default}.tqno{color:var(--down);font-weight:700;white-space:nowrap}
+.tqoff{cursor:default}.tqoff .name{color:var(--muted)}.tqoff .metric{color:var(--muted)}.tqoff .name>*{opacity:.5}.tqsay{margin:8px 0 0}.tqno.own{color:var(--muted)}.tqno{color:var(--down);font-weight:700;white-space:nowrap}
 .tqtop{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:10px;padding:9px 12px;margin:2px 0 6px;font-size:13px;cursor:pointer}
 .vgroup b{font-size:14px}.vgroup span{font-size:12px;font-weight:800;color:var(--muted)}
 .vgroup.up b{color:var(--up)}.vgroup.down b{color:var(--down)}.vgroup.warn b{color:#B7860B}.vgroup.flat b{color:#0C447C}
@@ -1657,6 +1657,7 @@ function render(){
   if (state.fadeTab !== name){ const v = $("#view"); v.classList.remove("vfade"); void v.offsetWidth; v.classList.add("vfade"); state.fadeTab = name; }
   if (state.flash){ state.flash.forEach(id => document.querySelectorAll(`.pp2[data-pitch="${id}"]`).forEach(b => b.classList.add("flash"))); state.flash = null; }
   if ($("#sheet").open && SHEET_KEY && SHEET_KEY.startsWith("Rules for")) setTimeout(refreshRules, 0);
+  if ($("#sheet").open && $("#tqres")) setTimeout(followTransferOut, 0);
   if (name === "week" && state.squad.ids.length === 15) { try { saveForecastSnapshot(); } catch(e) {} }
   const cs = $("#capswipe");
   if (cs){ const on = cs.querySelector(".capcard.on"); if (on) cs.scrollLeft = on.offsetLeft - (cs.clientWidth - on.clientWidth) / 2;
@@ -4588,7 +4589,7 @@ function replayDraft(R = RULES){
       if (over == null) break; bad.add(over);
     }
     ({ids, owned, bank} = now); const n = now.used.length, h = free ? 0 : Math.max(0, n - ft); hits += h;
-    weeks.push({gw: g, ids, n, ftBefore: ft, left: free ? ft : Math.max(0, ft - n), hits: h, free, chip, bank: +bank.toFixed(1), moves: now.used});
+    weeks.push({gw: g, ids, n, ftBefore: ft, left: free ? ft : Math.max(0, ft - n), hits: h, free, chip, bank: +bank.toFixed(1), moves: now.used, owned});
     // a team loaded after this week's deadline already carries next week's count
     ft = free || (state.squad.syncedGw || 0) >= g ? ft : Math.min(5, Math.max(0, ft - n) + 1);
   });
@@ -4672,58 +4673,104 @@ function draftBar(){
       <button class="optrow" data-draftsolve="1">Let the solver finish this</button><button class="optrow" data-draftapply="1">Make GW${GWS[0]} moves my squad</button></div>
     ${w.bank < 0 ? `<p class="sub" style="color:var(--down)">Over budget by ${money(-w.bank)} in GW${w.gw}.</p>` : ""}`;
 }
-function openTransferOut(outId){
-  const i = state.pitchGw, g = GWS[i], o = P[outId], ids = new Set(draftIdsAt(i)), st = draftState().weeks[i];
-  const base = new Set(state.squad.ids), sell = (base.has(outId) ? sellPriceOf(o) : null) || o.price;
-  const budget = +(sell + st.bank).toFixed(1), banned = new Set(RULES.ban || []);
-  const clubs = {}; draftIdsAt(i).forEach(id => { if (P[id] && id !== outId) clubs[P[id].t] = (clubs[P[id].t] || 0) + 1; });
-  const q = norm(state.tq);
-  // what he adds to the whole team each week over the plan window: the same sum the drafted moves use
-  const end = Math.min(GWS.length, i + planN()), span = end - i, draftSq = GWS.map((_, j) => draftSquadAt(j));
+// the draft's moves with one more transfer in gameweek g. Changing this week's mind edits the move already there: replacing
+// someone bought this week, or bringing back someone sold this week, never uses an extra transfer.
+function withMove(ms, g, outId, inId){
+  const l = ms.map(m => ({...m})), mine = l.find(m => m.gw === g && m.in === outId), sold = l.find(m => m.gw === g && m.out === inId && m !== mine);
+  if (mine && mine.out === inId) l.splice(l.indexOf(mine), 1);                                                // put him straight back
+  else if (mine && sold){ mine.in = sold.in; delete mine.src; l.splice(l.indexOf(sold), 1); }                // A→X and B→Y, now X→B: that's A→Y
+  else if (mine){ mine.in = inId; delete mine.src; }
+  else if (sold){ sold.out = outId; delete sold.src; }                                                        // B→Y, now Z→B: that's Z→Y
+  else l.push({gw: g, out: outId, in: inId});
+  return l;
+}
+function addDraftMove(outId, inId, g = GWS[state.pitchGw]){
+  const l = withMove(draftMoves(), g, outId, inId); RULES.moves.splice(0, RULES.moves.length, ...l);
+  delete state.lu[GWS.indexOf(g)];
+}
+// Transfer out: everyone he could be replaced with. Every figure comes from replaying the draft with that move in it, so the
+// list, the money, the hits and the points are what you get when you tap. 
+// mode "typing": only the results change, so the search box keeps its cursor; "follow": redrawn beside a live pitch, focus left alone
+function openTransferOut(outId, mode = ""){
+  const i = state.pitchGw, g = GWS[i], o = P[outId], ms = draftMoves(), base = draftState(), st = base.weeks[i], ids = new Set(st.ids);
+  if (!o || !ids.has(outId)){ closeSheet(); return; }
+  state.tqGw = g;
+  if (st.chip === "fh"){
+    $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Replace ${esc(o.n)}</h2><p class="hitnote">GW${g} is your Free Hit week. That squad lasts one week, so add transfers in another gameweek, or take the Free Hit off GW${g} first.</p><div id="tqres"></div>${sheetFoot()}`;
+    if (mode !== "follow") showSheet(); return;
+  }
+  const sell = +((st.owned.has(outId) ? sellPriceOf(o) : null) || o.price).toFixed(1), budget = +(sell + st.bank).toFixed(1), banned = new Set(RULES.ban || []), q = norm(state.tq);
+  const end = Math.min(GWS.length, i + planN()), span = end - i, over = `over ${span} GWs`, weeksTxt = span > 1 ? `GW${g} to GW${GWS[end - 1]}` : `GW${g}`;
   const sort = ["window","points","value"].includes(state.tqSort) && !(state.tqSort === "window" && span < 2) ? state.tqSort : "week", any = state.tqWho === "any";
-  const sqWith = c => j => draftSq[j].includes(c) ? draftSq[j] : draftSq[j].map(p => p === o ? c : p);
-  const gains = new Map(), week = c => { if (!gains.has(c.id)) gains.set(c.id, teamDiff(o, c, i, end, sqWith(c))); return gains.get(c.id); };
+  const mine = ms.find(m => m.gw === g && m.in === outId), hitsTo = r => r.weeks.slice(0, i + 1).reduce((a, w) => a + w.hits, 0), was = REPLAY, badBase = new Set(base.bad.map(k => ms[k]));
+  // the draft with him in it: what it leaves in the bank, the hits, the moves it knocks out and each week's gain
+  const trials = new Map(), trial = c => { if (trials.has(c.id)) return trials.get(c.id);
+    const l = withMove(ms, g, outId, c.id), r = replayDraft({...RULES, moves: l}), off = r.bad.map(k => l[k]).filter(m => ![...badBase].some(x => x.gw === m.gw && x.out === m.out && x.in === m.in));
+    const t = {r, bank: r.weeks[i].bank, off, now: off.some(m => m.gw <= g) || (r.weeks[i].ids.includes(outId)), hit: hitsTo(r) - hitsTo(base), later: r.hits - base.hits}; trials.set(c.id, t); return t; };
+  const val = new Map(), valAt = (idl, j) => { const sq = idl.map(id => P[id]).filter(Boolean); return sq.length === 15 ? teamValueAt(sq, j, base.weeks[j].chip === "fh" ? "fh" : null) : null; };
+  const baseVal = GWS.map((_, j) => j >= i && j < end ? valAt(base.weeks[j].ids, j) : 0);
+  const week = c => { if (val.has(c.id)) return val.get(c.id); const r = trial(c).r, d = [];
+    for (let j = i; j < end; j++){ const v = baseVal[j] == null ? null : valAt(r.weeks[j].ids, j); d.push(v == null ? (c.ep[j] || 0) - (o.ep[j] || 0) : v - baseVal[j]); }
+    val.set(c.id, d); return d; };
   const gainOf = c => week(c).reduce((a, b) => a + b, 0), plain = c => c.ep.slice(i, end).reduce((a, b) => a + (b || 0), 0), wk = c => c.ep[i] || 0, r10 = x => Math.round(x * 10);
   // how often he'd be in your best XI over the window
-  const roleOf = c => { const n = end - i, m = draftSq.slice(i, end).filter((s, k) => { const sq = sqWith(c)(i + k); return sq.length !== 15 || !sq.includes(c) || bxi(sq, i + k).xi.includes(c); }).length;
-    return m >= n ? "" : m === 0 ? (c.pos === 1 ? "only your backup keeper" : "only on your bench") : `in your XI ${m} of ${n}`; };
-  const defs = {}; draftIdsAt(i).forEach(id => { const q = P[id]; if (q && id !== outId && q.pos <= 2) defs[q.t] = (defs[q.t] || 0) + 1; });
-  // why he can't be bought right now ("" = he can)
-  const whyNot = c => c.price > budget + 1e-9 ? `${money(+(c.price - budget).toFixed(1))} short` : (clubs[c.t] || 0) >= 3 ? `you have 3 from ${T[c.t].short}` : banned.has(c.id) ? "banned in this draft"
-    : RULES.gkMax && c.pos === 1 && c.price > RULES.gkMax + 1e-9 ? "over your keeper limit" : RULES.defClub && c.pos <= 2 && (defs[c.t] || 0) >= RULES.defClub ? "over your defenders limit" : "";
+  const roleOf = c => { const w = trial(c).r.weeks.slice(i, end).map((x, k) => ({sq: x.ids.map(id => P[id]).filter(Boolean), j: i + k})).filter(x => x.sq.length === 15 && x.sq.includes(c)), m = w.filter(x => bxi(x.sq, x.j).xi.includes(c)).length;
+    return m >= w.length ? "" : m === 0 ? (c.pos === 1 ? "only your backup keeper" : "only on your bench") : `in your XI ${m} of ${w.length}`; };
+  const clubs = {}, defs = {}; st.ids.forEach(id => { const p = P[id]; if (!p) return; if (id !== outId) clubs[p.t] = (clubs[p.t] || 0) + 1; if (p.pos <= 2) defs[p.t] = (defs[p.t] || 0) + 1; });
+  // why he can't be bought right now ("" = he can). A club already over your defenders limit may stay as it is, as in the solver
+  const back = c => ms.some(m => m.gw === g && m.out === c.id), whys = new Map(), whyNot = c => { if (!whys.has(c.id)) whys.set(c.id, reason(c)); return whys.get(c.id); };
+  const reason = c => { if (ids.has(c.id)) return "in your squad";
+    if (banned.has(c.id) && !back(c)) return "banned in this draft";
+    const t = trial(c); if (t.bank < -0.05) return `${money(-t.bank)} short`;
+    if (t.now) return (clubs[c.t] || 0) >= 3 ? `you have 3 from ${T[c.t].short}` : "doesn’t fit your other moves";
+    if (back(c)) return "";
+    if (RULES.gkMax && c.pos === 1 && c.price > RULES.gkMax + 1e-9) return "over your keeper limit";
+    if (RULES.defClub && c.pos <= 2 && (defs[c.t] || 0) - (o.t === c.t ? 1 : 0) + 1 > Math.max(RULES.defClub, defs[c.t] || 0)) return "over your defenders limit";
+    return ""; };
   const score = c => (pick(c) || {}).score || 0, by = {week: (a, b) => r10(wk(b)) - r10(wk(a)) || plain(b) - plain(a), window: (a, b) => r10(plain(b)) - r10(plain(a)) || wk(b) - wk(a),
     points: (a, b) => r10(gainOf(b)) - r10(gainOf(a)) || plain(b) - plain(a), value: (a, b) => score(b) - score(a) || r10(gainOf(b)) - r10(gainOf(a)) || plain(b) - plain(a)}[sort];
-  const pool = D.players.filter(c => c.pos === o.pos && !ids.has(c.id) && available(c)), can = pool.filter(c => !whyNot(c));
-  const all = (any ? pool : can).filter(c => !q || nameMatch(c, q) || clubMatch(T[c.t], q)).sort(by), list = all.slice(0, state.tqN || 30);
-  const paysHit = !st.free && st.n >= st.ftBefore, firstLoss = sort === "points" ? list.findIndex(c => gainOf(c) <= -0.05) : -1;
-  const fig = sort === "window" ? plain : wk, over = `over ${span} GWs`, top = !any && !q && (sort === "week" || sort === "window") ? [...pool].sort(by)[0] : null;
+  const pool = D.players.filter(c => c.pos === o.pos && c.id !== outId && available(c)), can = pool.filter(c => !whyNot(c)), found = c => !q || nameMatch(c, q) || clubMatch(T[c.t], q);
+  const all = (any ? pool : can).filter(found).sort(by), list = all.slice(0, state.tqN || 30), firstLoss = sort === "points" ? list.findIndex(c => gainOf(c) <= -0.05) : -1;
+  const fig = sort === "window" ? plain : wk, top = !any && !q && (sort === "week" || sort === "window") ? pool.filter(c => !ids.has(c.id)).sort(by)[0] : null;
   const showTop = top && whyNot(top) && (!list[0] || r10(fig(top)) > r10(fig(list[0])));
-  const row = c => { const d = gainOf(c), v = verdict(c), role = roleOf(c), no = whyNot(c), team = sort === "points" || sort === "value";
-    const pay = !paysHit || no ? "" : (() => { let cum = 0, g2 = null; week(c).forEach((x, j) => { cum += x; if (g2 == null && cum >= 4) g2 = GWS[i + j]; }); return g2 ? ` · <b class="upc">pays back by GW${g2}</b>` : d > 0 ? ` · doesn’t cover the −4` : ""; })();
-    const bits = [sort !== "week" ? `${f1(wk(c))} in GW${g}` : "", sort !== "window" && span > 1 ? `${f1(plain(c))} ${over}` : "", !team ? `<b class="${d > -0.05 ? "upc" : "downc"}">${sgn(d)}</b> to your team` : ""].filter(Boolean).join(" · ");
-    const inner = `<div><div class="name">${msDot(c)}${dot(c.t)}${esc(c.n)} ${team && d <= -0.05 && v && v.word === "Buy" ? "" : verdictPill(c)}</div><div class="sub">${T[c.t].short}, ${money(c.price)}, ${esc(fxText(c.t, g))}${no ? ` · <b class="tqno">${no}</b>` : role ? ` · ${role}` : ""}</div>
-      <div class="sub">${bits}${pay}</div></div><div class="metric"${team ? ` style="color:var(--${d > -0.05 ? "up" : "down"})"` : ""}>${team ? sgn(d) : f1(fig(c))}<small>${team ? "to team" : "pts"}</small></div>`;
-    return no ? `<li><div class="row tqoff">${inner}</div></li>` : `<li><button class="row" data-draftin="${c.id}" data-draftout="${outId}">${inner}</button></li>`; };
+  // what any new player does to the rest of the draft (the same for everyone, so read it off the first one)
+  const one = can.find(c => !back(c) && !ms.some(m => m.in === c.id)) || can.find(c => !back(c)), t1 = one && trial(one), cost = t1 ? 4 * t1.hit : 0, offLater = t1 ? t1.off.filter(m => m.gw > g && m.in !== one.id) : [];
+  const lateHit = t1 && t1.later > t1.hit && t1.r.weeks.find((w, j) => j > i && w.hits > base.weeks[j].hits);
+  const notes = [cost > 0 ? `No free transfers left in GW${g}: this costs <b>−${cost}</b>, so the new player needs to add <b>${cost}+</b> to your team.` : mine ? `You’re changing a move you’ve already drafted this week, so it doesn’t use another transfer.` : "",
+    lateHit ? `Using a transfer now means your GW${lateHit.gw} moves cost <b>−${4 * lateHit.hits}</b>.` : "", offLater.length ? `This takes ${moveNames(offLater)} (GW${offLater[0].gw}) off your draft, and the points below allow for that.` : ""].filter(Boolean);
+  const row = c => { const own = ids.has(c.id), d = own ? 0 : gainOf(c), no = whyNot(c), role = own || no ? "" : roleOf(c), col = d > -0.05 ? "up" : "down", dt = `<b class="${col}c">${sgn(d)}</b> to your team`, h = own ? 0 : 4 * trial(c).hit;
+    const pay = h <= 0 || no ? "" : (() => { let cum = 0, g2 = null; week(c).forEach((x, j) => { cum += x; if (g2 == null && cum >= h) g2 = GWS[i + j]; }); return g2 && d >= h ? ` · <b class="upc">pays back by GW${g2}</b>` : d > 0 ? ` · doesn’t cover the −${h}` : ""; })();
+    const line = span < 2 ? (sort === "points" ? `${f1(wk(c))} in GW${g}` : own ? "" : dt) : sort === "week" ? `Over ${span} GWs: ${f1(plain(c))}${own ? "" : `, ${dt}`}` : sort === "window" ? `${f1(wk(c))} in GW${g}${own ? "" : ` · ${dt} ${over}`}`
+      : sort === "points" ? `${f1(wk(c))} in GW${g} · ${f1(plain(c))} ${over}` : `${f1(wk(c))} in GW${g}${own ? "" : ` · ${dt} ${over}`}`;
+    const big = sort === "points" ? (own ? "–" : sgn(d)) : sort === "value" ? Math.round(score(c)) : f1(fig(c)), small = sort === "points" ? "to team" : sort === "value" ? "score" : "pts";
+    const inner = `<div><div class="name">${msDot(c)}${dot(c.t)}${esc(c.n)} ${verdictPill(c)}</div><div class="sub">${T[c.t].short}, ${money(c.price)}, ${esc(fxText(c.t, g))}${no ? ` · <b class="tqno${own ? " own" : ""}">${no}</b>` : back(c) ? ` · <b class="upc">puts him back</b>` : role ? ` · ${role}` : ""}</div>
+      ${line || pay ? `<div class="sub">${line}${pay}</div>` : ""}</div><div class="metric"${sort === "points" && !own ? ` style="color:var(--${col})"` : ""}>${big}<small>${small}</small></div>`;
+    return no ? `<li><div class="row tqoff">${inner}</div></li>` : `<li><button class="row" data-draftin="${c.id}" data-draftout="${outId}" data-draftgw="${g}">${inner}</button></li>`; };
+  const says = {week: `Projected points in GW${g}`, window: `Projected points, ${weeksTxt}`, points: `Points added to your team, ${weeksTxt}`, value: "Pick score out of 100: value for the price"}[sort];
+  const nobody = !q ? (any ? "Nobody else in this position." : "Nobody fits the budget and club limit. Tap Any price to see why.") : !any && pool.some(found) ? "Nobody you can buy by that name. Tap Any price to see why." : "Nobody by that name in this position.";
+  const res = `${showTop ? `<button class="tqtop" data-tqwho="any"><span>Top at any price: <b>${esc(top.n)} ${f1(fig(top))}</b></span><span class="tqno">${whyNot(top)}</span></button>` : ""}
+    ${notes.length ? `<p class="hitnote">${notes.join(" ")}</p>` : ""}<p class="sub tqsay">${says}</p>
+    <ul class="list" id="tqlist">${list.map((c, k) => `${k === firstLoss ? `<li class="vgroup"><b>Would cost you points</b></li>` : ""}${row(c)}`).join("") || `<li class="lede">${nobody}</li>`}</ul>
+    ${all.length > list.length ? `<button class="optrow" data-tqmore="1" style="width:100%">Show more (${all.length - list.length} left)</button>` : ""}`;
+  REPLAY = was;
+  if (mode === "typing" && $("#tqres")){ $("#tqres").innerHTML = res; return; }
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Replace ${esc(o.n)}</h2>
-    <p class="sub">You can spend <b>${money(budget)}</b> (${money(sell)} ${st.bank < 0 ? `less ${money(-st.bank)} over budget` : `+ ${money(st.bank)} bank`}). He’s on ${f1(wk(o))} in GW${g}${span > 1 ? `, ${f1(plain(o))} ${over}` : ""}.${RULES.defClub && o.pos <= 2 ? ` This draft allows ${RULES.defClub} defensive player${RULES.defClub === 1 ? "" : "s"} per club.` : ""}${RULES.gkMax && o.pos === 1 ? ` This draft’s keeper limit is ${money(RULES.gkMax)}.` : ""}</p>
-<div class="tqbar">${seg("tqwho", [["can",`Can buy (${can.length})`],["any","Any price"]], any ? "any" : "can", "Which players to show")}
+    <p class="sub">You can spend <b>${money(budget)}</b>: ${money(sell)} from the sale ${st.bank < 0 ? `less ${money(-st.bank)} over budget` : `+ ${money(st.bank)} bank`}. ${esc(o.n)} is on ${f1(wk(o))} in GW${g}${span > 1 ? `, ${f1(plain(o))} ${over}` : ""}.${RULES.defClub && o.pos <= 2 ? ` This draft allows ${RULES.defClub} defensive player${RULES.defClub === 1 ? "" : "s"} per club.` : ""}${RULES.gkMax && o.pos === 1 ? ` This draft’s keeper limit is ${money(RULES.gkMax)}.` : ""}</p>
+    <div class="tqbar">${seg("tqwho", [["can",`Can buy (${can.length})`],["any","Any price"]], any ? "any" : "can", "Which players to show")}
     ${seg("tqsort", [["week",`GW${g}`], ...(span > 1 ? [["window",`${span} GWs`]] : []), ["points","To team"],["value","Value"]], sort, "Sort replacements")}</div>
     <input type="search" id="tq" placeholder="Search a name or club" value="${esc(state.tq || "")}" aria-label="Search replacements" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;background:var(--bg)">
-    ${showTop ? `<button class="tqtop" data-tqwho="any"><span>Top at any price: <b>${esc(top.n)} ${f1(fig(top))}</b></span><span class="tqno">${whyNot(top)}</span></button>` : ""}
-    ${paysHit ? `<p class="hitnote">No free transfers left in GW${g}: this costs <b>−4</b>, so he needs to add <b>4+</b> to your team.</p>` : ""}
-    <ul class="list" id="tqlist">${list.map((c, k) => `${k === firstLoss ? `<li class="vgroup"><b>Would cost you points</b></li>` : ""}${row(c)}`).join("") || `<li class="lede">${q ? (any ? "Nobody by that name in this position, or he’s already in your squad." : "Nobody by that name fits. Try Any price to see why.") : "Nobody fits the budget and club limit."}</li>`}</ul>
-    ${all.length > list.length ? `<button class="optrow" data-tqmore="1" style="width:100%">Show more (${all.length - list.length} left)</button>` : ""}${sheetFoot()}`;
-  showSheet();
-  const inp = $("#tq"); if (inp && state.tq) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    <div id="tqres">${res}</div>${sheetFoot()}`;
+  if (mode !== "follow") showSheet();
 }
-function addDraftMove(outId, inId){
-  const g = GWS[state.pitchGw], ms = draftMoves();
-  // if the player going out was brought in earlier in this draft, change that earlier move instead of adding another
-  const earlier = ms.find(m => m.in === outId && m.gw === g);
-  if (earlier) { earlier.in = inId; delete earlier.src; if (earlier.in === earlier.out) ms.splice(ms.indexOf(earlier), 1); }
-  else ms.push({gw: g, out: outId, in: inId});
-  delete state.lu[state.pitchGw];
+// after a tap on one of the switches: draw it again and leave the focus on what was tapped, not in the search box
+function redrawTransferOut(sel){
+  if (!state.tqOut) return;
+  const sc = $(".sheet").scrollTop; openTransferOut(state.tqOut);
+  const b = sel && $(`#sheetBody ${sel}`); if (b) b.focus({preventScroll: true});
+  $(".sheet").scrollTop = sc;
 }
+// on a wide screen the pitch stays live beside the sheet: when the page redraws, the sheet follows its gameweek and draft
+function followTransferOut(){ if ($("#sheet").open && !$("#sheet").classList.contains("closing") && $("#tqres") && state.tqOut && !(document.activeElement && document.activeElement.id === "tq")){ const sc = $(".sheet").scrollTop; openTransferOut(state.tqOut, "follow"); $(".sheet").scrollTop = sc; } }
 // planner rules from the draft: players kept in until the end become "buy by", players gone for good "sell by".
 // v6.63: s = the week the solve starts from (moves before it are already in the starting squad); moves put on the
 // pitch from a solved plan (src "plan") are provisional, so a new solve is free to change them
@@ -5068,8 +5115,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.66";
+const APP_VERSION = "6.67";
 const WHATS_NEW = [
+  "Transfer out: changing your mind about a drafted move no longer looks like it costs −4, you can put back a player you’ve just sold, and the points allow for the rest of your draft",
   "Transfer out: everyone you can afford, most projected points that gameweek first. Tap Any price to see the best in his position whatever they cost, and how much you’re short",
   "Fixtures > Matches: clearer cards, with goals expected and clean-sheet chances in the same colours as Fixtures, and your players’ points under their team. Tap a match for the bookmakers, likely scores and referee",
   "This week’s transfers and captain, right above your pitch. The planner now works in the background while you carry on",
@@ -7660,12 +7708,12 @@ document.addEventListener("click", e => {
   else if (d.fdir){ state.pl.dir = d.fdir; refreshFilters(); }
   else if (d.filters){ openFilters(); }
   else if (d.sortpick){ if (state.pl.sort === d.sortpick) state.pl.dir = state.pl.dir === "asc" ? "desc" : "asc"; else { state.pl.sort = d.sortpick; state.pl.dir = "desc"; } state.pl.limit = 50; render(); openFilters(); }
-  else if (d.tqsort){ state.tqSort = d.tqsort; state.tqN = 30; if (state.tqOut) openTransferOut(state.tqOut); }
-  else if (d.tqwho){ state.tqWho = d.tqwho; state.tqN = 30; if (state.tqOut) openTransferOut(state.tqOut); }
-  else if (d.tqmore){ state.tqN = (state.tqN || 30) + 30; if (state.tqOut){ const sc = $(".sheet").scrollTop; openTransferOut(state.tqOut); $(".sheet").scrollTop = sc; } }
+  else if (d.tqsort){ state.tqSort = d.tqsort; state.tqN = 30; redrawTransferOut(`.tqbar [data-tqsort="${d.tqsort}"]`); }
+  else if (d.tqwho){ state.tqWho = d.tqwho; state.tqN = 30; redrawTransferOut(`.tqbar [data-tqwho="${d.tqwho}"]`); }
+  else if (d.tqmore){ state.tqN = (state.tqN || 30) + 30; redrawTransferOut("[data-tqmore]"); }
   else if (d.draftoutsheet){ state.tq = ""; state.tqWho = "can"; state.tqN = 30; state.tqOut = +d.draftoutsheet; openTransferOut(+d.draftoutsheet); }
-  else if (d.draftin){ closeSheet(); if (chipAt(GWS[state.pitchGw]) === "fh"){ toast(`GW${GWS[state.pitchGw]} is your Free Hit week: that squad lasts one week, so add transfers in another gameweek`); return; }
-    draftChange(() => { addDraftMove(+d.draftout, +d.draftin); }, `${P[+d.draftout].n} → ${P[+d.draftin].n} added to ${RULES.name}`); }
+  else if (d.draftin){ closeSheet(); const g = +d.draftgw || GWS[state.pitchGw], back = draftMoves().some(m => m.gw === g && m.out === +d.draftin);
+    draftChange(() => { addDraftMove(+d.draftout, +d.draftin, g); }, back ? `${P[+d.draftin].n} is back in ${RULES.name} for GW${g}` : `${P[+d.draftout].n} → ${P[+d.draftin].n} added to ${RULES.name} for GW${g}`); }
   else if (d.draftundo){ closeSheet(); const m = draftMoves()[draftMoves().length - 1]; if (m) draftChange(() => { draftMoves().pop(); }, `${moveNames([m])} taken off the draft`); }
   else if (d.draftreset){ closeSheet(); draftChange(() => { RULES.moves = []; state.lu = {}; }, "Draft cleared"); }
   else if (d.draftsolve){ closeSheet(); const b = $("[data-solve]"); if (b){ b.scrollIntoView({behavior: "smooth", block: "center"}); runSolve(); toast("Keeping your moves and solving the rest…"); } }
@@ -7699,8 +7747,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open][role=button]")){ e.preventDefault(); openPlayer(+e.target.dataset.open); } });
 document.addEventListener("input", e => {
-  if (e.target.id === "tq"){ state.tq = e.target.value; const out = $("#tqlist [data-draftout]"); const oid = out ? +out.dataset.draftout : (state.tqOut || null);
-      if (out) state.tqOut = +out.dataset.draftout; if (state.tqOut) { const sc = $(".sheet").scrollTop; openTransferOut(state.tqOut); $(".sheet").scrollTop = sc; } }
+  if (e.target.id === "tq"){ state.tq = e.target.value; state.tqN = 30; if (state.tqOut) openTransferOut(state.tqOut, "typing"); }
   if (e.target.id === "ruleq"){ state.ruleQ = e.target.value; const box = $("#rulefound"); if (box){ const sq = state.squad.ids.map(id => P[id]);
       box.innerHTML = rulesFound(sq.filter(Boolean)); } }
   if (e.target.id === "tmwin"){ const w = TWIN[+e.target.value] || 0, l = $("#tmwinl"); if (l) l.textContent = w ? `Last ${w} games` : "Whole season"; e.target.style.setProperty("--pct", `${100 * +e.target.value / 6}%`); }

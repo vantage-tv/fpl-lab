@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`  FAIL ${name}${detail ? ": " + detail : ""}`); } };
 
 // the app's own functions, reachable from here (added to the copy the browser gets, never to the file)
-const HOOK = `window.__t = {get state(){ return state; }, get R(){ return RULES; }, get plans(){ return PLANS; }, get D(){ return D; }, get P(){ return P; }, get GWS(){ return GWS; }, get LONG(){ return LONG; },
+const HOOK = `window.__t = {teamValueAt, get state(){ return state; }, get R(){ return RULES; }, get plans(){ return PLANS; }, get D(){ return D; }, get P(){ return P; }, get GWS(){ return GWS; }, get LONG(){ return LONG; },
   get MK(){ return MK; }, EPW, solveExact, startPoint, solveChips, replayDraft, draftState, draftIdsAt, draftMoves, draftChange, addDraftMove, pruneMoves, undoDraftChange, applyPlanToDraft, putPlanOnPitch, planOnPitch, planSig, guardPlan, setChip, chipAt, chipHalf,
   planTotal, saveRules, setRule, switchPlan, newPlan, tidyPlans, teamFromApi, sellPriceOf, ftCount, runSolve, startSure, blankPlan, planN, setAhead, applyMyTeam, newHighs, solveData, workersOff(on){ WORKERS = !on; }, get workers(){ return WORKERS; }, get jobs(){ return JOBS.size; }, stopSolve, planSaleNote,
   record(){ const j = solveJob, out = []; solveJob = async (d, lim, live) => { const r = await j(d, lim, live); out.push({d, r}); return r; }; return () => { solveJob = j; return out; }; },
@@ -354,11 +354,41 @@ const GROUPS = {
         if (got.some((c, k) => k && Math.round(10 * (c.ep[w] || 0)) > Math.round(10 * (got[k - 1].ep[w] || 0)))) say("not in order of that week's points");
         if (rows()[0].querySelector(".metric").innerText.split(/\s/)[0] !== one(got[0].ep[w])) say("wrong points shown");
         const best = t.D.players.filter(c => c.pos === p.pos && c.st !== "u" && !S.ids.includes(c.id)).sort((a, b) => Math.round(10 * b.ep[w]) - Math.round(10 * a.ep[w]) || b.ep.slice(w, w + 6).reduce((x, y) => x + y, 0) - a.ep.slice(w, w + 6).reduce((x, y) => x + y, 0))[0];
-        document.querySelector("#sheetBody .seg [data-tqwho=any]").click(); const first = rows()[0].innerText; if (!first.includes(best.n)) say(`any price starts with ${first.slice(0, 20)}, not ${best.n}`);
-        if (Math.round(10 * best.price) > money){ o.dear = (o.dear || 0) + 1; if (rows()[0].dataset.draftin || !first.includes(`£${((Math.round(10 * best.price) - money) / 10).toFixed(1)}m short`)) say("doesn't say how much short"); }
+        document.querySelector("#sheetBody .seg [data-tqwho=any]").click(); const not = x => !/in your squad/.test(x.innerText), r0 = rows().filter(not)[0], first = r0.innerText; if (!first.includes(best.n)) say(`any price starts with ${first.slice(0, 20)}, not ${best.n}`);
+        if (Math.round(10 * best.price) > money){ o.dear = (o.dear || 0) + 1; if (r0.dataset.draftin || !first.includes(`£${((Math.round(10 * best.price) - money) / 10).toFixed(1)}m short`)) say("doesn't say how much short"); }
         rows().filter(x => x.dataset.draftin).forEach(x => { if (!want.includes(t.P[+x.dataset.draftin])) say("offers someone who can't be bought"); }); }
       document.querySelector("#sheetBody .seg [data-tqwho=can]").click(); const b = rows()[0], inn = +b.dataset.draftin; b.click(); await wait(300); o.made = t.draftMoves().length === 1 && t.draftMoves()[0].in === inn && t.draftMoves()[0].gw === t.GWS[2]; return o; });
     check("shows everyone you can afford, best that week first, and any price says how much short", !r.bad.length && r.dear > 0, JSON.stringify(r)); check("tapping one drafts the transfer in that week", r.made); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "transfer out with a draft"(){
+    for (const [team, bank, ft] of [[0, 0.5, 1], [1, 1.2, 2]]){
+      const pg = await open(team, {bank, ft});
+      const r = await pg.evaluate(async () => { const t = __t, S = t.state.squad, P = t.P, bad = [], done = {}; let seed = 7; const rnd = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % n, wait = ms => new Promise(r => setTimeout(r, ms));
+        const tap = a => { const b = document.createElement("button"); Object.assign(b.dataset, a); document.body.append(b); b.click(); b.remove(); }, rows = () => [...document.querySelectorAll("#tqlist [data-draftin]")], note = () => (document.querySelector("#tqres .hitnote") || {}).innerText || "";
+        const reset = () => { t.R.moves.splice(0); t.saveRules(); }, V = () => t.draftState().weeks.map(w => w.ids.slice().sort().join()).join("|"), seen = new Set();
+        for (let n = 0; n < 60; n++){ if (n % 5 === 0) reset(); const w = rnd(3), ids = t.draftIdsAt(w), thisWeek = t.draftMoves().filter(m => m.gw === t.GWS[w]).map(m => m.in), id = thisWeek.length && rnd(10) > 2 ? thisWeek[rnd(thisWeek.length)] : ids[rnd(15)];
+          t.state.pitchGw = w; t.render(); tap({draftoutsheet: id}); await wait(1); const l = rows(); if (!l.length) continue; const pickRow = l[rnd(3) ? rnd(Math.min(4, l.length)) : rnd(l.length)], inn = +pickRow.dataset.draftin;
+          const was = t.draftMoves().map(m => ({...m})), hits0 = t.draftState().hits, week0 = t.draftState().weeks[w].hits, text = note(), rowText = pickRow.innerText, prior = was.filter(m => m.gw <= t.GWS[w]).length, say = m => bad.push(`${n}: ${P[id].n} to ${P[inn].n}, ${m} (${JSON.stringify(was)} now ${JSON.stringify(t.draftMoves())})`);
+          pickRow.click(); await wait(1); const st = t.draftState(), wk = st.weeks[w], edits = was.some(m => m.gw === t.GWS[w] && (m.in === id || m.out === inn)); done[edits ? "edits" : "new"] = (done[edits ? "edits" : "new"] || 0) + 1;
+          if (!wk.ids.includes(inn) || wk.ids.includes(id)) say("not swapped"); if (wk.bank < -0.05) say("over budget by " + -wk.bank); if (t.draftMoves().filter(m => m.gw <= t.GWS[w]).length < prior - (edits ? 1 : 0)) say("another move was lost");
+          if (edits && t.draftMoves().filter(m => m.gw === t.GWS[w]).length > was.filter(m => m.gw === t.GWS[w]).length) say("used another transfer"); const extra = wk.hits - week0; if (extra > 0 !== /this costs/.test(text) && !/puts him back/.test(rowText)) say(`hits up ${extra}, note: ${text}`); }
+        // the points shown are what the draft gains, even when he's already leaving later
+        reset(); t.state.pitchGw = 1; const a = S.ids.find(x => P[x].pos === 3), cand = t.D.players.filter(c => c.pos === 3 && !S.ids.includes(c.id) && c.price <= P[a].price - 0.6 && S.ids.filter(x => P[x].t === c.t).length < 2).sort((x, y) => y.ep6 - x.ep6); t.draftChange(() => t.addDraftMove(a, cand[0].id));
+        t.state.pitchGw = 0; t.state.tqSort = "points"; t.render(); tap({draftoutsheet: a}); await wait(1); done.later = /off your draft/.test(note()); const worth = () => t.GWS.slice(0, t.planN()).reduce((s, g, j) => s + t.teamValueAt(t.draftIdsAt(j).map(x => P[x]), j, null), 0), v0 = worth(), b = rows()[3], shown = parseFloat(b.querySelector(".metric").innerText.replace("−", "-")); b.click(); await wait(1);
+        done.gain = Math.abs(worth() - v0 - shown) < 0.051; done.gains = [shown, worth() - v0];
+        // put him back, even though he costs more than he sold for
+        reset(); S.bank = 0; const dear = S.ids.filter(x => t.sellPriceOf(P[x]) < P[x].price - 0.05)[0], cheap = t.D.players.find(c => c.pos === P[dear].pos && !S.ids.includes(c.id) && c.price <= t.sellPriceOf(P[dear]) - 0.1 && c.price > 4 && S.ids.filter(x => P[x].t === c.t).length < 2);
+        t.draftChange(() => t.addDraftMove(dear, cheap.id)); t.render(); tap({draftoutsheet: cheap.id}); await wait(1); while (document.querySelector("[data-tqmore]")) document.querySelector("[data-tqmore]").click(); const bk = rows().find(x => +x.dataset.draftin === dear); done.back = !!bk && /puts him back/.test(bk.innerText); if (bk) bk.click(); await wait(1); done.backMoves = t.draftMoves().length;
+        // Free Hit week: no list that can't be used
+        reset(); S.chips.freehit = true; t.setChip("fh", 17); t.saveRules(); t.state.pitchGw = 0; t.render(); tap({draftoutsheet: S.ids[3]}); await wait(1); done.fh = !rows().length && /Free Hit week/.test(document.querySelector("#sheetBody").innerText);
+        return {bad, done}; });
+      check(`team ${team + 1}: what the list offers is what you get`, !r.bad.length && r.done.edits > 9, r.bad.slice(0, 3).join("; ") + JSON.stringify(r.done)); check(`team ${team + 1}: points allow for a later move`, r.done.gain && r.done.later, JSON.stringify(r.done));
+      check(`team ${team + 1}: a player just sold can be put back`, r.done.back && r.done.backMoves === 0, JSON.stringify(r.done)); check(`team ${team + 1}: Free Hit week says so`, r.done.fh); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+    }
+    // search box: typing, clearing and tapping a switch
+    const pg = await open(0, {bank: 0.5}); await pg.evaluate(() => { const b = document.createElement("button"); b.dataset.draftoutsheet = __t.state.squad.ids.find(x => __t.P[x].pos === 3); document.body.append(b); b.click(); }); await pg.waitForTimeout(300);
+    await pg.click("#tq"); await pg.keyboard.type("b"); await pg.keyboard.press("Backspace"); await pg.keyboard.type("sa"); const v = await pg.inputValue("#tq"), n = await pg.$$eval("#tqlist .row", x => x.length); await pg.click(".tqbar [data-tqwho=any]"); await pg.waitForTimeout(80);
+    const after = await pg.evaluate(() => [document.activeElement.id, document.activeElement.dataset.tqwho || ""]); check("typing keeps the cursor, and a switch doesn't bring the keyboard back", v === "sa" && n < 30 && after[0] !== "tq" && after[1] === "any", JSON.stringify([v, n, after])); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
   },
   async "match cards"(){
     const pg = await open(0, {ft: 2});
