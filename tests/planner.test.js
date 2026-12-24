@@ -340,6 +340,26 @@ const GROUPS = {
       return [await go({buy: [{id: dear.id, gw: 17}], lock: [...S.ids]}), await go({lock: [o], moves: [{gw: 17, out: o, in: c.id}]})]; });
     check("it names a rule to change", r[0] === "INFEASIBLE your “Buy by” rules" && r[1] === "INFEASIBLE your drafted moves", r.join(" | ")); await pg.context().close();
   },
+  async "transfer out"(){
+    const pg = await open(0, {bank: 0});
+    const r = await pg.evaluate(async () => { const t = __t, S = t.state.squad, o = {bad: []}, wait = ms => new Promise(r => setTimeout(r, ms)), one = v => (Math.round(v * 10) / 10).toFixed(1);
+      const tap = a => { const b = document.createElement("button"); Object.assign(b.dataset, a); document.body.append(b); b.click(); b.remove(); }, rows = () => [...document.querySelectorAll("#tqlist .row")];
+      const cnt = {}; S.ids.forEach(id => { cnt[t.P[id].t] = (cnt[t.P[id].t] || 0) + 1; });
+      for (const w of [0, 2]) for (const id of [S.ids.find(x => t.P[x].pos === 1), ...[2, 3, 4].map(k => S.ids.filter(x => t.P[x].pos === k).sort((a, b) => t.P[a].price - t.P[b].price)[0])]){
+        t.state.pitchGw = w; t.render(); tap({draftoutsheet: id}); await wait(30); const p = t.P[id], say = m => o.bad.push(`GW${t.GWS[w]} ${p.n}: ${m}`), money = Math.round(10 * (t.sellPriceOf(p) + S.bank));
+        while (document.querySelector("[data-tqmore]")) document.querySelector("[data-tqmore]").click();
+        const got = rows().map(x => t.P[+x.dataset.draftin]), clubOk = c => (cnt[c.t] || 0) - (c.t === p.t ? 1 : 0) < 3;
+        const want = t.D.players.filter(c => c.pos === p.pos && c.st !== "u" && !S.ids.includes(c.id) && Math.round(10 * c.price) <= money && clubOk(c));
+        if (got.length !== want.length || want.some(c => !got.includes(c))) say(`${got.length} shown, ${want.length} affordable`);
+        if (got.some((c, k) => k && Math.round(10 * (c.ep[w] || 0)) > Math.round(10 * (got[k - 1].ep[w] || 0)))) say("not in order of that week's points");
+        if (rows()[0].querySelector(".metric").innerText.split(/\s/)[0] !== one(got[0].ep[w])) say("wrong points shown");
+        const best = t.D.players.filter(c => c.pos === p.pos && c.st !== "u" && !S.ids.includes(c.id)).sort((a, b) => Math.round(10 * b.ep[w]) - Math.round(10 * a.ep[w]) || b.ep.slice(w, w + 6).reduce((x, y) => x + y, 0) - a.ep.slice(w, w + 6).reduce((x, y) => x + y, 0))[0];
+        document.querySelector("#sheetBody .seg [data-tqwho=any]").click(); const first = rows()[0].innerText; if (!first.includes(best.n)) say(`any price starts with ${first.slice(0, 20)}, not ${best.n}`);
+        if (Math.round(10 * best.price) > money){ o.dear = (o.dear || 0) + 1; if (rows()[0].dataset.draftin || !first.includes(`£${((Math.round(10 * best.price) - money) / 10).toFixed(1)}m short`)) say("doesn't say how much short"); }
+        rows().filter(x => x.dataset.draftin).forEach(x => { if (!want.includes(t.P[+x.dataset.draftin])) say("offers someone who can't be bought"); }); }
+      document.querySelector("#sheetBody .seg [data-tqwho=can]").click(); const b = rows()[0], inn = +b.dataset.draftin; b.click(); await wait(300); o.made = t.draftMoves().length === 1 && t.draftMoves()[0].in === inn && t.draftMoves()[0].gw === t.GWS[2]; return o; });
+    check("shows everyone you can afford, best that week first, and any price says how much short", !r.bad.length && r.dear > 0, JSON.stringify(r)); check("tapping one drafts the transfer in that week", r.made); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
   async "match cards"(){
     const pg = await open(0, {ft: 2});
     const r = await pg.evaluate(() => { const t = __t, D = t.D, o = {}, f = D.fixtures.find(x => x.gw === 17), pc = v => Math.round(100 * v) + "%", one = v => (Math.round(v * 10) / 10).toFixed(1), el = () => document.querySelector(`.mxc[data-match="17:h:${f.a}"][data-mteam="${f.h}"]`);

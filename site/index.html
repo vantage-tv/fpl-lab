@@ -565,6 +565,9 @@ nav.tabs a{font-size:10.5px}
 .flipbtn{flex:0 0 52px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-size:22px;font-weight:800;cursor:pointer}
 .dirtag{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:2px}
 .vgroup{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 6px;border-bottom:2px solid var(--line);list-style:none}
+.tqbar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:8px 0 2px}.tqbar .seg{display:flex;flex-wrap:nowrap;margin:0}.sheet .tqbar .seg button{flex:1 1 auto;padding:5px 4px;min-height:34px;min-width:0}@media(max-width:350px){.sheet .tqbar .seg button{font-size:12.5px;padding:5px 2px}}
+.tqoff{opacity:.62;cursor:default}.tqno{color:var(--down);font-weight:700;white-space:nowrap}
+.tqtop{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:10px;padding:9px 12px;margin:2px 0 6px;font-size:13px;cursor:pointer}
 .vgroup b{font-size:14px}.vgroup span{font-size:12px;font-weight:800;color:var(--muted)}
 .vgroup.up b{color:var(--up)}.vgroup.down b{color:var(--down)}.vgroup.warn b{color:#B7860B}.vgroup.flat b{color:#0C447C}
 .seasonbar{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
@@ -4676,25 +4679,40 @@ function openTransferOut(outId){
   const clubs = {}; draftIdsAt(i).forEach(id => { if (P[id] && id !== outId) clubs[P[id].t] = (clubs[P[id].t] || 0) + 1; });
   const q = norm(state.tq);
   // what he adds to the whole team each week over the plan window: the same sum the drafted moves use
-  const end = Math.min(GWS.length, i + planN()), draftSq = GWS.map((_, j) => draftSquadAt(j)), byValue = state.tqSort === "value";
+  const end = Math.min(GWS.length, i + planN()), span = end - i, draftSq = GWS.map((_, j) => draftSquadAt(j));
+  const sort = ["window","points","value"].includes(state.tqSort) && !(state.tqSort === "window" && span < 2) ? state.tqSort : "week", any = state.tqWho === "any";
   const sqWith = c => j => draftSq[j].includes(c) ? draftSq[j] : draftSq[j].map(p => p === o ? c : p);
   const gains = new Map(), week = c => { if (!gains.has(c.id)) gains.set(c.id, teamDiff(o, c, i, end, sqWith(c))); return gains.get(c.id); };
-  const gainOf = c => week(c).reduce((a, b) => a + b, 0), plain = c => c.ep.slice(i, end).reduce((a, b) => a + (b || 0), 0);
+  const gainOf = c => week(c).reduce((a, b) => a + b, 0), plain = c => c.ep.slice(i, end).reduce((a, b) => a + (b || 0), 0), wk = c => c.ep[i] || 0, r10 = x => Math.round(x * 10);
   // how often he'd be in your best XI over the window
   const roleOf = c => { const n = end - i, m = draftSq.slice(i, end).filter((s, k) => { const sq = sqWith(c)(i + k); return sq.length !== 15 || !sq.includes(c) || bxi(sq, i + k).xi.includes(c); }).length;
     return m >= n ? "" : m === 0 ? (c.pos === 1 ? "only your backup keeper" : "only on your bench") : `in your XI ${m} of ${n}`; };
   const defs = {}; draftIdsAt(i).forEach(id => { const q = P[id]; if (q && id !== outId && q.pos <= 2) defs[q.t] = (defs[q.t] || 0) + 1; });
-  const limitOk = c => (!RULES.gkMax || c.pos !== 1 || c.price <= RULES.gkMax + 1e-9) && (!RULES.defClub || c.pos > 2 || (defs[c.t] || 0) < RULES.defClub);
-  const list = D.players.filter(c => c.pos === o.pos && !ids.has(c.id) && !banned.has(c.id) && available(c) && c.price <= budget + 1e-9 && (clubs[c.t] || 0) < 3 && limitOk(c)
-    && (!q || nameMatch(c, q) || clubMatch(T[c.t], q)))
-    .sort((a,b) => (byValue ? ((pick(b) || {}).score || 0) - ((pick(a) || {}).score || 0) : 0) || (Math.round(gainOf(b) * 10) - Math.round(gainOf(a) * 10) || plain(b) - plain(a))).slice(0, 30);
-  const paysHit = !st.free && st.n >= st.ftBefore, firstLoss = byValue ? -1 : list.findIndex(c => gainOf(c) <= -0.05);
+  // why he can't be bought right now ("" = he can)
+  const whyNot = c => c.price > budget + 1e-9 ? `${money(+(c.price - budget).toFixed(1))} short` : (clubs[c.t] || 0) >= 3 ? `you have 3 from ${T[c.t].short}` : banned.has(c.id) ? "banned in this draft"
+    : RULES.gkMax && c.pos === 1 && c.price > RULES.gkMax + 1e-9 ? "over your keeper limit" : RULES.defClub && c.pos <= 2 && (defs[c.t] || 0) >= RULES.defClub ? "over your defenders limit" : "";
+  const score = c => (pick(c) || {}).score || 0, by = {week: (a, b) => r10(wk(b)) - r10(wk(a)) || plain(b) - plain(a), window: (a, b) => r10(plain(b)) - r10(plain(a)) || wk(b) - wk(a),
+    points: (a, b) => r10(gainOf(b)) - r10(gainOf(a)) || plain(b) - plain(a), value: (a, b) => score(b) - score(a) || r10(gainOf(b)) - r10(gainOf(a)) || plain(b) - plain(a)}[sort];
+  const pool = D.players.filter(c => c.pos === o.pos && !ids.has(c.id) && available(c)), can = pool.filter(c => !whyNot(c));
+  const all = (any ? pool : can).filter(c => !q || nameMatch(c, q) || clubMatch(T[c.t], q)).sort(by), list = all.slice(0, state.tqN || 30);
+  const paysHit = !st.free && st.n >= st.ftBefore, firstLoss = sort === "points" ? list.findIndex(c => gainOf(c) <= -0.05) : -1;
+  const fig = sort === "window" ? plain : wk, over = `over ${span} GWs`, top = !any && !q && (sort === "week" || sort === "window") ? [...pool].sort(by)[0] : null;
+  const showTop = top && whyNot(top) && (!list[0] || r10(fig(top)) > r10(fig(list[0])));
+  const row = c => { const d = gainOf(c), v = verdict(c), role = roleOf(c), no = whyNot(c), team = sort === "points" || sort === "value";
+    const pay = !paysHit || no ? "" : (() => { let cum = 0, g2 = null; week(c).forEach((x, j) => { cum += x; if (g2 == null && cum >= 4) g2 = GWS[i + j]; }); return g2 ? ` · <b class="upc">pays back by GW${g2}</b>` : d > 0 ? ` · doesn’t cover the −4` : ""; })();
+    const bits = [sort !== "week" ? `${f1(wk(c))} in GW${g}` : "", sort !== "window" && span > 1 ? `${f1(plain(c))} ${over}` : "", !team ? `<b class="${d > -0.05 ? "upc" : "downc"}">${sgn(d)}</b> to your team` : ""].filter(Boolean).join(" · ");
+    const inner = `<div><div class="name">${msDot(c)}${dot(c.t)}${esc(c.n)} ${team && d <= -0.05 && v && v.word === "Buy" ? "" : verdictPill(c)}</div><div class="sub">${T[c.t].short}, ${money(c.price)}, ${esc(fxText(c.t, g))}${no ? ` · <b class="tqno">${no}</b>` : role ? ` · ${role}` : ""}</div>
+      <div class="sub">${bits}${pay}</div></div><div class="metric"${team ? ` style="color:var(--${d > -0.05 ? "up" : "down"})"` : ""}>${team ? sgn(d) : f1(fig(c))}<small>${team ? "to team" : "pts"}</small></div>`;
+    return no ? `<li><div class="row tqoff">${inner}</div></li>` : `<li><button class="row" data-draftin="${c.id}" data-draftout="${outId}">${inner}</button></li>`; };
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Replace ${esc(o.n)}</h2>
-    <p class="sub">${RULES.defClub && o.pos <= 2 ? `This draft allows ${RULES.defClub} defensive player${RULES.defClub === 1 ? "" : "s"} per club. ` : ""}${RULES.gkMax && o.pos === 1 ? `This draft’s keeper limit is ${money(RULES.gkMax)}. ` : ""}Up to ${money(budget)}. Points are what he adds to your team${end - i > 1 ? `, GW${g} to GW${GWS[end - 1]}` : ` in GW${g}`}.</p>
-    ${seg("tqsort", [["points","Most points"],["value","Best value"]], byValue ? "value" : "points", "Sort replacements")}
+    <p class="sub">You can spend <b>${money(budget)}</b> (${money(sell)} ${st.bank < 0 ? `less ${money(-st.bank)} over budget` : `+ ${money(st.bank)} bank`}). He’s on ${f1(wk(o))} in GW${g}${span > 1 ? `, ${f1(plain(o))} ${over}` : ""}.${RULES.defClub && o.pos <= 2 ? ` This draft allows ${RULES.defClub} defensive player${RULES.defClub === 1 ? "" : "s"} per club.` : ""}${RULES.gkMax && o.pos === 1 ? ` This draft’s keeper limit is ${money(RULES.gkMax)}.` : ""}</p>
+<div class="tqbar">${seg("tqwho", [["can",`Can buy (${can.length})`],["any","Any price"]], any ? "any" : "can", "Which players to show")}
+    ${seg("tqsort", [["week",`GW${g}`], ...(span > 1 ? [["window",`${span} GWs`]] : []), ["points","To team"],["value","Value"]], sort, "Sort replacements")}</div>
     <input type="search" id="tq" placeholder="Search a name or club" value="${esc(state.tq || "")}" aria-label="Search replacements" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;background:var(--bg)">
-    ${paysHit ? `<p class="hitnote">No free transfers left in GW${g}: this one costs <b>−4</b>. Only players gaining <b>4+</b> over the window pay for it; the payback week is shown under each.</p>` : ""}
-    <ul class="list" id="tqlist">${list.map((c, k) => { const d = gainOf(c), v = verdict(c), role = roleOf(c); return `${k === firstLoss ? `<li class="vgroup"><b>Would cost you points</b></li>` : ""}<li><button class="row" data-draftin="${c.id}" data-draftout="${outId}"><div><div class="name">${msDot(c)}${dot(c.t)}${esc(c.n)} ${d <= -0.05 && v && v.word === "Buy" ? "" : verdictPill(c)}</div><div class="sub">${T[c.t].short}, ${money(c.price)}, ${esc(fxText(c.t, g))}${role ? ` · ${role}` : ""}${paysHit ? (() => { let cum = 0, pay = null; week(c).forEach((x, j) => { cum += x; if (pay == null && cum >= 4) pay = GWS[i + j]; }); return pay ? ` · <b class="upc">pays back by GW${pay}</b>` : ` · <b class="downc">doesn’t pay back</b>`; })() : ""}</div></div><div class="metric" style="color:var(--${d > -0.05 ? "up" : "down"})">${sgn(d)}<small>pts</small></div></button></li>`; }).join("") || `<li class="lede">${q ? "Nobody by that name fits. He may be over your budget, banned in this draft, or at a club you already have three from." : "Nobody fits the budget and club limit."}</li>`}</ul>${sheetFoot()}`;
+    ${showTop ? `<button class="tqtop" data-tqwho="any"><span>Top at any price: <b>${esc(top.n)} ${f1(fig(top))}</b></span><span class="tqno">${whyNot(top)}</span></button>` : ""}
+    ${paysHit ? `<p class="hitnote">No free transfers left in GW${g}: this costs <b>−4</b>, so he needs to add <b>4+</b> to your team.</p>` : ""}
+    <ul class="list" id="tqlist">${list.map((c, k) => `${k === firstLoss ? `<li class="vgroup"><b>Would cost you points</b></li>` : ""}${row(c)}`).join("") || `<li class="lede">${q ? (any ? "Nobody by that name in this position, or he’s already in your squad." : "Nobody by that name fits. Try Any price to see why.") : "Nobody fits the budget and club limit."}</li>`}</ul>
+    ${all.length > list.length ? `<button class="optrow" data-tqmore="1" style="width:100%">Show more (${all.length - list.length} left)</button>` : ""}${sheetFoot()}`;
   showSheet();
   const inp = $("#tq"); if (inp && state.tq) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
 }
@@ -5050,15 +5068,16 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.65";
+const APP_VERSION = "6.66";
 const WHATS_NEW = [
+  "Transfer out: everyone you can afford, most projected points that gameweek first. Tap Any price to see the best in his position whatever they cost, and how much you’re short",
   "Fixtures > Matches: clearer cards, with goals expected and clean-sheet chances in the same colours as Fixtures, and your players’ points under their team. Tap a match for the bookmakers, likely scores and referee",
   "This week’s transfers and captain, right above your pitch. The planner now works in the background while you carry on",
   "Free transfers are now right after a Wildcard or Free Hit. If you’ve played either, please check your number. Already made this week’s transfers? Tell FPL Lab in Squad and your plan starts from the right team",
   "Opens in about a second when you come back, and stays up to date while it’s open. After a deadline, Home and the planner move on to the next gameweek, and the back button closes whatever you have open",
   "Better numbers: when a penalty taker is out, the next in line gets the penalties. Chances of a 10+ score and of a blank are closer to what really happens, so expect both to look higher. Last season’s defender stats had an error, now fixed",
   "Chips: the best weeks are chosen together, one a gameweek, with a first look at your next set from GW20",
-  "Transfer out ranks players by the points they’d add to your team (tap Best value for the old order), and search finds names like Ødegaard however you type them",
+  "Search finds names like Ødegaard however you type them",
   "Player pages start with the news when someone is injured, suspended or a doubt, and suspended players are projected 0 until their ban ends",
   "The accuracy page now compares us with a simple average as well as FPL, including where the average does slightly better",
   "The planner solves from the gameweek on your pitch: put this week’s plan on the pitch, step to next week and tap “Solve from GW18” for that week’s decision, with your free transfers and bank carried over",
@@ -7494,7 +7513,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-tqsort],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
+  const el = e.target.closest("[data-tqsort],[data-tqwho],[data-tqmore],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -7641,8 +7660,10 @@ document.addEventListener("click", e => {
   else if (d.fdir){ state.pl.dir = d.fdir; refreshFilters(); }
   else if (d.filters){ openFilters(); }
   else if (d.sortpick){ if (state.pl.sort === d.sortpick) state.pl.dir = state.pl.dir === "asc" ? "desc" : "asc"; else { state.pl.sort = d.sortpick; state.pl.dir = "desc"; } state.pl.limit = 50; render(); openFilters(); }
-  else if (d.tqsort){ state.tqSort = d.tqsort; if (state.tqOut) openTransferOut(state.tqOut); }
-  else if (d.draftoutsheet){ state.tq = ""; state.tqOut = +d.draftoutsheet; openTransferOut(+d.draftoutsheet); }
+  else if (d.tqsort){ state.tqSort = d.tqsort; state.tqN = 30; if (state.tqOut) openTransferOut(state.tqOut); }
+  else if (d.tqwho){ state.tqWho = d.tqwho; state.tqN = 30; if (state.tqOut) openTransferOut(state.tqOut); }
+  else if (d.tqmore){ state.tqN = (state.tqN || 30) + 30; if (state.tqOut){ const sc = $(".sheet").scrollTop; openTransferOut(state.tqOut); $(".sheet").scrollTop = sc; } }
+  else if (d.draftoutsheet){ state.tq = ""; state.tqWho = "can"; state.tqN = 30; state.tqOut = +d.draftoutsheet; openTransferOut(+d.draftoutsheet); }
   else if (d.draftin){ closeSheet(); if (chipAt(GWS[state.pitchGw]) === "fh"){ toast(`GW${GWS[state.pitchGw]} is your Free Hit week: that squad lasts one week, so add transfers in another gameweek`); return; }
     draftChange(() => { addDraftMove(+d.draftout, +d.draftin); }, `${P[+d.draftout].n} → ${P[+d.draftin].n} added to ${RULES.name}`); }
   else if (d.draftundo){ closeSheet(); const m = draftMoves()[draftMoves().length - 1]; if (m) draftChange(() => { draftMoves().pop(); }, `${moveNames([m])} taken off the draft`); }

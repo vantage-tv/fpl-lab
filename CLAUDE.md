@@ -1462,7 +1462,7 @@ the evidence for each decision is with it.
 - The service worker never answers data.json or live.json; the app keeps its own copy (`fpllab-data`) and says so when
   it falls back to it. A failed check sets DATA_AT = 0 so the next tick tries again.
 - Phone emulation widens the window to fit, so test for sideways scrolling against the width you asked for.
-- Transfer out sorts by points added to the whole team (`teamDiff`); "Best value" is the old pick-score order.
+- Transfer out opens on that gameweek's projected points (v6.66); "To team" is points added to the whole team (`teamDiff`), "Value" the pick-score order.
 
 ### Model 2026.12-c
 
@@ -1605,3 +1605,12 @@ Corrections to the v6.62 figures: +29.2 ±7.2 counts squads only, about ±16 wit
   `f.lh` / `f.la`, the figures the projections use. Classes `.mxc`, `.mxn`, `.mxw`, `.mxy`, `.mxtools`.
 - Bookmakers show on the card only when a team's win chance differs from our own model by 8 points or more (`matchOdds`). Both win bars moved to the match
   page (`matchBars` in `openMatch`), with the One-sided / Open game / Tight game tag; the whole card opens it. Service worker cache fpl-lab-v19.
+
+## Changes in v6.66 (Transfer out)
+
+- `openTransferOut`: opens on everyone you can afford, most projected points in the pitch's gameweek first (`c.ep[i]`), as Charles asked (like Solio).
+  Two switches: Can buy / Any price (`state.tqWho`, back to "can" each time a player is picked) and GW17 / 6 GWs / To team / Value (`state.tqSort` =
+  week | window | points | value). Any price also lists players he can't buy, greyed and not tappable, with the reason (`whyNot`: £ short, three from
+  the club, banned, draft limits). A line names the top scorer at any price when he can't be bought. 30 at a time (`state.tqN`, Show more).
+- What he adds to the team stays on every row, because the most points that week isn't always the best move. Classes `.tqbar .tqtop .tqoff .tqno`.
+  Test group "transfer out". Service worker cache fpl-lab-v20.
