@@ -3,7 +3,7 @@ name: Tests
 # Runs the project's own checks whenever the code changes. It publishes nothing and needs no secrets.
 on:
   push:
-    paths: ["engine/**", "site/index.html", "site/sw.js", "site/vendor/**", "timer/**", "mcp/**", "tests/**", "research/planner/live/*.js", "requirements.txt", ".github/workflows/tests.yml"]
+    paths: ["engine/**", "site/index.html", "site/sw.js", "site/vendor/**", "timer/**", "mcp/**", "tests/**", "research/planner/live/*.js", "requirements.txt", ".github/workflows/tests.yml", ".github/workflows/minutes.yml"]
   workflow_dispatch: {}
 
 permissions:
@@ -23,6 +23,7 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
       - run: python tests/test_engine.py
+      - run: python tests/test_minutes.py
   workers:
     runs-on: ubuntu-latest
     timeout-minutes: 5

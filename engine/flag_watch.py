@@ -134,6 +134,9 @@ def save_flags(D, boot, now=clock, folder=FLAGS):
         return None
     snap = dict(gw=gw, deadline=stamp(dl), saved=stamp(now()), projections=D["meta"]["generated"], model=D["meta"].get("model_version"),
                 source="FPL, live" if boot else "our last data run", flags=flags_now(D, boot), starters=starters_now(D))
+    checked = {str(p["id"]): [p["hand"]["a"], p["hand"]["m"], p["hand"]["p60"]] for p in D["players"] if p.get("hand")}
+    if checked:                                                # minutes checked by hand; `starters` above is always the model alone
+        snap["hand"] = checked
     save(folder / f"gw{gw}.json", snap)
     print(f"Flags: GW{gw} saved, {len(snap['flags'])} players flagged, {len(snap['starters'])} with a start chance")
     return snap

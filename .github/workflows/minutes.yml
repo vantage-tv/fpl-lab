@@ -1,0 +1,58 @@
+name: Minutes checked by hand
+
+# The owner's Minutes check in the app opens a filled-in issue. Creating it saves the answers to research/minutes/, starts
+# a data run, answers on the issue and closes it. engine/minutes_check.py does the work and explains the safety rules.
+#
+# Anyone can open an issue here. Only one written and set off by someone who can write to this repository is acted on;
+# every other issue is left alone. Nothing from an issue may ever be put into a command below: the script reads it from
+# GitHub's event file. The title is only compared, never used.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions: {}
+
+jobs:
+  allowed:
+    # Is it ours to act on? This job can only read, whoever opened the issue.
+    # GitHub's own label for the writer is only a first sieve, so that strangers' issues never use up a runner the data runs
+    # need. It is reliable while the repository belongs to a person, not an organisation. The script does the real check.
+    # The whole condition is quoted because of the colon in it.
+    if: "startsWith(github.event.issue.title, 'Minutes check: GW') && (github.event.issue.author_association == 'OWNER' || github.event.issue.author_association == 'COLLABORATOR' || github.event.issue.author_association == 'MEMBER')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      yes: ${{ steps.ask.outputs.yes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: engine
+      - id: ask
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 engine/minutes_check.py allowed
+
+  save:
+    needs: allowed
+    if: needs.allowed.outputs.yes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # No queue here on purpose: GitHub would drop a waiting message without an answer. The script copes with two at once
+    # (the list written later wins) and with data runs saving their files at the same moment.
+    permissions:
+      contents: write   # save the answers on the main branch
+      issues: write     # answer and close the issue
+      actions: write    # start the data run
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}
+        run: python3 engine/minutes_check.py save

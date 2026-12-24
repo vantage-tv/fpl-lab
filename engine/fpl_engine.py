@@ -48,6 +48,8 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
+import minutes_check
+
 SEASON = "2026-2027"
 CORE = "https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/main/data/{season}"
 TOURNAMENT = "By%20Tournament/Premier%20League"
@@ -566,13 +568,14 @@ def overlay_api(ds):
         print("FPL's deadlines couldn't be read:", e)
         ds.deadlines, ds.fpl_next = {}, None
     p = ds.players.set_index("id")
-    for col in ["status", "news", "chance_of_playing_next_round", "selected_by_percent", "penalties_order",
+    for col in ["status", "news", "news_added", "chance_of_playing_next_round", "selected_by_percent", "penalties_order",
                 "corners_and_indirect_freekicks_order", "ep_next", "transfers_in_event", "transfers_out_event",
                 "price_change_percent", "price_change_hourly_rate", "price_change_projections",
                 "price_change_locked_until"]:
         if col in live:
             val = live[col]
-            if col in p and pd.api.types.is_numeric_dtype(p[col]):
+            words = col in ("status", "news", "news_added")     # never numbers, even when our copy's column is empty (pandas calls that numeric)
+            if col in p and pd.api.types.is_numeric_dtype(p[col]) and not words:
                 val = pd.to_numeric(val, errors="coerce")   # API sends some numbers as text, e.g. "25.3"
             elif col in p:
                 p[col] = p[col].astype(object)
@@ -1322,11 +1325,15 @@ def pen_weight(r):
     return r["pen_w"] if PEN_PASS_DOWN and "pen_w" in r else float(bool(r.get("taker")))
 
 
-def penalty_shares(players, rates, avs, n):
+def penalty_shares(players, rates, avs, n, hand=None):
     """Who takes the penalties in each gameweek, from that week's availability (so they return to the first choice when he
     does). Each taker on FPL's list gets them for the time those above him are expected to be off the pitch; whatever is left
     is split among team-mates by their share of team xG. Returns {player id: [weight per gameweek]}."""
+    hand = hand or {}
+
     def on_pitch(pid, r, i):
+        if i == 0 and pid in hand:                          # minutes checked by hand, this gameweek only
+            return min(1.0, hand[pid]["m"] / 90)
         em, se = r["emins"], r.get("season") or {}
         if avs[pid][0] < 0.5 < avs[pid][i] and se.get("starts", 0) >= 5:
             # his expected minutes are low only because he's been out: once he's back, assume his usual minutes a game
@@ -1348,7 +1355,8 @@ def penalty_shares(players, rates, avs, n):
             for _, pid, r in listed:
                 out.setdefault(pid, []).append(left)
                 left *= 1 - on_pitch(pid, r, i)
-            tot = sum(r["share_g"] * r["emins"] * avs[pid][i] / 90 for _, pid, r in others)
+            on = lambda pid, r: hand[pid]["m"] if i == 0 and pid in hand else r["emins"] * avs[pid][i]
+            tot = sum(r["share_g"] * on(pid, r) / 90 for _, pid, r in others)
             for _, pid, r in others:
                 out.setdefault(pid, []).append(min(1.0, left * r["share_g"] / tot) if tot > 0 else 0.0)
     return out
@@ -1440,7 +1448,10 @@ def upcoming_dates(ds, gws):
             for g in gws if (up.event == g).any() and up.loc[up.event == g, "kickoff"].notna().any()}
 
 
-def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=False):
+def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=False, hand=None):
+    """hand: minutes checked by hand (minutes_check.standing). For the first gameweek only, they replace the model's minutes,
+    the rotation factor and FPL's chance of playing; what comes back as `r`, `av` and the rotation factor stays the model's."""
+    hand = hand or {}
     rot = rot or {"fixture": {}, "player": {}}
     rng = np.random.default_rng(2026)
     fx = ds.fixtures
@@ -1475,7 +1486,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
     out = []
     squad = ds.players.to_dict("records")
     avs = {int(p["id"]): availability(p, gw_dates, gws, club_days.get(int(p["team"]))) for p in squad}
-    pen_w = penalty_shares(squad, rates, avs, len(gws)) if PEN_PASS_DOWN else {}
+    pen_w = penalty_shares(squad, rates, avs, len(gws), hand) if PEN_PASS_DOWN else {}
     for p in squad:
         pid, team, pos = int(p["id"]), int(p["team"]), int(p["element_type"])
         r = rates.get(pid) or default_rates(pos)
@@ -1483,7 +1494,8 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
             continue
         po = p.get("penalties_order")
         r = dict(r, taker=po is not None and not pd.isna(po) and int(po) == 1, pen_rate=tm.get("pen", {}).get(team, 0.0))
-        av, pw = avs[pid], pen_w.get(pid)
+        av, pw, by_hand = avs[pid], pen_w.get(pid), hand.get(pid)
+        used = [1.0, *av[1:]] if by_hand else av            # the answer already says whether he plays
         if pw:
             r["pen_w"] = pw[0]
         nxt_r = r
@@ -1493,14 +1505,19 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
         # booking-ban risk, fixture by fixture
         slots = [(i, g, k) for i, g in enumerate(gws) for k in range(len(by_team[g].get(team, [])))]
         mnos = [order.get((team, (fx_id.get((g, team)) or [None])[min(k, len(fx_id.get((g, team)) or [None]) - 1)]), 0) or 99 for i, g, k in slots]
-        b_av, _, cards = ban_chances(yellows.get(pid, 0), r["yc90"], [r["emins"] * av[i] for i, g, k in slots], mnos,
+        b_av, _, cards = ban_chances(yellows.get(pid, 0), r["yc90"], [by_hand["m"] if by_hand and i == 0 else r["emins"] * av[i] for i, g, k in slots], mnos,
                                      risk_slots=sum(1 for i, g, k in slots if i < HORIZON))
         ban_av = {(i, k): v for (i, g, k), v in zip(slots, b_av)}
         for i, g in enumerate(gws):
             if pw:
                 r, rf = dict(r, pen_w=pw[i]), dict(rf, pen_w=pw[i])
+            fixed = by_hand if i == 0 else None
             neutral, _ = fixture_points(r, mu, mu, 1.0, 1.0)
-            neutral_ret = sum(v for k, v in neutral.items() if k not in ("app", "cards", "gc")) or 1e-6
+            neutral_ret = full_ret = sum(v for k, v in neutral.items() if k not in ("app", "cards", "gc")) or 1e-6
+            if fixed:
+                r_hand = dict(r, p60=fixed["p60"], p1=fixed["p1"], emins=float(fixed["m"]))
+                neutral, _ = fixture_points(r_hand, mu, mu, 1.0, 1.0)
+                neutral_ret = sum(v for k, v in neutral.items() if k not in ("app", "cards", "gc")) or 1e-6
             total, total_full = 0.0, 0.0
             sim_total = np.zeros(SIM_N) if simulate_gws else None
             for k_fx, (opp, home, lf, la) in enumerate(by_team[g].get(team, [])):
@@ -1509,6 +1526,8 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                 rr = dict(r, p60=min(0.97, r["p60"] * f_rot), emins=min(87.0, r["emins"] * f_rot)) if f_rot > 1.001 else r if f_rot >= 0.999 else dict(r, p60=r["p60"] * f_rot,
                                                    p1=min(1.0, r["p1"] + r["p60"] * (1 - f_rot) * 0.5),
                                                    emins=r["emins"] * (f_rot + (1 - f_rot) * 0.3))
+                if fixed:
+                    rr = r_hand
                 if note and i == 0:
                     rot_notes.append(note)
                 sf, drivers = style_factor(r["profile"], prof.get(opp, {}).get("def"))
@@ -1516,10 +1535,10 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                 extra = 0.0
                 if ref and ref.get("league") and pen_weight(r) > 0:
                     extra = (ref["pens"] - ref["league"]) * lf / max(lf + la, 1e-6) * PEN_XG
-                pts, det = fixture_points(rr, lf, la, tm["gen"][opp], av[i], sf, extra)
+                pts, det = fixture_points(rr, lf, la, tm["gen"][opp], used[i], sf, extra)
                 ret = sum(v for k, v in pts.items() if k not in ("app", "cards", "gc"))
-                quality = min(1.6, max(0.5, ret / (neutral_ret * max(av[i], 1e-6))))
-                pts["bonus"] = rr["bonus90"] * rr["emins"] * av[i] / 90 * quality
+                quality = min(1.6, max(0.5, ret / (neutral_ret * max(used[i], 1e-6))))
+                pts["bonus"] = rr["bonus90"] * rr["emins"] * used[i] / 90 * quality
                 if USE_AVAIL_DECAY and i >= 1:   # injuries, bans, rotation and dropped players add up the further ahead you look
                     fa = max(AVAIL_FLOOR, 1 - AVAIL_DECAY.get(pos, 0.04) * min(i, 5))
                     pts = {k_: v_ * fa for k_, v_ in pts.items()}
@@ -1531,10 +1550,10 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                     for k_, v_ in pts.items():
                         comp6[k_] = comp6.get(k_, 0.0) + v_
                     pf, _ = fixture_points(rf, lf, la, tm["gen"][opp], 1.0, sf, extra)
-                    qf = min(1.6, max(0.5, sum(v for k, v in pf.items() if k not in ("app", "cards", "gc")) / neutral_ret))
+                    qf = min(1.6, max(0.5, sum(v for k, v in pf.items() if k not in ("app", "cards", "gc")) / full_ret))
                     total_full += sum(pf.values()) + r["bonus90"] * 88 / 90 * qf
                 if simulate_gws and ((i < HORIZON and (i == 0 or ep_hint(r))) or (i >= HORIZON and tc_candidate(r))):
-                    sim_total += simulate_fixture(rr, lf, la, det["dc_cond"], pts["bonus"], av[i], sf, rng)
+                    sim_total += simulate_fixture(rr, lf, la, det["dc_cond"], pts["bonus"], used[i], sf, rng)
                 if i == 0 and nxt is None and keep_detail:
                     nxt = dict(det, opp=opp, home=home, drivers=drivers, rot=cong, rot_factor=f_rot, ref=ref, rested=bool(note and note.get("rested")),
                                breakdown={k: round(v, 2) for k, v in pts.items()})
@@ -1543,7 +1562,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                 epf.append(round(total_full, 2))
             if simulate_gws:
                 sims.append(sim_total)
-        out.append(dict(p=p, r=nxt_r, ep=ep, av=av, next=nxt, sims=sims, rot_notes=rot_notes, epf=epf, cards=cards,
+        out.append(dict(p=p, r=nxt_r, ep=ep, av=av, next=nxt, sims=sims, rot_notes=rot_notes, epf=epf, cards=cards, hand=by_hand,
                         comp6={k_: round(v_, 2) for k_, v_ in comp6.items()}))
     return out
 
@@ -1738,7 +1757,7 @@ def news_line(name, status, news, missed, back=False):
 
 def starts_line(season, last5, p60):
     """What he has actually started, then a warning (or some hope) where the minutes model sees it differently.
-    last5: started or not in his last five league games."""
+    last5: started or not in his last five league games. p60 None: just the starts (his minutes were checked by hand)."""
     n, k = len(last5), sum(last5)
     games = "league game" if n == 1 else f"{n} league games"
     if season.get("games") and season.get("starts") == season["games"]:
@@ -1749,6 +1768,8 @@ def starts_line(season, last5, p60):
         txt = f"He hasn’t started any of the last {games}"
     else:
         txt = f"He has started {k} of the last {games}"
+    if p60 is None:
+        return txt.rstrip(".") + "."
     pct = f"{p60:.0%}"
     if k <= 2:
         return txt.rstrip(".") + (f", though we give him {a_an(pct)} chance of 60+ minutes this week." if p60 >= 0.7 else ": his minutes are the big risk.")
@@ -1917,11 +1938,13 @@ def explain(item, teams, ttab, prof, pct, tm=None):
     if corners is not None and not pd.isna(corners) and int(corners) == 1:
         add("up", "Set pieces", "On corners and indirect free kicks.", None, 0.8)
 
-    av = item["av"][0]
-    if av < 1:
+    av, by_hand = item["av"][0], item.get("hand")
+    if by_hand:
+        add("up" if by_hand["a"] == "start" else "down", "Checked by hand", hand_words(by_hand) + (f" FPL’s news: {_text(p.get('news'))}." if _text(p.get("news")) else ""), None, 3)
+    elif av < 1:
         add("down", "Availability", f"{_text(p.get('news')) or 'Flagged'}. The projection assumes {a_an(f'{av:.0%}')} chance he plays.",
             None, 3)
-    if s["games"]:
+    if s["games"] and not by_hand:
         if r["p60"] < 0.7 and av >= 1:
             add("down", "Minutes risk", f"Started {s['starts']} of {s['games']} matches; "
                 f"{r['emins']:.0f} expected minutes this week.", None, 2.2)
@@ -1997,7 +2020,7 @@ def cap_team_minutes(ds, rates, cap=TEAM_MINUTES):
     return {int(t): round(f, 3) for t, f in scaled.items()}
 
 
-def fit_and_project(ds, gws, detail=False, simulate=False, book=None, refs=None):
+def fit_and_project(ds, gws, detail=False, simulate=False, book=None, refs=None, hand=None):
     tm = team_model(ds)
     fill_totals(book, tm)
     tm["book"] = book or {}
@@ -2023,7 +2046,7 @@ def fit_and_project(ds, gws, detail=False, simulate=False, book=None, refs=None)
         tm["kp_q"] = key_player_q(ds, rates, kgws, upcoming_dates(ds, kgws), tm["kp"])
     rot = rotation_model(ds, gws)
     return tm, prof, league, rates, rot, project(ds, tm, rates, prof, gws, keep_detail=detail, rot=rot,
-                                                 simulate_gws=simulate)
+                                                 simulate_gws=simulate, hand=hand)
 
 
 def actual_points(ds, k):
@@ -2696,7 +2719,10 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
     for pid, it in proj_by_id.items():
         r = it["r"]
         s_ = r.get("season") or {}
+        by_hand = it.get("hand")
         if s_.get("mins", 0) < 270 or not it["ep"]:
+            if by_hand:
+                player_sum[pid] = hand_words(by_hand)
             continue
         pos = r["pos"]
         team = names.get(int(it["p"]["team"]), "his team")
@@ -2705,6 +2731,8 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
         if status != "a":
             line, out_ = news_line(name, status, it["p"].get("news"), [g for g, a in zip(gws, it["av"]) if a == 0] or gws[:1],
                                    back=bool(it["av"] and it["av"][0] > 0))
+            if by_hand:                                    # the answer, not the flag, sets this week's minutes
+                line = re.sub(r" (This week’s projection|The projection) allows for that\.$", "", line)
             bits.append("In plain terms: " + line)
             if status == "u":
                 player_sum[pid] = bits[0]
@@ -2729,13 +2757,15 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
             role = "a goalkeeper whose points come from clean sheets and saves"
         bits.append(f"In plain terms: {name} is {role}." if status == "a" else f"He’s {role}.")
         if status == "a":
-            bits.append(starts_line(s_, last5.get(pid, []), r["p60"]))
-        mr = mrisk.get(pid) if status == "a" else None
+            bits.append(starts_line(s_, last5.get(pid, []), None if by_hand else r["p60"]))
+        if by_hand:
+            bits.append(hand_words(by_hand))
+        mr = mrisk.get(pid) if status == "a" and not by_hand else None
         if mr:
             area = {1: "in goal", 2: "in defence", 3: "in midfield", 4: "up front"}[mr["pos"]]
             bits.append(f"Minutes risk: {mr['by']} is back {'from injury ' if mr['injury'] else ''}and competing for a place {area}.")
         avg = sum(it["ep"][:len(gws)]) / max(1, len(it["ep"][:len(gws)]))
-        if status != "a":
+        if status != "a" or (by_hand and by_hand["a"] != "start"):
             pass                # his numbers for this week are about the news, not the fixture
         elif it["next"] is None:
             bits.append(f"He has no match in GW{gws[0]}.")
@@ -2831,6 +2861,72 @@ def average_record(folder, real):
     return out
 
 
+MINUTES_FOLDER = Path(__file__).resolve().parents[1] / minutes_check.FOLDER
+
+
+def hand_checks(ds, gws, folder=None, now=None):
+    """The owner's answers that count for the coming gameweek: ({player id: answer}, [answers that don't, and why]).
+    See minutes_check.py for the rules. A damaged file must never stop a run: the model's own minutes are used."""
+    try:
+        g = gws[0]
+        saved = minutes_check.read(Path(folder or MINUTES_FOLDER) / f"gw{g}.json")
+        if not saved:
+            return {}, []
+        dl = deadline_times(ds.fixtures, getattr(ds, "deadlines", None)).get(g)
+        dates, wanted = upcoming_dates(ds, gws), {int(k) for k in saved.get("checks") or {}}
+        plays = set(ds.fixtures.loc[(ds.fixtures["event"] == g) & ~ds.fixtures["finished"], ["team_h", "team_a"]].to_numpy().ravel())
+        people = {int(p["id"]): dict(pos=int(p["element_type"]), st=_text(p.get("status")) or "a", news=_text(p.get("news")), added=_text(p.get("news_added")),
+                                     out=availability(p, dates, gws[:1])[0] <= 0)
+                  for p in ds.players.to_dict("records") if int(p["id"]) in wanted and int(p["team"]) in plays}
+        on, off = minutes_check.standing(saved, g, SEASON, None if dl is None or pd.isna(dl) else dl.to_pydatetime(),
+                                         (now or pd.Timestamp.now(tz="UTC")).to_pydatetime(), people)
+        print(f"Minutes checked by hand: {len(on)} count for GW{g}" + (f", {len(off)} don't (" + "; ".join(f"{x['id']}: {x['why']}" for x in off) + ")" if off else ""))
+        return on, off
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::Minutes checked by hand not used: {type(e).__name__}: {e}")
+        return {}, []
+
+
+def hand_model(it):
+    """What the model alone had for a player checked by hand: chance of 60+ (fitness and rotation included), minutes, points."""
+    r, rot, av = it["r"], (it["next"] or {}).get("rot_factor", 1.0), it["av"][0]
+    return dict(p60=round(min(1.0, r["p60"] * av * rot), 3), m=round(r["emins"] * av * rot), ep=it["ep"][0])
+
+
+def hand_words(h):
+    """The sentence on a player whose minutes were checked by hand."""
+    day = pd.Timestamp(h["at"]).tz_convert("Europe/London").strftime("%-d %b")
+    return f"Minutes checked by hand on {day}: " + {
+        "start": f"he should start, so we count {h['m']} minutes.", "half": f"it’s about 50–50 whether he starts, so we count {h['m']} minutes.",
+        "bench": f"he’s likely to be on the bench, so we count {h['m'] or 'no'} minutes.", "out": "he isn’t expected to play, so we count no minutes."}[h["a"]]
+
+
+def hand_record(folder, ds):
+    """Every answer that was published before a deadline, the model's own figures from the same run, and what happened, for
+    research/minutes/report.md. Weeks when his club had two matches, or none, are left out: a chance of 60+ minutes is about
+    one match. [chance of 60+, points] for each; was: [minutes, points]."""
+    out = []
+    try:
+        done = ds.fixtures[ds.fixtures["finished"]]
+        team, name = dict(zip(ds.players["id"], ds.players["team"])), dict(zip(ds.players["id"], ds.players["web_name"]))
+        for f in sorted(Path(folder).glob("gw*.json"), key=lambda p: int(p.stem[2:])) if folder else []:
+            snap = json.loads(f.read_text())
+            g, hand = snap["gw"], snap.get("hand") or {}
+            if not hand or not (done["event"] == g).any():
+                continue
+            actual, _ = actual_points(ds, g)
+            for k, h in hand.items():
+                pid, fx = int(k), ds.fixtures[(ds.fixtures["event"] == g)]
+                games = fx[(fx["team_h"] == team.get(pid)) | (fx["team_a"] == team.get(pid))]
+                if len(games) != 1 or not games["finished"].all():
+                    continue
+                was = [int(actual.at[pid, "mins"]), int(actual.at[pid, "pts"])] if pid in actual.index else [0, 0]
+                out.append(dict(gw=g, id=pid, n=_text(name.get(pid)), a=h["a"], hand=[h["p60"], h["ep"]], model=[h["model"]["p60"], h["model"]["ep"]], was=was))
+    except Exception as e:  # noqa: BLE001 - a report must never stop a run
+        print("Record of minutes checked by hand not made:", e)
+    return out
+
+
 def write_snapshot(folder, data):
     """Save this run's projections for the coming gameweek. Runs after the deadline move on to the
     next gameweek, so the last file written before each deadline is the true forecast."""
@@ -2841,6 +2937,10 @@ def write_snapshot(folder, data):
     g = data["meta"]["gws"][0]
     snap = dict(gw=g, saved=data["meta"]["generated"], model=data["meta"].get("model_version"), avg=average_team(data["players"]),
                 proj={p["id"]: [p["ep"][0], p["fpl_ep"], (p.get("sim") or {}).get("haul")] for p in data["players"]})
+    # `proj` is what the site showed. If minutes were checked by hand, the model's own figures are kept beside it.
+    by_hand = {p["id"]: {**p["hand"], "ep": p["ep"][0]} for p in data["players"] if p.get("hand")}
+    if by_hand:
+        snap.update(hand=by_hand, moved=data["meta"]["hand"]["moved"])
     (folder / f"gw{g}.json").write_text(json.dumps(snap, separators=(",", ":")))
     try:
         save_odds_record(folder, data)
@@ -2908,6 +3008,9 @@ def live_record(folder, ds):
         if rows:
             week, _ = score_week(pd.DataFrame(rows), k)
             week["saved"] = snap["saved"]
+            if snap.get("hand"):         # these count as published; what the model alone had is there to compare
+                own = {**{int(k): v for k, v in (snap.get("moved") or {}).items()}, **{int(k): v["model"]["ep"] for k, v in snap["hand"].items()}}
+                week.update(hand=len(snap["hand"]), mae_model=score_week(pd.DataFrame([{**x, "ours": own.get(x["id"], x["ours"])} for x in rows]), k)[0]["mae"])
             week["model"] = snap.get("model") or "2026.12-a"     # snapshots before v6.61 didn't record it
             weeks.append(week)
     return dict(summary=summarise(weeks), weeks=weeks)
@@ -4186,12 +4289,15 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         sources["Understat (second opinion)"] = bool(us)
     sources["Match data up to date with the official game"] = not getattr(ds, "behind", 0)
 
-    tm, prof, league, rates, rot, proj = fit_and_project(ds, long_gws, detail=True, simulate=True, book=book, refs=refs)
+    hand, hand_off = hand_checks(ds, gws, now=now)         # the owner's Minutes check: never in the backtests above
+    tm, prof, league, rates, rot, proj = fit_and_project(ds, long_gws, detail=True, simulate=True, book=book, refs=refs, hand=hand)
+    # the coming gameweek without the answers, for everyone (a penalty taker's answer moves his team-mates too)
+    alone = {int(it["p"]["id"]): it for it in project(ds, tm, rates, prof, gws, rot=rot)} if hand else {}
     # the same projections with each team's home and away splits switched on, for the app's venue view
     global VENUE_IN_MODEL
     VENUE_IN_MODEL = True
     try:
-        proj_v = project(ds, tm, rates, prof, gws, keep_detail=False, rot=rot, simulate_gws=False)
+        proj_v = project(ds, tm, rates, prof, gws, keep_detail=False, rot=rot, simulate_gws=False, hand=hand)
         ep_venue = {int(it["p"]["id"]): it["ep"][:HORIZON] for it in proj_v}
         venue_lams = {(r.team_h, r.team_a): blended_lambdas(tm, r.team_h, r.team_a, gw=r.event)
                       for r in ds.fixtures[~ds.fixtures["finished"]].itertuples()}
@@ -4241,7 +4347,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         why = explain(it, teams, ttab, prof, pct, tm) if nx and (it["ep"][0] >= 1.5 or own >= 2) else []
         s = r["season"] or {}
         pid = int(p["id"])
-        sim0 = sim_summary(it["sims"][0]) if it["sims"] and nx and r["emins"] >= 20 else None
+        sim0 = sim_summary(it["sims"][0]) if it["sims"] and nx and (it["hand"]["m"] if it["hand"] else r["emins"]) >= 20 else None
         haul_all = [round(float((x >= 10).mean()), 3) if x is not None and x.any() else 0.0 for x in it["sims"]]
         haul_by_gw = haul_all[:HORIZON]
         ep_long = it["ep"]
@@ -4281,6 +4387,8 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
             ctx=player_ctx.get(pid), summary=player_sum.get(pid),
             why=why,
         ))
+        if it["hand"]:
+            players[-1]["hand"] = {**it["hand"], "model": hand_model(alone[pid])}
     if SHOT_MAPS and len(ds.shots) and "x" in ds.shots:
         code = {"goal": "g", "save": "s", "post": "m", "miss": "m", "block": "b", "blocked-off-line": "b"}
         shp = {}
@@ -4295,14 +4403,22 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     w_fpl, kappa = (lab["w_fpl"], lab["kappa"]) if lab else (0.0, 1.0)
     recent = ds.hist[ds.hist["event"] > tm["last_gw"] - 3].groupby(["element", "event"])["event_points"].sum()
     hauled = {int(e) for (e, _), v in recent.items() if v >= 10}
+    hand_moved = {}     # team-mates of the players checked by hand whose points moved with them: {id: points without the answers}
     for x in players:   # FPL Lab points and captain score for the coming gameweek
         model0 = x["ep"][0]
         x["model_ep"] = model0
+        was0 = alone[x["id"]]["ep"][0] if x["id"] in alone else model0      # without any minutes checked by hand
         # FPL's figure leans on recent points, so straight after a haul it overrates players (tested: it projected 5.8
         # for players with a 10+ score in their last three, who went on to average 3.6; our model said 3.8)
         wf = 0.0 if x["id"] in hauled else w_fpl
         x["hot_fpl_off"] = x["id"] in hauled and x["fpl_ep"] is not None and w_fpl > 0
         x["lab"] = round((1 - wf) * model0 + wf * x["fpl_ep"], 2) if x["fpl_ep"] is not None else model0
+        if abs(was0 - model0) > 0.004 or x.get("hand"):
+            auto = round((1 - wf) * was0 + wf * x["fpl_ep"], 2) if x["fpl_ep"] is not None else was0
+            if x.get("hand"):
+                x["hand"]["model"]["ep"] = auto
+            else:
+                hand_moved[x["id"]] = auto
         x["ep"][0] = x["lab"]
         x["ep6"] = round(sum(x["ep"]), 1)
         if x["ep_long"]:
@@ -4310,7 +4426,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         xgi = (x["next"]["xg"] + x["next"]["xa"]) if x["next"] else 0.0
         x["cap"] = round(x["lab"] + kappa * xgi, 2)
     for x in players:   # keep the file light: players who never feature carry only the basics
-        if x["mins"] < 1 and not (x["season"] or {}).get("mins"):
+        if x["mins"] < 1 and not (x["season"] or {}).get("mins") and not x.get("hand"):
             x.update(season={}, next=None, rot=None, haul=[], pct={}, why=[], form=[], sim=None)
         elif x["rot"] and not x["rot"]["n_c"]:
             x["rot"] = None
@@ -4348,7 +4464,8 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         prev_weeks = [{"gw": w.get("gw"), "mae": w.get("mae"), "mae_fpl": w.get("mae_fpl"), **more.get(w.get("gw"), {})} for w in prev_acc.get("weeks", [])]
 
     data = dict(
-        meta=dict(generated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), source=ds.source,
+        meta=dict(generated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), source=ds.source, season=SEASON,
+                  hand=dict(n=len(hand), off=hand_off, moved=hand_moved, record=hand_record(history, ds)),
                   model_version=MODEL_VERSION, proxy=(os.environ.get("FPL_PROXY_URL") or "").rstrip("/") or None, beacon=(os.environ.get("CF_BEACON_TOKEN") or "").strip() or None, commit=(os.environ.get("GITHUB_SHA") or "")[:7] or None,
                   last_gw=tm["last_gw"], gws=gws, first_kickoff=first_ko,
                   deadlines=[dict(gw=int(g), at=d.isoformat()) for g, d in deadline_times(ds.fixtures, getattr(ds, "deadlines", None)).items() if g in gws], matches=int(len(tm["m"])),
@@ -4443,8 +4560,10 @@ def deadline_reminder(data, folder, topic, url=None, now=None):
     lines = []
     if caps:
         lines.append(f"Captain: {caps[0]['n']}" + (f" (vice {caps[1]['n']})" if len(caps) > 1 else ""))
-    warn = [f"{p['n']} {('injured' if p['st'] == 'i' else 'suspended' if p['st'] == 's' else 'doubtful')}" for p in squad if p["st"] in ("i", "s", "d")]
-    warn += [f"{p['n']} rotation risk" for p in squad if p.get("next") and p["next"].get("rot", 1) < 0.9]
+    warn = [f"{p['n']} {('injured' if p['st'] == 'i' else 'suspended' if p['st'] == 's' else 'doubtful')}" for p in squad if p["st"] in ("i", "s") or (p["st"] == "d" and not p.get("hand"))]
+    warn += [f"{p['n']} {dict(half='50–50 to start', bench='not expected to start', out='not expected to play')[p['hand']['a']]}"
+             for p in squad if p.get("hand") and p["hand"]["a"] != "start" and p["st"] not in ("i", "s")]      # minutes checked by hand
+    warn += [f"{p['n']} rotation risk" for p in squad if p.get("next") and p["next"].get("rot", 1) < 0.9 and not p.get("hand")]
     falls = [p["n"] for p in squad if (p.get("pc") or {}).get("src") == "fpl" and ((p["pc"].get("steps") or [0])[0] <= -100)]
     if warn:
         lines.append("Watch: " + ", ".join(warn[:4]))
@@ -4498,8 +4617,8 @@ def fpl_gap_check(players):
             continue
         gap = round(ours - fpl, 1)
         out.append(dict(id=p["id"], n=p["n"], ours=round(ours, 1), fpl=round(fpl, 1), gap=gap))
-        if p.get("st") in ("i", "s", "u", "n"):
-            continue            # he's out: the summary already starts with why, and FPL's figure is just catching up
+        if p.get("st") in ("i", "s", "u", "n") or p.get("hand"):
+            continue            # his minutes have just been checked, or he's out: the summary already starts with why, and FPL's figure is just catching up
         line = (f"Big gap with FPL: we have {ours:.1f} this week, FPL has {fpl:.1f}. FPL’s figure is his average points over the last 30 days times "
                 "his chance of playing; ours is built from his chances, minutes and the fixture. "
                 + ("Worth checking his news and whether he’s starting." if gap > 0 else
@@ -4665,7 +4784,9 @@ def mcp_export(data):
                    haul=(p.get("haul") or [None])[0], blank=sim.get("blank"), p60=p.get("p60"), mins=p.get("mins"),
                    pts=se.get("pts"), g=se.get("goals"), a=se.get("assists"), xg90=se.get("xg90"), xa90=se.get("xa90"),
                    pen=p.get("pen"), pc=(p.get("pc") or {}).get("like"), ph=(sh.get("price") or {}).get(str(p["id"])))
-        if ep6 >= 2.5:                                  # the words only for players anyone would ask about
+        if p.get("hand"):                               # the coming gameweek's minutes, checked by hand
+            row.update(p60=p["hand"]["p60"], mins=p["hand"]["m"], hand=p["hand"]["a"])
+        if ep6 >= 2.5 or p.get("hand"):                 # the words only for players anyone would ask about
             row["summary"] = p.get("summary")
             row["why"] = [[w.get("h"), w.get("s")] for w in (p.get("why") or [])[:4]]
             row["bd"] = nx.get("breakdown")

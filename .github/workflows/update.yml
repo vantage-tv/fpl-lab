@@ -83,6 +83,8 @@ jobs:
         run: python engine/crowd_watch.py || true
       - name: Flags and predicted line-ups (research only; nothing here moves a projection)
         run: python engine/flag_watch.py || true
+      - name: Minutes checked by hand, against the model (research only)
+        run: python engine/minutes_check.py report || true
       - name: Live gameweek scores (only does anything while a gameweek is on)
         run: python engine/live.py --out site/live.json || curl -fsSL "${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}live.json" -o site/live.json || true
       - name: Keep the pre-deadline forecast history
@@ -90,7 +92,7 @@ jobs:
           git config user.name "fpl-lab-bot"
           git config user.email "actions@users.noreply.github.com"
           git add site/history
-          for d in research/crowd research/flags research/lineups research/football-data/derived.json; do if [ -e "$d" ]; then git add "$d"; fi; done
+          for d in research/crowd research/flags research/lineups research/minutes/report.md research/football-data/derived.json; do if [ -e "$d" ]; then git add "$d"; fi; done
           if ! git diff --cached --quiet; then
             git commit -m "Save pre-deadline projections"
             # main may have moved since checkout (overlapping runs, re-runs, manual pushes): rebase and retry.
