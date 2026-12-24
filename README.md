@@ -193,13 +193,13 @@ Each team gets an attack and a defence rating from expected goals (the quality o
 <details>
 <summary><b>Player roles and points</b></summary>
 
-Each player's share of his team's chances (non-penalty xG and xA) is measured from recent games and steadied towards a sensible starting point when the sample is small. Penalties go only to the current first-choice taker. Expected minutes come from a model, fitted on two seasons, of his chances of starting, coming off the bench or not playing: it uses his recent starts and minutes, his record this season and whether he's just back from injury, plus cup and European games either side and injury news. Clean sheets, goals conceded, saves, bonus, cards and **DEFCON** points are each modelled against the specific opponent. Players near a yellow-card ban (five league bookings by their club's 19th match, ten by the 32nd) have their projections lowered for the matches they might miss, using a booking rate tested on last season.
+Each player's share of his team's chances (non-penalty xG and xA) is measured from recent games and steadied towards a sensible starting point when the sample is small. Penalties go to the first-choice taker; while he's out or off the pitch they go to the next on FPL's list. Expected minutes come from a model, fitted on two seasons, of his chances of starting, coming off the bench or not playing: it uses his recent starts and minutes, his record this season and whether he's just back from injury, plus cup and European games either side and injury news. Clean sheets, goals conceded, saves, bonus, cards and **DEFCON** points are each modelled against the specific opponent. Players near a yellow-card ban (five league bookings by their club's 19th match, ten by the 32nd) have their projections lowered for the matches they might miss, using a booking rate tested on last season.
 </details>
 
 <details>
 <summary><b>Bookmakers and referees</b></summary>
 
-For the coming gameweek, bookmaker prices (via The Odds API) are turned into expected goals and blended with the model. The weight is refitted against past closing odds on every run; in December 2026 it was about half market, half model. Referee records adjust penalty and card chances for first-choice takers.
+For the coming gameweek, bookmaker prices (via The Odds API) are turned into expected goals and blended with the model. The weight is refitted against past closing odds on every run; in December 2026 it was about half market, half model. Referee records adjust penalty and card chances for likely penalty takers.
 </details>
 
 <details>
@@ -231,7 +231,7 @@ Weeks further ahead are projected as if each player stays fit. Injuries, suspens
 | **Average error, this season** (GW4 to GW16) | **2.02 points** | 2.24 points |
 | Gameweeks where FPL Lab was more accurate, this season | **13 of 13** | |
 | **Captain pick, average points a week** (last season) | **7.3** | 5.2 (FPL's top pick) |
-| **Captain pick, average points a week** (this season, GW4 to GW16) | **7.6** | 5.4 (FPL's top pick) |
+| **Captain pick, average points a week** (this season, GW4 to GW16) | **7.6** | 5.3 (FPL's top pick) |
 
 Error by position, last season:
 

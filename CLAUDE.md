@@ -1575,6 +1575,19 @@ Corrections to the v6.62 figures: +29.2 ±7.2 counts squads only, about ±16 wit
 - `laterCut(n)` / `laterNote(n)`: later-weeks sentence from meta.later (list of six shares, coming week first, or {shares: [...]}); shown only when present and 2%+.
 - Correct the old notes: the bookmaker weight is about 50% this season (not 90%), fitted on 130 matches of this season.
 
+### Second review (24 Dec 2026)
+
+- A Wildcard you've told the app you've played (`state.squad.made.wc`, `wcPlayed()`, the switch in `drawMade`) stays set for this week in every
+  draft: free moves, no other chip, no extra free transfer. FPL's own record marks it used after the deadline. Don't mark it used by hand.
+- `chipPlanSteps` leaves out a gameweek whose deadline has passed (`fo`), so nothing downstream can offer it. `c.wc.n` = weeks the Wildcard is judged on.
+- `resultLive` also needs `result.at` to match the data run, so Home drops a plan as soon as newer numbers arrive, as the Squad page does.
+- The plan that waits never plays a Wildcard or Free Hit this week unless it's set for this week (`laterOnly`).
+- `applyPlanToDraft` prunes before taking the signature; `draftSnap` keeps the plan's signature so Undo gives the plan back.
+- `STEPPING` / `WANT`: a tab tapped while a closing sheet steps back is opened afterwards.
+- `site/history/backtest_2025-2026.json` was made again with the final engine (MAE 1.954 v 2.222, top 10 picks 5.04, captain 7.34 v 5.17). When the
+  engine changes after a backtest was saved, make it again: only a new MODEL_VERSION does that by itself.
+- The planner tests set the page's clock to before GW17's deadline (`setClock`), so they don't depend on today's date.
+
 ### Still open
 
 - Not tested: a real iPhone or Android phone, Safari, a live match, a real deadline, the timer and the new workflows on

@@ -16,12 +16,16 @@ const HOOK = `window.__t = {get state(){ return state; }, get R(){ return RULES;
   get MK(){ return MK; }, EPW, solveExact, startPoint, solveChips, replayDraft, draftState, draftIdsAt, draftMoves, draftChange, addDraftMove, pruneMoves, undoDraftChange, applyPlanToDraft, putPlanOnPitch, planOnPitch, planSig, guardPlan, setChip, chipAt, chipHalf,
   planTotal, saveRules, setRule, switchPlan, newPlan, tidyPlans, teamFromApi, sellPriceOf, ftCount, runSolve, startSure, blankPlan, planN, setAhead, applyMyTeam, newHighs, solveData, workersOff(on){ WORKERS = !on; }, get workers(){ return WORKERS; }, get jobs(){ return JOBS.size; }, stopSolve, planSaleNote,
   record(){ const j = solveJob, out = []; solveJob = async (d, lim, live) => { const r = await j(d, lim, live); out.push({d, r}); return r; }; return () => { solveJob = j; return out; }; },
-  applyMyTeam, syncMyTeam, correctStoredFt, attachMine, openMade, saveMade, undoMade, moveDecision, planChip, saveSquad, render, prep, loadHighs,
+  chipOrder, ensureChipPlan, openChipSheet, tcLine, fhLensHtml, bbLensHtml, tcLensData, chipCall, planNow, captainNow, resultLive, sureText, confidence, minutesSecurity, buildVerdicts, showSheet, closeSheet, firstOpen, applyMyTeam, syncMyTeam, correctStoredFt, attachMine, openMade, saveMade, undoMade, moveDecision, planChip, saveSquad, render, prep, loadHighs,
   timeouts(f){ const n = newHighs, w = WORKERS; WORKERS = false; newHighs = async () => { const h = await n(); return {solve: (lp, o) => f(h, lp, o)}; }; return () => { newHighs = n; WORKERS = w; }; }};`;
 const HTML = fs.readFileSync(path.join(SITE, "index.html"), "utf8").replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, m => HOOK + m);
 
 let browser;
-async function open(team = 0, squad = {}, store = {}){
+// the saved data is from the days before GW17's deadline (26 Dec 2026, 11:00 UTC), so the app is told it's then: otherwise these
+// checks would change with today's date. The clock still runs.
+const BEFORE = "2026-12-24T12:00:00Z", AFTER = "2026-12-26T13:00:00Z";
+const setClock = at => { const R = Date, off = R.parse(at) - R.now(); window.Date = class extends R { constructor(...a){ if (a.length) super(...a); else super(R.now() + off); } static now(){ return R.now() + off; } }; };
+async function open(team = 0, squad = {}, store = {}, at = BEFORE){
   const s = SQUADS[team], ctx = await browser.newContext({...devices["iPhone 13"], serviceWorkers: "block"});
   await ctx.route("**/*", r => { const u = new URL(r.request().url()); if (u.host !== "localhost:8777") return r.abort();
     const p = u.pathname === "/" ? "/index.html" : u.pathname, f = path.join(SITE, p);
@@ -29,6 +33,7 @@ async function open(team = 0, squad = {}, store = {}){
     if (p === "/data.json") return r.fulfill({body: DATA, contentType: TYPES.json});
     if (p === "/live.json" || !fs.existsSync(f)) return r.fulfill({status: 404, body: ""});
     return r.fulfill({body: fs.readFileSync(f), contentType: TYPES[f.split(".").pop()] || "application/octet-stream"}); });
+  await ctx.addInitScript(setClock, at);
   const init = {"fpllab.guide.v1": "1", "fpllab.squad.v1": JSON.stringify(Object.assign({ids: s.ids, bank: s.bank, ft: 2, chips: {wildcard: false, freehit: false, bboost: false, "3xc": false}}, squad)), ...store};
   await ctx.addInitScript(o => { if (!localStorage.getItem("fpllab.guide.v1")) Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)); }, init);
   const pg = await ctx.newPage(); pg.errs = []; pg.on("pageerror", e => pg.errs.push(e.message));
@@ -158,6 +163,61 @@ const GROUPS = {
     // counts saved by the old version, one too high after a Free Hit
     const fix = await pg.evaluate(() => { const t = __t, S = t.state.squad, o = [], go = (ft, ok) => { S.ft = ft; delete S.made; localStorage.setItem("fpllab.ftok.v1", ok ? "9:17" : ""); t.correctStoredFt({v: 1, id: 9, my: {gw: 17, ft: 5}}); o.push(S.ft + (localStorage.getItem("fpllab.ftok.v1") ? "ok" : "")); }; t.D.my.ft = 4; localStorage.setItem("fpllab.myid.v1", "9"); go(5, false); go(5, true); go(1, true); return o.join(); });
     check("old counts are corrected, confirmed ones are asked about again, your own number stays", fix === "4,5,1ok", fix); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "a Wildcard you've played"(){
+    const pg = await open(0, {ft: 2, bank: 4.4, chips: ALL}); await pg.evaluate(() => { const t = __t; t.R.H = 3; t.setChip("wc", 17); t.R.chips.tc = "auto"; t.saveRules(); t.runSolve(); }); await solved(pg);
+    await pg.evaluate(() => { const t = __t; t.putPlanOnPitch(true); t.openMade(t.draftMoves().filter(m => m.gw === 17), 2); }); 
+    const a = await pg.evaluate(() => { const t = __t, o = {on: document.querySelector("[data-madewc]").getAttribute("aria-checked"), n: t.MK.moves.length}; t.saveMade(); const w = t.draftState().weeks; o.ft = [w[0].ftBefore, w[1].ftBefore, w[2].ftBefore].join(); o.chip = t.chipAt(17); t.runSolve(); return o; }); await solved(pg); await pg.evaluate(() => { location.hash = "squad"; }); await pg.waitForSelector(".w1card", {timeout: 5000}).catch(() => {});
+    check("the week stays a Wildcard week and no extra free transfer appears", a.on === "true" && a.n > 2 && a.chip === "wc" && a.ft === "2,2,3", JSON.stringify(a));
+    const b = await pg.evaluate(() => { const t = __t, e = t.state.exact; return {chip: e.steps[0].chip, tc: e.steps.filter(x => x.chip === "tc").map(x => x.t), card: (document.querySelector(".w1card h3") || {innerText: "no card: " + t.state.planNote}).innerText, home: t.planNow().title, ask: document.querySelector("#askrow").innerText}; });
+    check("no second chip that week", b.chip === "wc" && !b.tc.includes(0), JSON.stringify(b)); check("the plan says it's played, not to play it", /^Your Wildcard/.test(b.card) && /^Your Wildcard/.test(b.home) && !/Play your Wildcard/.test(b.ask), JSON.stringify(b));
+    const c = await pg.evaluate(() => { const t = __t; t.undoMade(true); const o = [t.chipAt(17), !t.state.squad.made]; const x = t.state.squad.ids.find(id => t.P[id].pos === 3), y = t.D.players.find(p => p.pos === 3 && !t.state.squad.ids.includes(p.id) && p.price < 5 && t.state.squad.ids.filter(i => t.P[i].t === p.t).length < 3);
+      t.setChip("wc", "off"); t.R.moves = []; t.openMade([{out: x, in: y.id}], 2); o.push(document.querySelector("[data-madewc]").getAttribute("aria-checked")); document.querySelector("[data-madewc]").click(); t.saveMade(); o.push(t.chipAt(17), t.draftState().weeks[1].ftBefore); t.undoMade(true); o.push(t.chipAt(17) || "none"); return o.join(); });
+    check("undoing keeps a planned Wildcard, and the switch in the sheet sets and clears one", c === "wc,true,false,wc,2,none", c); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "putting a plan on and taking it off"(){
+    const pg = await open(0, {ft: 5, bank: 4.4, chips: ALL}); await pg.evaluate(() => { const t = __t; t.R.H = 3; t.R.chips.tc = t.R.chips.bb = "auto"; t.saveRules(); t.runSolve(); }); await solved(pg);
+    const a = await pg.evaluate(() => { const t = __t, ex = t.state.exact; t.putPlanOnPitch(); const on = t.state.exact === ex; t.undoDraftChange(); return {on, kept: t.state.exact === ex, note: t.state.planNote || "", chips: t.R.chips.tc + t.R.chips.bb, moves: t.draftMoves().length, buys: ex.steps[0].buys.length}; });
+    check("Undo keeps the plan when a chip was on “Best week”", a.on && a.kept && !a.note && a.chips === "autoauto" && !a.moves, JSON.stringify(a));
+    // your own GW18 move that the plan makes in GW17
+    await pg.evaluate(() => { const t = __t; t.R.chips.tc = t.R.chips.bb = "off"; t.saveRules(); t.runSolve(); }); await solved(pg);
+    const m = await pg.evaluate(() => { const t = __t, e = t.state.exact.steps[0], b = [...e.buys].sort((x, y) => y.price - x.price)[0]; const s = b && e.sells.find(p => p.pos === b.pos); return b ? [s.id, b.id] : null; });
+    if (!m) check("a plan with a move this week to test with", false); else {
+      await pg.evaluate(([o, i]) => { const t = __t; t.R.moves = [{gw: 18, out: o, in: i}]; t.saveRules(); t.runSolve(); }, m); await solved(pg);
+      const b = await pg.evaluate(([o, i]) => { const t = __t, ex = t.state.exact, early = ex.steps[0].buys.some(p => p.id === i); t.putPlanOnPitch(true); const r = {early, kept: t.state.exact === ex, moves: t.draftMoves().filter(x => x.in === i).length, toast: document.querySelector("#toast").innerText}; t.undoDraftChange(); r.back = t.state.exact === ex && t.draftMoves().length === 1; return r; }, m);
+      check("a later move of yours that the plan makes now doesn't cost you the plan", b.early && b.kept && b.moves === 1 && !/no longer fit/.test(b.toast) && b.back, JSON.stringify(b)); }
+    check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "waiting means waiting"(){
+    const pg = await open(1, {ft: 2, chips: {...ALL, wildcard: false, bboost: false, "3xc": false}});
+    const r = await pg.evaluate(async () => { const t = __t, R = Object.assign(t.blankPlan("t"), {H: 6}); R.chips.fh = "auto"; const stop = t.record(), s = t.startPoint(0), res = await t.solveExact(s.squad, s.bank, s.ft, {rules: R}), all = stop();
+      const wait = all.filter(x => x.d.noBuyAt0), full = all.filter(x => !x.d.noBuyAt0)[0]; return {free: wait.map(x => (x.d.chips.fh || {free: []}).free.join()), main: full.d.chips.fh.free.join(), first: res.steps[0].chip, edge: res.edge, alt: res.alt && res.alt.steps[0].chip}; });
+    check("the plan that waits keeps the Free Hit too", r.free.length === 1 && r.free[0] === "1,2" && r.main === "0,1,2" && r.alt !== "fh", JSON.stringify(r)); await pg.context().close();
+  },
+  async "Home, chips and players agree"(){
+    const pg = await open(0, {ft: 2, bank: 4.4, chips: {...ALL, wildcard: false}}); await pg.evaluate(() => { const t = __t; t.R.H = 2; t.saveRules(); t.runSolve(); }); await solved(pg);
+    const h = await pg.evaluate(() => { const t = __t, o = [t.resultLive(), !!t.planNow()], g = t.D.meta.generated; t.D.meta.generated = "2026-12-25T08:00+00:00"; o.push(t.resultLive(), !!t.planNow()); t.D.meta.generated = g; return o.join(); });
+    check("newer numbers take the old plan off Home", h === "true,true,false,false", h);
+    const s = await pg.evaluate(() => { const t = __t, was = t.state.sure, go = (k, n) => { t.state.sure = {counts: {b1: k}, n, N: 8, tried: 8, done: true}; return /solid/.test(t.sureText(1)); }, o = [go(5, 5), go(6, 6), go(6, 7), go(7, 8), go(6, 8), go(4, 5)].join(); t.state.sure = was; return o; });
+    check("How sure goes by the share of finished re-runs", s === "true,true,true,true,false,false", s);
+    const c = await pg.evaluate(() => { const t = __t, c = t.ensureChipPlan(), pick = t.chipOrder(c).pick, one = (h, re) => { const d = document.createElement("div"); d.innerHTML = h; const m = d.textContent.match(re); return m ? +m[1] : null; }, o = {pick, captain: one(t.tcLine(), /Best week: GW(\d+)/), fh: one(t.fhLensHtml(c), /(?:Best|fit in): GW(\d+)/)}; t.openChipSheet("fh"); o.btn = +document.querySelector("[data-chipplan].primary").dataset.g; t.state.tcSrc = "all"; t.openChipSheet("tc"); o.any = document.querySelector("#sheetBody").innerText; t.state.tcSrc = "squad"; t.closeSheet(); return o; });
+    check("the Captain tab gives the same Triple Captain week as the Chips page", c.captain === c.pick.tc, JSON.stringify([c.pick, c.captain])); check("the Free Hit page names one best week", c.fh === c.pick.fh && c.btn === c.pick.fh, JSON.stringify([c.pick, c.fh, c.btn])); check("“Anyone” doesn't carry the note about your own squad", !/best week on its own/.test(c.any));
+    const n = await pg.evaluate(() => { const t = __t, p = t.D.players.filter(p => p.st === "a" && !t.state.squad.ids.includes(p.id) && t.buildVerdicts()[p.id].word === "Buy")[0], keep = [p.st, p.av, p.ep, p.news]; Object.assign(p, {st: "n", av: [0, ...p.av.slice(1)], ep: [0, ...p.ep.slice(1)], news: "Ineligible to face his parent club"});
+      const v = t.buildVerdicts()[p.id], o = [v.word, /parent club/.test(v.why), t.minutesSecurity(p).level, t.confidence(p).lv].join(); [p.st, p.av, p.ep, p.news] = keep; return o; });
+    check("a player who can't play this week isn't a Buy, nailed or high confidence", n === "Watch,true,yellow,Low", n);
+    // a tab tapped while the closing sheet is still stepping back
+    const tab = []; for (const wait of [0, 170, 190, 210, 230, 260]){ await pg.evaluate(async w => { location.hash = "squad"; await new Promise(r => setTimeout(r, 120)); __t.openChipSheet("bb"); await new Promise(r => setTimeout(r, 60)); __t.closeSheet(); await new Promise(r => setTimeout(r, w)); document.querySelector('nav a[href="#players"]').click(); }, wait); await pg.waitForTimeout(500); tab.push(await pg.evaluate(() => location.hash)); }
+    check("a tab tapped just after closing a sheet always opens", tab.every(x => x === "#players"), tab.join()); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "chips after the deadline"(){
+    for (const [name, chips] of [["only the Wildcard", {...ALL, freehit: false, bboost: false, "3xc": false}], ["all four", ALL]]){
+      const pg = await open(1, {ft: 2, chips}, {}, AFTER);
+      const r = await pg.evaluate(() => { const t = __t, c = t.ensureChipPlan(), o = {open: t.firstOpen(), weeks: [...c.tc, ...c.bb, ...c.fh].map(x => x.g), wc: c.wcAt[0].g, pick: t.chipOrder(c).pick, left: t.chipOrder(c).left, btn: []};
+        ["tc", "bb", "fh", "wc"].forEach(k => { t.openChipSheet(k); document.querySelectorAll("#sheetBody [data-chipplan]").forEach(b => o.btn.push(+b.dataset.g)); }); t.closeSheet(); location.hash = "squad"; t.state.squadView = "chips"; t.render(); o.page = document.querySelector("#view").innerText; t.state.squadView = "mine"; return o; });
+      check(`${name}: the locked gameweek isn't offered`, r.open === 1 && !r.weeks.includes(17) && r.wc === 18 && r.btn.length && !r.btn.includes(17), JSON.stringify({...r, page: ""})); check(`${name}: the Wildcard gets a week`, name === "all four" || (r.pick.wc >= 18 && !r.left.length && !/Won’t fit|order: ,/.test(r.page)), r.page.slice(0, 500)); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close(); }
+    // the last week of a set, once it's locked: nothing left to offer, and nothing breaks
+    const pg = await open(1, {ft: 2, chips: ALL}, {}, AFTER); await pg.evaluate(() => { const t = __t; t.D.meta.rules = {...t.D.meta.rules, chip_half_end: 17}; t.state.chipPlan = null; t.ensureChipPlan(); ["tc", "bb", "fh", "wc"].forEach(k => t.openChipSheet(k)); t.closeSheet(); t.tcLine(); ["chips", "mine"].forEach(v => { t.state.squadView = v; t.render(); }); });
+    check("the set's last week, locked: no errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
   },
   async "solver plans are legal"(){
     const CASES = [ // [squad, free transfers, bank (null: his own), settings]
