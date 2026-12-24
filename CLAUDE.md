@@ -1593,7 +1593,15 @@ Corrections to the v6.62 figures: +29.2 ±7.2 counts squads only, about ±16 wit
 
 - Not tested: a real iPhone or Android phone, Safari, a live match, a real deadline, the timer and the new workflows on
   GitHub and Cloudflare, bookmaker parsing on live replies.
-- Left out on purpose: a new match-card design (needs a mock-up first) and a Sell verdict based on whole-team gain (the
+- Left out on purpose: a Sell verdict based on whole-team gain (the
   4.5-point line needs its own test).
 - Next idea, waiting for Charles's answer: add the 2024/25 season (in FPL Core Insights; no shots file) and test whether
   it improves predictions.
+
+## Changes in v6.65 (match cards)
+
+- Matches (`viewMatches`, `matchCard(f, withDay)`): the design Charles picked from mock-ups. Goals expected and clean-sheet chance for both teams in
+  the Fixtures colours (`xgClass`, `csClass`), one win bar, your players' points under their own team, controls on one line. All of it uses the blended
+  `f.lh` / `f.la`, the figures the projections use. Classes `.mxc`, `.mxn`, `.mxw`, `.mxy`, `.mxtools`.
+- Bookmakers show on the card only when a team's win chance differs from our own model by 8 points or more (`matchOdds`). Both win bars moved to the match
+  page (`matchBars` in `openMatch`), with the One-sided / Open game / Tight game tag; the whole card opens it. Service worker cache fpl-lab-v19.

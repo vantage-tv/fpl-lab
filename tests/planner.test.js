@@ -340,6 +340,17 @@ const GROUPS = {
       return [await go({buy: [{id: dear.id, gw: 17}], lock: [...S.ids]}), await go({lock: [o], moves: [{gw: 17, out: o, in: c.id}]})]; });
     check("it names a rule to change", r[0] === "INFEASIBLE your “Buy by” rules" && r[1] === "INFEASIBLE your drafted moves", r.join(" | ")); await pg.context().close();
   },
+  async "match cards"(){
+    const pg = await open(0, {ft: 2});
+    const r = await pg.evaluate(() => { const t = __t, D = t.D, o = {}, f = D.fixtures.find(x => x.gw === 17), pc = v => Math.round(100 * v) + "%", one = v => (Math.round(v * 10) / 10).toFixed(1), el = () => document.querySelector(`.mxc[data-match="17:h:${f.a}"][data-mteam="${f.h}"]`);
+      const mine = t.state.squad.ids.map(id => t.P[id]); t.state.fxMode = "matches"; t.state.mGw = 0; location.hash = "#fixtures"; return new Promise(res => setTimeout(() => { t.render(); const c = el(); o.all = document.querySelectorAll(".mxc").length === D.fixtures.filter(x => x.gw === 17).length;
+        const b = [...c.querySelectorAll(".mxn b")].map(x => x.innerText); o.nums = b.join() === [one(f.lh), one(f.la), pc(Math.exp(-f.la)), pc(Math.exp(-f.lh))].join(); o.b = b.join();
+        o.players = document.querySelectorAll(".mxy span").length === mine.filter(p => D.fixtures.some(x => x.gw === 17 && (x.h === p.t || x.a === p.t))).length;
+        const keep = f.book; f.mh = 1.2; f.ma = 1.4; f.book = {lh: 2.4, la: 0.7, ph: 0.72, pd: 0.17, pa: 0.11, src: "test (9 bookmakers)"}; t.render(); o.differ = /Odds differ/.test(el().innerText); el().click(); const sh = document.querySelector("#sheetBody"); o.bars = sh.querySelectorAll(".wdl2").length; o.sheet = /average of 9/.test(sh.innerText) && /72% against our/.test(sh.innerText); t.closeSheet();
+        f.book = null; t.render(); o.quiet = !/Odds differ/.test(el().innerText); f.book = keep; res(o); }, 300)); });
+    check("every match has a card with the projections' own numbers", r.all && r.nums, JSON.stringify(r)); check("each of your players is on a card", r.players);
+    check("the odds show only when they differ, and both sets are on the match page", r.differ && r.quiet && r.bars === 2 && r.sheet, JSON.stringify(r)); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
 };
 (async () => {
   browser = await chromium.launch(); const t0 = Date.now();

@@ -1214,19 +1214,26 @@ dialog.psheet .sheet{padding-top:6px}
 :root[data-theme="dark"] .spwarn{background:#412402;color:#FAC775}
 
 /* v6.45 matches and swings */
-.mcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c, var(--line));border-radius:14px;padding:10px 12px;margin:10px 0}
-.mhd{display:flex;justify-content:space-between;align-items:center;gap:8px}.mhd b{font-size:15px}
+/* v6.65: a match card you can read at a glance; tapping it opens the match */
+.mxc{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0;cursor:pointer}
+@media (min-width:900px){.mxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;align-items:start}.mxgrid .mday{grid-column:1/-1}.mxgrid .mxc{margin:0}}
+.mxc:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mxt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-weight:800;font-size:15px;line-height:1.15}.mxt small{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.mxn{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px 10px;margin-top:9px}.mxn small{font-size:12px;color:var(--muted);text-align:center}
+.mxn b{width:82px;border-radius:8px;text-align:center;font-size:15px;font-weight:800;padding:4px 0}.mxn b.mxg{font-family:var(--cond);font-variation-settings:"wdth" 70;font-size:28px;line-height:1;padding:5px 0 4px}
+.mxc .r{text-align:right;justify-self:end}.mxn b.r{text-align:center}
+.mxw{display:flex;gap:2px;height:6px;border-radius:4px;overflow:hidden;margin-top:11px}.mxw i{display:block;box-shadow:inset 0 0 0 1px rgba(128,138,155,.4)}.mxw i.d{background:var(--line)}
+.mxl{display:grid;grid-template-columns:1fr auto 1fr;font-size:12px;color:var(--muted);margin-top:4px}.mxl b{color:var(--ink)}
+.mxo{font-size:12.5px;color:var(--muted);margin:8px 0 0}.mxo b{color:var(--ink)}
+.mxy{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:8px;border-top:1px solid var(--line);margin-top:9px;padding-top:9px}.mxy div{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.mxy.one{grid-template-columns:1fr}.mxy .r{justify-content:flex-end;justify-self:stretch}
+.mxy span{display:inline-flex;gap:5px;max-width:100%;font-size:12.5px;font-weight:600;background:var(--sunk);border-radius:999px;padding:3px 9px}.mxy i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 6px}.mxtools .gwmini{margin-right:auto}.mxtools select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 8px;height:36px;font-size:13px;font-weight:700;color:var(--ink);min-width:112px;max-width:118px}
 .mclab{font-size:11px;font-weight:700;color:var(--muted);margin:8px 0 3px}
 .wdl2{display:flex;height:22px;border-radius:7px;overflow:hidden;font-size:11px;font-weight:800;color:#fff}
 .wdl2 span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .wdl2 span.dr{background:#888780}.wdl2.wbk{height:18px;font-size:10.5px}
 .wdl2 span.dk{color:#101522;text-shadow:none}.wdl2 i{font-style:normal;white-space:pre}
 .mwhy{font-size:12.5px;background:#FAEEDA;color:#633806;border-radius:8px;padding:6px 9px;margin:8px 0 0}
-.mgrid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:10px}
-.mside{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);line-height:1.45;min-width:0}.mside b{color:var(--ink);font-size:13px}.mside.r{text-align:right}.mside .mblend{color:var(--ink);font-weight:600}
-.mscore{text-align:center}.mscore b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:30px;line-height:1}.mscore small{font-size:10.5px;color:var(--muted)}
-.mfoot{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
-.mtag{font-weight:800}.mtag.info{color:var(--ink)}.mtag.warn{color:#BA7517}
 .mday{margin:16px 0 0;font-size:13px;color:var(--muted)}
 .swban{background:#FAEEDA;color:#633806;border-radius:10px;padding:8px 12px;font-size:13.5px;margin:4px 0 8px}
 .ctrls{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.ctrls .seg{margin:0}
@@ -4816,13 +4823,13 @@ function openMatch(g, side, opp, teamId){
   const f = D.fixtures.find(x => +x.gw === +g && +x.h === +h && +x.a === +a);
   const H = T[h], A = T[a];
   if (!f){ const l = (FX[teamId][g] || []).find(x => x.opp === opp); toast(l ? `${T[teamId].short}: ${f1(l.lf)} goals expected, ${pct(Math.exp(-l.la))} clean sheet` : "No details for this match"); return; }
-  const o = outcome(f.lh, f.la), sc = scorelines(f.lh, f.la), r = f.ref;
+  const o = outcome(f.lh, f.la), sc = scorelines(f.lh, f.la), r = f.ref, tag = matchTag(f, o);
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${dot(h)}${esc(H.name)} v ${dot(a)}${esc(A.name)}</h2>
-    <p class="sub">GW${g}${f.ko ? `, ${dayTime(f.ko)}` : ""}</p>
+    <p class="sub">GW${g}${f.ko ? `, ${dayTime(f.ko)}` : ""}${tag ? ` · <b>${tag[0]}</b>` : ""}</p>
     <div class="triple"><div><small>${esc(H.short)} goals</small><b>${f2(f.lh)}</b><em>expected</em></div><div><small>Result</small><b style="font-size:15px">${pct(o.w)} · ${pct(o.d)} · ${pct(o.l)}</b><em>${esc(H.short)} win · draw · ${esc(A.short)} win</em></div><div><small>${esc(A.short)} goals</small><b>${f2(f.la)}</b><em>expected</em></div></div>
+    ${matchBars(f)}
     <h3>Most likely scores</h3><div class="chips">${sc.map(([i, j, p], k) => `<span class="chip ${k === 0 ? "up" : ""}">${i}-${j}: ${pct(p)}</span>`).join("")}</div>
     <h3>Clean sheets</h3><dl class="kv"><dt>${esc(H.name)}</dt><dd>${pct(Math.exp(-f.la))}</dd><dt>${esc(A.name)}</dt><dd>${pct(Math.exp(-f.lh))}</dd></dl>
-    ${f.book ? `<p class="sub">Includes bookmaker odds for this match.</p>` : ""}
     <h3>Referee</h3><p class="lede">${r ? `<b>${esc(r.name)}</b>: ${f2(r.pens)} penalties and ${f1(r.yel)} yellow cards a game over ${r.n} matches.` : "Not appointed yet: referees are usually named a few days before the round."}</p>
     <div class="optgrid"><button class="optrow" data-team="${h}">${esc(H.name)}: fixtures and players</button><button class="optrow" data-team="${a}">${esc(A.name)}: fixtures and players</button></div>${sheetFoot()}`;
   showSheet();
@@ -5043,8 +5050,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.64";
+const APP_VERSION = "6.65";
 const WHATS_NEW = [
+  "Fixtures > Matches: clearer cards, with goals expected and clean-sheet chances in the same colours as Fixtures, and your players’ points under their team. Tap a match for the bookmakers, likely scores and referee",
   "This week’s transfers and captain, right above your pitch. The planner now works in the background while you carry on",
   "Free transfers are now right after a Wildcard or Free Hit. If you’ve played either, please check your number. Already made this week’s transfers? Tell FPL Lab in Squad and your plan starts from the right team",
   "Opens in about a second when you come back, and stays up to date while it’s open. After a deadline, Home and the planner move on to the next gameweek, and the back button closes whatever you have open",
@@ -6989,27 +6997,40 @@ function inkOn(hex){
   const l = 0.2126 * c(n >> 16 & 255) + 0.7152 * c(n >> 8 & 255) + 0.0722 * c(n & 255);
   return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0575 ? "#fff" : "#101522";
 }
-function matchCard(f){
-  const H = T[f.h], A = T[f.a], g = f.gw;
-  const lhM = f.mh != null ? f.mh : f.lh, laM = f.ma != null ? f.ma : f.la, ours = outcome(lhM, laM), b = f.book, bk = b ? {w: b.ph != null ? b.ph : outcome(b.lh, b.la).w, d: b.pd != null ? b.pd : outcome(b.lh, b.la).d, l: b.pa != null ? b.pa : outcome(b.lh, b.la).l} : null;
-  const col = id => { const c = colours(id); return c[0] === "#F5F5F5" ? c[1] : c[0]; };
-  const part = (w, c, t, cls = "") => `<span class="${cls} ${inkOn(c) === "#fff" ? "" : "dk"} ${w < 0.2 ? "thin" : ""}" style="width:${100 * w}%;background:${c}">${w >= 0.12 ? `<i>${t} </i>${pct(w)}` : ""}</span>`;
-  const bar = (o, faded) => `<div class="wdl2 ${faded ? "wbk" : ""}">${part(o.w, col(f.h), esc(H.short))}${part(o.d, "#888780", "Draw", "dr")}${part(o.l, col(f.a), esc(A.short))}</div>`;
-  let badge = "", why = "";
-  if (bk){ const dw = bk.w - ours.w, dl = bk.l - ours.l, big = Math.max(Math.abs(dw), Math.abs(dl));
-    if (big >= 0.08){ const t = Math.abs(dw) >= Math.abs(dl) ? [H, dw, ours.w, bk.w] : [A, dl, ours.l, bk.l];
-      badge = `<span class="apill warn">We differ</span>`; why = `<p class="mwhy">Bookmakers rate ${esc(t[0].name)}’s chances ${t[1] > 0 ? "higher" : "lower"} than we do: ${pct(t[3])} against our ${pct(t[2])}.</p>`; }
-    else badge = `<span class="apill up">We agree</span>`; }
-  const sc = scorelines(f.lh, f.la, 1)[0], tag = matchTag(f, ours), mine = state.squad.ids.map(id => P[id]).filter(p => p && (p.t === f.h || p.t === f.a));
-  const nb = b && b.src ? (b.src.match(/(\d+) bookmakers/) || [])[1] : null;
-  return `<section class="mcard" style="--c:${col(f.h)}"><div class="mhd"><b><button class="tlink" data-team="${f.h}">${dot(f.h)}${esc(H.name)}</button> v <button class="tlink" data-team="${f.a}">${dot(f.a)}${esc(A.name)}</button></b>${badge}</div>
-    <div class="mclab">FPL Lab model</div>${bar(ours)}
-    ${bk ? `<div class="mclab">Bookmakers${nb ? `, average of ${nb}` : ""}</div>${bar(bk, true)}` : `<p class="sub" style="margin:4px 0 0">${D.fixtures.some(x => x.gw === g && x.book) ? "We don’t have odds for this match, so it’s our model only." : `Odds not out yet for GW${g}.`}</p>`}
-    ${why}
-    <div class="mgrid"><div class="mside"><b>${esc(H.short)}</b><span>${f2(lhM)} xG${b ? ` · odds ${f2(b.lh)}` : ""}</span><span class="mblend">${f1(f.lh)} goals expected</span><span>Clean sheet ${pct(Math.exp(-f.la))}</span></div>
-      <div class="mscore"><b>${sc[0]}–${sc[1]}</b><small>most likely, ${pc1(sc[2])}</small></div>
-      <div class="mside r"><b>${esc(A.short)}</b><span>${f2(laM)} xG${b ? ` · odds ${f2(b.la)}` : ""}</span><span class="mblend">${f1(f.la)} goals expected</span><span>Clean sheet ${pct(Math.exp(-f.lh))}</span></div></div>
-    <div class="mfoot">${mine.length ? `<i class="ydot" title="Your players" aria-label="your players"></i> ${mine.map(p => `${esc(p.n)} ${f1(epL(p, LONG.indexOf(g)))}`).join(", ")} · ` : ""}${tag ? `<span class="mtag ${tag[1]}">${tag[0]}</span> · ` : ""}${f.ko ? esc(dayTime(f.ko)) + " · " : ""}<button class="term" data-match="${g}:h:${f.a}" data-mteam="${f.h}">Likely scores and referee</button></div></section>`;
+// our model and the bookmakers on a match: both sets of chances, and where they differ by 8 points or more
+function matchOdds(f){
+  const ours = outcome(f.mh != null ? f.mh : f.lh, f.ma != null ? f.ma : f.la), b = f.book, bo = b ? outcome(b.lh, b.la) : null;
+  const bk = b ? {w: b.ph != null ? b.ph : bo.w, d: b.pd != null ? b.pd : bo.d, l: b.pa != null ? b.pa : bo.l} : null;
+  let gap = null;
+  if (bk){ const dw = bk.w - ours.w, dl = bk.l - ours.l, t = Math.abs(dw) >= Math.abs(dl) ? {t: T[f.h], us: ours.w, them: bk.w} : {t: T[f.a], us: ours.l, them: bk.l}; if (Math.abs(t.them - t.us) >= 0.08) gap = t; }
+  return {ours, bk, gap};
+}
+const mainCol = id => { const c = colours(id); return c[0] === "#F5F5F5" ? c[1] : c[0]; };
+function matchCard(f, withDay){
+  const H = T[f.h], A = T[f.a], g = f.gw, i = LONG.indexOf(g), o = outcome(f.lh, f.la), {gap} = matchOdds(f), ch = Math.exp(-f.la), ca = Math.exp(-f.lh);
+  const mine = id => state.squad.ids.map(x => P[x]).filter(p => p && p.t === id).sort((a, b) => epL(b, i) - epL(a, i));
+  const mh = mine(f.h), ma = mine(f.a), list = (l, r) => `<div class="${r ? "r" : ""}">${l.map(p => `<span><i>${esc(p.n)}</i><b>${f1(epL(p, i))}</b></span>`).join("")}</div>`;
+  const ko = f.ko ? new Date(f.ko).toLocaleString("en-GB", {...(withDay ? {weekday: "short"} : {}), hour: "2-digit", minute: "2-digit"}).replace(",", "") : "Time to be set";
+  const say = `${H.name} v ${A.name}, ${ko}. Goals expected ${f1(f.lh)} and ${f1(f.la)}. Clean sheet chance ${pct(ch)} and ${pct(ca)}. ${H.name} win ${pct(o.w)}, draw ${pct(o.d)}, ${A.name} win ${pct(o.l)}.${mh.length + ma.length ? ` Your players: ${mh.concat(ma).map(p => `${p.n} ${f1(epL(p, i))}`).join(", ")}.` : ""} Tap for the match.`;
+  return `<section class="mxc" data-match="${g}:h:${f.a}" data-mteam="${f.h}" role="button" tabindex="0" aria-label="${esc(say)}">
+    <div class="mxt"><span>${dot(f.h)}${esc(H.name)}</span><small>${esc(ko)}</small><span class="r">${dot(f.a)}${esc(A.name)}</span></div>
+    <div class="mxn"><b class="mxg d${xgClass(f.lh)}">${f1(f.lh)}</b><small>goals expected</small><b class="mxg r d${xgClass(f.la)}">${f1(f.la)}</b>
+      <b class="d${csClass(ch)}">${pct(ch)}</b><small>clean sheet</small><b class="r d${csClass(ca)}">${pct(ca)}</b></div>
+    <div class="mxw"><i style="width:${100 * o.w}%;background:${visibleColour(f.h)}"></i><i class="d" style="width:${100 * o.d}%"></i><i style="width:${100 * o.l}%;background:${visibleColour(f.a)}"></i></div>
+    <div class="mxl"><span><b>${pct(o.w)}</b> win</span><span>${pct(o.d)} draw</span><span class="r"><b>${pct(o.l)}</b> win</span></div>
+    ${gap ? `<p class="mxo"><b>Odds differ.</b> Bookmakers give ${esc(gap.t.name)} ${pct(gap.them)} to win, our model ${pct(gap.us)}.</p>` : ""}
+    ${mh.length + ma.length ? `<div class="mxy ${mh.length && ma.length ? "" : "one"}">${mh.length ? list(mh) : ""}${ma.length ? list(ma, 1) : ""}</div>` : ""}</section>`;
+}
+// both win bars, for the match page
+function matchBars(f){
+  const H = T[f.h], A = T[f.a], {ours, bk, gap} = matchOdds(f), b = f.book, nb = b && b.src ? (b.src.match(/(\d+) bookmakers/) || [])[1] : null;
+  const part = (w, c, t, cls = "") => `<span class="${cls} ${inkOn(c) === "#fff" ? "" : "dk"}" style="width:${100 * w}%;background:${c}">${w >= 0.12 ? `<i>${t} </i>${pct(w)}` : ""}</span>`;
+  const bar = (o, faded) => `<div class="wdl2 ${faded ? "wbk" : ""}">${part(o.w, mainCol(f.h), esc(H.short))}${part(o.d, "#888780", "Draw", "dr")}${part(o.l, mainCol(f.a), esc(A.short))}</div>`;
+  return `<h3>Who wins?</h3><div class="mclab">FPL Lab model</div>${bar(ours)}
+    ${bk ? `<div class="mclab">Bookmakers${nb ? `, average of ${nb}` : ""}</div>${bar(bk, true)}
+    ${gap ? `<p class="mwhy">Bookmakers rate ${esc(gap.t.name)}’s chances ${gap.them > gap.us ? "higher" : "lower"} than we do: ${pct(gap.them)} against our ${pct(gap.us)}.</p>` : ""}
+    <p class="sub">Goals expected: our model says ${f2(f.mh != null ? f.mh : f.lh)} v ${f2(f.ma != null ? f.ma : f.la)}, the odds ${f2(b.lh)} v ${f2(b.la)}. The figures at the top mix the two, and so do our projections.</p>`
+    : `<p class="sub">${D.fixtures.some(x => x.gw === f.gw && x.book) ? "We don’t have odds for this match, so it’s our model only." : `Odds aren’t out yet for GW${f.gw}, so it’s our model only.`}</p>`}`;
 }
 function viewMatches(){
   const i = Math.max(0, Math.min(state.mGw || 0, LONG.length - 1)), g = LONG[i];
@@ -7019,21 +7040,22 @@ function viewMatches(){
   const goals = f => f.lh + f.la, fav = f => { const o = outcome(f.lh, f.la); return Math.max(o.w, o.l); };
   fx.sort(state.mSort === "goals" ? (a,b) => goals(b) - goals(a) : state.mSort === "fav" ? (a,b) => fav(b) - fav(a) : (a,b) => String(a.ko).localeCompare(String(b.ko)));
   let html = "", day = null;
-  fx.forEach(f => { if (state.mSort === "ko" && f.ko){ const dd = new Date(f.ko).toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "short"}); if (dd !== day){ day = dd; html += `<h4 class="mday">${esc(dd)}</h4>`; } } html += matchCard(f); });
+  fx.forEach(f => { if (state.mSort === "ko" && f.ko){ const dd = new Date(f.ko).toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "short"}); if (dd !== day){ day = dd; html += `<h4 class="mday">${esc(dd)}</h4>`; } } html += matchCard(f, state.mSort !== "ko"); });
   const o = D.meta.odds || {};
-  return `<p class="lede">Every match: our model and the bookmakers side by side, the most likely score, and your players. <button class="term" data-mhelp="1">How to read this</button></p>
-    <div class="row2"><span class="gwmini"><button class="ibtn" data-mgw="-1" ${i === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${g}</b><button class="ibtn" data-mgw="1" ${i >= LONG.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button></span>
+  return `<div class="mxtools"><span class="gwmini"><button class="ibtn" data-mgw="-1" ${i === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${g}</b><button class="ibtn" data-mgw="1" ${i >= LONG.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button></span>
       <button class="pillbtn ${state.mMine ? "on" : ""}" data-mmine="1" aria-pressed="${state.mMine}">Your matches</button>
-      <label class="sortsel" style="margin:0">Sort <select id="msortsel" aria-label="Sort matches"><option value="ko" ${state.mSort === "ko" ? "selected" : ""}>Kick-off</option><option value="goals" ${state.mSort === "goals" ? "selected" : ""}>Most goals expected</option><option value="fav" ${state.mSort === "fav" ? "selected" : ""}>Biggest favourite</option></select></label></div>
-    ${html || `<p class="lede">No matches${state.mMine ? " involving your players" : ""} in GW${g}.</p>`}`;
+      <select id="msortsel" aria-label="Sort matches"><option value="ko" ${state.mSort === "ko" ? "selected" : ""}>Kick-off</option><option value="goals" ${state.mSort === "goals" ? "selected" : ""}>Most goals</option><option value="fav" ${state.mSort === "fav" ? "selected" : ""}>Favourites</option></select></div>
+    <p class="sub">Tap a match for more. <button class="term" data-mhelp="1">How to read this</button></p>
+    ${html ? `<div class="mxgrid">${html}</div>` : `<p class="lede">No matches${state.mMine ? " involving your players" : ""} in GW${g}.</p>`}`;
 }
 function openMatchesHelp(){
   const o = D.meta.odds || {};
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the matches</h2>
-    <p class="lede">The top bar is our model on its own: the chance of a home win, a draw and an away win. The fainter bar underneath is the bookmakers’, from the average of their prices. When the two are within 8 points of each other, the card says <b>We agree</b>; otherwise <b>We differ</b>, with a line saying where.</p>
-    <p class="lede">For the coming gameweek, the projections you see across the app lean ${o.weight != null ? pct(o.weight) : "heavily"} on the bookmakers, because a blend beat either on its own in testing, so the two rarely differ by much; when they do, it’s worth noticing. Later gameweeks have no odds yet and show our model only.</p>
-    <p class="lede">“Goals expected” is what the projections use, after blending in the odds; the clean-sheet chance comes from the same figures. The numbers beside your players are their projected points for that gameweek.</p>
-    <p class="lede">The most likely score is shown with one decimal: even the likeliest score usually happens about one time in ten, so read it as a guide to how open the game should be. Tags: <b>One-sided</b> when a team has a 60%+ chance to win, <b>Open game</b> when 3+ goals are expected, <b>Tight game</b> when 2.3 or fewer are.</p>${sheetFoot()}`;
+    <p class="lede"><b>Goals expected</b> and <b>clean sheet</b> are the figures our projections use, coloured as on the Fixtures page: green is a good match for that team’s attackers (goals) or defenders (clean sheet), red a hard one. Each team’s numbers are on its own side of the card.</p>
+    <p class="lede"><b>The bar</b> shows the chance of a home win, a draw and an away win, from the same figures. ${o.weight != null ? `For the coming gameweek they’re ${pct(o.weight)} bookmakers and the rest our own model` : "For the coming gameweek they mix our own model with the bookmakers"}, because the mix beat either on its own in testing. Later gameweeks have no odds yet, so they’re our model only.</p>
+    <p class="lede"><b>Odds differ</b> appears when the bookmakers and our own model are 8 points or more apart on a team’s chance of winning. Tap the match to see both.</p>
+    <p class="lede"><b>Your players</b> are under their team, with their projected points for that gameweek.</p>
+    <p class="lede">On the match page, even the likeliest score usually happens only about one time in ten. <b>One-sided</b> means a team has a 60%+ chance of winning, <b>Open game</b> 3 or more goals expected, and <b>Tight game</b> 2.3 or fewer.</p>${sheetFoot()}`;
   showSheet();
 }
 // Swings: Fixtures (schedule only) and Form (recent output against the forecast), attack or defence
