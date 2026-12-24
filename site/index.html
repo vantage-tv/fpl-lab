@@ -5250,8 +5250,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.70";
+const APP_VERSION = "6.71";
 const WHATS_NEW = [
+  "DEFCON chances now count every tackle, block, interception and clearance a player makes, so near misses count too",
   "Minutes check: before each deadline, the players most likely to surprise us on minutes, your squad first. Tap Starts, 50–50, Bench or Out and your projections, captain and planner follow",
   "Clearer fixture colours: bright green is great, red is very hard, with a key above your pitch. Dark mode now matches",
   "A new planner in Squad: safe, balanced and aggressive plans side by side, all six weeks at a glance, and every week on the pitch. What if shows your next move if a key player is out, and Season table lays the whole plan out",
@@ -6005,7 +6006,7 @@ function priceMoves(){
 }
 function defconView(){
   const pos = state.pl.pos, pool = D.players.filter(p => available(p) && (p.pos === 2 || p.pos === 3) && (!pos || p.pos === pos) && p.next).sort((a,b) => dcReal(b) - dcReal(a)).slice(0, 15);
-  return `<p class="lede">The chance of earning the 2 DEFCON points in GW${GWS[0]}, including the chance he plays: his own hit rate, adjusted for how much defending the opponent forces.</p>
+  return `<p class="lede">The chance of earning the 2 DEFCON points in GW${GWS[0]}, including the chance he plays: from how many defensive actions he usually makes, adjusted for how much defending the opponent forces.</p>
     <ul class="list">${pool.map(p => `<li><button class="row prow2" data-open="${p.id}"><div><div class="name">${esc(p.n)}${flag(p)} ${verdictPill(p)}</div><div class="sub">${posLab(p.pos)} ${T[p.t].short}, ${money(p.price)}, ${esc(fxText(p.t, GWS[0]))} · ${f1(p.next.dc_proj)} actions expected</div>
       <div class="pbar2"><i style="width:${100 * dcReal(p)}%;background:#378ADD"></i></div></div><div class="metric">${pct(dcReal(p))}<small>chance</small></div></button></li>`).join("")}</ul>`;
 }

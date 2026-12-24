@@ -421,6 +421,54 @@ class Summaries(unittest.TestCase):
         self.assertIn("one of Club 1’s forwards, taking 20%", text[104])
 
 
+class Defcon(unittest.TestCase):
+    """The chance of DEFCON points, worked out from action counts."""
+
+    @staticmethod
+    def games(counts, minutes=90, opp=2):
+        n = len(counts)
+        return pd.DataFrame(dict(opp=[opp] * n, defensive_contribution=[float(c) for c in counts], minutes=[minutes] * n)), np.arange(n, 0, -1)
+
+    def rate(self, counts, pos=2, gen=1.0, prior=None, **k):
+        g, age = self.games(counts, **k)
+        return E.defcon_rate(pos, g, age, {2: gen}, prior)
+
+    def test_chance_is_the_tail_of_a_negative_binomial(self):
+        from scipy.stats import nbinom
+        for pos, bar in E.DEFCON_THRESHOLD.items():
+            for actions in (0.5, 4.0, 8.0, 12.0, 25.0):
+                k, mu = E.DEFCON_FIT["spread"], actions * E.DEFCON_MINUTES[pos]
+                self.assertAlmostEqual(E.defcon_chance(pos, actions), float(nbinom.sf(bar - 1, k, k / (k + mu))), places=9)
+        self.assertEqual((E.defcon_chance(1, 9.0), E.defcon_chance(2, 0.0)), (0.0, 0.0))        # keepers never, nor a player who does nothing
+
+    def test_near_misses_count(self):
+        nines, zeros = self.rate([9] * 6), self.rate([2] * 6)        # neither has reached 10 yet
+        self.assertGreater(E.defcon_chance(2, nines), 2.5 * E.defcon_chance(2, zeros))
+        typical = E.DEFCON_FIT["rate"][2]
+        self.assertAlmostEqual(self.rate([]), typical)
+        self.assertTrue(typical < self.rate([12]) < self.rate([12] * 5) < self.rate([12] * 30) < 12)         # moves with the evidence
+        self.assertGreater(self.rate([4, 4, 4, 12, 12, 12]), self.rate([12, 12, 12, 4, 4, 4]))               # recent games count more
+        self.assertAlmostEqual(self.rate([12]), self.rate([6], minutes=45) + 0, delta=0.6)                    # per 90, not per match
+
+    def test_last_season_and_opponents(self):
+        keen = dict(dc_n=400.0, dc_90s=34.0)
+        self.assertGreater(self.rate([], prior=keen), 10.5)
+        self.assertGreater(self.rate([8] * 3, prior=keen), self.rate([8] * 3))
+        self.assertLess(self.rate([10] * 5, gen=1.3), self.rate([10] * 5))        # ten against a team that makes everyone defend is worth less
+        base = E.defcon_actions(9.0, 1.0, 1.35)
+        self.assertAlmostEqual(base, 9.0)
+        self.assertTrue(E.defcon_actions(9.0, 1.0, 1.35, home=True) < base < E.defcon_actions(9.0, 1.0, 1.35, home=False))
+        self.assertTrue(base < E.defcon_actions(9.0, 1.2, 1.35) and base < E.defcon_actions(9.0, 1.0, 2.2))
+
+    def test_switch(self):
+        r = dict(E.default_rates(2), p60=0.9, emins=80.0, dc_hit=0.4, dc90=9.0, dc_rate=9.0)
+        pts, det = E.fixture_points(r, 1.4, 1.35, 1.0, 1.0)
+        self.assertAlmostEqual(pts["defcon"], 2 * 0.9 * E.defcon_chance(2, 9.0))
+        self.assertAlmostEqual(det["dc_proj"], 9.0 * 80 / 90)
+        with mock.patch.object(E, "USE_DEFCON_COUNTS", False):
+            self.assertAlmostEqual(E.fixture_points(r, 1.4, 1.35, 1.0, 1.0)[0]["defcon"], 2 * 0.9 * 0.4)        # the old estimate
+
+
 class YourTeam(unittest.TestCase):
     """Copies of what the app works out on the phone (teamFromApi, seasonAuditJs, decisionsVsLuckJs): keep them in step."""
 
@@ -942,6 +990,26 @@ class WhoStarts(unittest.TestCase):
     def test_double_gameweeks_are_left_out(self):
         el = [dict(id=i, stats=dict(starts=2 if i == 1 else 1)) for i in range(1, 12)] + [dict(id=i, stats=dict(starts=1)) for i in range(21, 32)] + [dict(id=40, stats=dict(starts=1))]
         self.assertEqual(list(W.who_started(dict(elements=el), {str(i): 1 if i < 20 else 2 if i < 40 else 3 for i in range(50)})), ["2"])
+
+
+class ExtraAssists(unittest.TestCase):
+    """The switch for counting forwards' assists at FPL's rate in expected points. It ships off."""
+    def points(self, pos, where):
+        r = {**E.default_rates(pos), "share_g": 0.3, "share_a": 0.08, "emins": 80.0, "p60": 0.9, "p1": 0.05}
+        with mock.patch.object(E, "ASSIST_FACTOR_IN_POINTS", where):
+            return E.fixture_points(r, 1.6, 1.2, 1.0, 1.0)
+
+    def test_off_by_default_and_only_forwards_when_on(self):
+        self.assertEqual(E.ASSIST_FACTOR_IN_POINTS, set())
+        for pos in (1, 2, 3, 4):
+            off, d0 = self.points(pos, set())
+            on, d1 = self.points(pos, {4})
+            k = 1.43 if pos == 4 else 1.0
+            self.assertAlmostEqual(off["assists"], 3 * 0.08 * 1.6 * 80 / 90)
+            self.assertAlmostEqual(on["assists"], off["assists"] * k)
+            self.assertEqual({a: b for a, b in on.items() if a != "assists"}, {a: b for a, b in off.items() if a != "assists"})
+            self.assertEqual(d1["xa"], d0["xa"])                        # the xA shown stays plain xA
+            (self.assertGreater if pos == 4 else self.assertEqual)(d1["ret"], d0["ret"])
 
 
 if __name__ == "__main__":

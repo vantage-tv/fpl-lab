@@ -137,6 +137,30 @@ KEY_PLAYER_TEST = dict(   # same player rows as the baseline; goals = mean Poiss
 SHARE_PRIOR = {"g": {1: 0.0, 2: 0.04, 3: 0.10, 4: 0.22}, "a": {1: 0.005, 2: 0.06, 3: 0.12, 4: 0.10}}
 SHARE_PRIOR_WEIGHT = 5.0
 DEFCON_PRIOR = {1: 0.0, 2: 0.30, 3: 0.15, 4: 0.05}
+# The chance of the 2 DEFCON points, from how many defensive actions a player makes rather than how often he has reached
+# the bar: nine actions in every match says more than "0 of 6". His actions per 90 (recent games count more, each game
+# scaled by how much defending that opponent makes teams do) are pulled towards last season's rate and his position's, then
+# scaled for this opponent, the goals expected against and the venue. A negative binomial gives the chance of 10 (or 12).
+# DEFCON_TEST has the evidence. False goes back to the old estimate (share of full matches over the bar).
+# As of every deadline from GW4, settings fitted on the other seasons only, standard errors from resampling gameweeks.
+# brier: change in the squared error of the chance, players with 60+ minutes; points: change in squared error of the DEFCON
+# points on the rows we score; total: change in RMSE of all points. Lower is better for all three.
+DEFCON_TEST = {
+    "2024/25": dict(brier=(-0.0031, 0.0007), points=(-0.0049, 0.0015), weeks_better="24 of 35", total=(-0.0019, 0.0013)),
+    "2025/26": dict(brier=(-0.0044, 0.0008), points=(-0.0052, 0.0015), weeks_better="26 of 35", total=(0.0004, 0.0011)),
+    "2026/27": dict(brier=(-0.0027, 0.0010), points=(-0.0042, 0.0017), weeks_better="10 of 13", total=(-0.0019, 0.0013)),
+    "note": "Better on the DEFCON points in every season (defenders most, forwards no real change). Too small a part of a player's "
+            "score to show in total points: -0.0009 RMSE (se 0.0007) over all 83 gameweeks, MAE unchanged, and -0.0015 (se 0.0007) for weeks 2 to 6. 2024/25 is scored as if the rule existed."}
+USE_DEFCON_COUNTS = True
+# rate: a typical player's actions per 90; spread: how much one match varies (higher = steadier); recent: weight kept
+# per gameweek; own, last: 90s' worth of pull towards last season's rate, and of last season's towards the position's;
+# opp: how far the opponent's figure counts; goals: per goal expected against above 1.35; home: home against away.
+# Fitted on 2024/25, 2025/26 and 2026/27 to GW16, 15,331 player-matches of 60+ minutes. 2024/25 had no DEFCON points, only
+# the action counts, which run 8% lower than since: the fit allows for that.
+DEFCON_FIT = dict(rate={2: 7.87, 3: 8.15, 4: 4.86}, spread=15.8, recent=0.979, own=2.79, last=6.51, opp=0.380, goals=0.049, home=-0.059)
+# The same without 2025/26, so that last season's re-run is scored on settings that never saw it
+DEFCON_FIT_NOT_LAST = dict(rate={2: 7.56, 3: 7.97, 4: 4.72}, spread=19.5, recent=0.983, own=2.70, last=8.60, opp=0.330, goals=0.066, home=-0.058)
+DEFCON_MINUTES = {2: 0.97, 3: 0.92, 4: 0.91}      # share of 90 minutes played by those who play 60 or more
 BONUS_PRIOR = {1: 0.20, 2: 0.20, 3: 0.25, 4: 0.30}
 MINUTE_WEIGHTS = [1.0, 0.8, 0.64, 0.51, 0.41]
 PROFILE_PRIOR_XG = 1.0      # xG of league-average style mixed into each player profile
@@ -1141,6 +1165,7 @@ def player_model(ds, tm):
             dc90 = full.defensive_contribution.sum() / full.minutes.sum() * 90
         else:
             hits, dc_hit, dc90 = 0, DEFCON_PRIOR.get(pos, 0.0), 0.0
+        dc_rate = defcon_rate(pos, g, w_age=last_gw - g["event"], gen=tm["gen"], prior=pp)
         tot_m = float((w * mins).sum())
         b_prior = pp["bonus90"] if pp else BONUS_PRIOR[pos]
         bonus90 = _shrink((w * g.bonus).sum() * 90, tot_m, b_prior, 450) if tot_m else b_prior
@@ -1173,6 +1198,7 @@ def player_model(ds, tm):
         l4m = float(last4.minutes.sum())
         rates[pid] = dict(
             pos=pos, share_g=share_g, share_a=share_a, dc_hit=dc_hit, dc90=dc90, dc_hits=hits, dc_games=len(full),
+            dc_rate=dc_rate, dc_n=float(g.defensive_contribution.sum()), dc_90s=float(mins.sum()) / 90,
             bonus90=bonus90, yc90=yc90, save_ratio=save_ratio, emins=emins, p60=p60, p1=p1, profile=profile,
             np_xg=np_xg, pen_xg=float(pen_xg.get(pid, 0.0)),
             season=dict(
@@ -1306,13 +1332,27 @@ def style_factor(profile, opp_prof):
 
 
 # FPL gives more assists than xA suggests (rebounds, won penalties, deflections), forwards most of all: FPL assists for
-# each projected assist, both seasons pooled. Used in the simulations (chances of 10+ and of a blank). Switched OFF for
-# expected points after a season replay with factors fitted on the other season: squared error fell in both seasons
-# (-0.0060 se 0.0031; -0.0041 se 0.0019) and forwards' bias shrank (-0.27 to -0.20; -0.17 to -0.09), but average error
-# rose in every gameweek (+0.0084; +0.0091) and the planner replay was mixed: -6.5 points a team this season (se 4.5 by
-# gameweek, 13 weeks) and +9.9 last season (se 9.8, 35 weeks). Worth another look with more gameweeks.
+# each projected assist, two seasons pooled. The simulations (chances of 10+ and of a blank) use it for every position,
+# expected points only for the positions in ASSIST_FACTOR_IN_POINTS (an empty set switches it off).
+# Forwards were projected 0.15 points a game too low over three seasons, about half of it these assists. Tested on 2024/25,
+# 2025/26 and 2026/27 to GW16 with the factor fitted on the other two seasons each time (1.48, 1.39, 1.42), same player rows:
+#   forwards' squared error  -0.026 (se 0.017), -0.010 (0.011), -0.030 (0.015); together -0.019 (0.009)
+#   forwards' bias           -0.14 to -0.06, -0.13 to -0.07, -0.23 to -0.16; projected 2+: -0.24 to -0.15 together
+#   forwards' average error  +0.03 in every season (low forecasts suit average error); everyone +0.003
+# Checked again separately. The gain is all in forwards projected 2 to 4 (squared error -0.063, se 0.015). Those projected
+# 4+ get no better (+0.059, se 0.051; bias +0.14 to +0.26, se 0.16): their assists were too low as well, but something else in
+# their forecast is too high. Weeks 2 to 6 get worse as they stand (+0.023, se 0.011), because every position runs high there
+# (everyone is projected as if fit); scaled by what the other positions deliver, slightly better (-0.013, se 0.010). Watch both.
+# Captain pick changed in 2 of 83 weeks and the best XI's points didn't move (+0.3 a week, se 0.3). Midfielders (about 1.10)
+# gained too little to tell from noise and defenders got worse, so they stay out. An earlier planner replay with every
+# position's factor was mixed (-6.5 points a team, se 4.5, over 13 weeks; +9.9, se 9.8, over 35); not repeated for forwards alone.
+# Also tried and left out: a finishing factor from goals against xG (worse in two of three seasons), bonus tied to xG
+# (worse in two of three), and higher starting values for forwards' goal share and bonus (within noise).
 ASSIST_FACTOR = {1: 1.0, 2: 1.07, 3: 1.10, 4: 1.43}
-ASSIST_FACTOR_IN_POINTS = False
+# DECISION (24 Dec 2026): built and tested, OFF. The coming-week gain is small and only for forwards projected 2 to 4; weeks 2 to
+# 6 (which drive the planner) got worse, with bookmakers' odds in, as live, the top ten picks were worth 0.13 points less each
+# (se 0.05), and picked teams gained nothing. Look again when what makes the 4+ forecasts too high has been found.
+ASSIST_FACTOR_IN_POINTS = set()
 # When the first-choice penalty taker is out or off the pitch, the next on FPL's list takes them. Before model 2026.12-c
 # nobody got them. It hands out 21 penalty xG over GW4 to GW16 instead of 13 (23 were taken). Squared error fell, within
 # noise (-0.0036 se 0.0047; -0.0090 se 0.0050), and average error rose (+0.002; +0.006): it's here because it fixes a mistake.
@@ -1362,7 +1402,7 @@ def penalty_shares(players, rates, avs, n, hand=None):
     return out
 
 
-def fixture_points(r, lam_for, lam_against, gen, avail, style=1.0, extra_xg=0.0):
+def fixture_points(r, lam_for, lam_against, gen, avail, style=1.0, extra_xg=0.0, home=None):
     pos = r["pos"]
     p60, p1 = r["p60"] * avail, r["p1"] * avail
     mf = r["emins"] * avail / 90
@@ -1372,7 +1412,7 @@ def fixture_points(r, lam_for, lam_against, gen, avail, style=1.0, extra_xg=0.0)
     xg_np = r["share_g"] * lam_np * mf * style
     xg = xg_np + xg_pen
     xa = r["share_a"] * lam_for * mf
-    af = ASSIST_FACTOR[pos] if ASSIST_FACTOR_IN_POINTS else 1.0
+    af = ASSIST_FACTOR[pos] if pos in ASSIST_FACTOR_IN_POINTS else 1.0
     cs_prob = math.exp(-lam_against)
     pts = {
         "app": 2 * p60 + p1, "goals": GOAL[pos] * xg_np, "pens": GOAL[pos] * xg_pen, "assists": ASSIST * xa * af,
@@ -1381,24 +1421,63 @@ def fixture_points(r, lam_for, lam_against, gen, avail, style=1.0, extra_xg=0.0)
         "saves": p60 * e_floor_div(r["save_ratio"] * lam_against, 3) if pos == 1 else 0.0,
         "cards": -r["yc90"] * mf,
     }
-    dc_p = 0.0
-    if pos in DEFCON_THRESHOLD and r["dc_hit"] > 0:
+    dc_p, dc_exp = 0.0, r["dc90"] * gen
+    if USE_DEFCON_COUNTS and pos in DEFCON_THRESHOLD and "dc_rate" in r:
+        dc_exp = defcon_actions(r["dc_rate"], gen, lam_against, home)
+        dc_p = defcon_chance(pos, dc_exp)
+    elif pos in DEFCON_THRESHOLD and r["dc_hit"] > 0:
         odds = r["dc_hit"] / max(1e-6, 1 - r["dc_hit"]) * gen ** 2
         dc_p = odds / (1 + odds)
     pts["defcon"] = DEFCON_POINTS * p60 * dc_p
-    detail = dict(xg=xg, xa=xa, cs=cs_prob, dc_p=dc_p * avail, dc_cond=dc_p, dc_proj=r["dc90"] * gen * mf,
+    detail = dict(xg=xg, xa=xa, cs=cs_prob, dc_p=dc_p * avail, dc_cond=dc_p, dc_proj=dc_exp * mf,
                   ret=1 - math.exp(-(xg + xa * af)), lf=lam_for, la=lam_against, style=style, pen_extra=extra_xg * mf * pen_weight(r),
                   xg_np=xg_np, xg_pen=xg_pen, lam_np=lam_np)
     return pts, detail
 
 
+def defcon_rate(pos, g, w_age, gen, prior=None):
+    """Defensive actions per 90 against an average opponent. g: his rows this season; w_age: gameweeks since each one;
+    gen: how much defending each team makes opponents do (1 = average); prior: last season's dc_n and dc_90s, if any."""
+    if pos not in DEFCON_THRESHOLD:
+        return 0.0
+    f = DEFCON_FIT
+    n, m = (prior or {}).get("dc_n") or 0.0, (prior or {}).get("dc_90s") or 0.0
+    start = (n + f["last"] * f["rate"][pos]) / (m + f["last"])
+    if g is None or not len(g):
+        return start
+    w = f["recent"] ** np.asarray(w_age, float)
+    ease = np.array([gen.get(o, 1.0) for o in g.opp], float) ** f["opp"]
+    return float(((w * g.defensive_contribution.to_numpy(float) / ease).sum() + f["own"] * start)
+                 / ((w * g.minutes.to_numpy(float) / 90).sum() + f["own"]))
+
+
+def defcon_actions(rate, gen, lam_against, home=None):
+    """Actions per 90 in this match: more against teams who force defending, when more goals are expected, and away."""
+    f = DEFCON_FIT
+    side = 0.0 if home is None else 0.5 if home else -0.5
+    return rate * gen ** f["opp"] * math.exp(f["goals"] * (lam_against - 1.35) + f["home"] * side)
+
+
+def defcon_chance(pos, actions):
+    """Chance of reaching the bar in a match he plays 60+ minutes of, from his expected actions per 90 there."""
+    if pos not in DEFCON_THRESHOLD or actions <= 0:
+        return 0.0
+    k, mu = DEFCON_FIT["spread"], actions * DEFCON_MINUTES[pos]
+    q = mu / (mu + k)
+    term = below = (1 - q) ** k
+    for i in range(1, DEFCON_THRESHOLD[pos]):
+        term *= q * (k + i - 1) / i
+        below += term
+    return max(0.0, 1 - below)
+
+
 def default_rates(pos):
     return dict(pos=pos, share_g=SHARE_PRIOR["g"][pos], share_a=SHARE_PRIOR["a"][pos], dc_hit=DEFCON_PRIOR[pos],
-                dc90=0.0, dc_hits=0, dc_games=0, bonus90=BONUS_PRIOR[pos], yc90=0.12, save_ratio=2.6, emins=0.0,
+                dc_rate=DEFCON_FIT["rate"].get(pos, 0.0), dc90=0.0, dc_hits=0, dc_games=0, bonus90=BONUS_PRIOR[pos], yc90=0.12, save_ratio=2.6, emins=0.0,
                 p60=0.0, p1=0.0, profile=None, np_xg=0.0, pen_xg=0.0, season=None)
 
 
-MODEL_VERSION = "2026.12-c"   # bump when the projection model changes (not for app-only changes)
+MODEL_VERSION = "2026.12-d"   # bump when the projection model changes (not for app-only changes)
 CARD_BANS = True
 # Premier League booking bans (2026/27): five league yellows within a club's first 19 league matches = one-match
 # ban; ten up to and including match 32 = two-match ban. Served in the next league match(es); cup cards don't count.
@@ -1535,7 +1614,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                 extra = 0.0
                 if ref and ref.get("league") and pen_weight(r) > 0:
                     extra = (ref["pens"] - ref["league"]) * lf / max(lf + la, 1e-6) * PEN_XG
-                pts, det = fixture_points(rr, lf, la, tm["gen"][opp], used[i], sf, extra)
+                pts, det = fixture_points(rr, lf, la, tm["gen"][opp], used[i], sf, extra, home)
                 ret = sum(v for k, v in pts.items() if k not in ("app", "cards", "gc"))
                 quality = min(1.6, max(0.5, ret / (neutral_ret * max(used[i], 1e-6))))
                 pts["bonus"] = rr["bonus90"] * rr["emins"] * used[i] / 90 * quality
@@ -1549,7 +1628,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                 if i < HORIZON:
                     for k_, v_ in pts.items():
                         comp6[k_] = comp6.get(k_, 0.0) + v_
-                    pf, _ = fixture_points(rf, lf, la, tm["gen"][opp], 1.0, sf, extra)
+                    pf, _ = fixture_points(rf, lf, la, tm["gen"][opp], 1.0, sf, extra, home)
                     qf = min(1.6, max(0.5, sum(v for k, v in pf.items() if k not in ("app", "cards", "gc")) / full_ret))
                     total_full += sum(pf.values()) + r["bonus90"] * 88 / 90 * qf
                 if simulate_gws and ((i < HORIZON and (i == 0 or ep_hint(r))) or (i >= HORIZON and tc_candidate(r))):
@@ -2212,18 +2291,19 @@ def backtest(ds, first=4):
 def backtest_last_season(prev, cache=None):
     """Last season's backtest with the minutes settings fitted on this season only, so it stays a test on unseen games.
     Ordinary runs don't load last season's cup matches (midweek rotation needs them), so they're fetched here."""
-    global MINUTES_COEF
+    global MINUTES_COEF, DEFCON_FIT
     if prev.cups.empty:
         try:
             cups, cup_mins = load_cups(CORE.format(season=PREV_SEASON), cache, prev.code2id)
             prev = SimpleNamespace(**{**vars(prev), "cups": cups, "cup_mins": cup_mins})
         except Exception as e:      # extra detail only: the backtest still runs without it
             print("Last season's cup matches not loaded:", e)
-    shipped, MINUTES_COEF = MINUTES_COEF, MINUTES_COEF_THIS_SEASON
+    shipped = MINUTES_COEF, DEFCON_FIT
+    MINUTES_COEF, DEFCON_FIT = MINUTES_COEF_THIS_SEASON, DEFCON_FIT_NOT_LAST
     try:
         return backtest(prev)
     finally:
-        MINUTES_COEF = shipped
+        MINUTES_COEF, DEFCON_FIT = shipped
 
 
 # ============================================================ FPL Lab score
@@ -3334,7 +3414,7 @@ def build_priors(ds, prev, elo=None):
             continue
         player_prior[int(p.id)] = dict(
             share_g=mix(r["share_g"], SHARE_PRIOR["g"][pos]), share_a=mix(r["share_a"], SHARE_PRIOR["a"][pos]),
-            dc_hit=r["dc_hit"] if pos in DEFCON_THRESHOLD else None, bonus90=r["bonus90"], profile=r["profile"],
+            dc_hit=r["dc_hit"] if pos in DEFCON_THRESHOLD else None, dc_n=r["dc_n"], dc_90s=r["dc_90s"], bonus90=r["bonus90"], profile=r["profile"],
             mins=r["season"]["mins"], same_team=same_team)
     ds.team_prior, ds.player_prior = team_prior, player_prior
     return tm_prev
