@@ -63,7 +63,6 @@ DEFCON_THRESHOLD = {2: 10, 3: 12, 4: 12}
 # ---------------------------------------------------------------- tuning
 HORIZON = 6               # gameweeks shown in most views
 BOOK_WEIGHT = 0.6         # share of a fixture's expected goals taken from bookmaker odds when available
-FD_FIXTURES = "https://www.football-data.co.uk/fixtures.csv"
 ODDS_API = "https://api.the-odds-api.com/v4/sports/soccer_epl/odds"
 TEAM_ALIASES = {   # bookmaker spellings -> FPL names
     "man united": "Man Utd", "manchester united": "Man Utd", "manchester utd": "Man Utd",
@@ -2843,6 +2842,44 @@ def write_snapshot(folder, data):
     snap = dict(gw=g, saved=data["meta"]["generated"], model=data["meta"].get("model_version"), avg=average_team(data["players"]),
                 proj={p["id"]: [p["ep"][0], p["fpl_ep"], (p.get("sim") or {}).get("haul")] for p in data["players"]})
     (folder / f"gw{g}.json").write_text(json.dumps(snap, separators=(",", ":")))
+    try:
+        save_odds_record(folder, data)
+    except Exception as e:  # noqa: BLE001 - a record for later study must never cost the snapshot or the run
+        print("Odds record not saved:", e)
+
+
+def save_odds_record(folder, data, now=None):
+    """Our own record of the odds behind the coming gameweek's projections, in odds_gwN.json: per match, the goals and
+    result chances they implied (no prices), how many bookmakers, when, and our model's own goals at that moment. The last
+    save before the deadline stands. Once enough weeks are in, the bookmakers' weight can be fitted on this record instead
+    of football-data.co.uk's closing odds. A match this run has no odds for keeps the figures saved earlier, with their time."""
+    m, g = data["meta"], data["meta"]["gws"][0]
+    now = pd.Timestamp.now(tz="UTC") if now is None else now
+    dl = next((pd.Timestamp(d["at"]) for d in m.get("deadlines") or [] if d["gw"] == g), None)
+    if dl is None or now >= dl:
+        print(f"Odds record: GW{g}'s deadline {'is not known' if dl is None else 'has passed'}, nothing saved")
+        return None
+    path = Path(folder) / f"odds_gw{g}.json"
+    try:
+        old = {(x["h"], x["a"]): x for x in json.loads(path.read_text())["matches"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        old = {}
+    rows = []
+    for f in data["fixtures"]:
+        if f["gw"] != g:
+            continue
+        b = f.get("book")
+        if b:
+            rows.append(dict(h=f["h"], a=f["a"], ko=f.get("ko"), at=m["generated"], lh=b["lh"], la=b["la"], ph=b["ph"], pd=b["pd"], pa=b["pa"],
+                             n=b.get("n"), src=b["src"], mh=f["mh"], ma=f["ma"]))
+        elif (f["h"], f["a"]) in old:
+            rows.append(old[(f["h"], f["a"])])
+    if not rows:
+        return None
+    path.write_text(json.dumps(dict(gw=g, saved=m["generated"], deadline=dl.isoformat(), model=m.get("model_version"),
+                                    weight=(m.get("odds") or {}).get("weight"), matches=rows), separators=(",", ":")))
+    print(f"Odds record: {len(rows)} GW{g} matches saved")
+    return rows
 
 
 def live_record(folder, ds):
@@ -3245,8 +3282,14 @@ def fetch_elo(teams, day=None):
     return {}
 
 
-# ============================================================ referees
+# ============================================================ football-data.co.uk (referees, cards, closing odds)
+# The engine never downloads from football-data.co.uk. Its owner allows light automated use only (twice a week at most),
+# so engine/football_data.py does it as a separate step, keeps the count, and saves the few figures worked out from the
+# files in FD_STORE. Everything here reads that store. No raw files or prices are kept.
+FD_STORE = Path(__file__).resolve().parents[1] / "research" / "football-data" / "derived.json"
 FD_SEASON = "https://www.football-data.co.uk/mmz4281/{code}/E0.csv"
+FD_ODDS_DAYS = 4          # odds from the last download count for this long, and only for matches still to come
+FD_REFS_DAYS = 8          # a referee appointment lasts longer: it only changes if he drops out
 REF_PRIOR_MATCHES = 8
 PEN_XG = 0.76
 
@@ -3256,42 +3299,67 @@ def season_code(season):      # "2026-2027" -> "2627"
     return a[2:] + b[2:]
 
 
-def load_results_file(season, cache):
+def fd_store(path=None):
+    """The saved figures, or an empty store. A missing or damaged file must never stop a run."""
     try:
-        return _read(FD_SEASON.format(code=season_code(season)), cache, 6 * 3600 if season == SEASON else None)
-    except Exception as e:  # noqa: BLE001
-        print("football-data season file not available:", e)
-        return pd.DataFrame()
-
-
-def match_results_file(df, ds):
-    """Join a football-data.co.uk season file to our fixtures by home and away team."""
-    if df.empty or "HomeTeam" not in df:
+        got = json.loads(Path(path or FD_STORE).read_text())
+        return got if isinstance(got, dict) else {}
+    except (OSError, ValueError) as e:
+        print(f"No saved football-data.co.uk figures ({type(e).__name__})")
         return {}
+
+
+def fd_season_rows(df):
+    """What we keep from a season file: per match, the referee, cards and fouls, and the goals the closing odds implied."""
+    if df is None or df.empty or not {"HomeTeam", "AwayTeam", "FTHG"} <= set(df.columns):
+        return []
+    num = lambda r, c: float(np.nan_to_num(pd.to_numeric(r.get(c), errors="coerce")))
+    out = []
+    for r in df.to_dict("records"):
+        if pd.isna(r.get("FTHG")) or not _text(r.get("HomeTeam")) or not _text(r.get("AwayTeam")):
+            continue
+        lam = closing_lambdas(r)
+        out.append(dict(d=_text(r.get("Date")), h=_text(r["HomeTeam"]), a=_text(r["AwayTeam"]), ref=_text(r.get("Referee")).strip(),
+                        yel=num(r, "HY") + num(r, "AY"), red=num(r, "HR") + num(r, "AR"), fouls=num(r, "HF") + num(r, "AF"),
+                        **(dict(lh=round(lam[0], 3), la=round(lam[1], 3)) if lam else {})))
+    return out
+
+
+def load_results_file(season, cache, store=None):
+    """A season's saved rows. A developer's --cache folder may still hold the raw file from before December 2026: it's
+    used if it has more matches. Nothing is ever downloaded here."""
+    rows = (((store or {}).get("seasons") or {}).get(season) or {}).get("rows") or []
+    raw = Path(cache) / (hashlib.md5(FD_SEASON.format(code=season_code(season)).encode()).hexdigest() + ".csv") if cache else None
+    if raw and raw.exists():
+        try:
+            old = fd_season_rows(pd.read_csv(raw))
+            rows = old if len(old) > len(rows) else rows
+        except (ValueError, OSError) as e:       # an empty or cut-off file
+            print("Cached season file not readable:", e)
+    return rows
+
+
+def match_results_file(rows, ds):
+    """Join a season's saved rows to our fixtures by home and away team."""
     look = team_lookup(ds.teams)
     pair_to_fix = {(r.team_h, r.team_a): r.id for r in ds.fixtures.itertuples()}
     out = {}
-    for r in df.to_dict("records"):
-        h, a = look.get(_team_key(r.get("HomeTeam"))), look.get(_team_key(r.get("AwayTeam")))
-        fid = pair_to_fix.get((h, a))
+    for r in rows:
+        fid = pair_to_fix.get((look.get(_team_key(r.get("h"))), look.get(_team_key(r.get("a")))))
         if fid:
             out[fid] = r
     return out
 
 
 def referee_table(seasons):
-    """Penalties, cards and fouls per game for each referee, from shot data and football-data.co.uk files.
+    """Penalties, cards and fouls per game for each referee, from shot data and football-data.co.uk's match records.
     seasons: list of (ds, joined_rows) pairs."""
     rows = []
     for ds, joined in seasons:
         pens = ds.shots[ds.shots["pen"]].groupby("fixture").size().to_dict() if len(ds.shots) else {}
         for fid, r in joined.items():
-            ref = _text(r.get("Referee")).strip()
-            if not ref or pd.isna(r.get("FTHG")):
-                continue
-            num = lambda c: float(pd.to_numeric(r.get(c), errors="coerce") or 0)
-            rows.append(dict(ref=ref, pens=pens.get(fid, 0), yel=num("HY") + num("AY"), red=num("HR") + num("AR"),
-                             fouls=num("HF") + num("AF")))
+            if r.get("ref"):
+                rows.append(dict(ref=r["ref"], pens=pens.get(fid, 0), yel=r["yel"], red=r["red"], fouls=r["fouls"]))
     if not rows:
         return {}, None
     df = pd.DataFrame(rows)
@@ -3305,18 +3373,35 @@ def referee_table(seasons):
     return out, {k: round(v, 3) for k, v in league.items()}
 
 
-def upcoming_referees(teams, fixtures_df):
-    """Referees for the next round from football-data.co.uk's fixtures file (published with the odds)."""
-    if fixtures_df is None or fixtures_df.empty or "Referee" not in fixtures_df:
+def saved_referees(store):
+    """The referee table from before the store held any matches (made from our own published figures, December 2026)."""
+    t = (store or {}).get("referee_table") or {}
+    return {r["name"]: {k: v for k, v in r.items() if k != "name"} for r in t.get("rows") or []}, t.get("league")
+
+
+def fd_coming(store, teams, kickoffs, max_days, now=None):
+    """Rows from the last fixtures file for matches still to be played: {(home id, away id): row}. Left out once the
+    download is older than max_days, or when the match has been moved since (its date is over a day out)."""
+    c = (store or {}).get("coming") or {}
+    now = pd.Timestamp.now(tz="UTC") if now is None else now
+    try:
+        age = now - pd.Timestamp(c["fetched"])
+    except (KeyError, ValueError, TypeError):
         return {}
-    look = team_lookup(teams)
-    out = {}
-    for r in fixtures_df[fixtures_df["Div"].astype(str) == "E0"].to_dict("records"):
-        h, a = look.get(_team_key(r.get("HomeTeam"))), look.get(_team_key(r.get("AwayTeam")))
-        ref = _text(r.get("Referee")).strip()
-        if h and a and ref:
-            out[(h, a)] = ref
+    if not pd.Timedelta(-1, unit="h") <= age <= pd.Timedelta(max_days, unit="D"):
+        return {}
+    look, out = team_lookup(teams), {}
+    for r in c.get("rows") or []:
+        pair = look.get(_team_key(r.get("h"))), look.get(_team_key(r.get("a")))
+        ko, day = kickoffs.get(pair), pd.to_datetime(r.get("d"), dayfirst=True, errors="coerce", utc=True)
+        if ko is None or pd.isna(ko) or pd.isna(day) or ko <= now or abs((ko.normalize() - day.normalize()).days) > 1:
+            continue
+        out[pair] = r
     return out
+
+
+def upcoming_referees(coming):
+    return {pair: r["ref"] for pair, r in coming.items() if r.get("ref")}
 
 
 # ============================================================ odds calibration
@@ -3326,10 +3411,9 @@ def odds_rows_for(ds, tm, k):
     rows = []
     for r in ds.fixtures[ds.fixtures["finished"] & (ds.fixtures["event"] == k)].rename(columns={"as": "as_"}).itertuples():
         row = getattr(ds, "results_odds", {}).get(r.id)
-        lam = closing_lambdas(row) if row else None
-        if lam:
+        if row and row.get("lh") is not None:
             mh, ma = fixture_lambdas(tm, r.team_h, r.team_a, gw=k)
-            rows += [(mh, lam[0], int(r.hs)), (ma, lam[1], int(r.as_))]
+            rows += [(mh, row["lh"], int(r.hs)), (ma, row["la"], int(r.as_))]
     return rows
 
 
@@ -3361,8 +3445,8 @@ BOOK_START = 0.5      # where the blend stands while the seasons disagree (this 
 
 def fit_book_weight(rows, last=()):
     """Choose the model/market blend that best predicted actual goals (Poisson log loss). rows: this season's matches,
-    last: last season's. The loss is nearly flat in the middle, so with both seasons the weight only leaves
-    BOOK_START if the new one is better in each of them."""
+    last: last season's. The loss is nearly flat in the middle, so the weight only leaves BOOK_START if the new one is
+    better in each season, and stays there while this season has too few matches to say (last season alone says 95%)."""
     rows, last = list(rows), list(last)
     both = rows + last
     if len(both) < 40:
@@ -3376,7 +3460,9 @@ def fit_book_weight(rows, last=()):
     grid = [round(x * 0.05, 2) for x in range(21)]
     losses = {w: loss(w, both) for w in grid}
     fitted = best = min(losses, key=losses.get)
-    if len(rows) >= 40 and len(last) >= 40 and any(loss(best, p) >= loss(BOOK_START, p) for p in (rows, last)):
+    if len(last) >= 40 and len(rows) < 40:
+        best = BOOK_START
+    elif len(rows) >= 40 and len(last) >= 40 and any(loss(best, p) >= loss(BOOK_START, p) for p in (rows, last)):
         best = BOOK_START
     fit = dict(w=best, n=len(both), model=round(losses[0.0], 4), market=round(losses[1.0], 4), blend=round(losses[best], 4),
                fitted=fitted, matches=len(both) // 2, this=len(rows) // 2, last=len(last) // 2)
@@ -3603,15 +3689,15 @@ def _devig(*odds):
     return [x / sum(inv) for x in inv]
 
 
-def odds_from_football_data(csv_text_or_df, look):
-    df = csv_text_or_df if isinstance(csv_text_or_df, pd.DataFrame) else pd.read_csv(csv_text_or_df)
-    df.columns = [c.lstrip("\ufeff") for c in df.columns]
-    df = df[df.get("Div", pd.Series(dtype=str)).astype(str) == "E0"]
-    out = {}
-    for r in df.to_dict("records"):
-        h, a = look.get(_team_key(r.get("HomeTeam"))), look.get(_team_key(r.get("AwayTeam")))
-        if not h or not a:
-            continue
+def fd_coming_rows(df):
+    """What we keep from football-data.co.uk's fixtures file: per coming match, the date, the referee, and the goals and
+    result chances its odds imply (no prices)."""
+    df = df.rename(columns=lambda c: str(c).lstrip("\ufeff"))
+    if not {"Div", "HomeTeam", "AwayTeam"} <= set(df.columns):
+        return []
+    out = []
+    for r in df[df["Div"].astype(str) == "E0"].to_dict("records"):
+        row = dict(d=_text(r.get("Date")), h=_text(r.get("HomeTeam")), a=_text(r.get("AwayTeam")), ref=_text(r.get("Referee")).strip())
         for src, H, Dw, A, O, U in (("Betfair Exchange", "BFEH", "BFED", "BFEA", "BFE>2.5", "BFE<2.5"),
                                     ("bookmaker average", "AvgH", "AvgD", "AvgA", "Avg>2.5", "Avg<2.5")):
             vals = [pd.to_numeric(r.get(c), errors="coerce") for c in (H, Dw, A, O, U)]
@@ -3619,9 +3705,10 @@ def odds_from_football_data(csv_text_or_df, look):
                 ph, pd_, pa = _devig(*vals[:3])
                 po = _devig(vals[3], vals[4])[0]
                 lh, la = implied_goals(ph, pa, po)
-                out[(h, a)] = dict(lh=round(lh, 3), la=round(la, 3), ph=round(ph, 3), pd=round(pd_, 3), pa=round(pa, 3),
-                                   po=round(po, 3), src=f"football-data.co.uk ({src})", date=str(r.get("Date")))
+                row.update(lh=round(lh, 3), la=round(la, 3), ph=round(ph, 3), pd=round(pd_, 3), pa=round(pa, 3),
+                           po=round(po, 3), src=f"football-data.co.uk ({src})")
                 break
+        out.append(row)
     return out
 
 
@@ -3653,7 +3740,7 @@ def odds_from_odds_api(events, look):
             for pt, p in tot:
                 by_line.setdefault(pt, []).append(p)
             row = dict(lh=None, la=None, ph=round(ph, 3), pd=round(pd_, 3), pa=round(pa, 3), po=None,
-                       src=f"The Odds API ({len(h2h)} bookmakers)", date=ev.get("commence_time"))
+                       src=f"The Odds API ({len(h2h)} bookmakers)", n=len(h2h), date=ev.get("commence_time"))
             if by_line:
                 mu = sum(len(v) * goals_from_line(float(np.mean(v)), pt) for pt, v in by_line.items()) / len(tot)
                 lh, la = implied_goals(ph, pa, mu=mu)
@@ -3677,7 +3764,6 @@ def fill_totals(book, tm):
 SCORER_MARKET = "player_goal_scorer_anytime"      # The Odds API: soccer player props, US bookmakers, one event per call
 SHOT_MAPS = True      # export each player's shots this season (position, xG, outcome) for shot maps
 SCORER_DAYS = 2                                   # only fetched this close to the gameweek (about 10 requests a day), to stay inside the 500 free ones a month
-SGO_DAYS = 4                                      # the same for SportsGameOdds, which has its own quota
 
 
 def match_scorer_names(prices, cands):
@@ -3798,154 +3884,9 @@ def fetch_scorer_odds(ds, gw, history):
     return out
 
 
-SGO_API = "https://api.sportsgameodds.com/v2/events"
-SGO_ODDS = {"g": "points-PLAYER_ID-game-yn-yes", "a": "assists-PLAYER_ID-game-yn-yes", "s": "shots_onGoal-PLAYER_ID-game-yn-yes"}
-
-
-def american_to_prob(o):
-    """'+150' -> 0.4, '-120' -> 0.545. None if it can't be read."""
-    try:
-        v = float(str(o).replace("+", ""))
-    except (TypeError, ValueError):
-        return None
-    if v == 0:
-        return None
-    return 100 / (v + 100) if v > 0 else -v / (-v + 100)
-
-
-def sgo_player_name(pid, players):
-    info = (players or {}).get(pid) or {}
-    nm = info.get("name")
-    if isinstance(nm, dict):
-        nm = nm.get("display") or nm.get("long") or nm.get("full")
-    if not nm:
-        nm = " ".join(w for w in str(pid).split("_") if w and not w.isdigit() and w != "EPL").title()
-    return str(nm)
-
-
-def sgo_prices_from_events(events):
-    """{market: {player name: [chance, ...]}}, plus bookmaker names, from SportsGameOdds events."""
-    out, books, teams = {k: {} for k in SGO_ODDS}, set(), []
-    want = {v.split("-PLAYER_ID-")[0]: k for k, v in SGO_ODDS.items()}
-    for ev in events or []:
-        tm = ev.get("teams") or {}
-        names = []
-        for side in ("home", "away"):
-            t = tm.get(side) or {}
-            nm = (t.get("names") or {}).get("long") or (t.get("names") or {}).get("medium") or t.get("teamID") or ""
-            names.append(str(nm))
-        teams.append(tuple(names))
-        players = ev.get("players") or {}
-        for odd in (ev.get("odds") or {}).values():
-            stat = odd.get("statID")
-            if stat not in want or odd.get("betTypeID") != "yn" or odd.get("sideID") != "yes":
-                continue
-            ent = odd.get("statEntityID") or odd.get("playerID")
-            if not ent or ent in ("home", "away", "all"):
-                continue
-            p = american_to_prob(odd.get("fairOdds")) or american_to_prob(odd.get("bookOdds"))
-            if p is None:
-                continue
-            bb = odd.get("byBookmaker") or {}
-            books.update(k for k, v in bb.items() if (v or {}).get("available", True))
-            out[want[stat]].setdefault(sgo_player_name(ent, players), []).append(p)
-    return out, sorted(books), teams
-
-
-def fetch_sgo_props(ds, gw, history):
-    """Players' chances to score, assist and have a shot on target, from SportsGameOdds' free tier.
-    Collected and shown for comparison ONLY: they do not change any projection until a test shows they help.
-    Fetched at most once a day, close to the gameweek, to stay inside the free monthly allowance."""
-    key = os.environ.get("SGO_API_KEY")
-    label = "Player odds, SportsGameOdds (comparison only)"
-    if not key:
-        return {}, None
-    cache = Path(history) / "sgo_props.json" if history else None
-    saved = None
-    if cache and cache.exists():
-        try:
-            saved = json.loads(cache.read_text())
-        except Exception:  # noqa: BLE001
-            saved = None
-    today = dt.date.today().isoformat()
-    same_gw = bool(saved and saved.get("gw") == gw)
-    from_saved = lambda: ({int(k): v for k, v in saved["players"].items()}, saved.get("meta")) if same_gw else ({}, None)
-    if same_gw and saved.get("day") == today:
-        return from_saved()
-    fx = ds.fixtures[(ds.fixtures["event"] == gw) & ~ds.fixtures["finished"]]
-    if not len(fx):
-        return from_saved()
-    first, last = fx["kickoff"].min(), fx["kickoff"].max()
-    days = (first - pd.Timestamp.now(tz="UTC")).total_seconds() / 86400 if pd.notna(first) else 99
-    if days > SGO_DAYS:
-        return from_saved()
-    events = []
-    try:
-        import requests
-        params = dict(leagueID="EPL", oddsAvailable="true", limit=25, oddID=",".join(SGO_ODDS.values()),
-                      startsAfter=(first - pd.Timedelta(6, unit="h")).isoformat(), startsBefore=(last + pd.Timedelta(6, unit="h")).isoformat())
-        cursor = None
-        for _ in range(3):
-            if cursor:
-                params["cursor"] = cursor
-            r = requests.get(SGO_API, params=params, headers={"x-api-key": key}, timeout=25)
-            if not r.ok:
-                note_source(label, f"SportsGameOdds refused the request (HTTP {r.status_code}: {r.text[:100]})")
-                SOURCE_STATE[label] = bool(from_saved()[0])
-                return from_saved()
-            j = r.json()
-            events += j.get("data") or []
-            cursor = j.get("nextCursor")
-            if not cursor:
-                break
-    except Exception as e:  # noqa: BLE001
-        note_source(label, f"{type(e).__name__}: {e}")
-        SOURCE_STATE[label] = bool(from_saved()[0])
-        return from_saved()
-    look = team_lookup(ds.teams)
-    names = {int(r.id): (f"{_text(getattr(r, 'first_name', ''))} {_text(getattr(r, 'second_name', ''))}".strip(), _text(r.web_name), int(r.team)) for r in ds.players.itertuples()}
-    out, priced, books, unknown = {}, {m: [0, 0] for m in SGO_ODDS}, set(), 0
-    for ev in events:
-        prices, bks, tms = sgo_prices_from_events([ev])
-        books.update(bks)
-        h, a = (look.get(_team_key(tms[0][0])), look.get(_team_key(tms[0][1]))) if tms else (None, None)
-        if not h or not a:
-            unknown += 1
-            continue
-        cands = [(pid, fn, wn) for pid, (fn, wn, t) in names.items() if t in (int(h), int(a))]
-        for m, pr in prices.items():
-            got = match_scorer_names(pr, cands)
-            priced[m][0] += len(pr); priced[m][1] += len(got)
-            for pid, v in got.items():
-                out.setdefault(int(pid), {})[m] = round(float(v["p"]), 3)
-                out[int(pid)]["n"] = max(out[int(pid)].get("n", 0), int(v.get("n", 1)))
-    books = sorted(books)
-    meta = dict(events=len(events), books=books[:20], n_books=len(books), priced={m: dict(asked=a, matched=b) for m, (a, b) in priced.items()},
-                players=len(out), day=today, gw=int(gw), unknown_teams=unknown)
-    print(f"SportsGameOdds: {len(events)} Premier League matches, {len(books)} bookmakers ({', '.join(books[:8]) or 'none'}); "
-          f"players priced to score {priced.get('g', (0, 0))[1]}/{priced.get('g', (0, 0))[0]}, to assist {priced.get('a', (0, 0))[1]}/{priced.get('a', (0, 0))[0]}, "
-          f"shot on target {priced.get('s', (0, 0))[1]}/{priced.get('s', (0, 0))[0]} (matched to FPL/offered)")
-    if not out:
-        note_source(label, f"no player prices came back ({len(events)} matches); the free tier may not carry Premier League player markets")
-        SOURCE_STATE[label] = bool(from_saved()[0])
-        return from_saved()
-    SOURCE_STATE[label] = True
-    if cache:
-        try:
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            cache.write_text(json.dumps(dict(day=today, gw=int(gw), players=out, meta=meta)))
-            # keep each gameweek's last prices before the deadline, for the accuracy test later
-            logf = Path(history) / "sgo_history.json"
-            log = json.loads(logf.read_text()) if logf.exists() else {}
-            log[str(int(gw))] = dict(day=today, players=out)
-            logf.write_text(json.dumps(log))
-        except Exception:  # noqa: BLE001
-            pass
-    return out, meta
-
-
-def fetch_odds(teams, upcoming_pairs):
-    """Bookmaker-implied expected goals for upcoming fixtures. The Odds API if a key is set, else football-data.co.uk."""
+def fetch_odds(teams, upcoming_pairs, saved=None):
+    """Bookmaker-implied expected goals for upcoming fixtures: The Odds API if a key is set, and for any match it doesn't
+    price, the figures saved from football-data.co.uk (saved: fd_coming's rows, already checked for age and date)."""
     import os
     look = team_lookup(teams)
     odds = {}
@@ -3976,19 +3917,12 @@ def fetch_odds(teams, upcoming_pairs):
             why.append(f"The Odds API failed ({type(e).__name__})")
     else:
         why.append("no ODDS_API_KEY secret is set")
-    fd = None
-    try:
-        fd = pd.read_csv(FD_FIXTURES)
-        fd.columns = [c.lstrip("\ufeff") for c in fd.columns]
-        missing = set(upcoming_pairs) - {k for k, v in odds.items() if v["lh"] is not None}
-        if missing:        # v6.61: fill any match the Odds API didn't price, not only when it priced none
-            got = {k: v for k, v in odds_from_football_data(fd, look).items() if k in missing}
-            odds.update(got)
-            if not got and not odds:
-                why.append("football-data.co.uk hasn't published odds for this round yet (usually Thursday or Friday)")
-    except Exception as e:  # noqa: BLE001
-        why.append(f"football-data.co.uk fixtures file not available ({type(e).__name__})")
-    fetch_odds.fixtures_file = fd
+    missing = set(upcoming_pairs) - {k for k, v in odds.items() if v["lh"] is not None}
+    fill = {k: {x: r[x] for x in ("lh", "la", "ph", "pd", "pa", "po", "src")} | {"n": None, "date": r["d"]}
+            for k, r in (saved or {}).items() if k in missing and r.get("lh") is not None}
+    odds.update(fill)
+    if not fill:
+        why.append("no recent odds saved from football-data.co.uk for these matches")
     out = {k: v for k, v in odds.items() if k in upcoming_pairs}
     if not out:
         note_source("Bookmaker odds for the next round", "; ".join(why) or "no odds matched the coming fixtures")
@@ -4168,14 +4102,20 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         ds.team_prior = {t: (math.exp(ELO_K * (e - mean)), math.exp(-ELO_K * (e - mean))) for t, e in elo.items()}
     sources["Last season's data (team and player starting points)"] = prev is not None and bool(ds.player_prior)
 
-    # 2. Results, referees and closing odds from football-data.co.uk season files
-    ds.results_odds = match_results_file(load_results_file(SEASON, cache), ds) if online else {}
+    # 2. Referees, cards and closing odds: figures saved from football-data.co.uk (engine/football_data.py)
+    store = fd_store()
+    ds.results_odds = match_results_file(load_results_file(SEASON, cache, store), ds)
     seasons = [(ds, ds.results_odds)]
     if prev is not None:
-        prev.results_odds = match_results_file(load_results_file(PREV_SEASON, cache), prev) if online else {}
+        prev.results_odds = match_results_file(load_results_file(PREV_SEASON, cache, store), prev)
         seasons.append((prev, prev.results_odds))
     ref_table, ref_league = referee_table(seasons)
+    if not ds.results_odds or not ref_table:
+        ref_table, ref_league = saved_referees(store) if store.get("referee_table") else (ref_table, ref_league)
     sources["Referee records (football-data.co.uk)"] = bool(ref_table)
+    at = ((store.get("seasons") or {}).get(SEASON) or {}).get("fetched") or (store.get("referee_table") or {}).get("at")
+    if at:
+        note_source("Referee records (football-data.co.uk)", f"last read {pd.Timestamp(at):%-d %b}; we read this site at most twice a week")
 
     # 3. Accuracy: this season every run; last season once, then cached
     acc = backtest(ds) if with_backtest else None
@@ -4212,7 +4152,8 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     sources["Closing odds calibration"] = bool(fit)
 
     # 4. Odds and referees for the coming fixtures
-    book = fetch_odds(ds.teams, set(zip(up.team_h, up.team_a))) if odds and online else {}
+    kos = {(r.team_h, r.team_a): r.kickoff for r in up.itertuples()}
+    book = fetch_odds(ds.teams, set(kos), fd_coming(store, ds.teams, kos, FD_ODDS_DAYS)) if odds and online else {}
     short_of = dict(zip(ds.teams["id"].astype(int), ds.teams["short_name"]))
     g0 = up[up["event"] == gws[0]]
     no_odds = [f"{short_of.get(h)} v {short_of.get(a)}" for h, a in zip(g0.team_h, g0.team_a) if (h, a) not in book] if book else []
@@ -4220,9 +4161,8 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         print(f"No bookmaker odds for GW{gws[0]}: {', '.join(no_odds)} (model only for these)")
     sources["Bookmaker odds for the next round"] = bool(book)
     gs = fetch_scorer_odds(ds, gws[0], history) if odds and online else {}
-    bk, bk_meta = fetch_sgo_props(ds, gws[0], history) if odds and online else ({}, None)
     sources.update(SOURCE_STATE)
-    up_refs = upcoming_referees(ds.teams, getattr(fetch_odds, "fixtures_file", None)) if odds and online else {}
+    up_refs = upcoming_referees(fd_coming(store, ds.teams, kos, FD_REFS_DAYS)) if odds and online else {}
     refs = {}
     for pair, name in up_refs.items():
         rt = ref_table.get(name)
@@ -4233,7 +4173,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
                               red=ref_league["red"], fouls=ref_league["fouls"], n=0, raw_pens=0)
     sources["Referee appointments for the next round"] = bool(refs)
     if not refs:
-        note_source("Referee appointments for the next round", "not published yet; they appear in football-data.co.uk's fixtures file later in the week")
+        note_source("Referee appointments for the next round", "not in our latest copy of football-data.co.uk's list, which we read at most twice a week")
 
     # 5. Elite managers, set-piece notes, Understat
     live_ok = getattr(ds, "live_ok", False)
@@ -4310,7 +4250,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         players.append(dict(
             id=pid, n=_text(p.get("web_name")), fn=f"{_text(p.get('first_name'))} {_text(p.get('second_name'))}".strip(),
             t=int(p["team"]), pos=r["pos"], price=round(float(p.get("now_cost") or 0), 1), own=round(own, 1),
-            st=_text(p.get("status")) or "a", news=_text(p.get("news")), gs=gs.get(pid), bk=bk.get(pid),
+            st=_text(p.get("status")) or "a", news=_text(p.get("news")), gs=gs.get(pid),
             cards=it.get("cards") if it.get("cards") and it["cards"]["y"] >= it["cards"]["need"] - 2 else None,
             pen=int(p["penalties_order"]) if p.get("penalties_order") is not None and not pd.isna(p.get("penalties_order")) else None,
             ep=it["ep"], ep6=round(sum(it["ep"]), 1), av=[round(a, 2) for a in it["av"]],
@@ -4421,7 +4361,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
                   unscheduled=getattr(ds, "unscheduled", []),
                   source_notes=SOURCE_NOTES, disagree=disagree, fpl_gap=fpl_gap, no_odds=no_odds, minutes_capped=tm.get("minutes_capped", {}), avail_decay=AVAIL_DECAY if USE_AVAIL_DECAY else None, haul_test=HAUL_TEST, later=LATER_SHARE, average=dict(add=AVG_ADD, real=getattr(ds, "fpl_average", {}), weeks=average_record(history, getattr(ds, "fpl_average", {}))), sim_test=SIM_TEST, venue=VENUE_TEST, form_test=FORM_TEST, future_test=FUTURE_TEST, breakout_test=BREAKOUT_TEST, trend_calls=calls, home_adv=round(tm["mu_h"] / tm["mu_a"] - 1, 3),
                   odds=dict(n=len(book), src=sorted({v["src"] for v in book.values()}), weight=BOOK_WEIGHT, fit=fit),
-                  sgo=bk_meta, data_check=data_checks(ds, gws),
+                  data_check=data_checks(ds, gws),
                   refs=dict(league=ref_league, n=len(ref_table)), sources=sources, lab=lab,
                   elite=dict(gw=elite["gw"], n=elite["n"], chips=elite["chips"]) if elite else None),
         teams=list(teams.values()), fixtures=fixtures, players=players,
@@ -4548,8 +4488,9 @@ FPL_GAP = 2.5    # points: a projection this far from FPL's own figure gets a wa
 def fpl_gap_check(players):
     """Players whose projection for the coming gameweek is more than FPL_GAP points from FPL's own figure (either
     of them 2+). Adds a sentence to the player's "In plain terms" text, prints a log line and returns the list for
-    meta.fpl_gap. FPL's figure leans heavily on recent points, so a gap isn't proof either way: it's a prompt to
-    check the news and the minutes."""
+    meta.fpl_gap. FPL's figure (ep_next) is his form, points a match over 30 days, times his chance of playing; it
+    ignores the opponent (last season it also moved a little with the fixture). So a gap isn't proof either way: it's a
+    prompt to check the news and the minutes."""
     out = []
     for p in players:
         ours, fpl = (p.get("ep") or [None])[0], p.get("fpl_ep")
@@ -4559,8 +4500,8 @@ def fpl_gap_check(players):
         out.append(dict(id=p["id"], n=p["n"], ours=round(ours, 1), fpl=round(fpl, 1), gap=gap))
         if p.get("st") in ("i", "s", "u", "n"):
             continue            # he's out: the summary already starts with why, and FPL's figure is just catching up
-        line = (f"Big gap with FPL: we have {ours:.1f} this week, FPL has {fpl:.1f}. FPL’s figure follows his recent points; "
-                "ours is built from his chances, minutes and the fixture. "
+        line = (f"Big gap with FPL: we have {ours:.1f} this week, FPL has {fpl:.1f}. FPL’s figure is his average points over the last 30 days times "
+                "his chance of playing; ours is built from his chances, minutes and the fixture. "
                 + ("Worth checking his news and whether he’s starting." if gap > 0 else
                    "FPL’s figure tends to run high after a big score (tested: see How accurate)."))
         p["summary"] = ((p.get("summary") or "") + " " + line).strip()

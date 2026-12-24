@@ -1,0 +1,6 @@
+{
+ "note": "Download occasions, counted before each one happens: at most 2 in any 7 days (engine/football_data.py). Don't delete or reset this file: without it nothing is downloaded.",
+ "not_before": "2027-01-01T00:00:00Z",
+ "why_not_before": "the engine still downloaded on every run until this file was added in late December 2026",
+ "claims": []
+}

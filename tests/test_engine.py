@@ -4,8 +4,11 @@ import datetime as dt
 import io
 import json
 import math
+import os
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 import urllib.error
 from pathlib import Path
@@ -16,6 +19,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
+import flag_watch as W  # noqa: E402
+import football_data as F  # noqa: E402
 import fpl_engine as E  # noqa: E402
 
 NOW = pd.Timestamp("2026-12-23T12:00Z")
@@ -340,10 +345,12 @@ class BookWeight(unittest.TestCase):
         f = quiet(E.fit_book_weight, good, poor[:200])                                            # they disagree
         self.assertEqual((f["w"], f["this"], f["last"]), (E.BOOK_START, 300, 100))
         self.assertIn("300 this season, 100 last season", quiet.log)
+        self.assertEqual(quiet(E.fit_book_weight, [], good)["w"], E.BOOK_START)                   # last season alone can't move it
+        self.assertEqual(quiet(E.fit_book_weight, good[:20], good)["w"], E.BOOK_START)
 
     def test_last_seasons_odds_are_added_and_nothing_else_changes(self):
         prev = league(last=10)
-        odds = {"AvgCH": 1.9, "AvgCD": 3.6, "AvgCA": 4.2, "AvgC>2.5": 1.8, "AvgC<2.5": 2.1}
+        odds = dict(lh=1.62, la=1.11)
         prev.results_odds = {i: odds for i in prev.fixtures.id}
         ratings = dict(mu_h=1.5, mu_a=1.2, att={t: 1.0 for t in range(1, 7)}, dfn={t: 1.0 for t in range(1, 7)})
         with tempfile.TemporaryDirectory() as d, mock.patch.object(E, "at_cutoff", side_effect=lambda ds, k: k), mock.patch.object(E, "team_model", return_value=ratings) as tm:
@@ -503,6 +510,403 @@ class AverageTeam(unittest.TestCase):
         self.assertEqual((both["src"], both["pct"], both["tin"], both["tout"]), ("fpl", 40.0, 1200, 200))
         self.assertIsNone(E.price_info({}))
         self.assertNotIn("tin", E.price_info(dict(price_change_percent=1.0)))
+
+
+T0 = dt.datetime(2027, 1, 8, 16, 30, tzinfo=dt.timezone.utc)          # a Friday, just after the weekend files appear
+ago = lambda **k: F.stamp(T0 - dt.timedelta(**k))
+
+
+class DownloadLimit(unittest.TestCase):
+    """football-data.co.uk: two occasions in any seven days, whatever goes wrong."""
+    def setUp(self):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        self.dir, self.n = Path(d.name), 0
+        self.hub = self.dir / "hub.git"
+        self.sh("init", "-q", "--bare", "-b", "main", str(self.hub))
+        env = mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GITHUB_REF_NAME": "main"}); env.start(); self.addCleanup(env.stop)
+        self.first = self.clone()
+        self.write(self.first, dict(claims=[]))
+
+    def sh(self, *a, cwd=None):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+    def clone(self):
+        """A run's own checkout."""
+        self.n += 1
+        to = self.dir / f"run{self.n}"
+        self.sh("clone", "-q", str(self.hub), str(to))
+        return to
+
+    def write(self, repo, log, store=None):
+        """Put a log (None: no log at all) on the main branch."""
+        self.sh("fetch", "-q", "origin", cwd=repo)
+        if self.sh("ls-remote", str(self.hub), "main"):
+            self.sh("reset", "-q", "--hard", "origin/main", cwd=repo)
+        (repo / F.FOLDER).mkdir(parents=True, exist_ok=True)
+        (repo / F.STORE).write_text(json.dumps(store or {}))
+        if log is None:
+            (repo / F.LOG).unlink(missing_ok=True)
+        else:
+            (repo / F.LOG).write_text(log if isinstance(log, str) else json.dumps(log))
+        self.sh("add", "-A", cwd=repo); self.sh("commit", "-q", "--allow-empty", "-m", "x", cwd=repo); self.sh("push", "-q", "origin", "HEAD:main", cwd=repo)
+
+    def log(self):
+        return json.loads(self.sh("show", f"main:{F.LOG}", cwd=self.hub))
+
+    def run_at(self, now, repo=None, get=None, deadline=dt.timedelta(hours=20)):
+        """One data run. Returns how many files it asked the site for."""
+        asked = []
+        def fetch(url):
+            asked.append(url)
+            if get:
+                return get(url)
+            return pd.DataFrame([dict(Div="E0", Date="09/01/2027", HomeTeam="Arsenal", AwayTeam="Chelsea", FTHG=1, FTAG=0, Referee="M Oliver")])
+        quiet(F.main, repo or self.clone(), now, fetch, lambda: [now + deadline])
+        return len(asked)
+
+    def test_the_rule(self):
+        ok = lambda log, now=T0: F.allowed(log, now)[0]
+        self.assertTrue(ok(dict(claims=[])))
+        self.assertTrue(ok(dict(claims=[dict(at=ago(days=3)), dict(at=ago(days=8))])))
+        self.assertFalse(ok(dict(claims=[dict(at=ago(days=3)), dict(at=ago(days=6, hours=23))])))
+        self.assertFalse(ok(dict(claims=[dict(at=ago(hours=3))])))                      # one is left, but not on the same day
+        self.assertFalse(ok(dict(claims=[dict(at=ago(days=-2)), dict(at=ago(days=3))])))   # a clock that was wrong
+        self.assertFalse(ok(dict(claims=[], not_before=ago(days=-1))))
+        for bad in (None, {}, [], "x", dict(claims=None), dict(claims=[{}]), dict(claims=[dict(at="soon")]), dict(claims=[dict(at="2027-01-01T00:00:00")])):
+            self.assertFalse(ok(bad), bad)
+
+    def test_the_shipped_log_is_readable_and_waits(self):
+        log = json.loads((F.ROOT / F.LOG).read_text())
+        self.assertTrue(F.allowed(dict(log, claims=[]), dt.datetime(2030, 1, 1, tzinfo=dt.timezone.utc))[0])
+        self.assertFalse(F.allowed(log, dt.datetime(2026, 12, 25, 16, tzinfo=dt.timezone.utc))[0])
+
+    def test_a_month_of_hourly_runs(self):
+        """Every hour for five weeks, with a deadline always near: no rolling week ever holds more than two."""
+        times = []
+        for h in range(24 * 35):
+            now = T0 + dt.timedelta(hours=h)
+            log = dict(claims=[dict(at=F.stamp(t)) for t in times])
+            if F.window(now) and F.allowed(log, now)[0]:
+                times.append(now)
+        self.assertGreaterEqual(len(times), 8)
+        for t in times:
+            self.assertLessEqual(sum(t <= u < t + dt.timedelta(days=7) for u in times), 2)
+
+    def test_when_a_download_is_worth_it(self):
+        at = lambda s: dt.datetime.fromisoformat(s + "+00:00")
+        self.assertEqual([F.window(at(x)) for x in ("2027-01-08T15:59", "2027-01-08T16:00", "2027-01-09T10:00", "2027-01-05T15:00", "2027-01-07T15:00")],
+                         [None, "weekend", "weekend", "midweek", None])
+        tue = at("2027-01-05T15:30")
+        self.assertTrue(F.worth_it("midweek", [at("2027-01-05T18:00")], tue))
+        self.assertFalse(F.worth_it("midweek", [at("2027-01-09T11:00")], tue))              # Friday's download will do
+        self.assertFalse(F.worth_it("weekend", [at("2027-01-16T11:00")], T0))               # no matches this weekend
+        self.assertEqual(self.run_at(T0, deadline=dt.timedelta(days=8)), 0)
+        self.assertEqual(self.log()["claims"], [])
+
+    def test_runs_after_each_other(self):
+        self.assertEqual(self.run_at(T0), 3)                                                # two files, and last season's once
+        self.assertEqual(self.run_at(T0 + dt.timedelta(minutes=30)), 0)
+        self.assertEqual(self.run_at(T0 + dt.timedelta(hours=3), self.first), 0)            # a checkout made before the first download
+        self.assertEqual(len(self.log()["claims"]), 1)
+        store = json.loads(self.sh("show", f"main:{F.STORE}", cwd=self.hub))                # saved even if the rest of the run fails
+        self.assertEqual(store["seasons"][E.SEASON]["rows"][0]["ref"], "M Oliver")
+
+    def test_counted_before_anything_is_downloaded_and_failures_count(self):
+        def broken(url):
+            self.assertEqual(len(self.log()["claims"]), 1)                                  # already on GitHub
+            raise OSError("no route")
+        self.write(self.first, dict(claims=[]), dict(coming=dict(fetched=ago(days=4), rows=[dict(h="a")])))
+        self.assertEqual(self.run_at(T0, get=broken), 3)                                    # each file once, no retries
+        self.assertEqual(self.run_at(T0 + dt.timedelta(hours=1)), 0)
+        self.assertEqual(json.loads(self.sh("show", f"main:{F.STORE}", cwd=self.hub))["coming"]["rows"], [dict(h="a")])   # nothing lost
+
+    def test_a_run_that_dies_has_still_been_counted(self):
+        with mock.patch.object(F, "refresh", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.run_at(T0)
+        self.assertEqual(self.run_at(T0 + dt.timedelta(hours=1)), 0)
+
+    def test_no_log_no_download(self):
+        for log in (None, "{cut off", dict(claims="x")):
+            self.write(self.first, log)
+            self.assertEqual(self.run_at(T0), 0)
+        self.sh("remote", "set-url", "origin", str(self.dir / "gone"), cwd=self.first)       # GitHub can't be reached
+        self.assertFalse(quiet(F.claim, self.first, T0, "weekend"))
+
+    def test_two_runs_at_the_same_moment(self):
+        """Both read the same log before either writes: only one gets the slot."""
+        a, b, both, won = self.clone(), self.clone(), threading.Barrier(2, timeout=30), []
+        real, seen = F.read_at, set()
+        def together(root, commit, path):
+            got = real(root, commit, path)
+            if threading.get_ident() not in seen:
+                seen.add(threading.get_ident()); both.wait()
+            return got
+        with mock.patch.object(F, "read_at", together), contextlib.redirect_stdout(io.StringIO()):
+            runs = [threading.Thread(target=lambda r=r: won.append(F.claim(r, T0, "weekend"))) for r in (a, b)]
+            [t.start() for t in runs]; [t.join() for t in runs]
+        self.assertEqual(sorted(won), [False, True])
+        self.assertEqual(len(self.log()["claims"]), 1)
+
+    def test_a_push_in_between_only_means_another_look(self):
+        real, other = F.push_file, self.clone()
+        def busy(root, parent, path, *a):
+            if not (other / "x").exists():
+                (other / "x").write_text("1"); self.sh("add", "-A", cwd=other); self.sh("commit", "-qm", "x", cwd=other); self.sh("push", "-q", cwd=other)
+            return real(root, parent, path, *a)
+        with mock.patch.object(F, "push_file", busy):
+            self.assertTrue(quiet(F.claim, self.clone(), T0, "weekend"))
+        self.assertEqual(self.sh("show", "main:x", cwd=self.hub), "1")                      # the other push is still there
+
+    def test_no_answer_to_the_claim_means_no_download(self):
+        with mock.patch.object(F, "push_file", side_effect=subprocess.TimeoutExpired("git", 90)):
+            self.assertEqual(self.run_at(T0), 0)
+
+    def test_only_on_github_and_only_on_main(self):
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": ""}):
+            self.assertEqual(self.run_at(T0), 0)
+        with mock.patch.dict(os.environ, {"GITHUB_REF_NAME": "try-something"}):
+            self.assertEqual(self.run_at(T0), 0)
+        self.assertNotIn("_read(FD_", (F.ROOT / "engine" / "fpl_engine.py").read_text())
+        for f in (F.ROOT / "engine").glob("*.py"):                                          # nothing else asks the site for a file
+            if f.name != "football_data.py":
+                self.assertNotIn("football-data.co.uk/fixtures", f.read_text(), f.name)
+
+    def test_the_history_step_still_saves_after_a_download(self):
+        """update.yml commits from its own checkout after football_data.py has pushed twice from the same one."""
+        repo = self.clone()
+        self.run_at(T0, repo)
+        (repo / "history.json").write_text("{}")
+        self.sh("add", "history.json", F.STORE, cwd=repo); self.sh("commit", "-qm", "history", cwd=repo)
+        self.sh("pull", "-q", "--rebase", "--autostash", "origin", "main", cwd=repo); self.sh("push", "-q", "origin", "HEAD:main", cwd=repo)
+        self.assertEqual(self.sh("show", "main:history.json", cwd=self.hub), "{}")
+        self.assertEqual(len(self.log()["claims"]), 1)
+
+
+class SavedFigures(unittest.TestCase):
+    """What's kept from football-data.co.uk, and the engine working from it."""
+    RAW = [dict(Div="E0", Date="22/12/2026", HomeTeam="Club 1", AwayTeam="Club 2", FTHG=2, FTAG=1, Referee="M Oliver", HY=2, AY=1, HR=0, AR=1, HF=10, AF=12,
+                **{"AvgCH": 1.9, "AvgCD": 3.6, "AvgCA": 4.2, "AvgC>2.5": 1.8, "AvgC<2.5": 2.1, "B365H": 1.91}),
+           dict(Div="E0", Date="23/12/2026", HomeTeam="Club 3", AwayTeam="Club 4", FTHG=None)]
+
+    def test_no_prices_and_no_raw_files_are_kept(self):
+        rows = E.fd_season_rows(pd.DataFrame(self.RAW))
+        self.assertEqual(len(rows), 1)                                                      # the match not played yet is left out
+        self.assertEqual(set(rows[0]), {"d", "h", "a", "ref", "yel", "red", "fouls", "lh", "la"})
+        self.assertEqual((rows[0]["yel"], rows[0]["red"], rows[0]["fouls"]), (3, 1, 22))
+        lam = E.closing_lambdas(self.RAW[0])
+        self.assertAlmostEqual(rows[0]["lh"], lam[0], 3)
+        coming = E.fd_coming_rows(pd.DataFrame([{**self.RAW[0], "AvgH": 1.9, "AvgD": 3.6, "AvgA": 4.2, "Avg>2.5": 1.8, "Avg<2.5": 2.1}]))
+        self.assertEqual(set(coming[0]), {"d", "h", "a", "ref", "lh", "la", "ph", "pd", "pa", "po", "src"})
+        shipped = json.loads((F.ROOT / F.STORE).read_text())
+        kept = set(rows[0]) | set(coming[0])
+        for r in shipped["coming"]["rows"] + [x for s in shipped["seasons"].values() for x in s["rows"]]:
+            self.assertLessEqual(set(r), kept)
+
+    def test_a_short_or_broken_file_never_replaces_a_fuller_one(self):
+        ten = [dict(h=str(i)) for i in range(10)]
+        store = dict(seasons={E.SEASON: dict(rows=ten), E.PREV_SEASON: dict(rows=[{}] * 380), "2020-2021": dict(rows=ten)}, referee_table=dict(at="x", rows=[]))
+        asked = []
+        def get(url):
+            asked.append(url)
+            return pd.DataFrame(self.RAW) if "mmz" in url else pd.DataFrame(dict(Div=["D1"], HomeTeam=["x"], AwayTeam=["y"]))
+        new = quiet(F.refresh, dict(store, coming=dict(fetched="t", rows=ten)), T0, get)
+        self.assertEqual(len(asked), 2)                                                     # last season is complete, so never asked for
+        self.assertEqual((new["seasons"][E.SEASON]["rows"], new["coming"]["rows"]), (ten, ten))
+        self.assertNotIn("2020-2021", new["seasons"])
+        self.assertEqual(json.loads(F.dump(new)), new)                                      # the file on disk says the same
+
+    def test_last_season_is_given_up_on_after_three_tries(self):
+        store, n = {}, []
+        def get(url):
+            n.append(url); raise OSError
+        for _ in range(5):
+            store = quiet(F.refresh, store, T0, get)
+        self.assertEqual(sum(E.season_code(E.PREV_SEASON) in u for u in n), 3)
+
+    def test_coming_matches_only_while_they_count(self):
+        ds, now = league(), pd.Timestamp("2027-01-08T18:00Z")
+        ko = pd.Timestamp("2027-01-09T15:00Z")
+        row = dict(d="09/01/2027", h="Club 1", a="Club 2", ref="M Oliver", lh=1.5, la=1.1, ph=.45, pd=.26, pa=.29, po=.5, src="football-data.co.uk (x)")
+        store = dict(coming=dict(fetched="2027-01-08T16:30:00Z", rows=[row]))
+        got = lambda kos={(1, 2): ko}, days=4, at=now, s=store: E.fd_coming(s, ds.teams, kos, days, at)
+        self.assertEqual(list(got()), [(1, 2)])
+        self.assertEqual(E.upcoming_referees(got()), {(1, 2): "M Oliver"})
+        self.assertEqual(got(at=now + pd.Timedelta(5, unit="D"), kos={(1, 2): ko + pd.Timedelta(5, unit="D")}), {})   # too old
+        self.assertEqual(got(kos={(1, 2): ko + pd.Timedelta(3, unit="D")}), {})             # moved since
+        self.assertEqual(got(at=ko), {})                                                    # kicked off
+        self.assertEqual(got(kos={(2, 1): ko}), {})
+        for bad in ({}, dict(coming={}), dict(coming=dict(fetched="x", rows=[row])), None):
+            self.assertEqual(got(s=bad), {})
+        with mock.patch.dict(os.environ, {"ODDS_API_KEY": ""}):
+            odds = quiet(E.fetch_odds, ds.teams, {(1, 2), (3, 4)}, got())
+        self.assertEqual((list(odds), odds[(1, 2)]["lh"], odds[(1, 2)]["n"]), ([(1, 2)], 1.5, None))
+
+    def test_referees_and_closing_odds_from_the_store(self):
+        ds = league()
+        ds.shots["pen"] = False
+        r = ds.fixtures.iloc[0]
+        rows = [dict(d="x", h=f"Club {r.team_h}", a=f"Club {r.team_a}", ref="M Oliver", yel=4, red=0, fouls=20, lh=1.4, la=1.0)]
+        joined = E.match_results_file(E.load_results_file(E.SEASON, None, dict(seasons={E.SEASON: dict(rows=rows)})), ds)
+        self.assertEqual(list(joined), [r.id])
+        table, mean = E.referee_table([(ds, joined)])
+        self.assertEqual((table["M Oliver"]["n"], mean["yel"]), (1, 4))
+        with mock.patch.object(E, "fixture_lambdas", return_value=(1.6, 1.2)):
+            ds.results_odds = joined
+            self.assertEqual(E.odds_rows_for(ds, None, r.event), [(1.6, 1.4, 2), (1.2, 1.0, 1)])
+        saved, lg = E.saved_referees(json.loads((F.ROOT / F.STORE).read_text()))             # until the first download
+        self.assertGreater(len(saved), 20)
+        self.assertEqual(set(next(iter(saved.values()))), {"n", "pens", "yel", "red", "fouls", "raw_pens"})
+        self.assertEqual(E.saved_referees({}), ({}, None))
+
+    def test_a_developers_old_cache_still_works(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(E, "_fetch_csv", side_effect=AssertionError("must not download")):
+            self.assertEqual(E.load_results_file(E.SEASON, Path(d), {}), [])
+            url = E.FD_SEASON.format(code=E.season_code(E.SEASON))
+            Path(d, E.hashlib.md5(url.encode()).hexdigest() + ".csv").write_text(pd.DataFrame(self.RAW).to_csv(index=False))
+            self.assertEqual(E.load_results_file(E.SEASON, Path(d), {})[0]["ref"], "M Oliver")
+
+    def test_a_damaged_store_never_stops_a_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            for text in (None, "", "{", "[1]"):
+                if text is not None:
+                    Path(d, "s.json").write_text(text)
+                self.assertEqual(quiet(E.fd_store, Path(d, "s.json")), {})
+
+
+class OddsRecord(unittest.TestCase):
+    BOOK = dict(lh=1.5, la=1.0, ph=.5, pd=.25, pa=.25, po=.5, n=20, src="The Odds API (20 bookmakers)", date="x")
+
+    def data(self, at, books):
+        return dict(meta=dict(generated=at, gws=[17], model_version="m", odds=dict(weight=.5), deadlines=[dict(gw=17, at="2026-12-26T11:00:00+00:00")]),
+                    fixtures=[dict(gw=17, h=h, a=h + 1, ko="k", mh=1.4, ma=1.1, lh=9, la=9, book=b) for h, b in books.items()] + [dict(gw=18, h=1, a=2, book=self.BOOK, mh=1, ma=1)])
+
+    def test_saved_until_the_deadline_and_a_gap_keeps_the_last_figures(self):
+        with tempfile.TemporaryDirectory() as d:
+            at = lambda s: pd.Timestamp(s)
+            quiet(E.save_odds_record, d, self.data("2026-12-25T08:00+00:00", {1: self.BOOK, 3: self.BOOK, 5: None}), at("2026-12-25T08:05Z"))
+            quiet(E.save_odds_record, d, self.data("2026-12-26T09:00+00:00", {1: dict(self.BOOK, lh=1.7), 3: None, 5: None}), at("2026-12-26T09:05Z"))
+            self.assertIsNone(quiet(E.save_odds_record, d, self.data("2026-12-26T10:59+00:00", {1: dict(self.BOOK, lh=9)}), at("2026-12-26T11:00Z")))
+            got = json.loads(Path(d, "odds_gw17.json").read_text())
+            self.assertEqual([(m["h"], m["lh"], m["at"][8:10]) for m in got["matches"]], [(1, 1.7, "26"), (3, 1.5, "25")])
+            m = got["matches"][0]
+            self.assertEqual((m["n"], m["mh"], m["ma"], got["weight"]), (20, 1.4, 1.1, .5))
+            self.assertNotIn("book", m)
+            self.assertEqual(list(Path(d).glob("gw*.json")), [])                             # never mistaken for a projections file
+
+
+class WhoStarts(unittest.TestCase):
+    """engine/flag_watch.py: flags, predicted line-ups, and scoring both."""
+    DL = dt.datetime(2026, 12, 26, 11, tzinfo=dt.timezone.utc)
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        self.dir = Path(d.name)
+        first = "Al Bo Cy Di Ed Fy Gus Hal Ian Jo Kit Lou".split()
+        last = "Ash Birch Cedar Drake Elm Finch Gorse Hazel Ivy Jay Kerr Lark".split()
+        self.players = [dict(id=c * 100 + k, t=c, pos=1 if k in (0, 11) else 2 + k % 3, n=last[k] + "abcd"[c], fn=f"{first[k]} {last[k]}{'abcd'[c]}", st="a",
+                             p60=0.95 - k / 20, av=[1.0], mins=80, next=dict(rot=1.0)) for c in (1, 2) for k in range(12)]
+        self.D = dict(meta=dict(gws=[17], generated="2026-12-25T08:00+00:00", deadlines=[dict(gw=17, at="2026-12-26T11:00:00+00:00")]),
+                      teams=[dict(id=1, name="Man City", short="MCI"), dict(id=2, name="Spurs", short="TOT")], players=self.players)
+        self.boot = dict(events=[dict(id=17, deadline_time="2026-12-26T11:00:00Z", finished=False, data_checked=False)],
+                         elements=[dict(id=p["id"], team=p["t"], element_type=p["pos"], first_name=p["fn"].split()[0], second_name=p["fn"].split()[1], web_name=p["n"],
+                                        status="a", chance_of_playing_next_round=None, news_added=None) for p in self.players])
+        self.boot["elements"][3].update(status="d", chance_of_playing_next_round=75, news_added="2026-12-20T09:30:11.123Z")
+
+    def at(self, **before):
+        return lambda: self.DL - dt.timedelta(**before)
+
+    def names(self, club, skip=11):
+        return [p["fn"] for p in self.players if p["t"] == club and p["id"] % 100 != skip]
+
+    def test_flags_until_the_deadline(self):
+        s = quiet(W.save_flags, self.D, self.boot, self.at(hours=5), self.dir)
+        self.assertEqual(s["flags"], {"103": ["d", 75, "2026-12-20T09:30"]})
+        self.assertEqual(s["starters"]["100"][:3], [1, 1, .95])
+        quiet(W.save_flags, self.D, self.boot, self.at(hours=1), self.dir)
+        self.assertIsNone(quiet(W.save_flags, self.D, self.boot, self.at(hours=0), self.dir))
+        self.assertEqual(json.loads((self.dir / "gw17.json").read_text())["saved"], "2026-12-26T10:00:00Z")      # the last one before it stands
+        later = dict(self.D, meta=dict(self.D["meta"], deadlines=[]))
+        self.assertIsNone(quiet(W.save_flags, later, None, self.at(hours=1), self.dir / "x"))                    # no deadline known: not safe
+        self.assertEqual(quiet(W.save_flags, self.D, None, self.at(hours=1), self.dir / "y")["source"], "our last data run")
+
+    def test_names_are_matched_or_left_alone(self):
+        squad = [dict(id=i, names=n) for i, n in enumerate([["Bruno Borges Fernandes", "B.Fernandes"], ["Martin Ødegaard", "Ødegaard"], ["Lewis Miley", "L.Miley"], ["Mason Miley", "Miley"],
+                 ["Gabriel dos Santos Magalhães", "Gabriel"], ["Gabriel Fernando de Jesus", "G.Jesus"], ["Matthew Cash", "Cash"], ["Heung-Min Son", "Son"], ["Jacob Murphy", "J.Murphy"], ["Alex Murphy", "A.Murphy"]])]
+        for name, want in (("Bruno Fernandes", 0), ("B. Fernandes", 0), ("Martin Odegaard", 1), ("M. Ødegaard", 1), ("Lewis Miley", 2), ("L. Miley", 2), ("Miley", None), ("Gabriel", 4),
+                           ("Gabriel Magalhaes", 4), ("Gabriel Jesus", 5), ("Matty Cash", 6), ("Paul Cash", None), ("Son Heung-min", 7), ("Murphy", None), ("J. Murphy", 8), ("Ben Murphy", None),
+                           ("Erling Haaland", None), ("", None), ("?", None)):
+            self.assertEqual(W.match_name(name, squad), want, name)
+
+    def shapes(self):
+        a, b = self.names(1), self.names(2)
+        people = lambda ns: [dict(id=9000 + i, name=n, position="M", start_pct=90 - i) for i, n in enumerate(ns)]
+        parts = dict(GK=people(a)[:1], DEF=people(a)[1:5], MID=people(a)[5:9], FWD=people(a)[9:])
+        return dict(
+            listed=dict(meta=dict(gameweek=17), data=[dict(club="Manchester City", formation="4-3-3", starters=people(a), bench=people(b)[:7]), dict(club="tottenham-hotspur", starters=people(b))]),
+            by_slug=dict(data={"man-city": dict(startingXI=a), "spurs": dict(startingXI=b)}),
+            by_position=dict(data=[dict(team=dict(name="Man City", slug="man-city"), lineup=parts), dict(team=dict(name="Spurs"), lineup=dict(starters=people(b)))]),
+            by_match=dict(data=[dict(home_team="Man City", away_team="Spurs", lineups=dict(home=dict(coach="x", starters=people(a)), away=dict(coach="y", starters=people(b))))]),
+            whole_squad=[dict(slug="man-city", players=[dict(n, is_starter=True) for n in people(a)] + [dict(name="Lou Larkb", is_starter=False)]), dict(slug="spurs", players=people(b))])
+
+    def test_any_likely_shape_can_be_read(self):
+        for kind, reply in self.shapes().items():
+            with self.subTest(kind):
+                s = quiet(W.save_lineups, self.D, self.boot, self.at(hours=5), lambda: reply, self.dir / kind)
+                self.assertEqual({c: sorted(x["ids"]) for c, x in s["clubs"].items()}, {str(c): [c * 100 + k for k in range(11)] for c in (1, 2)})
+                self.assertEqual([x["missing"] for x in s["clubs"].values()], [[], []])
+        self.assertEqual(s["clubs"]["1"]["start"]["100"], .9)
+
+    def test_unknown_names_are_logged_never_guessed(self):
+        ns = self.names(1)
+        ns[4], ns[7] = "Zed Nobody", ns[2]                                                    # a stranger, and one player named twice
+        s = quiet(W.save_lineups, self.D, self.boot, self.at(hours=5), lambda: [dict(club="Man City", xi=ns), dict(club="Real Madrid", xi=ns), dict(club="Spurs", xi=ns[:9])], self.dir)
+        self.assertEqual(s["clubs"]["1"]["missing"], [ns[2], "Zed Nobody", ns[2]])
+        self.assertEqual(len(s["clubs"]["1"]["ids"]), 8)
+        self.assertEqual(list(s["clubs"]), ["1"])
+        for said in ("Zed Nobody", "unknown club", "TOT has 9 names"):
+            self.assertIn(said, quiet.log)
+
+    def test_only_close_to_the_deadline_and_never_after_it(self):
+        asked = []
+        get = lambda: asked.append(1) or self.shapes()["listed"]
+        for before in (dict(hours=37), dict(hours=0), dict(hours=-1)):
+            self.assertIsNone(quiet(W.save_lineups, self.D, self.boot, self.at(**before), get, self.dir))
+        self.assertEqual(asked, [])
+        clock = iter([self.DL - dt.timedelta(seconds=5), self.DL + dt.timedelta(seconds=5)])     # the reply took too long
+        self.assertIsNone(quiet(W.save_lineups, self.D, self.boot, lambda: next(clock), get, self.dir))
+        self.assertEqual(len(asked), 1)
+        other = dict(self.shapes()["listed"], meta=dict(gameweek=16))
+        self.assertIsNone(quiet(W.save_lineups, self.D, self.boot, self.at(hours=5), lambda: other, self.dir))   # last week's elevens
+        self.assertIsNone(quiet(W.save_lineups, self.D, self.boot, self.at(hours=5), lambda: dict(error=dict(code=1)), self.dir))
+        self.assertIn("error: {code}", quiet.log)
+        self.assertEqual(list(self.dir.iterdir()), [])
+
+    def test_a_thinner_reply_keeps_the_clubs_saved_before(self):
+        quiet(W.save_lineups, self.D, self.boot, self.at(hours=5), lambda: self.shapes()["listed"], self.dir)
+        s = quiet(W.save_lineups, self.D, self.boot, self.at(hours=2), lambda: [dict(club="Spurs", xi=self.names(2, skip=0))], self.dir)
+        self.assertEqual({c: x["at"][11:13] for c, x in s["clubs"].items()}, {"1": "06", "2": "09"})
+        self.assertIn(211, s["clubs"]["2"]["ids"])
+
+    def test_scoring(self):
+        fl, ln = self.dir / "f", self.dir / "l"
+        quiet(W.save_flags, self.D, self.boot, self.at(hours=5), fl)
+        # their City eleven has one wrong; their Spurs eleven has a name we couldn't place, so it isn't compared
+        quiet(W.save_lineups, self.D, self.boot, self.at(hours=5), lambda: [dict(club="Man City", xi=self.names(1, skip=5)), dict(club="Spurs", xi=self.names(2)[:10] + ["Zed Nobody"])], ln)
+        live = dict(elements=[dict(id=p["id"], stats=dict(starts=int(p["id"] % 100 != 11), minutes=60)) for p in self.players])
+        calls = []
+        get = lambda path: calls.append(path) or live
+        self.assertIsNone(quiet(W.report, self.D, self.boot, get, fl, ln))                    # not finished yet
+        done = dict(self.boot, events=[dict(self.boot["events"][0], finished=True, data_checked=True)])
+        self.assertEqual(quiet(W.report, self.D, done, get, fl, ln), [(17, [[1, 11, 10], [2, 11, None]])])
+        quiet(W.report, self.D, done, get, fl, ln)
+        self.assertEqual(calls, ["event/17/live/"])                                            # asked once, then kept
+        text = (ln / "report.md").read_text()
+        self.assertIn("ours **11.00 (100%)**, theirs **10.00 (91%)** over 1", text)
+        self.assertIn("https://touchlinewire.com", text)
+
+    def test_double_gameweeks_are_left_out(self):
+        el = [dict(id=i, stats=dict(starts=2 if i == 1 else 1)) for i in range(1, 12)] + [dict(id=i, stats=dict(starts=1)) for i in range(21, 32)] + [dict(id=40, stats=dict(starts=1))]
+        self.assertEqual(list(W.who_started(dict(elements=el), {str(i): 1 if i < 20 else 2 if i < 40 else 3 for i in range(50)})), ["2"])
 
 
 if __name__ == "__main__":

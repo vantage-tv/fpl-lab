@@ -2348,6 +2348,7 @@ const SOURCE_ROLE = {
 const oddsShare = () => { const o = D.meta.odds || {}; return o.weight != null && o.n ? pct(o.weight) : null; };
 const oddsFit = () => { const o = D.meta.odds || {}, f = o.fit, n = f && (f.matches || Math.round((f.n || 0) / 2)); if (!n) return "a starting weight, not yet checked against past matches";
   if (f.fitted == null || Math.abs(f.fitted - o.weight) < 0.005) return `the weight that best predicted goals in ${n} past matches`;
+  if (f.w !== f.fitted && f.last && (f.this || 0) < 20) return `our starting weight, kept until there are enough of this season’s matches to check it (${n} past matches so far)`;
   return f.w !== f.fitted ? `our starting weight, kept because this season and last don’t agree on a better one (${n} past matches)` : `the closest we allow to the best weight in ${n} past matches (we stay between 30% and 90%)`; };
 // weeks further ahead deliver less than projected: injuries and rotation nobody can see yet. meta.later holds the measured shares, coming week first
 function laterCut(n = 6){ const l = D.meta.later, a = Array.isArray(l) ? l : l && Array.isArray(l.shares) ? l.shares : null, v = (a || []).slice(1, n).filter(x => typeof x === "number" && x > 0 && x < 2);
@@ -2374,10 +2375,10 @@ function labModel(){
   if (!L) return "";
   const ks = Object.keys(L.cap).map(Number).sort((a,b) => a - b), mx = Math.max(...ks.map(k => L.cap[k]));
   return `<h3>The FPL Lab score</h3><p class="verdict">Our own points system, learned from <b>${L.gws} past gameweeks</b> (${L.n.toLocaleString("en-GB")} player projections). ${L.w_fpl > 0.001 ? `Lab points blend the model with FPL’s figure ${pct(1 - L.w_fpl)} to ${pct(L.w_fpl)}. ` : "Lab points are our model alone: adding FPL’s own projection made them less accurate in testing. "}${L.kappa ? `The captain score adds <b>${L.kappa} × expected goal involvements</b>, the setting whose pick scored most.` : "For captains, we use plain Lab points: a bonus for goal involvements gained too little to trust (under 0.5 points a week)."}</p>
-  <dl class="kv"><dt>Average error: model alone</dt><dd>${f2(L.mae_model)}</dd><dt>Average error: Lab points</dt><dd>${f2(L.mae_lab)}</dd><dt>Average error: FPL’s projections</dt><dd>${f2(L.mae_fpl)}</dd></dl>
+  <dl class="kv"><dt>Average error: model alone</dt><dd>${f2(L.mae_model)}</dd><dt>Average error: Lab points</dt><dd>${f2(L.mae_lab)}</dd><dt>Average error: FPL’s figure</dt><dd>${f2(L.mae_fpl)}</dd></dl>
   <h3>Captain picks by setting</h3><p class="lede">Average actual points of the top-ranked captain each gameweek. The best possible pick averaged ${f1(L.cap_best)}; FPL’s top pick averaged ${f1(L.cap_fpl)}.</p>
   <div class="bd">${ks.map(k => `<span class="sub">${k === 0 ? "Expected points only" : `+ ${k} × xGI`}</span><div><div class="bar" style="width:${Math.max(4, 100 * L.cap[k] / mx)}%;${k === L.kappa ? "background:var(--up)" : ""}"></div></div><b>${f1(L.cap[k])}</b>`).join("")}</div>
-  ${P0 && P0.gws ? `<h3>Last season’s backtest</h3><p class="lede">The same model re-run before every gameweek of 2025/26 from GW${P0.gws[0]}: closer to actual points than FPL’s projections in <b>${P0.wins} of ${P0.n}</b> gameweeks, average error ${f2(P0.mae)} against ${f2(P0.mae_fpl)}, captain average ${f1(P0.cap)} against ${f1(P0.cap_fpl)}.</p>` : ""}`;
+  ${P0 && P0.gws ? `<h3>Last season’s backtest</h3><p class="lede">The same model re-run before every gameweek of 2025/26 from GW${P0.gws[0]}: closer to actual points than FPL’s figure in <b>${P0.wins} of ${P0.n}</b> gameweeks, average error ${f2(P0.mae)} against ${f2(P0.mae_fpl)}, captain average ${f1(P0.cap)} against ${f1(P0.cap_fpl)}.</p>` : ""}`;
 }
 // v6.55: the case for the model, first: weeks closer than FPL as strips of squares, then three head-to-head numbers
 // the average team’s score, forecast before each deadline: shown once there are enough weeks to say something
@@ -2386,6 +2387,8 @@ function averageRecord(){
   const miss = w.reduce((a, x) => a + Math.abs(x.said - x.was), 0) / w.length, bias = w.reduce((a, x) => a + x.said - x.was, 0) / w.length;
   return `<p class="sub">The average team’s score, which the points chart compares you with: out by ${f1(miss)} points a week over ${w.length} gameweeks, ${Math.abs(bias) < 1 ? "with no lean either way" : `usually too ${bias > 0 ? "high" : "low"}`}.</p>`;
 }
+// checked December 2026: this season FPL's ep_next is form (points a match over 30 days) x chance of playing, with no opponent; last season it moved a little with the fixture
+const FPL_IS = "FPL’s own figure is a player’s average points over the last 30 days times his chance of playing (last season, with a small change for the fixture). So beating it means beating recent form.";
 function accuracyHero(A, L){
   const s = A.summary, P0 = D.accuracy_prev && D.accuracy_prev.summary, ls = L && L.weeks && L.weeks.length ? L.summary : null;
   const strip = (title, sub, weeks) => { const w = weeks.filter(x => x.mae != null && x.mae_fpl != null), won = w.filter(x => x.mae < x.mae_fpl).length;
@@ -2410,12 +2413,13 @@ function accuracyHero(A, L){
     return `<div class="acctile"><span>${label}</span>${bar(r.us, "us", "FPL Lab")}${bar(r.fpl, "them", "FPL")}${r.sa != null ? bar(r.sa, "them", "Simple avg") : ""}<em class="${better ? "upc" : "downc"}">${note}</em>${sub ? `<p class="sub">${sub}</p>` : ""}</div>`; };
   const capGain = cap.us - cap.fpl, errPct = Math.round(100 * (1 - mae.us / mae.fpl)), signed = v => `${v >= 0 ? "+" : "−"}${f1(Math.abs(v))}`, span = P0 ? "over two seasons" : "this season";
   const lead = `${capGain > 0 ? `Our top captain has scored <b>${f1(capGain)} points a week more</b> than FPL’s ` : `Our top captain has scored ${f1(cap.us)} points a week against ${f1(cap.fpl)} for FPL’s `}across ${tot} gameweeks tested ${span}`
-    + (rank ? `, and we put players in a better order than FPL’s projections in <b>${rank.won("more") === rank.w.length ? `all ${rank.w.length}` : `${rank.won("more")} of ${rank.w.length}`}</b>` : ord2.us > ord2.fpl ? ", and we’ve been better at putting players in the right order" : "");
+    + (rank ? `, and we put players in a better order than FPL’s figure does in <b>${rank.won("more") === rank.w.length ? `all ${rank.w.length}` : `${rank.won("more")} of ${rank.w.length}`}</b>` : ord2.us > ord2.fpl ? ", and we’ve been better at putting players in the right order" : "");
   return `<h2>How accurate is FPL Lab?</h2>
-  <p class="lede">Before every deadline FPL Lab saves its projections. Once the games are played we score them against what players actually got, next to FPL’s own expected points.</p>
+  <p class="lede">Before every deadline FPL Lab saves its projections. Once the games are played we score them against what players actually got, next to FPL’s own figure and a simple season average.</p>
   <div class="acchero">
     <p class="accbig">${lead}.</p>
-    <p class="sub">Average miss per player: closer than FPL’s own projections in ${won === tot ? `every one of ${tot}` : `${won} of ${tot}`} gameweeks${liveLine}.</p>
+    <p class="sub">${FPL_IS}${rank && rank.sa != null ? " A simple season average is usually the tougher test: it’s beside ours below." : ""}</p>
+    <p class="sub">Average miss per player: closer than FPL’s figure in ${won === tot ? `every one of ${tot}` : `${won} of ${tot}`} gameweeks${liveLine}.</p>
     ${rows.join("")}
     <p class="sub"><i class="won"></i> closer than FPL that week <i class="lost"></i> FPL closer. “Live” is the real thing: saved before kick-off and never re-run. “Re-run” rebuilds the model as it stood before each deadline, using only what it would have known.</p>
   </div>
@@ -2427,7 +2431,7 @@ function accuracyHero(A, L){
     ${tile("Top 10 picks, points each", top, f1, false, `${signed(top.us - top.fpl)} a player on FPL’s`)}
   </div>
   <p class="sub">From the re-runs of ${tot} gameweeks${P0 ? " in both seasons" : ""}. Lower misses are better; higher is better for the rest. Captains rest on one player a week, so that figure is the least certain.${ls ? ` Live so far, our captain has averaged ${f1(ls.cap)} against ${f1(ls.cap_fpl)}, from ${ls.n === 1 ? "one week" : `${ls.n} weeks`}${ls.n < 15 ? ": too few to prove much" : ""}.` : ""}</p>
-  ${averageRecord()}<h3>Why it’s more accurate</h3>
+  ${averageRecord()}<h3>What goes into it</h3>
   <ul class="accwhy">
     <li><b>Minutes first.</b> Whether a player starts is the biggest source of error, so a model fitted on two seasons gives each player’s chance of starting, coming off the bench or not playing.</li>
     <li><b>Every shot, not just totals.</b> Where each chance came from and how, so a lucky finisher isn’t mistaken for a good one.</li>
@@ -2481,7 +2485,7 @@ function viewModel(){
     `<p class="lede">The model re-run as it stood before each gameweek, with only the match data it would have had. Its minutes settings were fitted on both seasons, including this one; with settings from last season alone, the average miss came out the same.</p>
     <div class="stats"><div class="stat"><b>${f2(s.mae)}</b><span>Average error, points</span><em>FPL: ${f2(s.mae_fpl)}</em></div><div class="stat"><b>${f2(s.corr)}</b><span>Rank correlation</span><em>FPL: ${f2(s.corr_fpl)}</em></div><div class="stat"><b>${f1(s.top10)}</b><span>Top-10 picks, avg pts</span><em>FPL: ${f1(s.top10_fpl)}</em></div></div>
     <p class="sub">Average error is the typical gap between projected and actual points for everyone either source expected to feature; lower is better. Rank correlation (0 to 1) checks the order among players who played, so it’s lower than the figure at the top, which also counts those who didn’t; higher is better.</p>
-    <span class="lk"><i style="background:var(--me)"></i>FPL Lab</span><span class="lk"><i style="background:var(--chalk)"></i>FPL’s expected points</span>
+    <span class="lk"><i style="background:var(--me)"></i>FPL Lab</span><span class="lk"><i style="background:var(--chalk)"></i>FPL’s figure (recent form)</span>
     <svg class="chart" viewBox="0 0 340 160" role="img" aria-label="Average error by gameweek">${bars}<line x1="30" y1="140" x2="330" y2="140" style="stroke:var(--line)"/></svg>`)}
   ${fold("acc-cap", "Captain picks", `Ours averaged ${f1(s.cap)} points a week, FPL’s ${f1(s.cap_fpl)}`,
     `<div class="scroller"><table class="log"><thead><tr><th>GW</th><th>FPL Lab</th><th class="n">Pts</th><th>FPL’s pick</th><th class="n">Pts</th><th>Top scorer</th><th class="n">Pts</th></tr></thead>
@@ -2491,7 +2495,7 @@ function viewModel(){
     `<p class="lede">Each dot groups players by projected points (across) and shows what they actually scored on average (up). On the dashed line means right on average; bigger dots hold more players.</p>
     <svg class="chart" viewBox="0 0 320 172" role="img" aria-label="Projected versus actual points">${cal}<text x="165" y="171" text-anchor="middle">Projected points</text></svg>${calByPos()}`)}
   ${fold("acc-miss", `Biggest misses in GW${last.gw}`, "The players we got most wrong last week", `<dl class="kv">${last.under.map(m => `<dt>${esc(m.n)} scored more than expected</dt><dd>${m.proj} → ${m.pts}</dd>`).join("")}${last.over.map(m => `<dt>${esc(m.n)} scored less than expected</dt><dd>${m.proj} → ${m.pts}</dd>`).join("")}</dl>`)}
-  ${fold("acc-more", "More checks", "Rolling accuracy, disagreements with FPL, verdicts and tags", `${rollingAccuracyHtml()}${disagreeHtml()}${sgoStatusHtml()}${verdictTrackHtml()}${tagChecksHtml()}`)}
+  ${fold("acc-more", "More checks", "Rolling accuracy, disagreements with FPL, verdicts and tags", `${rollingAccuracyHtml()}${disagreeHtml()}${verdictTrackHtml()}${tagChecksHtml()}`)}
   ${fold("acc-lab", "The FPL Lab score", "How Lab points and captain scores were tuned", labModel())}
   ${fold("acc-how", "How the projections work", "The twelve steps from data to points", how.replace(/^<h3>How the projections work<\/h3>/, ""))}
   ${fold("acc-src", "Data sources this run", `${D.meta.matches} league matches and every shot in them`, `${sourcesList()}<p class="lede">${esc(D.meta.source)}. ${D.meta.matches} league matches, every shot in them, and cup and European minutes feed the model. Rebuilt ${dayTime(D.meta.generated)}.</p>`)}`;
@@ -2527,7 +2531,7 @@ function openPlayer(id){
     overview: () => `${newsBox(p)}${verdictLine(p)}${planSaleNote(p)}${p.next ? triple(p) : ""}${disagreeLine(p)}${cardLine(p)}${outcomeLine(p)}${statusChips(p)}${betterOptions(p)}${playerWeek(p)}${summaryText(p) ? `<p class="lede">${esc(summaryText(p))}</p>` : ""}
   ${plainCard(p)}
   ${n && cantPlay(p) ? (p.ep6 >= 1 ? pointBlocks(p) : "") : n ? `<div class="versus"><div class="big">${f1(p.ep[0])}</div><div class="sm">projected for GW${GWS[0]}<br>${esc(fxText(p.t, GWS[0]))}${p.fpl_ep != null ? `<br>FPL’s own projection: ${f1(p.fpl_ep)}` : ""}</div></div>
-  ${scorerOdds(p)}${bkLine(p)}${pointBlocks(p)}` : `<p class="lede">No fixture in GW${GWS[0]}.</p>`}`,
+  ${scorerOdds(p)}${pointBlocks(p)}` : `<p class="lede">No fixture in GW${GWS[0]}.</p>`}`,
     stats: () => `${n ? `${labBlock(p)}<h3>Why</h3>${whyList(p)}${ctxBlock(p)}
   <dl class="kv" style="margin-top:12px"><dt>Expected minutes</dt><dd>${Math.round(p.mins * p.av[0] * (n.rot || 1))}</dd><dt>Expected goals, assists</dt><dd>${f2(n.xg)}, ${f2(n.xa)}</dd><dt>Goal or assist</dt><dd>${pct(n.ret)}</dd>
     ${p.pos <= 3 ? `<dt>Clean sheet</dt><dd>${pct(n.cs)}</dd>` : ""}${p.pos >= 2 ? `<dt>DEFCON points (${f1(n.dc_proj)} actions expected)</dt><dd>${pct(dcReal(p))}</dd>` : ""}</dl>${range}${matchup}` : ""}${shotMapHtml(p)}
@@ -2579,7 +2583,7 @@ const sheetFoot = (extra = "") => `<div class="sheet-foot">${extra}<button class
 function labBlock(p){
   const L = D.meta.lab; if (!p.next) return "";
   const rows = [`<dt>Our model</dt><dd>${f1(p.model_ep ?? p.ep[0])}</dd>`];
-  if (p.fpl_ep != null) rows.push(`<dt>FPL’s own projection</dt><dd>${f1(p.fpl_ep)}</dd>`);
+  if (p.fpl_ep != null) rows.push(`<dt>FPL’s own figure</dt><dd>${f1(p.fpl_ep)}</dd>`);
   rows.push(`<dt><b>Lab points</b></dt><dd>${f1(p.ep[0])}</dd>`);
   if (p.cap != null && L && L.kappa) rows.push(`<dt><b>Lab captain score</b> (adds ${L.kappa} × ${f2(p.next.xg + p.next.xa)} expected goal involvements)</dt><dd>${f1(p.cap)}</dd>`);
   return `<h3>How the Lab score is built</h3><dl class="kv">${rows.join("")}</dl>
@@ -3001,7 +3005,7 @@ const GLOSSARY = {
   home:["Home advantage", "Home sides create more expected goals than away sides on average.", "Every fixture gets that boost. Each team’s own home and away record is shown for context but not used, because over a few games it’s mostly noise."],
   bonus:["Bonus points", "Up to 3 extra points for the best players in each match, based on FPL’s bonus points system.", "Goals, assists and clean sheets earn most of it, so bonus usually follows the players who return."],
   pct:["Percentile", "Where a player ranks among others in his position with at least 360 minutes. 90th means better than 90% of them.", "It turns raw numbers into context: 0.35 xG per 90 is elite for a defender but ordinary for a striker."],
-  mae:["Average error", "The typical gap between projected and actual points for each player.", "Lower is better. It’s how the model is compared with FPL’s own projections."],
+  mae:["Average error", "The typical gap between projected and actual points for each player.", "Lower is better. We compare ours with FPL’s own figure, which is an average of recent points, and with a simple season average."],
   rot:["Rotation risk", "The chance a player is rested because his team plays a cup or European game within a few days.", "Based on how often that player has actually been rested around those games this season."],
   hit:["Hit", "Each transfer beyond your free ones costs 4 points.", "A hit is only worth it if the new player outscores the old one by more than 4 over the weeks you keep him."],
   ft:["Free transfers", "You get one a week and can bank up to five.", "Banking lets you make several moves at once later, for example around a double gameweek."],
@@ -5448,7 +5452,7 @@ function viewSettings(){
     <details class="idhelp"><summary>How to add it</summary><ul class="steps"><li><b>Claude:</b> Settings › Connectors › Add custom connector. Name it FPL Lab and paste the address.</li><li><b>ChatGPT and others:</b> any assistant that takes a remote MCP server address can use the same link.</li><li>It reads the same public projections as this site and stores nothing.</li></ul></details></div>
   <h3 class="sethead">Learn</h3>
   <div class="setgroup">
-    ${row('href="#model"', "How accurate is FPL Lab?", S && S.n ? `Closer than FPL’s projections in ${S.wins} of ${S.n} gameweeks` : "Our record against FPL’s own projections")}
+    ${row('href="#model"', "How accurate is FPL Lab?", S && S.n ? `Our record against recent form and a simple average` : "How we check ourselves")}
     ${row('data-guide="0"', "Quick guide", "Signal bars, verdicts and where things are")}
     ${row('data-whatsnew="1"', "What’s new", `Version ${esc(APP_VERSION)}`)}
     ${row('data-tipsreset="1"', "Show the tips again", "The small tips on each page")}
@@ -5607,7 +5611,7 @@ function rollingAccuracyHtml(){
   const xs = k => L + (R - L) * (roll.length === 1 ? 0.5 : k / (roll.length - 1)), ys = v => B - (B - Tp) * (v - lo) / Math.max(0.01, hi - lo);
   const line = (k, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${roll.map((r, j) => `${xs(j).toFixed(1)},${ys(r[k]).toFixed(1)}`).join(" ")}"/>`;
   const last = roll[roll.length - 1];
-  return `<h3>Rolling four-week accuracy</h3><p class="lede">Average points off per player, over the latest four gameweeks at each point of the season. Lower is better. Latest: FPL Lab <b>${f2(last.a)}</b>, FPL’s own projections <b>${f2(last.f)}</b>.</p>
+  return `<h3>Rolling four-week accuracy</h3><p class="lede">Average points off per player, over the latest four gameweeks at each point of the season. Lower is better. Latest: FPL Lab <b>${f2(last.a)}</b>, FPL’s figure <b>${f2(last.f)}</b>.</p>
     <svg viewBox="0 0 ${W} ${H}" class="rollacc" role="img" aria-label="Rolling four-week average error, FPL Lab against FPL">
       <text x="${L - 6}" y="${ys(hi - 0.05) + 4}" class="alab" text-anchor="end">${f1(hi - 0.05)}</text><text x="${L - 6}" y="${ys(lo + 0.05) + 4}" class="alab" text-anchor="end">${f1(lo + 0.05)}</text>
       ${line("f", "#888780")}${line("a", "#1D9E75")}
@@ -5751,8 +5755,8 @@ function disagreeLine(p){
   if (p.fpl_ep == null || !p.next) return "";
   const gap = p.ep[0] - p.fpl_ep; if (Math.abs(gap) < 1.5 || cantPlay(p)) return "";
   const R = D.meta.disagree && (D.meta.disagree.last || D.meta.disagree.this), side = R && (gap < 0 ? R.lower : R.higher);
-  const why = gap < 0 && p.hot_fpl_off ? " He scored 10+ in one of his last three games, and straight after a haul FPL has overrated players by about 60% in testing." : gap < 0 ? " FPL leans more on his recent points; we lean on his chances and the fixture." : " FPL leans more on his recent points; his chances and the fixture point higher.";
-  return `<p class="dline">${icon("eye")} <span>We’re <b>${f1(Math.abs(gap))} ${gap < 0 ? "below" : "above"}</b> FPL’s projection on him (${f1(p.fpl_ep)}).${why}${side ? ` When we’ve been ${gap < 0 ? "lower" : "higher"} by 1.5+, we were closer ${pct(side.closer)} of the time.` : ""}</span></p>`;
+  const why = gap < 0 && p.hot_fpl_off ? " He scored 10+ in one of his last three games, and straight after a haul FPL has overrated players by about 60% in testing." : gap < 0 ? " FPL’s is his recent points average; ours is built from his chances, minutes and the fixture." : " FPL’s is his recent points average; his chances, minutes and the fixture point higher.";
+  return `<p class="dline">${icon("eye")} <span>We’re <b>${f1(Math.abs(gap))} ${gap < 0 ? "below" : "above"}</b> FPL’s figure for him (${f1(p.fpl_ep)}).${why}${side ? ` When we’ve been ${gap < 0 ? "lower" : "higher"} by 1.5+, we were closer ${pct(side.closer)} of the time.` : ""}</span></p>`;
 }
 function disagreeHtml(){
   const D2 = D.meta.disagree; if (!D2 || !(D2.last || D2.this)) return "";
@@ -5924,7 +5928,7 @@ function vsFplView(){
   const list = pool.filter(p => lower ? p.ep[0] - p.fpl_ep <= -1 : p.ep[0] - p.fpl_ep >= 1).sort((a,b) => lower ? (a.ep[0] - a.fpl_ep) - (b.ep[0] - b.fpl_ep) : (b.ep[0] - b.fpl_ep) - (a.ep[0] - a.fpl_ep)).slice(0, 20);
   const max = Math.max(...list.map(p => Math.max(p.ep[0], p.fpl_ep)), 1);
   const R = D.meta.disagree && (D.meta.disagree.last || D.meta.disagree.this), side = R && (lower ? R.lower : R.higher);
-  return `<p class="lede">Where our projection for GW${GWS[0]} and FPL’s own differ most. The longer bar is the higher projection.</p>
+  return `<p class="lede">Where our projection for GW${GWS[0]} and FPL’s own figure differ most. FPL’s is a player’s recent points average times his chance of playing.</p>
     ${side ? `<p class="vsban ${lower ? "up" : "warn"}">${lower ? `When we’re lower than FPL by 1.5+, we’ve been closer <b>${pct(side.closer)}</b> of the time: FPL tends to overrate players after a good week.` : `When we’re higher by 1.5+, we’ve been closer only <b>${pct(side.closer)}</b> of the time in a single week, though over several weeks the player scores nearer our number.`} <button class="term" data-goto="model">The full record</button></p>` : ""}
     ${seg("vsside", [["lower","We’re lower"],["higher","We’re higher"]], lower ? "lower" : "higher", "Which disagreements")}
     <ul class="list vslist">${list.map(p => { const gap = p.ep[0] - p.fpl_ep;
@@ -7936,18 +7940,6 @@ function leadersView(){
     <div class="ctrls">${seg("lbmin", [[270,"270+ mins"],[450,"450+"],[900,"900+"]], state.lb.min, "Minimum minutes")}</div>
     <ul class="list">${list.map((p, i) => playerRow(p, f2(val(p)), M[state.lb.m][1].split(" ")[0] === "touches" ? "per 90" : "per 90", true, `<div class="sub">${i + 1}. ${(p.season || {}).mins} mins · ${f1(p.own)}% owned</div>`)).join("")}</ul>`;
 }
-// ---------- player odds (SportsGameOdds), for comparison only
-function bkLine(p){
-  if (!p.bk || !p.next || cantPlay(p)) return "";
-  const ours = 1 - Math.exp(-(p.next.xg || 0)), bits = [p.bk.g != null ? `<b>${pct(p.bk.g)}</b> to score` : "", p.bk.a != null ? `<b>${pct(p.bk.a)}</b> to assist` : "", p.bk.s != null ? `<b>${pct(p.bk.s)}</b> a shot on target` : ""].filter(Boolean);
-  if (!bits.length) return "";
-  return `<p class="sub bookline"><b>Bookmakers’ player odds:</b> ${bits.join(" · ")}${p.bk.n ? ` (${p.bk.n} bookmaker${p.bk.n === 1 ? "" : "s"})` : ""}. Our model: ${pct(ours)} to score. Collected to test whether they’d sharpen the projections; not used in them yet.</p>`;
-}
-function sgoStatusHtml(){
-  const m = D.meta.sgo; if (!m) return "";
-  return `<h3>Player odds collection</h3><p class="lede">Bookmakers’ chances for each player to score, assist and have a shot on target, from SportsGameOdds’ free tier. They’re being collected for comparison only. After four to six gameweeks we’ll test whether leaning on them would have made the projections more accurate, and only switch them on if it clearly does.</p>
-    <dl class="kv"><dt>Latest</dt><dd>GW${m.gw}, ${esc(m.day)}</dd><dt>Matches</dt><dd>${m.events}</dd><dt>Bookmakers</dt><dd>${m.n_books}${m.books && m.books.length ? `: ${esc(m.books.slice(0, 6).join(", "))}` : ""}</dd><dt>Players priced</dt><dd>${m.players}</dd></dl>`;
-}
 function tcAnyLine(){
   try { const c = state.chipPlan; if (!c) return ""; const rows = tcAnyone(c.win || GWS), top = [...rows].sort((a,b) => b.best[0].v - a.best[0].v)[0];
     if (!top || state.squad.ids.includes(top.best[0].p.id)) return "";
@@ -8706,7 +8698,7 @@ function viewAbout(){
   const beacon = (D && D.meta && D.meta.beacon) || CF_AUTO_BEACON;
   return `<h2>About FPL Lab</h2>
   <p class="lede aboutlead">A free, fan-made helper for Fantasy Premier League. It projects every player, explains each number in plain English, and checks its own accuracy in public.</p>
-  ${S && S.n ? `<a class="linkrow" href="#model"><span><b>How accurate is it?</b><small>Closer than FPL’s own projections in ${S.wins} of ${S.n} gameweeks. See the full record.</small></span><i aria-hidden="true">›</i></a>` : ""}
+  ${S && S.n ? `<a class="linkrow" href="#model"><span><b>How accurate is it?</b><small>Closer than FPL’s figure, a recent-form average, in ${S.wins} of ${S.n} gameweeks. See the full record.</small></span><i aria-hidden="true">›</i></a>` : ""}
   ${fold("ab-indep", "Independent and free", "Not made or endorsed by the Premier League",
     `<p class="lede">FPL Lab isn’t made, endorsed or supported by the Premier League, Fantasy Premier League or any club. “Premier League” and “Fantasy Premier League” are trademarks of The Football Association Premier League Limited. Club colours are used only to tell teams apart; there are no club crests or player photos.</p>`)}
   ${fold("ab-guar", "No guarantees", "Projections are estimates, and not betting advice",
@@ -8727,8 +8719,9 @@ function viewAbout(){
     `<ul class="steps">
     <li><b>FPL Core Insights</b> (github.com/olbauday/FPL-Core-Insights): match stats, every shot and minutes, this season and last.</li>
     <li><b>Fantasy Premier League</b>: prices, ownership, injury news, fixtures, your team and leagues.</li>
-    <li><b>football-data.co.uk</b>: results, referees, cards and bookmakers’ odds.</li>
+    <li><b>football-data.co.uk</b>: referees, cards and past bookmakers’ odds, read at most twice a week.</li>
     <li><b>The Odds API</b>: odds for the coming round.</li>
+    <li><b><a href="https://touchlinewire.com" target="_blank" rel="noopener">Touchline Wire</a></b>: predicted line-ups, saved to compare with ours. They don’t change our projections.</li>
     <li>The planner uses <b>HiGHS</b> (MIT licence) and the app uses the <b>Archivo</b> typeface (SIL Open Font Licence).</li></ul>
     <p class="sub">The data updates several times a day, and hourly in the 12 hours before a deadline.</p>`)}
   <a class="linkrow" href="https://github.com/vantage-tv/fpl-lab/issues" target="_blank" rel="noopener"><span><b>Problems or ideas</b><small>FPL Lab is open source. Tell us on GitHub.</small></span><i aria-hidden="true">›</i></a>

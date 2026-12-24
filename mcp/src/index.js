@@ -249,7 +249,7 @@ const RUN = {
       lines.push(`${d.T[f.h].name} ${f1(f.lh)} v ${f1(f.la)} ${d.T[f.a].name}${f.ph != null ? ` (${pc(f.ph)} / ${pc(f.pd)} / ${pc(f.pa)})` : ""}`);
     });
     const a = d.accuracy || {};
-    if (a.mae != null) lines.push("", `Track record this season (${a.gws} gameweeks, each re-run with the data available before its deadline${a.live ? `; for ${a.live} of them the forecast was also saved before the deadline` : ""}): typical miss ${a.mae.toFixed(2)} points a player against FPL’s own ${a.mae_fpl.toFixed(2)}; closer than FPL in ${a.wins} of ${a.gws} weeks. FPL Lab’s captain averaged ${f1(a.cap)} points against ${f1(a.cap_fpl)} for FPL’s top pick.`);
+    if (a.mae != null) lines.push("", `Track record this season (${a.gws} gameweeks, each re-run with the data available before its deadline${a.live ? `; for ${a.live} of them the forecast was also saved before the deadline` : ""}): typical miss ${a.mae.toFixed(2)} points a player against ${a.mae_fpl.toFixed(2)} for FPL’s own figure (recent points average times chance of playing); closer than FPL in ${a.wins} of ${a.gws} weeks. FPL Lab’s captain averaged ${f1(a.cap)} points against ${f1(a.cap_fpl)} for FPL’s top pick.`);
     return lines.join("\n") + footer(d);
   },
 
@@ -275,7 +275,7 @@ const RUN = {
     const st = statusText(p); if (st) L.push(`Status: ${st}.`);
     L.push("", "Projected points (FPL Lab):");
     d.gws.forEach((g, i) => L.push(`GW${g} v ${oppText(d, p.t, g)}: ${f1(p.ep[i])}`));
-    L.push(`Six-week total: ${f1(p.ep6)}. FPL’s own projection for next week: ${f1(p.fpl)}.`);
+    L.push(`Six-week total: ${f1(p.ep6)}. FPL’s own figure for next week (recent points average): ${f1(p.fpl)}.`);
     L.push("", `Next gameweek: ${pc(p.haul)} chance of 10+ points, ${pc(p.blank)} chance of 2 or fewer. Expected minutes ${p.mins ?? "–"}, ${pc(p.p60)} chance of playing 60+.`);
     if (p.bd) {
       const parts = Object.entries(p.bd).filter(([, v]) => Math.abs(v) >= 0.05).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${{ app: "appearance", goals: "goals", pens: "penalties", assists: "assists", cs: "clean sheet", gc: "goals conceded", saves: "saves", cards: "cards", defcon: "defensive contributions", bonus: "bonus" }[k] || k} ${v > 0 ? "" : "−"}${f1(Math.abs(v))}`);

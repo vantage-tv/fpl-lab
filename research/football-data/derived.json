@@ -1,0 +1,43 @@
+{
+ "note": "Worked out from football-data.co.uk by engine/football_data.py: referees, cards and fouls, and the goals and chances the odds imply. No raw files or prices. Don't edit by hand.",
+ "seasons": {},
+ "coming": {"fetched": "2026-12-24T18:03:00Z", "rows": [
+   {"d":"26/12/2026","h":"Aston Villa","a":"Leeds","ref":"R Jones"},
+   {"d":"26/12/2026","h":"Ipswich Town","a":"Brentford","ref":"C Pawson"},
+   {"d":"26/12/2026","h":"Everton","a":"Sunderland","ref":"T Harrington"},
+   {"d":"26/12/2026","h":"Spurs","a":"Bournemouth","ref":"S Barrott"},
+   {"d":"26/12/2026","h":"Fulham","a":"Brighton","ref":"T Kirk"},
+   {"d":"26/12/2026","h":"Hull City","a":"Liverpool","ref":"D England"},
+   {"d":"26/12/2026","h":"Newcastle","a":"Man City","ref":"S Attwell"},
+   {"d":"27/12/2026","h":"Coventry City","a":"Chelsea","ref":"F Hallam"},
+   {"d":"27/12/2026","h":"Man Utd","a":"Nott'm Forest","ref":"A Madley"},
+   {"d":"27/12/2026","h":"Crystal Palace","a":"Arsenal","ref":"P Tierney"}
+  ]},
+ "referee_table": {"at": "2026-12-24T18:03:00Z", "why": "our own published table, used until the first download fills seasons", "league": {"pens": 0.233, "yel": 3.881, "red": 0.126, "fouls": 22.156}, "rows": [
+   {"name":"M Salisbury","n":19,"pens":0.365,"yel":4.076,"red":0.037,"fouls":22.342,"raw_pens":8},
+   {"name":"M Donohue","n":3,"pens":0.352,"yel":4.187,"red":0.092,"fouls":23.295,"raw_pens":2},
+   {"name":"A Madley","n":31,"pens":0.304,"yel":3.591,"red":0.128,"fouls":23.288,"raw_pens":10},
+   {"name":"T Harrington","n":18,"pens":0.303,"yel":3.579,"red":0.116,"fouls":21.548,"raw_pens":6},
+   {"name":"J Brooks","n":22,"pens":0.296,"yel":4.335,"red":0.3,"fouls":22.108,"raw_pens":7},
+   {"name":"F Hallam","n":9,"pens":0.286,"yel":3.591,"red":0.059,"fouls":22.132,"raw_pens":3},
+   {"name":"S Attwell","n":34,"pens":0.283,"yel":4.549,"red":0.143,"fouls":22.411,"raw_pens":10},
+   {"name":"C Pawson","n":29,"pens":0.267,"yel":3.164,"red":0.135,"fouls":22.169,"raw_pens":8},
+   {"name":"J Gillett","n":33,"pens":0.265,"yel":4.001,"red":0.049,"fouls":21.469,"raw_pens":9},
+   {"name":"P Bankes","n":32,"pens":0.247,"yel":4.176,"red":0.25,"fouls":22.706,"raw_pens":8},
+   {"name":"S Barrott","n":36,"pens":0.247,"yel":3.615,"red":0.068,"fouls":20.233,"raw_pens":9},
+   {"name":"T Kirk","n":8,"pens":0.242,"yel":3.628,"red":0.25,"fouls":22.64,"raw_pens":2},
+   {"name":"T Bramall","n":30,"pens":0.233,"yel":3.843,"red":0.132,"fouls":21.375,"raw_pens":7},
+   {"name":"R Jones","n":27,"pens":0.225,"yel":3.944,"red":0.029,"fouls":23.007,"raw_pens":6},
+   {"name":"A Kitchen","n":5,"pens":0.221,"yel":3.696,"red":0.077,"fouls":22.403,"raw_pens":1},
+   {"name":"C Kavanagh","n":42,"pens":0.217,"yel":4.081,"red":0.16,"fouls":23.105,"raw_pens":9},
+   {"name":"A Taylor","n":31,"pens":0.202,"yel":3.924,"red":0.077,"fouls":20.827,"raw_pens":6},
+   {"name":"S Hooper","n":21,"pens":0.202,"yel":4.278,"red":0.173,"fouls":23.181,"raw_pens":4},
+   {"name":"J Smith","n":2,"pens":0.187,"yel":4.105,"red":0.101,"fouls":22.224,"raw_pens":0},
+   {"name":"L Smith","n":3,"pens":0.17,"yel":3.914,"red":0.182,"fouls":21.204,"raw_pens":0},
+   {"name":"T Robinson","n":9,"pens":0.169,"yel":3.944,"red":0.118,"fouls":22.544,"raw_pens":1},
+   {"name":"A Herczeg","n":4,"pens":0.156,"yel":3.754,"red":0.084,"fouls":21.437,"raw_pens":0},
+   {"name":"M Oliver","n":40,"pens":0.143,"yel":3.272,"red":0.125,"fouls":22.505,"raw_pens":5},
+   {"name":"P Tierney","n":20,"pens":0.138,"yel":3.716,"red":0.143,"fouls":21.973,"raw_pens":2},
+   {"name":"D England","n":32,"pens":0.122,"yel":4.126,"red":0.1,"fouls":22.131,"raw_pens":3}
+  ]}
+}

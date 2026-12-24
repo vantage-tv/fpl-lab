@@ -35,8 +35,11 @@ without it and the Model tab lists what was used.
 
 - **Last season's FPL Core Insights data**: starting points for every returning
   player and team, and a full-season backtest used to tune the Lab score.
-- **football-data.co.uk season files**: referee records (penalties, cards) and
-  closing odds, used to set how much weight the bookmakers get.
+- **football-data.co.uk**: referee records (penalties, cards) and closing odds,
+  used to set how much weight the bookmakers get. The site allows automated
+  downloads twice a week at most, so `engine/football_data.py` counts them in
+  `research/football-data/log.json` on the main branch before each one. Never
+  delete that file, and never add another download from that site.
 - **Top 500 managers' squads** from the official FPL site, sampled once per
   gameweek and saved in `site/history`, for elite ownership and captaincy.
 - **FPL's official set-piece notes** for each club.
@@ -158,9 +161,9 @@ redeploy the three Workers.
 
 ## Bookmaker odds (optional, free)
 
-Without any setup, the app reads the free weekly odds file from
-football-data.co.uk (published on Friday afternoons for weekend games and
-Tuesdays for midweek ones). For odds on every run, get a free key from
+Without any setup, the app has odds only from football-data.co.uk, read on
+Friday afternoons and on Tuesdays before a midweek deadline, and never more
+than twice in seven days. For odds on every run, get a free key from
 the-odds-api.com (500 requests a month; each run uses 2, plus about 10 a day
 in the last two days before a gameweek for goalscorer prices, so with the timer on
 a busy month uses up to about 430) and add it under
@@ -168,7 +171,10 @@ a busy month uses up to about 430) and add it under
 Odds are turned into expected goals and blended with the model for that
 gameweek's fixtures, at a weight refitted against past closing odds on every run
 (about half and half in December 2026). If the month's requests run out, the
-free weekly file takes over.
+last figures saved from football-data.co.uk fill in while they're under four
+days old. Before each deadline the odds used are saved in
+`site/history/odds_gwN.json` (goals and chances only, no prices), so the weight
+can later be set from our own record.
 
 ## The timer (Cloudflare Worker, free)
 

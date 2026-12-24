@@ -7,7 +7,7 @@
 <p align="center">
   <b>A Fantasy Premier League assistant that shows its working.</b><br>
   Projections built from every shot, every minute and every fixture, explained in plain English,<br>
-  tested against FPL's own numbers, and updated automatically every day.
+  tested against what players really scored, and updated automatically every day.
 </p>
 
 <p align="center">
@@ -152,7 +152,7 @@ Swipeable cards answer one question: *what do you want from your captain this we
 
 ### 🧭 New in v6.47
 
-Team profiles with tabs and shot maps, each team's talisman, Triple Captain options for any player, a Teams slider for recent games with new-manager notes, an expected league table, xG leaderboards, and bookmakers' player odds collected for comparison.
+Team profiles with tabs and shot maps, each team's talisman, Triple Captain options for any player, a Teams slider for recent games with new-manager notes, an expected league table, xG leaderboards.
 
 ### 👕 Squad
 
@@ -171,7 +171,7 @@ Team profiles with tabs and shot maps, each team's talisman, Triple Captain opti
 
 <img src="docs/screenshots/10-model.png" width="220" align="right" alt="Model accuracy">
 
-- **Accuracy**: this season and last, against FPL's own projections.
+- **Accuracy**: this season and last, against FPL's own figure (a recent-form average) and a simple season average.
 - **Captain picks by setting**, the live accuracy log and the biggest misses.
 - **Data sources**: what was used in each run, and why anything wasn't.
 - **Safety checks**: what every update had to pass before going live.
@@ -224,7 +224,9 @@ Weeks further ahead are projected as if each player stays fit. Injuries, suspens
 
 ## How accurate is it?
 
-| | FPL Lab | FPL's own projections |
+FPL's own figure is a recent-form average: this season, a player's points a match over the last 30 days times his chance of playing, with no account of the opponent (last season it also moved a little with the fixture). So beating it means beating recent form. A plain season average is the tougher test, and it's below.
+
+| | FPL Lab | FPL's own figure |
 |---|---|---|
 | **Average error per player, last season** (35 gameweeks) | **1.95 points** | 2.22 points |
 | Gameweeks where FPL Lab was more accurate | **35 of 35** | |
@@ -250,7 +252,7 @@ These are backtests: the model is re-run as it would have looked before each dea
 |---|---|
 | Separate home and away strength in the projections | Worse on 369 matches; kept as an optional what-if view |
 | Extra weight on the last four games | Worse on 370 matches; kept as an optional what-if view |
-| Blending in FPL's own projection | No measurable gain (0% and 5% are within 0.001 points), so it counts for 0%; re-checked each run |
+| Blending in FPL's own figure | No measurable gain (0% and 5% are within 0.001 points), so it counts for 0%; re-checked each run |
 | A results-based Elo rating (like ClubElo) | Slightly worse than the xG-based ratings |
 | A captain bonus for goals and assists | Under 0.5 points a week, too little to trust |
 | FPL's extra assists for forwards in the projections | The two seasons disagree when a planner uses it, so it only shapes the chances of a big score |
@@ -270,7 +272,8 @@ These are backtests: the model is re-run as it would have looked before each dea
 | **[FPL Core Insights](https://github.com/olbauday/FPL-Core-Insights)** | Every match and shot (location, body part, situation), touches, passes, DEFCON actions, cup and European minutes |
 | **Official FPL API** | Prices, ownership, injury news, set-piece and penalty takers, fixtures, your team, your leagues, top-500 managers, live scores |
 | **The Odds API** | Bookmaker prices for the coming gameweek |
-| **football-data.co.uk** | Referee records, closing odds for calibration, backup odds |
+| **football-data.co.uk** | Referee records, closing odds for calibration, backup odds. Read at most twice a week, and only worked-out figures are kept |
+| **[Touchline Wire](https://touchlinewire.com)** | Predicted line-ups, saved before each deadline to compare with ours. Not used in the projections |
 | **Last season's data** | Starting points for teams and players, and the backtests |
 
 Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blocks automated requests, and was only ever a second opinion).
