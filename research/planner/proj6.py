@@ -18,7 +18,7 @@ for season, d in (("this", ds), ("last", prev)):
         rows = []
         for it in proj:
             pid = int(it["p"]["id"]); r = it["r"]
-            price = float(pl.loc[pid, "now_cost"]) / 10 if pid in pl.index else None
+            price = float(pl.loc[pid, "now_cost"]) if pid in pl.index else None      # already in £m; until 24 Dec 2026 this was divided by 10 again
             if price is None or np.isnan(price): continue
             rows.append(dict(id=pid, pos=int(r["pos"]), t=int(it["p"]["team"]), price=round(price, 1), st=str(pl.loc[pid, "status"]),
                              n=str(it["p"].get("web_name", pid)), ep=[round(float(x), 3) for x in it["ep"]]))
