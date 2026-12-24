@@ -1699,10 +1699,13 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
   them. Call `minsChanged(id)` after any change to MINS. It reads “Minutes risk: X is back from injury” from the engine's summary, so change the regex if that
   wording changes. List cut-offs and minutes per answer are judgement or simple averages, not fitted; whether corrections improve forecasts hasn't been measured.
 - Fault fixed: custom minutes didn't move the Lab captain score (`p.cap`), so a player cut to 45 minutes could still be the captain pick.
-- **How we compare** (24 Dec 2026): FPL Bench (fplbench.com) scores each site by a fresh £100m squad a week. Points a week above FPL's own figure, GW1-15: Solio +12.5,
-  FPL Review Premium +9.5, Scout +8.3. Ours on a copy of the method, GW2-15, model rebuilt as of each deadline: about +7 to +9, give or take 6. Error below FPL's:
-  they show 14-15%, ours is about 11-13% (likely range 9-16%). So probably slightly behind, not proven. Luck dominates: hauls of 10+ are 5% of cases and 43% of
-  squared error; knowing every absence in advance would only take us to 14.6%. Scaling, squeezing or blending in averages doesn't help.
+- **How we compare** (24 Dec 2026, replaces an earlier, kinder estimate): FPL Bench (fplbench.com/methodology) picks each site's best £100m squad before every gameweek (vice x1.0322,
+  bench keeper x0.0194, subs x0.2603 / 0.0751 / 0.0165) and measures error over players owned by 1%+. A copy of its method gives its own figures for FPL to within about 0.03 RMSE a week (points
+  can differ more: one swapped player moves a week). GW2-16, our model rebuilt as of each deadline (no odds or late news): RMSE 3.00 against FPL Review 2.92, Solio 2.93, Scout 2.94, FPL 3.40;
+  13th of the 20 with every week. We were behind FPL Review in all 15 weeks and Solio in 12 of 15, so the error gap is real, not luck. Squad points 961 against Solio 1048, FPL Review 1002,
+  Scout 999, FPL 869 (9th of 20); -5.8 a week to Solio (se 3.5), -2.7 to FPL Review (se 3.4), so points are not settled. The gap to FPL Review is about 0.11 in GW2-9 and 0.05 in GW10-16: we start
+  seasons badly. The forecasts really saved for GW10-16 (older models) did worse than the rebuilt ones (3.07 against 3.03). We run 0.18 points low on that pool, most for the most-owned players.
+  Knowing every absence would only take us level. Rescaling or blending in FPL's figure doesn't close it. Don't republish their table or tune to it.
 - Tests: `tests/test_engine.py` has 74; planner group “minutes check”. Service worker cache fpl-lab-v24.
 
 ## Changes in v6.71 (model 2026.12-d)
