@@ -36,6 +36,8 @@ for name, what in (("mcp.json", "the Claude and ChatGPT connector has no data"),
     _, why = load(name)
     if why:
         warnings.append(f"{name} {why}: {what}")
+if data and (data.get("meta") or {}).get("push") and load("news.json")[1]:
+    warnings.append("news.json is missing or damaged: no phone notifications until the next run")
 status, _ = load("status.json")
 if status and data and not problems:                  # the timer starts live scores from these kick-offs
     soon = str(data["meta"].get("generated"))[:10]

@@ -2,3 +2,5 @@ __pycache__/
 .cache/
 node_modules/
 worker/.wrangler/
+push/.wrangler/
+push/dry/

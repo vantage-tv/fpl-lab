@@ -65,16 +65,20 @@ def auto_subs(picks, played, finished_team, pos_of, team_of):
 
 def extras(folder):
     """A live run publishes the whole site folder again, so the small files a data run makes from data.json have to be made
-    again too: mcp.json (the Claude and ChatGPT connector) and status.json (the timer). Takes a second or two."""
+    again too: mcp.json (the Claude and ChatGPT connector), status.json (the timer) and, once notifications are on, news.json
+    (push/). Takes a second or two."""
     import fpl_engine as eng
     folder = Path(folder)
     data = json.loads((folder / "data.json").read_text(encoding="utf-8"))
-    for name, make in (("mcp.json", "mcp_export"), ("status.json", "status_export")):
+    for name, make in (("mcp.json", "mcp_export"), ("status.json", "status_export"), ("news.json", "news_export")):
         fn = getattr(eng, make, None)
         if fn is None:
             print(f"{name}: this version of the engine doesn't make it"); continue
         try:
-            text = json.dumps(eng.json_safe(fn(data)), separators=(",", ":"), default=str, allow_nan=False)
+            made = fn(data)
+            if made is None:
+                continue                              # news.json while notifications are off
+            text = json.dumps(eng.json_safe(made), separators=(",", ":"), default=str, allow_nan=False)
             (folder / name).write_text(text)
             print(f"{name}: rebuilt from data.json ({len(text) // 1024} KB)")
         except Exception as e:
@@ -83,7 +87,7 @@ def extras(folder):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--extras", metavar="FOLDER", help="only rebuild mcp.json and status.json from FOLDER/data.json")
+    ap.add_argument("--extras", metavar="FOLDER", help="only rebuild the small files (mcp.json, status.json, news.json) from FOLDER/data.json")
     ap.add_argument("--team-id", default=os.environ.get("FPL_TEAM_ID"))
     ap.add_argument("--private", action="store_true", help="also write your own live score (never on the public site)")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "site" / "live.json"))

@@ -75,6 +75,7 @@ jobs:
           FPL_TEAM_ID: ${{ secrets.FPL_TEAM_ID || vars.FPL_TEAM_ID }}
           CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}  # optional: cookie-free visit counts (Cloudflare Web Analytics)
           FPL_PROXY_URL: ${{ vars.FPL_PROXY_URL }}      # the Cloudflare Worker that lets visitors load their own team (worker/)
+          FPL_PUSH_URL: ${{ vars.FPL_PUSH_URL }}        # phone notifications (push/): empty = off everywhere
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}          # optional: your ntfy.sh topic for the deadline reminder
           PAGES_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}

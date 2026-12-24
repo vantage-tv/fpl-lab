@@ -273,6 +273,13 @@ When you know team news our model doesn't, you can send your Minutes check answe
 
 Each list replaces the one before, so sending it again without a player takes him off. Answers stop counting at the deadline, when FPL's news about the player changes, or when FPL says he's out. `.github/workflows/minutes.yml` leaves issues from anyone else alone; `engine/minutes_check.py` has the rules, and `research/minutes/report.md` shows whether the answers beat the model. No secrets are needed. Under Settings > Actions > General, "Workflow permissions" doesn't need changing.
 
+## Notifications for everyone (optional, off)
+
+`push/` lets visitors choose phone notifications in the app's Settings: a
+deadline reminder, news about their own players, and the gameweek review. It's
+off until you set the repository variable `FPL_PUSH_URL`. The steps, all possible
+from a phone, are in `push/README.md`.
+
 ## Live gameweek
 
 The timer starts `.github/workflows/live.yml` every 15 minutes while a match is on; without the timer, GitHub's own schedule manages it only a few times a match day. It only does work while a gameweek is in progress, and takes a minute or two to reach the site. It writes `site/live.json`: every player's live points with provisional bonus, and which matches are over. Each visitor's device applies their own captain, chips and auto-subs.

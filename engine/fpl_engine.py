@@ -4466,7 +4466,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     data = dict(
         meta=dict(generated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), source=ds.source, season=SEASON,
                   hand=dict(n=len(hand), off=hand_off, moved=hand_moved, record=hand_record(history, ds)),
-                  model_version=MODEL_VERSION, proxy=(os.environ.get("FPL_PROXY_URL") or "").rstrip("/") or None, beacon=(os.environ.get("CF_BEACON_TOKEN") or "").strip() or None, commit=(os.environ.get("GITHUB_SHA") or "")[:7] or None,
+                  model_version=MODEL_VERSION, proxy=(os.environ.get("FPL_PROXY_URL") or "").rstrip("/") or None, push=push_address(), beacon=(os.environ.get("CF_BEACON_TOKEN") or "").strip() or None, commit=(os.environ.get("GITHUB_SHA") or "")[:7] or None,
                   last_gw=tm["last_gw"], gws=gws, first_kickoff=first_ko,
                   deadlines=[dict(gw=int(g), at=d.isoformat()) for g, d in deadline_times(ds.fixtures, getattr(ds, "deadlines", None)).items() if g in gws], matches=int(len(tm["m"])),
                   pending=[dict(h=int(r.team_h), a=int(r.team_a), gw=int(r.event),
@@ -4814,6 +4814,34 @@ def status_export(data):
                 deadlines=[dict(gw=g, at=dls[g]) for g in sorted(dls)], kickoffs=sorted({k for _, k in kos} | left))
 
 
+def push_address():
+    """The address of the notification service (push/), or None while it's off. One repository variable, FPL_PUSH_URL, turns
+    the whole feature on: the app's switches, news.json and the Worker's own deploy step."""
+    url = (os.environ.get("FPL_PUSH_URL") or "").strip().rstrip("/")
+    return url if re.fullmatch(r"https://[a-z0-9.-]+", url) else None
+
+
+def news_export(data):
+    """site/news.json: a few kilobytes for the notification service (push/) and the notifications themselves: deadlines, the
+    last gameweek whose matches are all in, and FPL's flags as {id: [name, chance of playing in %, words]}. Only players who
+    aren't fully available are listed. None while notifications are off. Built from data.json alone, like status.json."""
+    m = data["meta"]
+    if not m.get("push"):
+        return None
+    st = status_export(data)
+    first = min((d["at"] for d in st["deadlines"]), default="9999")
+    # a postponed match (no date yet, or after the next deadline) doesn't hold the review up
+    waiting = [p for p in m.get("pending") or [] if p["gw"] == m["last_gw"] and p.get("ko")
+               and pd.Timestamp(p["ko"]).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ") < first]
+    out = None
+    if "official FPL API" in str(m.get("source")):          # without FPL's own news the flags may be old, so none are given
+        out = {p["id"]: [p["n"], round(100 * (p["av"][0] if p.get("av") else 0)), news_words(p.get("news"))[:90]]
+               for p in data["players"] if p.get("st") not in (None, "a") and (p["st"] != "u" or (p.get("own") or 0) >= 0.1)}
+        out = {k: v for k, v in out.items() if v[1] < 100}
+    return dict(generated=st["generated"], season=SEASON, last_gw=m["last_gw"], done_gw=m["last_gw"] - (1 if waiting else 0),
+                next_gw=st["next_gw"], deadlines=st["deadlines"], out=out)
+
+
 def main():
     import os
     ap = argparse.ArgumentParser()
@@ -4867,9 +4895,13 @@ def main():
     text = json.dumps(data, separators=(",", ":"), default=str, allow_nan=False)
     json.loads(text)                                  # the file must be valid, strict JSON
     out.write_text(text)
-    for name, make in (("mcp.json", mcp_export), ("status.json", status_export)):   # the AI connector's compact copy (mcp/) and the timer's dates (timer/); never block the run
+    # the AI connector's compact copy (mcp/), the timer's dates (timer/) and the notification service's news (push/); never block the run
+    for name, make in (("mcp.json", mcp_export), ("status.json", status_export), ("news.json", news_export)):
         try:
-            (out.parent / name).write_text(json.dumps(json_safe(make(data)), separators=(",", ":"), default=str, allow_nan=False))
+            made = make(data)
+            if made is None:                          # news.json while notifications are off
+                (out.parent / name).unlink(missing_ok=True); continue
+            (out.parent / name).write_text(json.dumps(json_safe(made), separators=(",", ":"), default=str, allow_nan=False))
         except Exception as e:
             print(f"{name} not written:", e)
     acc = data["accuracy"]["summary"] if data["accuracy"] else {}

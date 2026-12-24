@@ -489,6 +489,41 @@ class Status(unittest.TestCase):
         self.assertEqual(E.status_export(self.data())["deadlines"], [dict(gw=17, at="2026-12-26T11:00:00Z"), dict(gw=18, at="2027-04-03T12:30:00Z")])
 
 
+class PushNews(unittest.TestCase):
+    """news.json, read by the notification service (push/)."""
+    def data(self, players=(), **meta):
+        base = Status().data(deadlines=[dict(gw=17, at="2026-12-26T11:00:00+00:00")], push="https://push.fpllab.co.uk",
+                             source="FPL Core Insights, with live prices and news from the official FPL API", **meta)
+        return dict(base, players=list(players))
+
+    P = [dict(id=1, n="Fit", st="a", av=[1.0], news="", own=9.0), dict(id=2, n="Doubt", st="d", av=[0.75, 1.0], news="Knee injury - 75% chance of playing", own=9.0),
+         dict(id=3, n="Out", st="i", av=[0.0], news="Thigh injury - Unknown return date", own=0.0), dict(id=4, n="Gone", st="u", av=[0.0], news="Has joined Al Hilal permanently", own=0.0),
+         dict(id=5, n="Sold", st="u", av=[0.0], news="Has joined Al Hilal permanently", own=1.2)]
+
+    def test_flags(self):
+        n = E.news_export(self.data(self.P))
+        self.assertEqual(n["out"], {2: ["Doubt", 75, "knee injury, 75% chance of playing"], 3: ["Out", 0, "thigh injury, no return date yet"], 5: ["Sold", 0, "has joined Al Hilal permanently"]})
+        self.assertEqual((n["done_gw"], n["next_gw"], n["season"], n["deadlines"]), (16, 17, E.SEASON, [dict(gw=17, at="2026-12-26T11:00:00Z"), dict(gw=18, at="2027-04-03T12:30:00Z")]))
+
+    def test_no_flags_without_fpl(self):
+        d = self.data(self.P); d["meta"]["source"] = "FPL Core Insights"
+        self.assertIsNone(E.news_export(d)["out"])
+
+    def test_the_gameweek_is_done_once_every_match_is_in(self):
+        done = lambda **p: E.news_export(self.data(pending=[dict(h=1, a=2, **p)]))["done_gw"]
+        self.assertEqual(done(gw=16, ko="2026-12-23T20:00:00+00:00"), 15)      # still to come
+        self.assertEqual(done(gw=16, ko=None), 16)                             # postponed without a date
+        self.assertEqual(done(gw=16, ko="2027-01-20T20:00:00+00:00"), 16)      # moved past the next deadline
+        self.assertEqual(done(gw=3, ko="2026-12-23T20:00:00+00:00"), 16)       # an old one being played now
+
+    def test_off_means_off(self):
+        d = self.data(self.P); d["meta"]["push"] = None
+        self.assertIsNone(E.news_export(d))
+        for url, want in (("", None), ("https://push.fpllab.co.uk/", "https://push.fpllab.co.uk"), ("http://push.fpllab.co.uk", None), ("https://x/y?z", None)):
+            with mock.patch.dict(os.environ, {"FPL_PUSH_URL": url}):
+                self.assertEqual(E.push_address(), want)
+
+
 class AverageTeam(unittest.TestCase):
     def test_owned_players_count_for_their_share(self):
         # a keeper half the teams own (no armband) and an outfielder everyone owns: he starts, and takes the whole armband

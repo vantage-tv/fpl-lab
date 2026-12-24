@@ -3,7 +3,7 @@ name: Tests
 # Runs the project's own checks whenever the code changes. It publishes nothing and needs no secrets.
 on:
   push:
-    paths: ["engine/**", "site/index.html", "site/sw.js", "site/vendor/**", "timer/**", "mcp/**", "tests/**", "research/planner/live/*.js", "requirements.txt", ".github/workflows/tests.yml", ".github/workflows/minutes.yml"]
+    paths: ["engine/**", "site/index.html", "site/sw.js", "site/vendor/**", "timer/**", "mcp/**", "tests/**", "research/planner/live/*.js", "requirements.txt", ".github/workflows/tests.yml", ".github/workflows/minutes.yml", "push/**"]
   workflow_dispatch: {}
 
 permissions:
@@ -36,6 +36,7 @@ jobs:
         with: { node-version: 22 }
       - run: node tests/timer.test.mjs
       - run: node tests/connector.test.mjs
+      - run: node tests/push.test.mjs
   planner:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -46,3 +47,4 @@ jobs:
       - run: npm install --global playwright@1.63.0 && playwright install --with-deps chromium
       - run: NODE_PATH=$(npm root -g) node tests/planner.test.js
       - run: NODE_PATH=$(npm root -g) node tests/planner-record.test.js   # the planner record (research/planner/live)
+      - run: NODE_PATH=$(npm root -g) node tests/push.app.test.js

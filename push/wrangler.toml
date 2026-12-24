@@ -1,0 +1,30 @@
+# FPL Lab notifications (Web Push). Not deployed until the repository variable FPL_PUSH_URL is set. See push/README.md.
+name = "fpl-lab-push"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [{ pattern = "push.fpllab.co.uk", custom_domain = true }]
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# The only pages allowed to sign a device up, comma-separated.
+ALLOWED_ORIGINS = "https://fpllab.co.uk"
+SITE_URL = "https://fpllab.co.uk/"
+
+# Where the sign-ups are kept: one small SQLite database inside the Worker (free plan). Cloudflare makes it on the first
+# deploy; there is no ID to copy and no secret to set. Never rename the class or delete the migration: that deletes everyone.
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
+
+# Per visitor (IP): turning switches on and off needs a handful of requests.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1003"
+simple = { limit = 20, period = 60 }

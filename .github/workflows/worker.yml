@@ -4,10 +4,11 @@ name: Deploy FPL proxy, connector, site relay and timer (Cloudflare Workers)
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN (a token made from the "Edit Cloudflare Workers" template)
 # and CLOUDFLARE_ACCOUNT_ID. See SETUP.md, "Let visitors load their own team".
 # The timer also needs TIMER_GITHUB_TOKEN and is left out until it's there. See SETUP.md, "The timer".
+# push/ (phone notifications) is left out until the repository variable FPL_PUSH_URL is set. See push/README.md.
 on:
   push:
     branches: [main]
-    paths: ["worker/**", "mcp/**", "site-worker/**", "timer/**"]
+    paths: ["worker/**", "mcp/**", "site-worker/**", "timer/**", "push/**"]
   workflow_dispatch: {}
 
 permissions:
@@ -75,3 +76,27 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: timer
           secrets: ${{ steps.check.outputs.names }}
+
+  # Phone notifications: off, and skipped here, until the owner sets the repository variable FPL_PUSH_URL
+  # (https://push.fpllab.co.uk). The same variable turns the switches on in the app. See push/README.md.
+  push:
+    if: vars.FPL_PUSH_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secrets are set
+        id: check
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          URL: ${{ vars.FPL_PUSH_URL }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then echo "::error::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID isn't set, so notifications can't be deployed. See push/README.md."; exit 1; fi
+          HOST=$(grep -oP 'pattern = "\K[^"]+' push/wrangler.toml)
+          if [ "${URL%/}" != "https://$HOST" ]; then echo "::error::FPL_PUSH_URL should be https://$HOST (the address in push/wrangler.toml)."; exit 1; fi
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: push
+          wranglerVersion: "4.177.0"

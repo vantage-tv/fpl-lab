@@ -1349,6 +1349,7 @@ button.chopt{cursor:pointer}
 .chpills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chpills span{font-size:12px;background:var(--sunk);border-radius:999px;padding:4px 9px;font-weight:600}
 .chlink{display:flex !important;align-items:center;gap:10px;text-align:left;width:100%;margin:10px 0}
 .chlink small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.ntfy .fsw:first-of-type{border-top:0}.ntfy .fsw small{font-size:12.5px;line-height:1.4;margin-top:2px}.ntfy .ntlead{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px}.ntfy .ntlead .optrow{text-align:center}.ntfy .optrow,.ntfy .secbtn{min-height:44px}.ntfy .secbtn{width:100%;max-width:360px;margin-top:10px}.ntfy .tgl:disabled{opacity:.5}.ntfy ol{margin:8px 0 0;padding-left:20px;line-height:1.5}.ntfy .ntmsg{margin:10px 0 0;font-size:14px;font-weight:600}.ntfy .ntmsg.bad{color:var(--down)}
 .conng .caddr{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
 .conng code{flex:1;min-width:0;background:var(--sunk);border-radius:8px;padding:9px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conng .caddr .primary{flex:none;width:auto;padding:0 16px;margin:0}
@@ -1549,6 +1550,7 @@ const STORE_SHAPES = {
   "fpllab.track.v1": objOf(isObj),
   "fpllab.seen.v1": x => isObj(x) && isObj(x.p) ? x : undefined,
   "fpllab.tips.v1": x => isObj(x) ? x : undefined,
+  "fpllab.notify.v1": x => isObj(x) && (x.endpoint == null || typeof x.endpoint === "string") ? x : undefined,
   "fpllab.mincheck.v1": x => isObj(x) && Number.isFinite(x.gw) && isObj(x.left) && Array.isArray(x.plan) ? x : undefined,
 };
 let STORE_FIXED = 0;   // how many had to be repaired or reset on this visit
@@ -1746,6 +1748,7 @@ function render(){
     cs.addEventListener("scroll", () => { const cards = [...cs.children], mid = cs.scrollLeft + cs.clientWidth / 2;
       const i = cards.reduce((best, c, k) => Math.abs(c.offsetLeft + c.clientWidth / 2 - mid) < Math.abs(cards[best].offsetLeft + cards[best].clientWidth / 2 - mid) ? k : best, 0);
       [...document.querySelectorAll("#capdots i")].forEach((d, k) => d.classList.toggle("on", k === i)); const cn = $("#capn"); if (cn) cn.textContent = `${i + 1} of ${cards.length}`; }, {passive: true}); }
+  notifySoon();
   const h2 = $("#view h2");
   if (h2){
     h2.insertAdjacentHTML("beforeend", ` <button class="infobtn" data-key="1" aria-label="Colour key">i</button>`);
@@ -4313,7 +4316,7 @@ function backupHtml(){
 }
 function exportSettings(){
   const out = {app: "FPL Lab", saved: new Date().toISOString(), data: {}};
-  for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("fpllab.")) out.data[k] = localStorage.getItem(k); }
+  for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("fpllab.") && k !== NOTIFY_STORE) out.data[k] = localStorage.getItem(k); }
   const blob = new Blob([JSON.stringify(out, null, 1)], {type: "application/json"}), a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = `fpl-lab-settings-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`Exported ${Object.keys(out.data).length} saved items`);
@@ -4323,7 +4326,7 @@ function importSettings(file){
   r.onload = () => { try { const j = JSON.parse(r.result); if (!j || j.app !== "FPL Lab" || !j.data) throw new Error("not an FPL Lab settings file");
       if (!isObj(j.data)) throw new Error("the settings in it are damaged");
       let done = 0, left = 0;
-      Object.entries(j.data).forEach(([k, v]) => { if (!k.startsWith("fpllab.") || k === PROXY_STORE) return;   // never take the relay address from a file
+      Object.entries(j.data).forEach(([k, v]) => { if (!k.startsWith("fpllab.") || k === PROXY_STORE || k === NOTIFY_STORE) return;   // never take the relay address, or another device's notifications, from a file
         let out = typeof v === "string" ? v : undefined;
         if (out !== undefined && STORE_SHAPES[k]){ let x; try { x = STORE_SHAPES[k](JSON.parse(v)); } catch(e) {} out = x === undefined ? undefined : JSON.stringify(x); }
         if (out === undefined) left++; else { localStorage.setItem(k, out); done++; } });
@@ -4566,7 +4569,7 @@ state.live = null;
 // the league you picked last time
 try { const lid = localStorage.getItem("fpllab.league.v1"); if (lid && D.leagues) { const i = D.leagues.findIndex(l => String(l.id) === lid); if (i >= 0) setLeague(i); } } catch(e) {}
 // open on Home, unless the page is just being refreshed
-try { const nav = performance.getEntriesByType("navigation")[0]; if ((!nav || nav.type !== "reload") && !/[?&][pt]=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.search + "#week"); } catch(e) {}
+try { const nav = performance.getEntriesByType("navigation")[0]; if ((!nav || nav.type !== "reload") && !/[?&][ptn]=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.search + "#week"); } catch(e) {}
 let LIVE_AT = 0;   // when live.json was last asked for
 function loadLive(){
   if (location.protocol === "file:") return;
@@ -5487,6 +5490,7 @@ function viewSettings(){
   const row = (attrs, title, sub) => `<${attrs.startsWith("href") ? "a" : "button"} class="setrow" ${attrs}><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span><i aria-hidden="true">›</i></${attrs.startsWith("href") ? "a" : "button"}>`;
   return `<h2>Settings</h2>
   <div class="setgroup">${myTeamPanel()}</div>
+  ${notifyPanel()}
   <h3 class="sethead">Use FPL Lab in Claude or ChatGPT</h3>
   <div class="setgroup setpad conng"><b>Ask about your team in an AI chat</b><p class="sub">Add this address as a connector, then ask things like “who should I captain?” or “look at my team, ID 123456”. No login.</p>
     <div class="caddr"><code>${MCP_URL.replace("https://", "")}</code><button class="primary" data-copy="${MCP_URL}">Copy</button></div>
@@ -8609,6 +8613,7 @@ function forgetMine(){
   state.squad = loadSquad();
   resetTeamWork();
   if (state.live) state.live.my = null;
+  notifyForgetTeam();
 }
 // drafts and selling prices belong to one team: cleared on Forget and when a different team ID is loaded
 function resetTeamWork(){
@@ -8620,7 +8625,7 @@ function resetTeamWork(){
 function openForget(){
   const nm = D.my ? esc(D.my.team) : "your team";
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Forget ${nm}?</h2>
-    <p class="lede">This removes your team from this device: your FPL ID, your squad, bank and free transfers, your planner drafts and selling prices. FPL Lab goes back to how it looks for a new visitor.</p>
+    <p class="lede">This removes your team from this device: your FPL ID, your squad, bank and free transfers, your planner drafts and selling prices. FPL Lab goes back to how it looks for a new visitor.${notifyUrl() && NTF.news ? " News about your players is turned off too, and their numbers are deleted from the notification service." : ""}</p>
     <p class="sub">Your settings, watchlist and custom minutes stay. Nothing changes on FPL itself, and you can load your team again at any time.</p>
     <div class="sheet-foot"><button class="ghost" data-close="1">Cancel</button><button class="primary danger" data-myforgetgo="1">Forget my team</button></div>`;
   SHEET_KEY = null; showSheet();
@@ -8752,7 +8757,7 @@ function viewAbout(){
     <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up and no advertising.${beacon ? " To see how many people visit, the site uses Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without following you to other sites." : " There are no analytics."}</li>
     <li><b>Your FPL ID stays on this device.</b> Your team and mini-leagues are fetched from FPL through a small relay, because FPL doesn’t let other websites read its data directly. The relay keeps each reply for a few minutes so FPL isn’t asked twice, and stores nothing about you.</li>
     <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist, minutes). Clear them with “Forget my team” in Settings, or by clearing this site’s data.</li>
-    <li>Managers’ names in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only shown on your device.</li></ul>`)}
+    ${notifyPrivacy()}<li>Managers’ names in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only shown on your device.</li></ul>`)}
   ${fold("ab-ai", "Use it in Claude or ChatGPT", "Ask about your team and get FPL Lab’s numbers in the answer",
     `<p class="lede">Ask things like “who should I captain?” or “look at my team, ID 123456: what transfer should I make?”</p>
     <ul class="steps"><li><b>Claude:</b> Settings › Connectors › Add custom connector. Name it FPL Lab and paste <b>${MCP_URL}</b>. No login.</li>
@@ -8793,10 +8798,169 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-shar
 function openSharedLink(){
   let q; try { q = new URLSearchParams(location.search); } catch(e){ return; }
   const pid = +q.get("p"), tid = +q.get("t");
+  if (q.get("n")) history.replaceState(null, "", location.pathname + (location.hash || "#week"));   // opened from a notification
   if (!pid && !tid) return;
   history.replaceState(null, "", location.pathname + (location.hash || "#week"));
   setTimeout(() => { if (pid && P[pid]) openPlayer(pid); else if (tid && T[tid]) openTeam(tid); }, 150);
 }
+
+/* ---------- phone notifications (push/): nothing shows until the data file carries the service's address (meta.push) ---------- */
+// Three switches in Settings, all off to begin with. The service holds this device's push address and the switches, and the
+// numbers of the players in the squad only while the player news switch is on. The captain pick in a reminder is added on the
+// device by sw.js, from the note kept in NOTIFY_CACHE. NTF = {dl: 0 | 2 | 24 hours, news, review, endpoint, auth, sig, bye}.
+const NOTIFY_STORE = "fpllab.notify.v1", NOTIFY_CACHE = "fpllab-push", NOTIFY_CHECKIN = 7 * 864e5;
+const readNotify = was => { try { return JSON.parse(localStorage.getItem(NOTIFY_STORE)) || {}; } catch(e) { return was; } };
+let NTF = readNotify({});
+let NTF_BUSY = false, NTF_SYNC = null, NTF_SAY = null, NTF_TRY = 0, NTF_TIMER = 0, NTF_NOTE = "";
+const notifyOn = (x = NTF) => !!(x.dl || x.news || x.review);
+const notifyPrefs = x => ({dl: x.dl || 0, news: !!x.news, review: !!x.review});
+const saveNotify = o => { NTF = o; try { localStorage.setItem(NOTIFY_STORE, JSON.stringify(o)); } catch(e) {} };
+function notifyUrl(){
+  const u = D && D.meta && D.meta.push, local = location.hostname === "localhost";
+  return typeof u === "string" && /^https:\/\/[a-z0-9.-]+$/.test(u) && (local || (location.protocol === "https:" && !/\.github\.io$/.test(location.hostname))) ? u : "";
+}
+// what this device can do: ok, or why not
+function notifyCan(){
+  if (A2HS.ios && !A2HS.standalone) return "home";
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return A2HS.ios ? "old" : "none";
+  return Notification.permission === "denied" ? "blocked" : "ok";
+}
+async function notifyAsk(path, o){
+  let r, b = {}; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+  try { r = await fetch(notifyUrl() + path, o ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(o), signal: stop.signal} : {signal: stop.signal}); }
+  catch(e) { throw new Error("The notification service isn’t answering. Check your connection and try again."); } finally { clearTimeout(t); }
+  try { b = await r.json(); } catch(e) {}
+  if (!r.ok) throw Object.assign(new Error(b.error || "The notification service isn’t answering. Try again in a few minutes."), {code: b.code || "down"});
+  return b;
+}
+const notifyPlayers = x => x.news ? state.squad.ids.slice(0, 15) : [];
+const notifySig = x => JSON.stringify([notifyPrefs(x), notifyPlayers(x), Math.floor(Date.now() / NOTIFY_CHECKIN)]);   // changes at least once a week, so the service knows the device is still in use
+const subParts = s => { const j = s.toJSON(); return {endpoint: j.endpoint, keys: {p256dh: j.keys.p256dh, auth: j.keys.auth}}; };
+const notifyReg = async () => { await navigator.serviceWorker.register("sw.js"); return navigator.serviceWorker.ready; };
+// Tells the service what this device wants, signing the device up first if need be
+async function notifySend(want){
+  const reg = await notifyReg(), prefs = notifyPrefs(want), players = notifyPlayers(want), keep = s => saveNotify({...prefs, endpoint: s.endpoint, auth: s.keys.auth, sig: notifySig(want)});
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && NTF.endpoint){
+    const s = subParts(sub), moved = s.endpoint !== NTF.endpoint;
+    for (const who of [NTF, ...(moved ? [{endpoint: s.endpoint, auth: s.keys.auth}] : [])]) try { await notifyAsk("/update", {endpoint: who.endpoint, auth: who.auth, prefs, players, sub: s}); keep(s); return; } catch(e) { if (e.code !== "unknown") throw e; }
+  }
+  const {key} = await notifyAsk("/key");
+  for (let go = 0; ; go++){
+    const has = sub && sub.options && sub.options.applicationServerKey;
+    if (sub && (go || (has && btoa(String.fromCharCode(...new Uint8Array(has))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") !== key))){ await sub.unsubscribe(); sub = null; }   // made for another key, or run out
+    if (!sub) try { sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))}); }
+      catch(e) { throw new Error(Notification.permission === "denied" ? "" : "Your browser couldn’t sign this device up. Private windows can’t get notifications, and Brave needs “Use Google services for push messaging” turned on in its settings."); }
+    const s = subParts(sub);
+    try { await notifyAsk("/subscribe", {sub: s, prefs, players}); keep(s); return; } catch(e) { if (e.code !== "gone" || go) throw e; }
+  }
+}
+// Everything off: the service deletes the device. If it can't be reached, `bye` asks again next time.
+async function notifyStop(){
+  const was = NTF.endpoint ? {endpoint: NTF.endpoint, auth: NTF.auth} : NTF.bye; saveNotify(was ? {bye: was} : {}); NTF_NOTE = "";
+  try { await caches.delete(NOTIFY_CACHE); } catch(e) {}
+  try { const reg = await navigator.serviceWorker.getRegistration(), s = reg && await reg.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch(e) {}
+  if (was) try { await notifyAsk("/unsubscribe", was); saveNotify({}); } catch(e) {}
+}
+// a tap on one of the switches
+async function notifySet(want, done){
+  if (NTF_BUSY) return;
+  NTF_BUSY = true; NTF_SAY = null;
+  // the browser's own question has to be asked straight from the tap
+  const asked = notifyOn(want) && Notification.permission !== "granted" ? Notification.requestPermission() : null;
+  drawNotify();
+  try {
+    if (asked && await asked !== "granted") NTF_SAY = Notification.permission === "denied" ? null : {bad: 1, t: "Nothing was turned on, because notifications weren’t allowed. Tap a switch to be asked again."};
+    else { if (notifyOn(want)) await notifySend(want); else await notifyStop(); NTF_SAY = {t: done}; await notifyNote(); }
+  } catch(e) { NTF_SAY = e.message ? {bad: 1, t: e.message} : null; }
+  NTF_BUSY = false; drawNotify(); if (NTF_SAY) announce(NTF_SAY.t);
+}
+// what sw.js needs to finish a reminder and to pass on a new address
+async function notifyNote(){
+  if (!NTF.endpoint || !("caches" in window)) return;
+  let cap = null; try { const own = p => p && state.squad.ids.includes(p.id), c = captainNow(), b = c.has && [c.best, c.vice].find(own); if (b) cap = {id: b.id, n: b.n}; } catch(e) {}   // the same pick as Home, if he owns him
+  const t = JSON.stringify({url: notifyUrl(), endpoint: NTF.endpoint, auth: NTF.auth, gw: GWS[firstOpen()], ids: state.squad.ids.slice(0, 15), cap: firstOpen() ? null : cap}); if (t === NTF_NOTE) return;
+  try { const c = await caches.open(NOTIFY_CACHE); await c.put("device.json", new Response(t, {headers: {"Content-Type": "application/json"}})); NTF_NOTE = t; } catch(e) {}
+}
+// After every redraw, a moment later: keeps the note and the service in step with the squad. Quiet; a failure is tried again.
+function notifySoon(){ if (!NTF.endpoint && !NTF.bye) return; clearTimeout(NTF_TIMER); NTF_TIMER = setTimeout(() => { if (!NTF_SYNC) NTF_SYNC = notifySync().finally(() => { NTF_SYNC = null; }); }, 1500); }
+async function notifySync(){
+  if (!notifyUrl() || NTF_BUSY || Date.now() - NTF_TRY < 60000) return;
+  NTF = readNotify(NTF);   // another tab may have changed it: never sign up again after it was turned off there
+  if (NTF.bye){ NTF_TRY = Date.now(); try { await notifyAsk("/unsubscribe", NTF.bye); if (NTF.bye) saveNotify({}); } catch(e) {} return; }
+  if (!notifyOn() || notifyCan() !== "ok" || Notification.permission !== "granted") return;
+  NTF_BUSY = true;
+  try {
+    await notifyNote();
+    const reg = await navigator.serviceWorker.getRegistration(), s = reg && await reg.pushManager.getSubscription();
+    if (!s || s.endpoint !== NTF.endpoint || notifySig(NTF) !== NTF.sig){ NTF_TRY = Date.now(); await notifySend(NTF); NTF_TRY = 0; await notifyNote(); }
+  } catch(e) {}
+  NTF_BUSY = false; drawNotify();
+}
+// Forget my team: player news goes off, so the service deletes the players' numbers
+async function notifyForgetTeam(){
+  while (NTF_BUSY) await new Promise(r => setTimeout(r, 100));   // let a request on its way finish, or its answer would turn player news back on
+  if (!notifyOn()) return;
+  const want = {...NTF, news: false}; NTF_TRY = 0; NTF_NOTE = "";
+  if (!notifyOn(want)){ NTF_BUSY = true; await notifyStop(); NTF_BUSY = false; drawNotify(); return; }
+  saveNotify({...want, sig: ""}); drawNotify(); notifySoon();   // the empty sig sends it, now or when there's a connection
+}
+function notifyPanel(){ return notifyUrl() ? `<h3 class="sethead">Notifications</h3><div class="setgroup setpad ntfy" id="ntfbox">${notifyBody()}</div>` : ""; }
+function drawNotify(){
+  const b = $("#ntfbox"); if (!b) return;
+  const a = document.activeElement, k = a && b.contains(a) && ["ntsw", "ntlead", "nttest"].find(x => a.dataset[x]), v = k && a.dataset[k];
+  b.innerHTML = notifyBody(); if (k){ const n = b.querySelector(`[data-${k}="${v}"]`); if (n) n.focus({preventScroll: true}); }
+}
+function notifyBody(){
+  const can = notifyCan(), li = l => `<ol>${l.map(x => `<li>${x}</li>`).join("")}</ol>`;
+  if (can === "home") return `<b>Add FPL Lab to your home screen first</b><p class="sub">iPhones and iPads only allow notifications from sites on the home screen (iOS 16.4 or later).</p>
+    ${li(["Add FPL Lab to your home screen.", "Open it from its new icon and load your team there: it doesn’t share what’s saved in Safari.", "Come back to Settings and choose your notifications."])}<button class="secbtn" data-a2hs="1">Show me how to add it</button>`;
+  if (can === "old") return `<b>This iPhone or iPad needs an update</b><p class="sub">Notifications need iOS 16.4 or later: Settings › General › Software Update.</p>`;
+  if (can === "none") return `<b>This browser can’t show notifications</b><p class="sub">Open fpllab.co.uk in Chrome, Edge, Firefox or Safari itself. A private window, or a page opened inside another app, won’t work.</p>`;
+  if (can === "blocked") return `<b>Notifications are blocked on this device</b><p class="sub">FPL Lab can’t undo this itself. To allow them:</p>
+    ${li(A2HS.ios ? ["Open the iPhone’s <b>Settings</b> app, then <b>Notifications</b>.", "Tap <b>FPL Lab</b> and turn on <b>Allow Notifications</b>.", "Come back here and choose your notifications."]
+      : A2HS.android ? ["Tap the icon to the left of the address, then <b>Permissions</b>. If you installed FPL Lab, hold its icon and tap <b>App info</b> instead.", "Turn <b>Notifications</b> on.", "Come back here and choose your notifications."]
+      : ["Click the icon to the left of the address.", "Set <b>Notifications</b> to Allow.", "Reload the page and choose your notifications."])}`;
+  const sw = (k, title, sub) => `<div class="fsw"><span>${title}<small>${sub}</small></span><button class="tgl ${NTF[k] ? "on" : ""}" data-ntsw="${k}" role="switch" aria-checked="${!!NTF[k]}" aria-label="${title}" ${NTF_BUSY ? "disabled" : ""}><i></i></button></div>`;
+  const dl = (D.meta.deadlines || []).find(d => Date.parse(d.at) > Date.now()), lead = h => `<button class="optrow" data-ntlead="${h}" aria-pressed="${NTF.dl === h}" ${NTF_BUSY ? "disabled" : ""}>${h === 2 ? "2 hours before" : "The day before"}</button>`;
+  return `${sw("dl", "Deadline reminder", `With our captain pick from your team and anyone flagged.${dl ? ` GW${dl.gw} closes ${dayTime(dl.at)}` : ""}`)}
+    ${NTF.dl ? `<div class="ntlead" role="group" aria-label="When to remind you">${lead(2)}${lead(24)}</div>` : ""}
+    ${sw("news", "News about your players", "When FPL flags one of your players, or his chance of playing drops. For this one, our service has to store your players’ numbers, but not your name or FPL ID")}
+    ${sw("review", "Gameweek review", "When every result is in")}
+    <p class="sub">Nothing from 10pm to 8am UK time. Player news comes at most once a day and three times a week.</p>
+    ${notifyOn() ? `<button class="secbtn" data-nttest="1" ${NTF_BUSY ? "disabled" : ""}>Send me a test</button>` : ""}
+    ${NTF_BUSY || NTF_SAY ? `<p class="ntmsg ${NTF_SAY && NTF_SAY.bad ? "bad" : ""}">${NTF_BUSY ? "One moment…" : esc(NTF_SAY.t)}</p>` : ""}`;
+}
+// for the About page, only while the feature is on
+function notifyPrivacy(){
+  return notifyUrl() ? `<li><b>Notifications are off unless you turn them on.</b> If you do, our notification service keeps this device’s push address, what you chose and when recent messages were sent. Only if you want news about your players, it also keeps their FPL numbers. It never gets your name or FPL ID. Messages go through Apple, Google, Mozilla or Microsoft, encrypted so only your device can read them. Turning everything off deletes it all, and so do 120 days without opening FPL Lab.</li>\n    ` : "";
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-ntsw],[data-ntlead],[data-nttest]"); if (!el) return;
+  const d = el.dataset, want = {...NTF};
+  if (NTF_SYNC){ const k = Object.keys(d).find(x => x.startsWith("nt")), v = d[k]; NTF_SYNC.then(() => { const b = $(`#ntfbox [data-${k}="${v}"]`); if (b) b.click(); }); drawNotify(); return; }   // finishing a background check first
+  if (NTF_BUSY) return;
+  if (d.nttest){
+    NTF_BUSY = true; NTF_SAY = null; drawNotify();
+    notifyAsk("/test", {endpoint: NTF.endpoint, auth: NTF.auth}).then(() => { NTF_SAY = {t: "Sent. It should arrive within a few seconds. If it doesn’t, check that your phone isn’t on silent or Do Not Disturb."}; }, async err => { const gone = err.code === "unknown"; if (gone) await notifyStop(); NTF_SAY = {bad: 1, t: gone ? "This device was no longer signed up, so everything is off. Turn on what you’d like again." : err.message}; })
+      .then(() => { NTF_BUSY = false; drawNotify(); announce(NTF_SAY.t); });
+    return;
+  }
+  if (d.ntlead){ if (NTF.dl === +d.ntlead) return; want.dl = +d.ntlead; notifySet(want, want.dl === 2 ? "Saved: 2 hours before each deadline." : "Saved: the day before each deadline."); return; }
+  const k = d.ntsw, on = !NTF[k];
+  if (k === "news" && on && !state.squad.ids.length){ NTF_SAY = {bad: 1, t: "Load your team first (above), so we know whose news to send."}; drawNotify(); announce(NTF_SAY.t); return; }
+  want[k] = k === "dl" ? (on ? 2 : 0) : on;
+  notifySet(want, !notifyOn(want) ? "Notifications are off, and this device has been deleted from the service." : !on ? "Turned off." : !notifyOn() ? "Turned on. A first notification is on its way." : "Turned on.");
+});
+// changed in another tab
+window.addEventListener("storage", e => { if ((e.key === NOTIFY_STORE || e.key === null) && !NTF_BUSY){ NTF = readNotify(NTF); drawNotify(); } });
+// tapping a notification while FPL Lab is already open: sw.js says which page
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
+  const m = String((e.data && e.data.fpllabOpen) || "").match(/^(?:\?(?:n=1|p=(\d{1,6})))?(#[a-z]+)$/); if (!m || !D) return;
+  const shut = $("#sheet").open; if (shut) closeSheet();
+  setTimeout(() => { if (location.hash !== m[2]) location.hash = m[2]; window.scrollTo(0, 0); if (m[1] && P[+m[1]]) setTimeout(() => openPlayer(+m[1]), 100); }, shut ? 900 : 0);
+});
+
 
 /* ---------- v6.70: Minutes check: the players whose minutes are least certain and matter most, before each deadline ---------- */
 // A tap sets his minutes for the coming gameweek only, through the same MINS store as "Your minutes". An entry made here
@@ -9031,7 +9195,7 @@ function drawError(e){
     <button class="secbtn" data-resetask="1">Reset saved settings</button><p class="sub">What went wrong: ${esc(String((e && e.message) || e).slice(0, 160))}</p></div>`;
 }
 function resetStores(){
-  const keep = [MYID_STORE, "fpllab.league.v1", GUIDE_STORE, VERSION_STORE, A2HS_STORE, PROXY_STORE];
+  const keep = [MYID_STORE, "fpllab.league.v1", GUIDE_STORE, VERSION_STORE, A2HS_STORE, PROXY_STORE, NOTIFY_STORE];
   try { Object.keys(localStorage).filter(k => k.startsWith("fpllab.") && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch(e) {}
   location.reload();
 }
