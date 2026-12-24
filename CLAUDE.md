@@ -1655,9 +1655,13 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
   gameweeks. The page and engine must give the same number; change both together.
 - **Points curve** (`curveBlock`, `pointsCurve`, `gapReasons`), Season table (`seasonTable`), looks of the pitch (`LOOK`, `LOOKS`,
   `setLook`, `fpllab.look.v1`), Players > Prices > Bought and sold (`boughtSold`, from price_info's `tin` / `tout`).
+- Traps found in the two reviews: a new `data-…` button on the planner must also be added to its listener's `closest(...)` list; test by
+  tapping the real control, not by calling the function. `softRender()` waits while any select or slider has focus, so a direct tap
+  should redraw with `softScroll(render)`. `chipAsk(k, R, s)` and `dropPlanChips(R, s)` need the start week, or a chip used in GW17 is
+  offered again when planning from GW18. Anything that changes `p.ep` must clear FIELD_EO.
 - `body.wideplan` widens the page for the planner only. Badges on the pitch: `.pbadge`; big-number tiles: `.ptile`.
 - Replay figures corrected: `proj6.py` had divided prices by ten twice. With real prices the 1-point and 2-point bars show no
   measurable gain, if anything a few points lost (they stay because they stop pointless transfers; retest after GW17). The v6.62 and v6.64 figures above were all affected. See
   research/planner/README.md. Scripts: `profiles_data.py`, `profiles.js`, `profiles_sum.py`.
-- Tests: groups “three plans”, “plans and drafts keep apart”, “the average team and the week boxes”, “what if and the season
+- Tests: groups “three plans”, “plans and drafts keep apart”, “controls on the planner work when tapped”, “the average team and the week boxes”, “what if and the season
   table”, “looks of the pitch”; AverageTeam in test_engine.py. Service worker cache fpl-lab-v22.

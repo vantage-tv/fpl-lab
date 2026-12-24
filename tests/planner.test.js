@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`  FAIL ${name}${detail ? ": " + detail : ""}`); } };
 
 // the app's own functions, reachable from here (added to the copy the browser gets, never to the file)
-const HOOK = `window.__t = {teamValueAt, profSet, profRes, pickProfile, solveOthers, runWhatIf, whatIf, weekModel, weekStats, avgScore, fieldEO, planSwing, setLook, gapReasons, ptsVar, get state(){ return state; }, get R(){ return RULES; }, get plans(){ return PLANS; }, worth, ftLeft, edgeOf, lineupFor, lineupAction, wiWait, dropPlanChips, stopSolve, get D(){ return D; }, get P(){ return P; }, get GWS(){ return GWS; }, get LONG(){ return LONG; },
+const HOOK = `window.__t = {teamValueAt, profSet, profRes, pickProfile, solveOthers, runWhatIf, whatIf, weekModel, weekStats, avgScore, fieldEO, planSwing, setLook, gapReasons, ptsVar, get state(){ return state; }, get R(){ return RULES; }, get plans(){ return PLANS; }, worth, ftLeft, edgeOf, lineupFor, lineupAction, wiWait, dropPlanChips, chipAsk, solveChips, openRules, stopSolve, get D(){ return D; }, get P(){ return P; }, get GWS(){ return GWS; }, get LONG(){ return LONG; },
   get MK(){ return MK; }, EPW, solveExact, startPoint, solveChips, replayDraft, draftState, draftIdsAt, draftMoves, draftChange, addDraftMove, pruneMoves, undoDraftChange, applyPlanToDraft, putPlanOnPitch, planOnPitch, planSig, guardPlan, setChip, chipAt, chipHalf,
   planTotal, saveRules, setRule, switchPlan, newPlan, tidyPlans, teamFromApi, sellPriceOf, ftCount, runSolve, startSure, blankPlan, planN, setAhead, applyMyTeam, newHighs, solveData, workersOff(on){ WORKERS = !on; }, get workers(){ return WORKERS; }, get jobs(){ return JOBS.size; }, stopSolve, planSaleNote,
   record(){ const j = solveJob, out = []; solveJob = async (d, lim, live) => { const r = await j(d, lim, live); out.push({d, r}); return r; }; return () => { solveJob = j; return out; }; },
@@ -360,6 +360,24 @@ const GROUPS = {
     const p2 = await open(1, {ft: 2, chips: {wildcard: false, freehit: false, bboost: false, "3xc": true}}); await squadTab(p2); await p2.evaluate(() => { const t = __t; t.R.H = 2; t.setChip("tc", "auto"); t.saveRules(); t.runSolve(); }); await solved(p2); await p2.waitForFunction(() => !__t.state.profBusy, null, {timeout: 90000});
     const c = await p2.evaluate(() => { const t = __t, x = t.state.exact, g = x.steps.filter(s => s.chip === "tc").map(s => t.GWS[s.t])[0]; t.putPlanOnPitch(); const n = ["safe", "balanced", "aggressive"].filter(k => t.profRes(k)).length, was = t.R.chips.tc; t.dropPlanChips(); const auto = t.R.chips.tc; t.setChip("tc", 18); return {g, was, n, auto, own: t.R.chips.tc, kept: (t.dropPlanChips(), t.R.chips.tc)}; });
     check("the chip goes in the draft, the other plans stay, and only your own week is fixed", c.g && c.was === c.g && c.n === 3 && c.auto === "auto" && c.own === 18 && c.kept === 18, JSON.stringify(c)); check("no page errors", !p2.errs.length, p2.errs.join()); await p2.context().close();
+  },
+  async "controls on the planner work when tapped"(){
+    const pg = await open(1, {ft: 2, chips: {wildcard: true, freehit: false, bboost: false, "3xc": false}}), ready = () => pg.waitForFunction(() => !__t.state.solving && !__t.state.profBusy && __t.state.exact, null, {timeout: 90000}), tap = q => pg.evaluate(q => document.querySelector(q).click(), q);
+    await squadTab(pg); await pg.evaluate(() => { __t.R.H = 2; __t.saveRules(); __t.openRules(); }); await pg.waitForSelector("#sheet[open] [data-solve]");
+    await pg.locator("#sheet [data-solve]").click(); await pg.waitForTimeout(600); check("Solve in the Rules sheet closes it", !(await pg.evaluate(() => document.querySelector("#sheet").open))); await ready(); await pg.waitForSelector(".plc[aria-pressed=true]"); check("and the plan shows", await pg.evaluate(() => !!document.querySelector(".w1card")));
+    // the season-table slider: the page follows it even while it has the focus
+    await tap('[data-planv="table"]'); await pg.locator("#profr").focus(); await pg.keyboard.press("ArrowRight"); await pg.waitForTimeout(200);
+    const sl = await pg.evaluate(() => [__t.state.exact.risk, document.querySelector("#askrow").textContent.includes("Aggressive"), document.activeElement.id].join()); check("the slider changes the plan on the page and keeps the focus", sl === "aggressive,true,profr", sl);
+    // What if, someone else: the pitch fills in when the case is done
+    await tap('[data-planv="if"]'); await pg.waitForFunction(() => __t.whatIf().paths.every(p => p.steps || p.err), null, {timeout: 90000}); await pg.locator("#wiadd").focus(); await pg.selectOption("#wiadd", {index: 3});
+    await pg.waitForFunction(() => __t.whatIf().paths.every(p => p.steps || p.err), null, {timeout: 60000}); await pg.waitForTimeout(200); check("a case you add shows on the pitch when it’s done", await pg.evaluate(() => !document.querySelector("#view").textContent.includes("Working it out")));
+    // keep a player from the plan's pitch
+    await tap('[data-planv="plans"]'); const id = await pg.evaluate(() => { const b = document.querySelector("[data-planp]"); b.click(); return +b.dataset.planp; }); await pg.waitForSelector("#sheet[open] [data-plankeep]"); await pg.locator("#sheet [data-plankeep]").click(); await pg.waitForTimeout(300);
+    check("the Keep switch keeps him and solves again", await pg.evaluate(id => __t.R.lock.includes(id) && !document.querySelector("#sheet").open, id)); await ready();
+    // a chip the plan used this week stays put when you then plan from next week
+    const c = await pg.evaluate(() => { const t = __t; t.R.chips.wc = t.GWS[0]; t.R.planChips = {wc: t.GWS[0]}; const a = [t.chipAsk("wc", t.R, 0), t.chipAsk("wc", t.R, 1), JSON.stringify(t.solveChips(t.R, 1, 3))]; t.dropPlanChips(t.R, 1); a.push(t.R.chips.wc); t.dropPlanChips(t.R, 0); a.push(t.R.chips.wc); return a.join("|"); }); check("a chip already used isn’t offered again to a later plan", /^auto\|(\d+)\|\{\}\|\1\|auto$/.test(c), c);
+    const e = await pg.evaluate(() => { const t = __t, x = t.state.exact; if (!x.alt) return "none"; const a = Object.assign({}, x, {risk: "balanced"}), b = Object.assign({}, x.alt, {risk: "balanced", alt: a, picked: "user"}); return Math.abs(t.edgeOf(a) - t.edgeOf(b)); }); check("the edge is the same whichever plan is on show", e === "none" || e < 1e-6, e);
+    check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
   },
   async "the average team and the week boxes"(){
     const pg = await open(0, {ft: 1}); await squadTab(pg);
