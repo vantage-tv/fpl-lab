@@ -1704,3 +1704,26 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
   they show 14-15%, ours is about 11-13% (likely range 9-16%). So probably slightly behind, not proven. Luck dominates: hauls of 10+ are 5% of cases and 43% of
   squared error; knowing every absence in advance would only take us to 14.6%. Scaling, squeezing or blending in averages doesn't help.
 - Tests: `tests/test_engine.py` has 74; planner group “minutes check”. Service worker cache fpl-lab-v24.
+
+## Changes in v6.71 (model 2026.12-d)
+
+- **DEFCON from action counts** (`USE_DEFCON_COUNTS`, `DEFCON_FIT`, `DEFCON_FIT_NOT_LAST`, `defcon_rate`, `defcon_actions`, `defcon_chance`, `DEFCON_TEST`): actions per 90, weighted to recent games,
+  scaled for the opponent and pulled towards last season's rate and his position's, then a negative binomial for the chance of 10 (or 12). Near misses now count. Three seasons (2024/25 added), settings
+  from the other seasons: DEFCON points' squared error better in all three (-0.0046, se 0.0009; 60 of 83 weeks), weeks 2 to 6 too; total points too small to see. `dc_hit` is still the hit rate shown.
+  Refit both sets at the end of the season.
+- **Forwards' extra assists: built, tested, OFF** (`ASSIST_FACTOR_IN_POINTS` = set()). Forwards run 0.24 a game too low (projected 2+): about half is assists, then bonus and minutes; not finishing, not Haaland.
+  The fix helped the coming week for forwards projected 2 to 4 only, weeks 2 to 6 got worse, and picked teams gained nothing. Next question: what makes forwards projected 4+ too high.
+- **Rejected on three seasons**: a bookmaker weight above 50% (worse in 2024/25 and 2026/27); team ratings from past odds (only passes with settings chosen after seeing all three seasons; retest once
+  `derived.json` has season rows); every setting in the sweep (team decay and prior, share prior, style, recency). None of this gets the error to 14%; don't tune towards that number.
+- **Minutes checked by hand, for everyone** (`engine/minutes_check.py`, `.github/workflows/minutes.yml`, `research/minutes/`): the owner turns on Owner tools (#owner, or five taps on the version), answers
+  Minutes check and taps "Send"; GitHub opens with a filled-in issue. Two checks that the writer has write access, strict parsing, commit to main, update.yml, a reply, and the issue closes. Never put issue
+  text into a `run:` line. `hand_checks()` and `project(..., hand=)` apply answers to the coming gameweek only, never in backtests. An answer lapses when FPL's news changes and at the deadline; FPL's "out"
+  always wins. `minutes_for()` must match `mckMins`, and `mark()` must match `mckMark()`. In the app use `weekMins(p)`, `play60(p)` and `rotCut(p)`, not `p.mins` / `p.p60`. gwN.json keeps the model's own
+  figures beside the published ones; `research/minutes/report.md` compares them (about 100 answers before it means much). Fault fixed on the way: FPL's news dates were lost in every live run.
+- **Planner record** (`research/planner/live/`, `planner-record.yml`): 24 made-up squads, each with five teams (Balanced, Safe, Aggressive, best single move, never transfers), solved by the site's own page code before
+  each deadline and scored afterwards. Never edit panel.json, gwN.json or actual_gwN.json. record.js names app functions (see its HOOK): renaming one breaks it, and tests/planner-record.test.js catches that.
+  Read nothing into report.md before 6 to 8 gameweeks.
+- **Phone notifications, OFF** (`push/`, `site/news.json`, app module `NTF`): nothing shows or is sent until the repository variable FPL_PUSH_URL is set (steps in push/README.md). Never rename the `Hub` class or delete its
+  migration: that deletes every sign-up. A 404 for news.json means switched off. Ask for permission straight from the tap. Links use `?n=1#page`. Add a What's new line on the day it's switched on.
+- None of this has run on GitHub, Cloudflare or a real phone yet: the first hand-check issue, the planner record's first run and the first real notification need watching.
+- Service worker cache fpl-lab-v25. New suites: test_minutes.py, push.test.mjs, push.app.test.js, planner-record.test.js.
