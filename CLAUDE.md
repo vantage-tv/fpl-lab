@@ -1627,3 +1627,37 @@ Corrections to the v6.62 figures: +29.2 ±7.2 counts squads only, about ±16 wit
   pitch (`followTransferOut`, mode "follow"), and rows carry `data-draftgw`, so a move always lands in the gameweek shown on the sheet.
 - Any price also lists players you already own ("in your squad"). Value shows the pick score as the big number. Greyed rows keep readable text.
 - Test group "transfer out with a draft": 120 random moves checked against the replayed draft. Service worker cache fpl-lab-v21.
+
+## Changes in v6.68 (the planner page)
+
+Charles asked for plan styles that really differ, a redesigned transfer page (Solio's layout, public pages only), and his
+points against the average team. Squad > Team is now the planner. Mock-ups came first; he picked the layout.
+
+- **Three plans** (`PROFILES`, `withRisk`, `profSet`, `profRes`): Safe / Balanced / Aggressive cards. Solving works out the
+  chosen one, then the other two in the background (`solveOthers`), then How sure (`sureNext`). Safe and Aggressive use
+  adjusted points ep ± w × variance × (1 − 2 × EO), captain ± w × variance × (3 − 2 × EO), w = `SWING_W` = 0.03; Balanced is
+  plain points. Replays: they change the spread, not the average, so Balanced stays the default; 0.06 lost 150 points last season
+  for Aggressive. This replaced `riskEp`'s blank and haul bonuses, which barely changed any plan.
+- `worth(steps)` = points − hits + RULES.ftv per free transfer left. Use it, not raw totals, to compare two plans that hold
+  different numbers of transfers (the edge, What if). `edgeOf(res)` is the figure the decision card shows.
+- `pickProfile(k)`: a plan that isn't ready never clears the one on show; `state.wantProf` opens it when it is. PROF_ID++ cancels
+  the background plans (switchPlan, setData, guardPlan).
+- **One gameweek model** (`weekModel(i)`): what's on show in week i (draft, plan, what-if case, or a plan carried past its end),
+  used by the pitch (`pitchView`), week boxes (`weekStrip`), side panel (`sidePanel`), curve and Season table. `m.out` is the
+  player ruled out in a what-if: always read points through `EPM(p, m)`, never EPW, or he counts again.
+- **Line-ups belong to a draft**: `luOf()[gw]` = {xi, cap, vice} by gameweek NUMBER, saved with the draft. `state.lu` is gone.
+  `planOnPitch` also compares XI and captain, so a captain-only plan can be used.
+- **Best-week chips**: `RULES.planChips` marks a chip week the plan chose. `planSig` and `solveChips` read those as "auto"
+  (`chipAsk`), `setChip` by the user clears the mark, `dropPlanChips` puts them back to "auto".
+- **What if** (`runWhatIf`, `whatIf`): this week's moves stay, one player is ruled out from next week, the rest is solved again.
+- **Average team** (`avgScore`, `fieldEO`; engine `average_team`, `average_record`, `meta.average`, `avg` in each gwN.json):
+  ownership and projections, +3.5 for chips and late changes (`AVG_ADD`). About 6.9 points out on a typical week over 48
+  gameweeks. The page and engine must give the same number; change both together.
+- **Points curve** (`curveBlock`, `pointsCurve`, `gapReasons`), Season table (`seasonTable`), looks of the pitch (`LOOK`, `LOOKS`,
+  `setLook`, `fpllab.look.v1`), Players > Prices > Bought and sold (`boughtSold`, from price_info's `tin` / `tout`).
+- `body.wideplan` widens the page for the planner only. Badges on the pitch: `.pbadge`; big-number tiles: `.ptile`.
+- Replay figures corrected: `proj6.py` had divided prices by ten twice. With real prices the 1-point and 2-point bars show no
+  measurable gain, if anything a few points lost (they stay because they stop pointless transfers; retest after GW17). The v6.62 and v6.64 figures above were all affected. See
+  research/planner/README.md. Scripts: `profiles_data.py`, `profiles.js`, `profiles_sum.py`.
+- Tests: groups “three plans”, “plans and drafts keep apart”, “the average team and the week boxes”, “what if and the season
+  table”, “looks of the pitch”; AverageTeam in test_engine.py. Service worker cache fpl-lab-v22.

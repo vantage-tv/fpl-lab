@@ -2,6 +2,58 @@
 
 Why the planner changed, and how it was tested. Not part of the published site.
 
+> **Read this first (24 Dec 2026).** Every figure from here down to “With real prices” came from replays in which
+> players cost a tenth of their real price: `proj6.py` divided prices by ten twice, so money almost never held a
+> squad back. The comparisons were still like for like, but the squads and moves were richer than anyone could
+> afford. `proj6.py` is fixed. Use the figures in the next section; the older ones are kept as a record.
+
+## With real prices (24 Dec 2026)
+
+`profiles.js` replays the app’s own solver code (cut out of `site/index.html`) with real prices each week: this
+season GW4-16 (13 gameweeks), last season GW4-38 (35), 16 squads each unless noted, chips off, real points with
+auto-subs. `profiles_data.py` builds its input and `profiles_sum.py` the table. ± resamples squads and gameweeks
+(blocks of four weeks).
+
+### The rules the planner already had
+
+| Setting, against the shipped planner | This season | Last season |
+|---|---|---|
+| Bench order only: no 1-point bar for week one, no 2-point bar per move | +6.9 ± 10.7 | +5.9 ± 19.6 |
+| Bench order and the 1-point bar | +1.0 ± 4.3 | +6.6 ± 9.6 |
+| Bench order and the 2-point bar | +8.4 ± 13.5 | +15.4 ± 18.0 |
+| Every sub counts 10% (no bench order) | +18.9 ± 10.7 | +12.4 ± 23.1 |
+
+Every alternative came out a little ahead of the shipped planner on both seasons, but all within the noise except
+“every sub counts 10%” this season (+18.9 ± 10.7), and that is one of four tried. So the gains the bars showed earlier
+don’t hold up with real prices. They stay for now because they stop transfers nobody would make (a second keeper for £0.5m
+more), not because they win points; they may cost a few. Test them again on gameweeks after GW17, which none of this
+was chosen on.
+
+### Safe, Balanced and Aggressive
+
+Balanced goes for the most points. The other two also weigh how far a player takes you from the average team: his
+points become `ep ± w × variance × (1 − 2 × EO)`, and the armband adds a further `± w × variance × (3 − 2 × EO)`,
+where EO is the share of managers likely to field him, captains twice. w is `SWING_W` in the app.
+
+| Plan, against Balanced | This season | Last season | Week-to-week spread against the average team (Balanced 12.2 / 11.3) |
+|---|---|---|---|
+| Safe, w 0.03 (shipped) | +5.1 ± 21.5 | +58.1 ± 26.2 | 10.2 / 10.9 |
+| Safe, w 0.03, never a hit | +6.0 ± 23.1 | +51.9 ± 26.2 | 10.9 / 11.2 |
+| Safe, w 0.06 | −4.1 ± 31.7 | +65.1 ± 36.9 | 9.8 / 10.9 |
+| Aggressive, w 0.03 (shipped) | −9.6 ± 35.6 | −22.1 ± 33.3 | 14.1 / 12.2 |
+| Aggressive, w 0.06 | −3.9 ± 55.1 | −150.0 ± 43.2 | 16.0 / 14.7 |
+
+- The settings do what they say: Safe stays closer to the average team and Aggressive strays further.
+- Neither is a way to more points. Safe’s good last season wasn’t repeated this season, so Balanced stays the default.
+- w 0.06 was dropped: last season Aggressive lost 150 points with it. Stopping Safe taking hits made no clear difference.
+
+### The average team
+
+`average_team()` in the engine and `avgScore()` in the app: each player’s projection times the share of managers likely
+to field him, from ownership and projections alone, plus 3.5 points for chips and late changes. Over 48 past gameweeks it
+missed FPL’s real average by about 6.9 points a week; always guessing 50 missed by about 8. The 3.5 was fitted on
+those same weeks, so expect slightly worse; `average_record()` keeps score from now on.
+
 ## The method
 
 - `proj6.py` re-runs the engine as of every past deadline (`fit_and_project`) and saves
