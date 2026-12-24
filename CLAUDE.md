@@ -43,7 +43,7 @@ last-season backtest is cached in `site/history`.
 2. Official FPL API: live prices, ownership, news, fixtures (rearranged and
    unscheduled games), FPL's price predictor, the user's team, mini-league
    rivals, top-500 manager sample, set-piece notes.
-3. football-data.co.uk: next-round odds and referees (`fixtures.csv`), past
+3. football-data.co.uk (AT MOST two downloads a week, only through `engine/football_data.py`, see v6.70): next-round odds and referees (`fixtures.csv`), past
    seasons' results with referees, cards and closing odds (`mmz4281/YYYY/E0.csv`).
    The odds parser was tested on real rows of `fixtures.csv`.
 4. The Odds API (optional key): odds on every run.
@@ -880,7 +880,7 @@ The Model tab lists which sources each run actually used (`meta.sources`).
   minimum-minutes filter). Teams view: Expected table (`viewExpectedTable`).
 - Visual head to head (mirrored bars in `visibleColour`s, meetings, next match
   card), track record (ring plus ✓/✗ rows), surprise runs (cards).
-- Player odds, collect-only (engine `fetch_sgo_props`, secret SGO_API_KEY,
+- (Removed in v6.70.) Player odds, collect-only (engine `fetch_sgo_props`, secret SGO_API_KEY,
   passed in update.yml): SportsGameOdds free tier, anytime scorer, assist and
   shot-on-target yes/no markets (oddIDs in SGO_ODDS), fair odds to chances,
   names matched within each match's two teams. Once a day within SCORER_DAYS
@@ -961,8 +961,8 @@ shifting the pool, on both MAE and RMSE, and kept only if both seasons agree.
   luck; expect small gains from here. Its xMins uses injury news, role security
   and press-conference checks, with human overrides. Onside Arena publishes
   graded forecasts against FPL's ep_next (60+ minute players only, so not
-  comparable with our numbers). Nobody publishes graded FPL Review or Solio
-  records, so there is no fair comparison with them yet.
+  comparable with our numbers). (Out of date since Dec 2026: FPL Bench
+  now scores Solio, FPL Review and others every week, see v6.70.)
 - App: APP_VERSION 6.48, What's new line, "Minutes, news and rotation" in How
   the projections work.
 
@@ -1673,3 +1673,34 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
 - `fxKey()`: the Great / Good / Average / Hard / Very hard key above the pitch, for the Fixture and Next 5 views only. The note under the pitch says why one
   match can be good for an attacker and hard for a defender. Text on a fixture colour must use its `--t` partner, never plain white.
 - Service worker cache fpl-lab-v23.
+
+## Changes in v6.70 (minutes check, polite downloads, flags and line-ups)
+
+- **football-data.co.uk, at most twice in any 7 days.** The site allows light automated downloads, twice a week at most, for private use. Until now every
+  run downloaded from it. `engine/football_data.py` is the only code that may download from it, and only on GitHub Actions on main. Never add another
+  download, including in backtests. An occasion is claimed by pushing a line to `research/football-data/log.json` BEFORE the download (`claim`, `push_file`);
+  any doubt means no download. Never delete or reset the log, and never let code create one. `MAX_CLAIMS` = 2; `not_before` in the log is 1 Jan 2027, because
+  the old runs used up the allowance (move it to seven days after the release if that is later than 25 Dec). `derived.json` holds worked-out figures only,
+  never prices or raw files: the repository is public. The engine reads only that file (`fd_store`, `load_results_file`, `fd_coming`, `upcoming_referees`,
+  `saved_referees`; `FD_ODDS_DAYS` = 4, `FD_REFS_DAYS` = 8). The plan is to stop using the site once our own odds record is long enough.
+- `fit_book_weight` keeps 50% while this season has fewer than 20 matches of saved odds (last season alone would give 95%).
+- **Our own odds record**: `save_odds_record` writes `site/history/odds_gwN.json` until each deadline (implied goals and chances, number of bookmakers, our
+  model's goals; no prices). Use it later to set the bookmaker weight.
+- **SportsGameOdds removed** (its free plan has no Premier League, and it never ran). `p.bk` and `meta.sgo` no longer exist.
+- **`engine/flag_watch.py`** (research only, never fails a run): `research/flags/gwN.json` (FPL's flags and our start chance) and `research/lineups/gwN.json`
+  (Touchline Wire's elevens, one request a run, last 36 hours only); `research/lineups/report.md` scores both against who started. Their field names weren't
+  confirmed when written: read the "Line-ups:" lines in the first log inside 36 hours of a deadline and fix `parse_lineups` if it finds none. The credit on
+  the About page must stay while we use it. Review after four to six gameweeks, and test before letting any of it move a projection.
+- **What FPL's figure is**: this season ep_next = form (points a match over 30 days) x chance of playing, with no opponent. Beating it means beating recent
+  form (`FPL_IS` in index.html). Keep the simple season average beside it and don't claim more.
+- **Minutes check** (`minCheckRows`, `mckDoubt`, `openMinCheck`, `mckTap`): up to 8 players whose minutes are uncertain and matter, the user's squad first; one
+  tap for Starts, 50–50, Bench, Out or Leave. Home card within 48 hours of the deadline, link on Squad > Team. A correction is an ordinary MINS entry plus `mc`
+  (gameweek), `a` (answer) and `n` (his news then); `clearOldChecks()` removes it when the gameweek changes. Entries without `mc` are the user's own: never touch
+  them. Call `minsChanged(id)` after any change to MINS. It reads “Minutes risk: X is back from injury” from the engine's summary, so change the regex if that
+  wording changes. List cut-offs and minutes per answer are judgement or simple averages, not fitted; whether corrections improve forecasts hasn't been measured.
+- Fault fixed: custom minutes didn't move the Lab captain score (`p.cap`), so a player cut to 45 minutes could still be the captain pick.
+- **How we compare** (24 Dec 2026): FPL Bench (fplbench.com) scores each site by a fresh £100m squad a week. Points a week above FPL's own figure, GW1-15: Solio +12.5,
+  FPL Review Premium +9.5, Scout +8.3. Ours on a copy of the method, GW2-15, model rebuilt as of each deadline: about +7 to +9, give or take 6. Error below FPL's:
+  they show 14-15%, ours is about 11-13% (likely range 9-16%). So probably slightly behind, not proven. Luck dominates: hauls of 10+ are 5% of cases and 43% of
+  squared error; knowing every absence in advance would only take us to 14.6%. Scaling, squeezing or blending in averages doesn't help.
+- Tests: `tests/test_engine.py` has 74; planner group “minutes check”. Service worker cache fpl-lab-v24.
