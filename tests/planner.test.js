@@ -285,8 +285,8 @@ const GROUPS = {
   async "solving in the background"(){
     const pg = await open(1, {ft: 4, chips: ALL}), wait = (f, a) => pg.waitForFunction(f, a, {timeout: 90000});
     await squadTab(pg); await pg.evaluate(() => { __t.R.H = 6; __t.saveRules(); __t.render(); let last = performance.now(); window.__gap = 0; setInterval(() => { const n = performance.now(); __gap = Math.max(__gap, n - last); last = n; }, 10); __t.runSolve(); });
-    await wait(() => __t.jobs > 0); const s = await pg.evaluate(() => { const b = document.querySelector("[data-solvestop]"), ok = !!b && document.querySelector(".solvebar [data-solve]").disabled; b.click(); return [ok, __t.jobs, !__t.state.solving, !document.querySelector(".solvebar [data-solve]").disabled].join(); });
-    await pg.waitForTimeout(400); check("Stop ends the solve at once", s.startsWith("true") && s.endsWith("true,true") && await pg.evaluate(() => __t.jobs === 0), s);
+    await wait(() => __t.jobs > 0); const s = await pg.evaluate(() => { const b = document.querySelector("[data-solvestop]"), solves = () => document.querySelectorAll("#view [data-solve]").length, ok = !!b && !solves(); b.click(); return [ok, __t.jobs, !__t.state.solving, solves() === 1 && !document.querySelector("#askrow [data-solve]").disabled].join(); });
+    await pg.waitForTimeout(400); check("while it solves the only button is Stop, and it ends the solve at once", s.startsWith("true") && s.endsWith("true,true") && await pg.evaluate(() => __t.jobs === 0), s);
     await pg.evaluate(() => { __gap = 0; __t.runSolve(); }); await wait(() => __t.jobs > 0); await pg.evaluate(() => { __t.setRule("ban", __t.D.players.filter(p => !__t.state.squad.ids.includes(p.id)).sort((a, b) => b.ep6 - a.ep6)[0].id); __t.render(); });
     await solved(pg); const c = await pg.evaluate(() => [__t.state.exact, /changed while/.test(__t.state.planNote), __t.jobs].join()); check("changing a rule stops the solve and says so", c === ",true,0", c);
     await pg.evaluate(() => { __gap = 0; __t.runSolve(); }); await solved(pg); const g = await pg.evaluate(() => Math.round(__gap)); check("the page never freezes for long while it solves", g < 400, g + " ms");
