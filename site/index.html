@@ -7030,6 +7030,8 @@ function pickProfile(k){
 const softScroll = f => { const y = window.scrollY, el = document.activeElement, q = el && el.dataset && (el.dataset.risk ? `[data-risk="${el.dataset.risk}"]` : el.id ? "#" + el.id : null); f(); window.scrollTo(0, y); const b = q && $(q); if (b) b.focus({preventScroll: true}); };
 // how far a plan's total can drift from the average team's over its weeks
 const planSwing = res => Math.sqrt(res.steps.reduce((a, st) => a + weekStats(stepModel(st)).dsd ** 2, 0));
+// the gap between two totals as printed, so the figures on the cards add up
+const shownGap = (a, b) => (Math.round(planTotal(a) * 10) - Math.round(planTotal(b) * 10)) / 10;
 const ftLeft = steps => { const l = steps[steps.length - 1]; return l.chip === "wc" || l.chip === "fh" ? l.ft : Math.min(FT_CAP, Math.max(0, l.ft - l.buys.length) + 1); };
 const worth = steps => steps.reduce((a, st) => a + st.pts - 4 * st.hits, 0) + RULES.ftv * ftLeft(steps), ftvNote = () => +RULES.ftv ? `A saved free transfer counts as ${f1(RULES.ftv).replace(".0", "")} point${+RULES.ftv === 1 ? "" : "s"}.` : "";
 const buyNames = l => l.length > 3 ? `${l.length} transfers` : andList(l.map(p => esc(p.n)));
@@ -7039,7 +7041,7 @@ function firstMove(st, res){
 const capShort = st => [st.cap ? `${st.chip === "tc" ? "Triple Captain" : "Captain"} ${esc(st.cap.n)}` : "", st.chip === "bb" ? "Bench Boost" : "", st.hits ? `−${st.hits * 4} hit` : ""].filter(Boolean).join(" · ");
 function planCards(){
   const now = RULES.risk || "balanced", bal = profRes("balanced"), all = PROF_KEYS.map(k => [k, profRes(k)]);
-  const card = ([k, r]) => { const [name, sub] = PROFILES[k], busy = state.profBusy && state.profBusy.k === k, on = k === now, st = r && r.steps[0], d = r && bal && r !== bal ? planTotal(r) - planTotal(bal) : null;
+  const card = ([k, r]) => { const [name, sub] = PROFILES[k], busy = state.profBusy && state.profBusy.k === k, on = k === now, st = r && r.steps[0], d = r && bal && r !== bal ? shownGap(r, bal) : null;
     return `<button class="plc" data-risk="${k}" aria-pressed="${on}"><b>${name}</b><small>${sub}</small>${r ? `<span class="do">${firstMove(st, r)}</span><small class="cp">${capShort(st)}</small>
       <span class="nums"><span><em>${f1(planTotal(r))}</em>${d == null ? "points" : `${Math.abs(d) < 0.05 ? "same" : sgn(d)} points`}</span><span><em>±${Math.round(planSwing(r))}</em>swing</span></span>`
       : `<span class="do wait">${busy ? "Working it out…" : state.profErr[k] ? "No plan found. Tap to try again" : state.wantProf === k ? "Up next" : state.profBusy ? "Next in line" : "Tap to work it out"}</span>`}</button>`; };
@@ -7077,7 +7079,7 @@ function drawPlans(){
 }
 const PROF_SAY = {safe: r => "Stays close to what other managers own and captain, so a bad week costs you less rank.", balanced: () => "Goes for the most points on average, whatever others own, and keeps a transfer when using it now adds too little.", aggressive: r => "Backs good players fewer managers own, so your rank can move faster, up or down."};
 function profLine(res){
-  const k = res.risk || "balanced", bal = profRes("balanced"), d = bal && res !== bal ? planTotal(res) - planTotal(bal) : 0;
+  const k = res.risk || "balanced", bal = profRes("balanced"), d = bal && res !== bal ? shownGap(res, bal) : 0;
   return `<p class="w1sub profl"><b>${PROFILES[k][0]}.</b> ${PROF_SAY[k](res)}${d < -0.05 ? ` It gives up about ${f1(-d)} points on average to do that.` : ""}</p>`;
 }
 function riskSlider(){
