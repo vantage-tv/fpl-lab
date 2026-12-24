@@ -220,6 +220,10 @@ const GROUPS = {
     const n = await pg.evaluate(() => { const t = __t, p = t.D.players.filter(p => p.st === "a" && !t.state.squad.ids.includes(p.id) && t.buildVerdicts()[p.id].word === "Buy")[0], keep = [p.st, p.av, p.ep, p.news]; Object.assign(p, {st: "n", av: [0, ...p.av.slice(1)], ep: [0, ...p.ep.slice(1)], news: "Ineligible to face his parent club"});
       const v = t.buildVerdicts()[p.id], o = [v.word, /parent club/.test(v.why), t.minutesSecurity(p).level, t.confidence(p).lv].join(); [p.st, p.av, p.ep, p.news] = keep; return o; });
     check("a player who can't play this week isn't a Buy, nailed or high confidence", n === "Watch,true,yellow,Low", n);
+    const w = await pg.evaluate(() => { const t = __t, bad = [], say = p => t.confidence(p).word, p = t.D.players.find(p => p.st === "a" && say(p) === "Likely to start"), keep = [p.st, p.av, p.hand];
+      t.D.players.forEach(q => { if (say(q) === "Likely to start" && t.play60(q) < 0.5) bad.push(q.n); });
+      const o = [bad.length, say(Object.assign(p, {st: "d", av: [0.75, ...p.av.slice(1)]})), say(Object.assign(p, {st: "i", av: [0, ...p.av.slice(1)]}))]; [p.st, p.av, p.hand] = keep; return o.join(); });
+    check("the words about starting stay true when he's flagged, out or unlikely to play an hour", w === "0,Not certain to start,Can’t play this week", w);
     // a tab tapped while the closing sheet is still stepping back
     const tab = []; for (const wait of [0, 170, 190, 210, 230, 260]){ await pg.evaluate(async w => { location.hash = "squad"; await new Promise(r => setTimeout(r, 120)); __t.openChipSheet("bb"); await new Promise(r => setTimeout(r, 60)); __t.closeSheet(); await new Promise(r => setTimeout(r, w)); document.querySelector('nav a[href="#players"]').click(); }, wait); await pg.waitForTimeout(500); tab.push(await pg.evaluate(() => location.hash)); }
     check("a tab tapped just after closing a sheet always opens", tab.every(x => x === "#players"), tab.join()); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
