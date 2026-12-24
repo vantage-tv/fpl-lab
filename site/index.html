@@ -2097,8 +2097,9 @@ function optimiseSquad(budget, idxs, get){
 function chipPlan(squad, plan){ const it = chipPlanSteps(squad, plan); let r; do r = it.next(); while (!r.done); return r.value; }
 // the same work in short pieces (a pause at each yield), so Home can run it after drawing without freezing the page
 function* chipPlanSteps(squad, plan){
-  const half = GWS[0] <= D.meta.rules.chip_half_end ? D.meta.rules.chip_half_end : 38;
-  const fo = firstOpen(), open = LONG.filter(g => g <= half && g >= GWS[fo]), win = open.length ? open : LONG.filter(g => g <= half), idx = g => LONG.indexOf(g);   // a gameweek past its deadline is no longer on offer
+  // a gameweek past its deadline is no longer on offer; if it was the set's last, these are the next set's weeks
+  const fo = chipOpen(), half = GWS[fo] <= D.meta.rules.chip_half_end ? D.meta.rules.chip_half_end : 38;
+  const open = LONG.filter(g => g <= half && g >= GWS[fo]), win = open.length ? open : LONG.filter(g => g <= half), idx = g => LONG.indexOf(g);
   const sqAt = g => { let s = squad; if (plan) for (const st of plan.best.steps.filter(x => x.gw <= g)) for (const m of st.moves) s = s.map(p => p.id === m.o.id ? m.c : p); return s; };
   const budget = squad.reduce((s,p) => s + p.price, 0) + Number(state.squad.bank || 0);
   const tc = win.map(g => { const b = bestXI(sqAt(g), idx(g), epL); const c = b.cap; return {g, gain: c ? epL(c, idx(g)) : 0, p: c, haul: c && c.haul_long ? c.haul_long[idx(g)] || 0 : 0, dgw: !!(specialFor(g) && c && specialFor(g).doubles.includes(c.t))}; });
@@ -3122,7 +3123,7 @@ function clearChipAt(g, R = RULES){
   return gone;
 }
 // chips you could play in gameweek g: what's left of this set, or all four once the next set arrives
-const chipsFor = g => g > chipHalf() ? [...CHIP_KEYS] : CHIP_KEYS.filter(hasChip);
+const chipsFor = g => +g === GWS[0] && wcPlayed() ? ["wc"] : g > chipHalf() ? [...CHIP_KEYS] : CHIP_KEYS.filter(hasChip);
 let PLANS, ACTIVE;
 (() => {
   let st = null; try { st = JSON.parse(localStorage.getItem(PLANS_STORE) || "null"); } catch(e) {}
@@ -3264,6 +3265,10 @@ function solveChips(R, s, H){
     if (+c2 > half) on.push(...at(c2));
     if (on.length || free.length) out[k] = {on, free};
   });
+  if (!s && wcPlayed()){   // you've played it: this is its week in every draft, so no other chip fits here
+    CHIP_KEYS.forEach(k => { const x = out[k]; if (!x) return; x.on = x.on.filter(t => t); x.free = x.free.filter(t => t); if (!x.on.length && !x.free.length) delete out[k]; });
+    out.wc = {on: [0, ...(out.wc ? out.wc.on : [])], free: out.wc ? out.wc.free : []};
+  }
   return out;
 }
 async function solveExact(squad, bank, ft, opts = {}){
@@ -3450,7 +3455,7 @@ function plannerPanel(squad){
   const others = [...RULES.buy.map(r => ({id: r.id, txt: "buy by GW" + r.gw})), ...RULES.ban.map(id => ({id, txt: "banned"}))].filter(x => P[x.id]);
   const q = norm(state.ruleQ);
   const found = q.length >= 2 ? D.players.filter(p => available(p) && !squad.includes(p) && nameMatch(p, q)).sort((a,b) => b.ep6 - a.ep6).slice(0, 6) : [];
-  const chipRow = k => hasChip(k) ? `<label class="chiprow"><span>${CHIP_LONG[k]}</span><select data-chipsel="${k}">${[["off","Not in this plan"],["auto","Solver decides"]].map(([v, l]) => `<option value="${v}" ${RULES.chips[k] === v ? "selected" : ""}>${l}</option>`).join("")}${GWS.map(g => `<option value="${g}" ${String(RULES.chips[k]) === String(g) ? "selected" : ""}>Play in GW${g}</option>`).join("")}</select></label>` : "";
+  const chipRow = k => hasChip(k) ? `<label class="chiprow"><span>${CHIP_LONG[k]}</span><select data-chipsel="${k}">${[["off","Not in this plan"],["auto","Solver decides"]].map(([v, l]) => `<option value="${v}" ${RULES.chips[k] === v ? "selected" : ""}>${l}</option>`).join("")}${GWS.filter(g => chipsFor(g).includes(k)).map(g => `<option value="${g}" ${String(RULES.chips[k]) === String(g) ? "selected" : ""}>Play in GW${g}</option>`).join("")}</select></label>` : "";
   return `<div class="plantabs" role="tablist">${PLANS.map((p, i) => `<button role="tab" aria-selected="${i === ACTIVE}" data-planswitch="${i}">${esc(p.name)}${p.result ? ` <small>+${f1(p.result.gain)}</small>` : ""}</button>`).join("")}${PLANS.length < 8 ? `<button data-plannew="copy" aria-label="New draft">+ New</button>` : ""}</div>
     <div class="rules">
       <div class="head"><b>${esc(RULES.name)}: your squad</b><span class="sub">Lock to keep, or pick a week to sell by</span></div>
@@ -4618,7 +4623,7 @@ function changeChip(k, v, msg = ""){
 function tidyPlans(){
   const half = chipHalf(), set = half < 38 ? 1 : 2, notes = [], now = GWS[0], own = new Set(state.squad.ids);
   let changed = false; const nm = id => P[id] ? P[id].n : "a player who’s left";
-  const played = (k, g) => ((D.my && D.my.chips_used) || []).some(c => c.name === CHIP_FPL[k] && c.gw === +g);
+  const played = (k, g) => (k === "wc" && chipUsedGw(k) === +g) || ((D.my && D.my.chips_used) || []).some(c => c.name === CHIP_FPL[k] && c.gw === +g);
   PLANS.forEach(R => {
     const was = JSON.stringify([R.chips, R.chips2, R.chipSet, R.buy, R.sell, R.moves]), out = [];
     R.chips = R.chips || {}; R.chips2 = R.chips2 || {}; R.moves = R.moves || [];
@@ -5347,7 +5352,7 @@ function simVar(p){
 }
 const normCdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
   const pr = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - pr : pr; };
-function chipAt(g, R = RULES){ const next = g > chipHalf(), c = (next ? R.chips2 : R.chips) || {}; return ["tc","bb","fh","wc"].find(k => String(c[k]) === String(g) && (next || hasChip(k))) || null; }
+function chipAt(g, R = RULES){ if (+g === GWS[0] && wcPlayed()) return "wc"; const next = g > chipHalf(), c = (next ? R.chips2 : R.chips) || {}; return ["tc","bb","fh","wc"].find(k => String(c[k]) === String(g) && (next || hasChip(k))) || null; }
 function squadOutlook(L, i){
   const chip = chipAt(GWS[i]), capM = chip === "tc" ? 3 : 2;
   const counted = chip === "bb" ? [...L.xi, ...L.bench] : L.xi;
@@ -6544,6 +6549,7 @@ function ftCheckCard(where){
 // in and how many free transfers FPL says you have left (kept exactly as you say). They stay until your team from FPL
 // covers this gameweek, which then replaces them.
 const wcPlayed = () => !!(madeNow() && madeNow().wc);   // a Wildcard you've told us you've played: the week stays a Wildcard week (free moves, no other chip, no extra free transfer)
+const chipOpen = () => Math.max(firstOpen(), wcPlayed() && GWS.length > 1 ? 1 : 0);   // the first week a chip can still be played in
 const madeNow = () => state.squad.made && state.squad.made.gw === GWS[0] ? state.squad.made : null;
 const madeLink = () => state.squad.ids.length !== 15 ? "" : `<button class="term" data-madeopen="1">${madeNow() ? "Add another transfer you’ve made" : "I’ve already made transfers this week"}</button>`;
 let MK = null;
@@ -6562,8 +6568,9 @@ function madeFound(){
   return D.players.filter(p => p.pos === o.pos && !have.has(p.id) && nameMatch(p, q)).sort((a, b) => b.ep6 - a.ep6).slice(0, 6)
     .map(p => `<div class="rrow2"><span><b>${esc(p.n)}</b> ${T[p.t].short} ${money(p.price)}</span><span class="rctl"><button class="mini-btn" data-madein="${p.id}">He came in</button></span></div>`).join("") || `<p class="sub">No ${POS_LONG[o.pos]} found by that name.</p>`;
 }
+const madeFlip = () => !!madeNow() && !!MK.wc !== wcPlayed();   // only the Wildcard switch changed
 function drawMade(){
-  const g = GWS[0], st = madeState(), before = madeNow(), ready = MK.moves.length > 0 && MK.ft != null && !st.over && st.bank >= 0;
+  const g = GWS[0], st = madeState(), before = madeNow(), some = MK.moves.length > 0 || madeFlip(), ready = some && MK.ft != null && !st.over && st.bank >= 0;
   const outs = st.ids.map(id => P[id]).sort((a, b) => a.pos - b.pos || b.ep6 - a.ep6);
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Transfers you’ve made for GW${g}</h2>
     <p class="sub">FPL hides these from everyone until the deadline, so tell FPL Lab here and your plans will start from the right squad. Nothing changes on FPL.</p>
@@ -6571,8 +6578,8 @@ function drawMade(){
     ${MK.moves.length ? `<div class="moves">${MK.moves.map((m, k) => `<div class="mvrow"><span>${esc(P[m.out].n)} → <b>${esc(P[m.in].n)}</b></span><button class="ghost small" data-madedel="${k}" aria-label="Remove this transfer">Remove</button></div>`).join("")}</div>` : ""}
     <div class="rrow2"><span><b>${MK.moves.length ? "Who else went?" : "Who went out?"}</b></span><span class="rctl"><select id="madeout" class="mini-sel" style="max-width:none" aria-label="Who went out"><option value="">Pick a player</option>${outs.map(p => `<option value="${p.id}" ${MK.out === p.id ? "selected" : ""}>${esc(p.n)} (${POS[p.pos]})</option>`).join("")}</select></span></div>
     ${MK.out ? `<input type="search" id="madeq" class="rsearch" placeholder="Who came in for ${esc(P[MK.out].n)}?" value="${esc(MK.q)}" aria-label="Who came in for ${esc(P[MK.out].n)}">` : ""}<div id="madefound">${MK.out ? madeFound() : ""}</div>
-    ${hasChip("wc") ? `<div class="fsw"><span>I played my Wildcard<small>Changes this week are free, and your free transfers stay the same</small></span><button class="tgl ${MK.wc ? "on" : ""}" data-madewc="1" role="switch" aria-checked="${!!MK.wc}" aria-label="I played my Wildcard"><i></i></button></div>` : ""}${hasChip("fh") ? `<p class="sub">Playing your Free Hit? Leave that team out: it lasts one week and your own squad comes back.</p>` : ""}
-    ${MK.moves.length ? `<h4 class="rh">How many free transfers do you have left now?</h4><div class="ftpick" role="group" aria-label="Free transfers left">${[0, 1, 2, 3, 4, 5].map(n => `<button data-madeft="${n}" aria-pressed="${n === MK.ft}">${n}</button>`).join("")}</div>
+    ${hasChip("wc") || wcPlayed() ? `<div class="fsw"><span>I played my Wildcard<small>Changes this week are free, and your free transfers stay the same</small></span><button class="tgl ${MK.wc ? "on" : ""}" data-madewc="1" role="switch" aria-checked="${!!MK.wc}" aria-label="I played my Wildcard"><i></i></button></div>` : ""}${hasChip("fh") ? `<p class="sub">Playing your Free Hit? Leave that team out: it lasts one week and your own squad comes back.</p>` : ""}
+    ${some ? `<h4 class="rh">How many free transfers do you have left now?</h4><div class="ftpick" role="group" aria-label="Free transfers left">${[0, 1, 2, 3, 4, 5].map(n => `<button data-madeft="${n}" aria-pressed="${n === MK.ft}">${n}</button>`).join("")}</div>
     <p class="sub">FPL’s Transfers page shows it. We’ll keep the number you tap.</p>
     <div class="rrow2"><span><b>Bank</b> <small>change it if FPL says different</small></span><span class="rctl"><span class="stepper"><button data-madebank="-1" aria-label="Less money in the bank">−</button><b>${st.bank < 0 ? "−" : ""}${money(Math.abs(st.bank))}</b><button data-madebank="1" aria-label="More money in the bank">+</button></span></span></div>` : ""}
     ${st.over ? `<p class="hitnote">That’s more than three players from ${esc(st.over)}. Check the transfers above.</p>` : ""}${st.bank < 0 ? `<p class="hitnote">At the prices we have, that’s ${money(-st.bank)} more than you had. Prices may have changed since you bought: set the bank to what FPL shows.</p>` : ""}
@@ -6582,12 +6589,11 @@ function drawMade(){
 let MADE_UNDO = null;
 function saveMade(){
   const st = madeState(), g = GWS[0], before = madeNow(), was = JSON.parse(JSON.stringify(state.squad));
-  if (!MK.moves.length || MK.ft == null || st.over || st.bank < 0) return;
+  if (!(MK.moves.length || madeFlip()) || MK.ft == null || st.over || st.bank < 0) return;
   MADE_UNDO = {squad: was, moves: PLANS.map(R => [R, draftMoves(R).map(m => ({...m})), {...R.chips}, R.result]), exact: state.exact, lu: state.lu};
   const made = MK.moves.map(m => ({out: m.out, in: m.in, price: P[m.in].price}));
-  Object.assign(state.squad, {ids: st.ids, bank: st.bank, ft: MK.ft, made: {gw: g, wc: MK.wc, wcNew: MK.wc && (before && before.wc ? before.wcNew : chipAt(g) !== "wc"), moves: (before ? before.moves : []).concat(made), was: before ? before.was : {ids: was.ids, bank: was.bank, ft: was.ft, chips: was.chips}}});
-  // the chip stays set for this week in every draft until FPL's own record marks it used after the deadline
-  if (MK.wc) PLANS.forEach(R => setChip("wc", g, R)); else if (before && before.wc) PLANS.forEach(R => { if (+(R.chips || {}).wc === g) R.chips.wc = "off"; });
+  Object.assign(state.squad, {ids: st.ids, bank: st.bank, ft: MK.ft, chips: {...was.chips, wildcard: !MK.wc && (wcPlayed() || !!(was.chips || {}).wildcard)}, made: {gw: g, wc: MK.wc, moves: (before ? before.moves : []).concat(made), was: before ? before.was : {ids: was.ids, bank: was.bank, ft: was.ft, chips: was.chips}}});
+  // a played Wildcard is used up, and chipAt / solveChips read this week's Wildcard from made.wc, so the drafts' own chips aren't touched
   saveSquad(); ftConfirm(); state.lu = {}; Object.assign(state, {plan: null, chipPlan: null}); VERDICTS = null;
   // the same moves come off every draft: they're done
   PLANS.forEach(R => { R.moves = draftMoves(R).filter(m => !(m.gw === g && made.some(x => x.in === m.in || x.out === m.out))); });
@@ -6596,7 +6602,7 @@ function saveMade(){
 }
 function undoMade(all){
   const m = madeNow();
-  if (all && m){ Object.assign(state.squad, JSON.parse(JSON.stringify(m.was))); delete state.squad.made; if (m.wcNew) PLANS.forEach(R => { if (+(R.chips || {}).wc === m.gw) R.chips.wc = "off"; }); }
+  if (all && m){ Object.assign(state.squad, JSON.parse(JSON.stringify(m.was))); delete state.squad.made; }
   else if (!all && MADE_UNDO){ state.squad = MADE_UNDO.squad; MADE_UNDO.moves.forEach(([R, mv, ch, r]) => { R.moves = mv; R.chips = ch; R.result = r; }); state.exact = MADE_UNDO.exact; state.lu = MADE_UNDO.lu; state.planNote = null; }
   else return;
   MADE_UNDO = null; saveSquad(); Object.assign(state, {plan: null, chipPlan: null}); VERDICTS = null; pruneMoves(); saveRules(); closeSheet(); render(); toast("Back to the squad from before those transfers");
@@ -6666,7 +6672,7 @@ function ensureChipPlan(){
 function chipUsedGw(k){
   const used = (D.my && D.my.chips_used) || [], half2 = GWS[0] > 19;
   const u = used.filter(c => c.name === CHIP_FPL[k] && (half2 ? c.gw >= 20 : c.gw <= 19)).sort((a,b) => b.gw - a.gw)[0];
-  return u ? u.gw : null;
+  return u ? u.gw : k === "wc" && state.squad.made && state.squad.made.wc ? state.squad.made.gw : null;
 }
 // One chip a gameweek, so the weeks are chosen together: every way of giving the chips you have a week each is added up and the best total kept.
 // A Wildcard counts what it adds from its week to the last main week, and chips after it are judged on the new squad; it only takes part when the set is about to
@@ -6674,7 +6680,7 @@ function chipUsedGw(k){
 function chipOrder(c){
   const held = CHIP_KEYS.filter(hasChip), key = held.join();
   if (c.order && c.order.key === key) return c.order;
-  const open = GWS[firstOpen()], weeks = c.win.filter(g => g >= open), near = weeks.length <= Math.max(3, held.length);
+  const open = GWS[chipOpen()], weeks = c.win.filter(g => g >= open), near = weeks.length <= Math.max(3, held.length);
   const use = held.filter(k => k !== "wc" || near || c.wc.gain >= 12), rows = {tc: c.tc, bb: c.bb, fh: c.fh}, wcs = c.wcAt.filter(x => weeks.includes(x.g)), memo = {};
   const xi = (sq, g) => bestXI(sq, LONG.indexOf(g), epL);
   const val = (k, g, w) => { const after = k !== "wc" && w && g > w.g, id = `${k}|${g}|${after ? w.g : ""}`; if (id in memo) return memo[id];
@@ -6696,7 +6702,7 @@ function chipOrder(c){
 }
 // a chip's own best week when another chip needs it more: {own: its best week, by: the chip that goes there, cost}
 // the week a draft has set for a chip, if it still can be played
-const chipFixed = k => { const n = +(RULES.chips || {})[k]; return n && n >= GWS[firstOpen()] ? n : null; };
+const chipFixed = k => { const n = +(RULES.chips || {})[k]; return n && n >= GWS[chipOpen()] ? n : null; };
 function chipMoved(k, c){
   const g = chipOrder(c).pick[k], own = chipBest(k); if (k === "wc" || !g || !own || own.g === g) return null;
   const by = Object.entries(chipOrder(c).pick).find(([x, w]) => x !== k && w === own.g), row = chipRows(k).find(x => x.g === g);
@@ -6781,7 +6787,7 @@ function chipGridHtml(c){
     <p class="chnote">${dgwNote.length ? dgwNote.map(x => `GW${x.gw}: ${x.doubles.length ? "double for " + x.doubles.map(id => T[id].short).join(", ") : ""}${x.doubles.length && x.blanks.length ? "; " : ""}${x.blanks.length ? "blank for " + x.blanks.map(id => T[id].short).join(", ") : ""}`).join(". ") + "." : `No double or blank gameweeks announced before GW${c.half}. If one is, it shows here and usually beats these weeks.`}</p>
     <div class="chgrid"><div class="chrows" style="--n:${win.length}"><span></span>${win.map(g => `<span class="chh">${g}${special(g) ? `<i>${special(g).doubles.length ? "D" : "B"}</i>` : ""}</span>`).join("")}
       ${rowFor("tc", c.tc, star("tc", c.tcBest))}${rowFor("bb", c.bb, star("bb", c.bbBest))}${rowFor("fh", c.fh, star("fh", c.fhBest))}</div>
-      <p class="chcap">Points each chip would add that week. This set must be played by the GW${c.half} deadline. The Wildcard is judged over the next ${GWS.length} weeks instead, on its tile${pick.wc && Object.keys(pick).length > 1 ? "; the order above counts later chips on the new squad" : ""}.</p>
+      <p class="chcap">Points each chip would add that week. This set must be played by the GW${c.half} deadline. The Wildcard is judged over the next ${c.wc.n} weeks instead, on its tile${pick.wc && Object.keys(pick).length > 1 ? "; the order above counts later chips on the new squad" : ""}.</p>
       <div class="chkey"><span><i class="v1"></i>Best week</span><span><i class="v2"></i>Close</span><span><i class="v3"></i>Okay</span><span><i class="x"></i>Used</span></div></div>
     <p class="sub"><button class="term" data-chiphelp="1">How chip weeks are judged</button> · Chips you have come from FPL. <button class="term" data-rules="1">Correct them in Rules</button></p>`;
 }
@@ -7551,7 +7557,7 @@ document.addEventListener("click", e => {
   else if (d.term){ openGlossary(d.term); }
   else if (d.setrule){ setRule(d.setrule, +d.pid, d.gw ? +d.gw : null); render(); openPlayer(+d.pid); toast("Rule saved. Solve again to see the new plan."); }
   else if (d.rmrule){ clearRule(+d.rmrule); saveRules(); render(); if ($("#sheet").open && $("#sheetTitle") && P[+d.rmrule] && $("#sheetTitle").textContent.includes(P[+d.rmrule].n)) openPlayer(+d.rmrule); }
-  else if (d.goto){ if (d.capsrc) state.capSrc = d.capsrc; if (d.squadview) state.squadView = d.squadview; if (d.teamview) state.teamView = d.teamview; if (d.fxset) state.fxMode = d.fxset; if (d.swset) state.swMode = d.swset; if (d.quickset !== undefined){ state.pl.quick = d.quickset || null; state.pl.limit = 50; } closeSheet(); if (location.hash === "#" + d.goto) render(); else location.hash = "#" + d.goto; }
+  else if (d.goto){ if (d.capsrc) state.capSrc = d.capsrc; if (d.squadview) state.squadView = d.squadview; if (d.teamview) state.teamView = d.teamview; if (d.fxset) state.fxMode = d.fxset; if (d.swset) state.swMode = d.swset; if (d.quickset !== undefined){ state.pl.quick = d.quickset || null; state.pl.limit = 50; } closeSheet(); if (location.hash === "#" + d.goto) render(); else if (STEPPING) WANT = "#" + d.goto; else location.hash = "#" + d.goto; }
   else if (d.venuetoggle){ state.venueMode = !state.venueMode; try { localStorage.setItem("fpllab.venue.v1", state.venueMode ? "on" : "off"); } catch(e) {} applyWhatIfs(); render(); toast(state.venueMode ? "Using each team’s home and away record, including xGC" : "Back to the normal projections"); }
   else if (d.formtoggle){ state.formMode = !state.formMode; try { localStorage.setItem("fpllab.form.v1", state.formMode ? "on" : "off"); } catch(e) {} applyFormMode(); render(); toast(state.formMode ? "Showing every projection as if recent team form continues" : "Back to the normal projections"); }
   else if (d.key){ openKey(); }

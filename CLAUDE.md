@@ -1577,9 +1577,10 @@ Corrections to the v6.62 figures: +29.2 ±7.2 counts squads only, about ±16 wit
 
 ### Second review (24 Dec 2026)
 
-- A Wildcard you've told the app you've played (`state.squad.made.wc`, `wcPlayed()`, the switch in `drawMade`) stays set for this week in every
-  draft: free moves, no other chip, no extra free transfer. FPL's own record marks it used after the deadline. Don't mark it used by hand.
-- `chipPlanSteps` leaves out a gameweek whose deadline has passed (`fo`), so nothing downstream can offer it. `c.wc.n` = weeks the Wildcard is judged on.
+- A Wildcard you've told the app you've played (`state.squad.made.wc`, `wcPlayed()`, the switch in `drawMade`) is marked used, and `chipAt`,
+  `chipsFor` and `solveChips` read this week's Wildcard from it for every draft: free moves, no other chip, no extra free transfer. Never copy it into a
+  draft's `chips`. `chipOpen()` is the first week another chip can be played (after a played Wildcard, or a deadline that has passed).
+- `chipPlanSteps` leaves out a gameweek whose deadline has passed (`fo`), so nothing downstream can offer it; past the set's last week it looks at the next set. `c.wc.n` = weeks the Wildcard is judged on.
 - `resultLive` also needs `result.at` to match the data run, so Home drops a plan as soon as newer numbers arrive, as the Squad page does.
 - The plan that waits never plays a Wildcard or Free Hit this week unless it's set for this week (`laterOnly`).
 - `applyPlanToDraft` prunes before taking the signature; `draftSnap` keeps the plan's signature so Undo gives the plan back.
