@@ -13,7 +13,7 @@ const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; consol
 
 // the app's own functions, reachable from here (added to the copy the browser gets, never to the file)
 const HOOK = `window.__t = {teamValueAt, profSet, profRes, pickProfile, solveOthers, runWhatIf, whatIf, weekModel, weekStats, avgScore, fieldEO, planSwing, setLook, gapReasons, ptsVar, get state(){ return state; }, get R(){ return RULES; }, get plans(){ return PLANS; }, worth, ftLeft, edgeOf, lineupFor, lineupAction, wiWait, dropPlanChips, chipAsk, solveChips, openRules, stopSolve, get D(){ return D; }, get P(){ return P; }, get GWS(){ return GWS; }, get LONG(){ return LONG; },
-  get MK(){ return MK; }, EPW, solveExact, startPoint, solveChips, replayDraft, draftState, draftIdsAt, draftMoves, draftChange, addDraftMove, pruneMoves, undoDraftChange, applyPlanToDraft, putPlanOnPitch, planOnPitch, planSig, guardPlan, setChip, chipAt, chipHalf,
+  get MK(){ return MK; }, EPW, solveExact, minCheckRows, minCheckHtml, clearOldChecks, setData, openMinCheck, captainPair, get MINS(){ return MINS; }, get MCK(){ return MCK; },  startPoint, solveChips, replayDraft, draftState, draftIdsAt, draftMoves, draftChange, addDraftMove, pruneMoves, undoDraftChange, applyPlanToDraft, putPlanOnPitch, planOnPitch, planSig, guardPlan, setChip, chipAt, chipHalf,
   planTotal, saveRules, setRule, switchPlan, newPlan, tidyPlans, teamFromApi, sellPriceOf, ftCount, runSolve, startSure, blankPlan, planN, setAhead, applyMyTeam, newHighs, solveData, workersOff(on){ WORKERS = !on; }, get workers(){ return WORKERS; }, get jobs(){ return JOBS.size; }, stopSolve, planSaleNote,
   record(){ const j = solveJob, out = []; solveJob = async (d, lim, live) => { const r = await j(d, lim, live); out.push({d, r}); return r; }; return () => { solveJob = j; return out; }; },
   chipOrder, ensureChipPlan, openChipSheet, tcLine, fhLensHtml, bbLensHtml, tcLensData, chipCall, planNow, captainNow, resultLive, sureText, confidence, minutesSecurity, buildVerdicts, showSheet, closeSheet, firstOpen, applyMyTeam, syncMyTeam, correctStoredFt, attachMine, openMade, saveMade, undoMade, moveDecision, planChip, saveSquad, render, prep, loadHighs,
@@ -491,6 +491,48 @@ const GROUPS = {
         f.book = null; t.render(); o.quiet = !/Odds differ/.test(el().innerText); f.book = keep; res(o); }, 300)); });
     check("every match has a card with the projections' own numbers", r.all && r.nums, JSON.stringify(r)); check("each of your players is on a card", r.players);
     check("the odds show only when they differ, and both sets are on the match page", r.differ && r.quiet && r.bars === 2 && r.sheet, JSON.stringify(r)); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "minutes check"(){
+    const ST = "fpllab.mincheck.v1", MS = "fpllab.mins.v1", home = p => p.evaluate(() => { location.hash = "#week"; }).then(() => p.waitForSelector("[data-mckopen]"));
+    // a team loaded: squad 2 owns Palmer, whose minutes are uncertain, and has set someone's minutes himself
+    const D0 = JSON.parse(DATA), own = D0.players.find(p => p.n === "Haaland").id, mine = {[own]: {m: 60, all: true}};
+    const pg = await open(1, {}, {[MS]: JSON.stringify(mine)}); pg.setDefaultTimeout(8000);
+    const r0 = await pg.evaluate(() => { const l = __t.minCheckRows(), S = new Set(__t.state.squad.ids); return {n: l.length, first: S.has(l[0].p.id), order: l.map(x => x.tier).join(), sure: l.filter(x => x.s < 0.05 || x.s > 0.95).length, own: l.some(x => __t.MINS[x.p.id])}; });
+    check("a short list, your squad first, nobody whose minutes are settled or already set by you", r0.n > 3 && r0.n <= 8 && r0.first && !r0.sure && !r0.own && !/rest.*squad|plan.*squad|rest.*plan/.test(r0.order), JSON.stringify(r0));
+    check("the Squad page links to it", await pg.locator("#view [data-mckopen]").count() === 1);
+    // solve first, so there's a plan to drop
+    await pg.evaluate(() => __t.runSolve()); await solved(pg); const had = await pg.evaluate(() => !!__t.state.exact && !!__t.R.result);
+    await home(pg); check("one card on Home within two days of the deadline", await pg.locator("#view [data-mckopen]").count() === 1);
+    await pg.tap("#view [data-mckopen]"); await pg.waitForSelector(".mckl"); const row = i => pg.locator(".mckr").nth(i), id = +(await row(0).getAttribute("data-mckrow")), n = await pg.locator(".mckr").count();
+    const say = () => pg.locator(".mckp b").innerText(), pts = i => pg.evaluate(i => [__t.P[i].ep[0], __t.P[i].ep[1], __t.P[i].cap], i), was = await pts(id);
+    check("nothing is checked to begin with", await say() === `0 of ${n} checked`); check("it says corrections stay on this device", /stay on this device, count for GW17 only/.test(await pg.locator("#sheetBody").innerText()));
+    const small = await pg.$$eval("#sheetBody button", b => b.filter(x => x.offsetHeight < 44).map(x => x.innerText + x.offsetHeight)); check("every button is at least 44px tall", !small.length, small.join());
+    for (const [a, m] of [["start", 0], ["half", 45], ["bench", 0], ["out", 0]]){
+      const b = row(0).locator(`[data-mckset="${a}"]`), shown = (await b.locator("small").innerText()).split(" ")[0]; await b.tap(); await pg.waitForSelector(`.mckr.on[data-mckrow="${id}"]`); const now = await pts(id), e = await pg.evaluate(i => __t.MINS[i], id);
+      check(`${a}: his points become what the button said, this week only, and his captain score follows`, now[0].toFixed(1) === shown && now[1] === was[1] && now[2] === now[0] && !e.all && e.mc === 17 && (!m || e.m === m), JSON.stringify([shown, now, was, e]));
+      if (a === "start") check("the plan made before has gone, and the Squad page says why", had && await pg.evaluate(() => !__t.state.exact && !__t.R.result && /minutes/.test(__t.state.planNote)));
+      if (a !== "out"){ await pg.tap(`[data-mckundo="${id}"]`); await pg.waitForSelector(`[data-mckrow="${id}"] [data-mckset]`); check(`${a}: undo puts him back`, (await pts(id)).join() === was.join() && await pg.evaluate(i => !__t.MINS[i], id)); } }
+    check("out: no points, and never the captain", (await pts(id))[0] === 0 && await pg.evaluate(i => { const c = __t.captainPair(); return c.best.id !== i && c.vice.id !== i; }, id));
+    const other = +(await row(1).getAttribute("data-mckrow")), o0 = await pts(other); await row(1).locator('[data-mckset="left"]').tap(); await pg.waitForSelector(`.mckr.on[data-mckrow="${other}"]`);
+    check("leave as is counts as checked and changes nothing", await say() === `2 of ${n} checked` && (await pts(other)).join() === o0.join() && await pg.evaluate(i => !__t.MINS[i], other));
+    check("the list stays the same after answers", await pg.locator(".mckr").count() === n && +(await row(0).getAttribute("data-mckrow")) === id); check("the focus stays on his row", await pg.evaluate(i => document.activeElement.dataset.mckundo === String(i), other));
+    await pg.locator("#sheet [data-close]").tap(); await pg.waitForFunction(() => !document.querySelector("#sheet").open); check("Home shows the progress", (await pg.locator("#view [data-mckopen]").innerText()).includes(`2 of ${n} checked`));
+    // reload: remembered
+    const keep = await pg.evaluate(k => [localStorage.getItem(k[0]), localStorage.getItem(k[1])], [ST, MS]); await pg.reload(); await pg.waitForFunction(() => window.__t && __t.D); const r1 = await pg.evaluate(i => ({a: __t.minCheckRows().filter(x => x.done).length, ep: __t.P[i].ep[0]}), id); check("remembered after a reload", r1.a === 2 && r1.ep === 0, JSON.stringify([r1, keep]));
+    // his news changes: asked again, while the correction still counts
+    const r2 = await pg.evaluate(i => { const p = __t.P[i], o = [p.st, p.news, p.av[0]]; p.st = "d"; p.news = "Knock - 75% chance of playing"; p.av[0] = 0.75; __t.openMinCheck(); const el = document.querySelector(`[data-mckrow="${i}"]`), x = {txt: el.innerText, open: !el.classList.contains("on")}; [p.st, p.news, p.av[0]] = o; __t.closeSheet(); return x; }, id);
+    check("news since you answered puts him back on the list", r2.open && /news has changed/.test(r2.txt) && /75% chance of playing/.test(r2.txt), JSON.stringify(r2));
+    // the next gameweek's numbers arrive: corrections made here go, the user's own stay
+    const r3 = await pg.evaluate(([i, o, k]) => { const d = JSON.parse(JSON.stringify(__t.D)); d.meta.gws = d.meta.gws.map(g => g + 1); d.meta.generated = "2026-12-28T08:00+00:00"; __t.setData(d); return {mc: __t.MINS[i], own: __t.MINS[o], st: localStorage.getItem(k), saved: localStorage.getItem("fpllab.mins.v1"), done: __t.minCheckRows().filter(x => x.done).length, edited: __t.P[i].edited}; }, [id, own, ST]);
+    check("a new gameweek clears corrections made here and keeps your own custom minutes", !r3.mc && r3.own.m === 60 && r3.own.all && JSON.stringify(JSON.parse(r3.saved)) === JSON.stringify(mine) && r3.done === 0 && !r3.edited, JSON.stringify(r3));
+    check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+    // no team, nobody doubtful, more than two days out, and after the deadline
+    const p2 = await open(0, {ids: []}); p2.setDefaultTimeout(8000); await p2.evaluate(() => { __t.D.my = null; __t.state.squad.ids = []; __t.render(); }); await home(p2); await p2.tap("#view [data-mckopen]"); const t2 = await p2.locator("#sheetBody").innerText(); check("no team: popular players only", /Popular or high-scoring/i.test(t2) && !/your squad\n/i.test(t2) && await p2.locator(".mckr").count() === 8, t2.slice(0, 200));
+    const r4 = await p2.evaluate(() => { __t.D.players.forEach(p => { p.p60 = 0.97; p.st = "a"; p.av[0] = 1; p.summary = ""; p.form = (p.form || []).map(r => { r[7] = 1; return r; }); }); __t.render(); return {card: document.querySelectorAll("#view [data-mckopen]").length, txt: (__t.openMinCheck(), document.querySelector("#sheetBody").innerText)}; }); check("nobody doubtful: no card, and the sheet says so", !r4.card && /Nobody to check for GW17/.test(r4.txt), JSON.stringify(r4)); check("no page errors", !p2.errs.length, p2.errs.join()); await p2.context().close();
+    const p3 = await open(1, {}, {}, "2026-12-24T09:00:00Z"); await p3.evaluate(() => { location.hash = "#week"; }); await p3.waitForTimeout(300); check("no card on Home more than two days before", await p3.locator("#view [data-mckopen]").count() === 0);
+    const r5 = await p3.evaluate(() => { __t.openMinCheck(); const D0 = Date, off = Date.parse("2026-12-26T11:05:00Z") - Date.now(); window.Date = class extends D0 { constructor(...a){ if (a.length) super(...a); else super(D0.now() + off); } static now(){ return D0.now() + off; } };
+      const b = document.querySelector('[data-mckset="out"]'), id = +b.dataset.mckid, ep = __t.P[id].ep[0]; b.click(); __t.render(); return {same: __t.P[id].ep[0] === ep && !__t.MINS[id], txt: document.querySelector("#sheetBody").innerText, btn: document.querySelectorAll("[data-mckset]").length, links: document.querySelectorAll("#view [data-mckopen]").length}; });
+    check("deadline passes with the list open: nothing changes and it says so", r5.same && !r5.btn && /deadline has passed/.test(r5.txt) && !r5.links, JSON.stringify(r5)); check("no page errors", !p3.errs.length, p3.errs.join()); await p3.context().close();
   },
 };
 (async () => {

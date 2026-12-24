@@ -1478,6 +1478,12 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 @media (min-width:1000px) and (max-width:1150px){body.sheet-open .pbd:not(.one){grid-template-columns:minmax(0,1fr);grid-template-rows:none}body.sheet-open .pbd:not(.one)>*{grid-column:1;grid-row:auto}}
 @media (min-width:1000px){dialog.side.psheet{width:min(480px,42vw);margin:0;height:100dvh;max-height:100dvh;border-radius:0}}
 @media (max-width:639px){.wkb{position:relative}.wkb .chp{position:absolute;top:-7px;right:4px}.ssn th .chp{display:block;width:max-content;margin:1px auto 0}.ssn td.c{vertical-align:bottom;line-height:1.1;padding-bottom:4px}}
+/* minutes check */
+.mckp{display:flex;align-items:center;gap:10px;margin:8px 0 4px}.mckp b{white-space:nowrap}.mckp>i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.mckp>i>i{display:block;height:100%;background:var(--accent, var(--ink))}
+.mckl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.mckr{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.mckr.on{background:none;padding:6px 8px 6px 12px}
+.mckr p{margin:4px 0 0}.mckn{font-size:16px}.mckh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mcke{font-size:13px;color:var(--muted);white-space:nowrap}.mcke b{font-size:16px;color:var(--ink)}
+.mckb{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;margin-top:9px}.mckb button{font:inherit;font-size:14px;font-weight:800;line-height:1.2;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:4px 0;cursor:pointer}
+.mckb small{display:block;font-size:12px;font-weight:500;color:var(--muted)}.mckb .lv{background:none}.mckd{display:flex;align-items:center;justify-content:space-between;gap:8px}.mckd small{display:block;font-size:13px;color:var(--muted)}.mckd small b{color:var(--ink)}.mckd .secbtn{min-height:44px;flex:none}
 </style>
 </head>
 <body>
@@ -1540,6 +1546,7 @@ const STORE_SHAPES = {
   "fpllab.track.v1": objOf(isObj),
   "fpllab.seen.v1": x => isObj(x) && isObj(x.p) ? x : undefined,
   "fpllab.tips.v1": x => isObj(x) ? x : undefined,
+  "fpllab.mincheck.v1": x => isObj(x) && Number.isFinite(x.gw) && isObj(x.left) && Array.isArray(x.plan) ? x : undefined,
 };
 let STORE_FIXED = 0;   // how many had to be repaired or reset on this visit
 try { Object.entries(STORE_SHAPES).forEach(([k, shape]) => {
@@ -1591,6 +1598,7 @@ function prep(data){
   BINS = [0.2,0.4,0.6,0.8].map(k => lf[Math.min(lf.length-1, Math.floor(k*lf.length))]);
   state.squad.ids = state.squad.ids.filter(id => P[id]);
   D.players.forEach(p => { p.ep_raw = [...p.ep]; });
+  clearOldChecks();
   applyAllMinutes();
   applyWhatIfs();
   syncMyTeam();
@@ -2320,6 +2328,7 @@ function viewMine(mode = "team"){
   ${(() => { const c = CHIP_KEYS.some(hasChip) ? ensureChipPlan() : {}; if (!c) return ""; const sets = CHIP_KEYS.filter(hasChip).map(chipFixed).filter(Boolean), bits = ["tc","bb","fh","wc"].filter(hasChip).map(k => { const x = chipCall(k, c), set = chipFixed(k); return set ? `${CHIP_LONG[k]}: GW${set} in ${esc(RULES.name)}` : x && !sets.includes(x.g) ? `${CHIP_LONG[k]}: ${x.left ? "won’t fit" : x.cls === "go" ? "use now" : k === "wc" && x.nowLabel ? "hold" : "GW" + x.g}` : ""; }).filter(Boolean);
     return `<button class="optrow chlink" data-squadview="chips">${icon("flask")} <span><b>Chips</b><small>${bits.length ? bits.join(" · ") : "All played in this set"}</small></span></button>`; })()}
   ${b.cap ? `<button class="optrow chlink" data-goto="captain" data-capsrc="squad">${icon("crown")} <span><b>Captain</b><small>From your current squad: ${esc(b.cap.n)}. Compare all five options</small></span></button>` : ""}
+  ${minCheckLink()}
   <details class="fold" data-fold="health"><summary><b>Health check</b><span>${health.length ? `${health.length} note${health.length === 1 ? "" : "s"}` : "Nothing to flag"}</span></summary>${health.length ? `<ul class="health">${health.map(([t, s]) => `<li>${toneDot(t)}<span>${s}</span></li>`).join("")}</ul>` : `<p class="lede">No injuries, rotation worries or price falls.</p>`}</details>
   <details class="fold" data-fold="source"><summary><b>Squad source</b><span>${D.my ? "Imported from FPL" : "Added by hand"}</span></summary>${my}<p class="sub">Bank, free transfers and chips come from FPL; change them for a what-if under Rules.</p></details>`;
 }
@@ -3062,7 +3071,14 @@ function applyMinutes(p){
   p.ep = [...p.ep_orig];
   if (e){ for (let i = 0; i < p.ep.length; i++) if (e.all || i === 0) p.ep[i] = +minutesPoints(p, i, e.m).toFixed(2); }
   p.ep6 = +p.ep.reduce((a,b) => a + b, 0).toFixed(1);
+  if (p.cap_orig === undefined) p.cap_orig = p.cap ?? null;
+  p.cap = e && p.cap_orig != null ? p.ep[0] : p.cap_orig;   // the captain picks rank on this, so it has to follow the minutes too
   p.edited = !!e;
+}
+// after MINS has changed for one player: everything worked out from his projection
+function minsChanged(id){
+  const p = P[id]; saveMins(); p.ep_noform = null; applyMinutes(p); applyWhatIfs();
+  state.plan = null; state.chipPlan = null; VERDICTS = null;
 }
 function applyAllMinutes(){ D.players.forEach(p => { if (MINS[p.id] || p.ep_orig) applyMinutes(p); }); }
 function ruleEditor(p){
@@ -5207,8 +5223,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.69";
+const APP_VERSION = "6.70";
 const WHATS_NEW = [
+  "Minutes check: before each deadline, the players most likely to surprise us on minutes, your squad first. Tap Starts, 50–50, Bench or Out and your projections, captain and planner follow",
   "Clearer fixture colours: bright green is great, red is very hard, with a key above your pitch. Dark mode now matches",
   "A new planner in Squad: safe, balanced and aggressive plans side by side, all six weeks at a glance, and every week on the pitch. What if shows your next move if a key player is out, and Season table lays the whole plan out",
   "Your points against the average team’s: a chart of what you could score this week, your chance of beating the average, and who helps or costs you",
@@ -5637,6 +5654,7 @@ const ICONS = {
   flame: '<path d="M12 21c4 0 6.5-2.6 6.5-6.2 0-3.6-2.6-5.8-4.2-8.8-.9 2.5-2.1 3.6-3.5 4.1C10.6 7.6 9.5 5.3 9 3c-2.6 3-4.5 6.3-4.5 11.3C4.5 18.2 8 21 12 21z"/>',
   trend: '<path d="M4 17l5-5 4 4 7-8M15 8h5v5"/>',
   users: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.7-3 3-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.3 0 4 1.3 4.6 3.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   pen: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
@@ -5910,7 +5928,7 @@ function homeCommand(){
   const ph = phase(), live = liveCard(), rev = reviewCard();
   const locked = gwLocked(), label = {live: "Live mode", review: "Review mode", deadline: locked ? `GW${GWS[0]} is locked` : "Deadline mode"}[ph];
   const decide = locked ? `${lockedCard()}${xiGlance()}${alertsHome()}${leaguesHome()}`
-    : `${threeDecisions()}${xiGlance()}${captainHome()}${transferHome()}${alertsHome()}${chipsHome()}${leaguesHome()}`;
+    : `${threeDecisions()}${minCheckHome()}${xiGlance()}${captainHome()}${transferHome()}${alertsHome()}${chipsHome()}${leaguesHome()}`;
   const order = ph === "deadline" ? `${decide}${live}${rev}` : `${live}${rev}${decide}`;
   return `${greeting()}<p class="modeline">${label}</p>${whatsNewBanner()}${noTeamHome()}${order}${a2hsHome()}${aboutLink()}`;
 }
@@ -8076,7 +8094,7 @@ document.addEventListener("click", e => {
   else if (d.minset){ const pid = +d.pid, v = +(($("#minsr") || {}).value || 0);
     if (d.minset === "reset") delete MINS[pid]; else MINS[pid] = {m: v, all: d.minset === "all"};
     const mini = $("#sheet").classList.contains("psheet");
-    saveMins(); P[pid].ep_noform = null; applyMinutes(P[pid]); applyWhatIfs(); state.plan = null; state.chipPlan = null; VERDICTS = null; render(); if (mini) openPitchPlayer(pid); else openPlayer(pid);
+    minsChanged(pid); render(); if (mini) openPitchPlayer(pid); else openPlayer(pid);
     toast(d.minset === "reset" ? "Back to the model’s minutes" : `Set to ${v} minutes for ${d.minset === "all" ? "all six gameweeks" : "this gameweek"}`); }
   else if (d.gwstep){ state.pitchGw = Math.max(0, Math.min(GWS.length - 1, state.pitchGw + +d.gwstep)); render(); }
   else if (d.pitch){ openPitchPlayer(+d.pitch); }
@@ -8753,6 +8771,127 @@ function openSharedLink(){
   history.replaceState(null, "", location.pathname + (location.hash || "#week"));
   setTimeout(() => { if (pid && P[pid]) openPlayer(pid); else if (tid && T[tid]) openTeam(tid); }, 150);
 }
+
+/* ---------- v6.70: Minutes check: the players whose minutes are least certain and matter most, before each deadline ---------- */
+// A tap sets his minutes for the coming gameweek only, through the same MINS store as "Your minutes". An entry made here
+// carries mc (the gameweek), a (the answer) and n (his news at the time). "Leave as is" is remembered in MCK_STORE.
+const MCK_STORE = "fpllab.mincheck.v1", MCK_MAX = 8, MCK_SQUAD = 6, MCK_PLAN = 3, MCK_MOVE = 0.25;
+// minutes each answer stands for. Starts: what starters averaged at each position in this season's league games (90, 85, 78, 77).
+// Bench: what regulars averaged when they didn't start (7 for defenders, about 13 for the others).
+const MCK_ANS = {start: "Starts", half: "50–50", bench: "Bench", out: "Out"};
+const mckMins = (p, a) => a === "start" ? [0, 90, 85, 80, 75][p.pos] : a === "half" ? 45 : a === "bench" ? (p.pos === 1 ? 0 : p.pos === 2 ? 10 : 15) : 0;
+const mckPts = (p, a) => +minutesPoints(p, 0, mckMins(p, a)).toFixed(2), mckBase = p => (p.ep_raw || p.ep)[0] || 0;
+const mckModel = p => Math.round(p.mins * p.av[0] * ((p.next && p.next.rot) || 1));
+const mckNews = p => [p.st, p.news || "", p.av ? p.av[0] : ""].join("|");
+let MCK = (() => { try { return JSON.parse(localStorage.getItem(MCK_STORE) || "null"); } catch(e) { return null; } })();
+function mckStore(){ if (!MCK || MCK.gw !== GWS[0]) MCK = {gw: GWS[0], left: {}, plan: []}; return MCK; }
+function saveMck(){ try { localStorage.setItem(MCK_STORE, JSON.stringify(mckStore())); } catch(e) {} }
+// corrections made here end with their gameweek. Custom minutes set anywhere else have no mc and are never touched.
+function clearOldChecks(){
+  const old = Object.keys(MINS).filter(id => MINS[id].mc && MINS[id].mc !== GWS[0]);
+  if (old.length){ old.forEach(id => delete MINS[id]); saveMins(); }
+  if (MCK && MCK.gw !== GWS[0]){ MCK = null; try { localStorage.removeItem(MCK_STORE); } catch(e) {} }
+}
+// what's been said about him: {a: "start" | "half" | "bench" | "out" | "left", stale: his news has changed since}, or null
+function mckAnswer(p){
+  const e = MINS[p.id], l = mckStore().left[p.id];
+  return e && e.mc ? {a: e.a, m: e.m, stale: e.n !== mckNews(p)} : l != null && !e ? {a: "left", stale: l !== mckNews(p)} : null;
+}
+// Is he worth asking about? `move` is how far his projection would move, on average, once we knew whether he starts:
+// the gap between starting and not, times how unsure we are (nothing at 0% or 100%, most at 50%). It uses the model's own
+// numbers, never the corrections, so answering doesn't reshuffle the list.
+function mckDoubt(p){
+  if (!available(p) || !p.epf || !p.epf[0] || p.p60 == null || cantPlay(p)) return null;
+  const rot = (p.next && p.next.rot) || 1, s = play60(p) * rot, g = (p.form || []).slice(-5), st = g.filter(r => r[7] != null ? r[7] : r[3] >= 60).length;
+  const back = (/Minutes risk: (.+?) (?:is|are) back from injury/.exec(p.summary || "") || [])[1], doubt = p.st === "d" && s > 0.05, gap = g.length >= 5 && Math.abs(st / 5 - s) >= 0.3;
+  if (!doubt && !(rot < 0.85 && s >= 0.2) && !(back && s <= 0.9) && !(s >= 0.2 && s <= 0.8) && !gap) return null;
+  const move = 2 * s * (1 - s) * (mckPts(p, "start") - mckPts(p, "bench")); if (move < MCK_MOVE) return null;
+  const say = `${pct(s)} chance of playing 60+ minutes`, n = g.length, why = [];
+  if (doubt) why.push(p.news ? `${p.news.replace(/[.\s]+$/, "")}.` : `FPL has him down as a doubt (${pct(p.av[0])}).`);
+  if (back) why.push(`${back} is back from injury and competing for a place.`);
+  if (rot < 0.85) why.push(`Midweek games make him ${pct(1 - rot)} less likely to start.`);
+  why.splice(1);   // one headline reason, then his starts
+  why.push(!n ? `No league minutes yet. We give him ${anNum(say)}.` : gap && st / 5 > s ? `Started ${st === n ? `all of his last ${n}` : `${st} of his last ${n}`}, but we’re less sure: ${say}.`
+    : gap ? `Started ${st ? `only ${st}` : "none"} of his last ${n}, yet we give him ${anNum(say)}.` : `Started ${st === n ? `all of his last ${n}` : `${st || "none"} of his last ${n}`}. We give him ${anNum(say)}.`);
+  return {p, s, move, why: why.join(" "), start: mckPts(p, "start")};
+}
+// your squad, then players your draft or plan would buy and your watchlist, then the most owned or highest scoring of the rest
+function minCheckRows(){
+  const st = mckStore(), mine = new Set(state.squad.ids), r = RULES && RULES.result, plan = new Set();
+  if (state.exact) state.exact.steps.forEach(x => x.buys.forEach(p => plan.add(p.id))); else if (r && resultLive()) r.steps.forEach(x => (x.buys || []).forEach(id => plan.add(id)));
+  // correcting someone drops the plan, which mustn't take his row away: remember who was in it
+  const now = [...plan]; if (now.length && now.join() !== st.plan.join()){ st.plan = now; saveMck(); }
+  const near = new Set([...st.plan, ...(RULES ? draftMoves().map(m => m.in) : []), ...WATCH]);
+  const all = D.players.filter(p => !MINS[p.id] || MINS[p.id].mc).map(mckDoubt).filter(Boolean), by = f => (a, b) => f(b) - f(a) || a.p.id - b.p.id, tier = (k, l) => l.map(x => ({...x, tier: k}));
+  const a = tier("squad", all.filter(x => mine.has(x.p.id)).sort(by(x => x.move)).slice(0, MCK_SQUAD)), b = tier("plan", all.filter(x => !mine.has(x.p.id) && near.has(x.p.id)).sort(by(x => x.move)).slice(0, MCK_PLAN));
+  const c = tier("rest", all.filter(x => !mine.has(x.p.id) && !near.has(x.p.id) && (x.p.own >= 5 || x.start >= 4.5)).sort(by(x => x.move * (1 + x.p.own / 20))));
+  const rows = [...a, ...b, ...c].slice(0, MCK_MAX), has = new Set(rows.map(x => x.p.id));
+  // a correction still counting always has a row, so it can be undone
+  Object.keys(MINS).map(id => P[id]).filter(p => p && MINS[p.id].mc && !has.has(p.id)).forEach(p => rows.push({p, why: (mckDoubt(p) || {}).why || (p.news ? `${p.news.replace(/[.\s]+$/, "")}.` : ""), tier: mine.has(p.id) ? "squad" : near.has(p.id) ? "plan" : "rest"}));
+  rows.forEach(x => { x.ans = mckAnswer(x.p); x.done = !!x.ans && !x.ans.stale; });
+  return rows;
+}
+const mckFixed = rows => rows.filter(x => x.ans && x.ans.a !== "left").length;
+const mckCount = rows => `${rows.filter(x => x.done).length} of ${rows.length} checked`;
+function minCheckHome(){
+  const h = hoursToDeadline(); if (h == null || h <= 0 || h > 48) return "";
+  const rows = minCheckRows(), todo = rows.filter(x => !x.done), fixed = mckFixed(rows), yours = todo.filter(x => x.tier === "squad").length; if (!rows.length) return "";
+  const names = andList(todo.slice(0, 3).map(x => x.p.n));
+  return homeCard("clock", "Minutes check", todo.length ? `<span class="hl"><b>${mckCount(rows)}</b>${yours ? ` <span class="apill warn">${yours} in your squad</span>` : ""}</span><span class="sub">${esc(names)}: start, bench or out? Tap if you’ve heard.</span>`
+    : `<span class="hl"><b>All ${rows.length} checked</b> <span class="apill up">Done</span></span><span class="sub">${fixed ? `${plural(fixed, "correction")} counting in GW${GWS[0]}.` : "All left as our model has them."}</span>`, `data-mckopen="1"`);
+}
+function minCheckLink(){
+  if (gwLocked()) return "";
+  const rows = minCheckRows(), todo = rows.filter(x => !x.done), yours = todo.filter(x => x.tier === "squad").length, fixed = mckFixed(rows);
+  return `<button class="optrow chlink" data-mckopen="1">${icon("clock")} <span><b>Minutes check</b><small>${!rows.length ? `Nobody to check for GW${GWS[0]}` : `${mckCount(rows)}${yours ? ` · ${yours} in your squad to look at` : ""}${fixed ? ` · ${plural(fixed, "correction")}` : ""}`}</small></span></button>`;
+}
+function mckRow(x){
+  const p = x.p, id = p.id, base = mckBase(p), who = `<b class="mckn">${esc(p.n)}</b> <span class="sub">${posLab(p.pos)} ${esc(T[p.t].name)}</span>`;
+  if (x.done){ const a = x.ans.a, left = a === "left", to = left ? base : mckPts(p, a);
+    return `<li class="mckr on" data-mckrow="${id}"><div class="mckd"><span>${who}<small>${left ? `Left as is: ${mckModel(p)} minutes` : `${MCK_ANS[a]}: ${plural(x.ans.m, "minute")}`} · ${left || f1(to) === f1(base) ? "" : `${f1(base)} → `}<b>${f1(to)}</b> pts</small></span><button class="secbtn" data-mckundo="${id}" aria-label="Undo for ${esc(p.n)}">Undo</button></div></li>`; }
+  const opts = Object.keys(MCK_ANS).filter(a => a !== "bench" || p.pos !== 1);
+  return `<li class="mckr" data-mckrow="${id}"><div class="mckh"><span>${who}</span><span class="mcke"><b>${f1(base)}</b> pts, ${mckModel(p)} mins</span></div>
+    ${x.ans ? `<p class="hitnote">His news has changed since you said “${x.ans.a === "left" ? "Leave as is" : MCK_ANS[x.ans.a]}”${x.ans.a === "left" ? "" : `, which still counts (${plural(x.ans.m, "minute")})`}. Please check him again.</p>` : ""}<p class="sub">${esc(x.why)}</p>
+    <div class="mckb" role="group" aria-label="What have you heard about ${esc(p.n)}?" style="--n:${opts.length + 1}">${opts.map(a => `<button data-mckset="${a}" data-mckid="${id}">${MCK_ANS[a]}<small>${f1(mckPts(p, a))} pts</small></button>`).join("")}<button class="lv" data-mckset="left" data-mckid="${id}" aria-label="Leave as is">Leave<small>as is</small></button></div></li>`;
+}
+const MCK_HEAD = {squad: "Your squad", plan: "In your plan or watchlist", rest: "Popular or high-scoring players"};
+function minCheckHtml(){
+  const g = GWS[0], rows = minCheckRows(), n = rows.filter(x => x.done).length, fixed = mckFixed(rows), title = `<h2 id="sheetTitle">Minutes check</h2>`;
+  if (gwLocked()) return `${title}<p class="lede">GW${g}’s deadline has passed, so there’s nothing left to change.${fixed ? ` Your ${plural(fixed, "correction")} ${fixed === 1 ? "is" : "are"} cleared when GW${GWS[1] || g + 1}’s numbers arrive.` : ""} The next list comes with them.</p><p class="sub">${esc(nextNumbers())}</p>${sheetFoot()}`;
+  const own = Object.keys(MINS).filter(id => P[id] && !MINS[id].mc).map(id => P[id].n), more = own.length > 4 ? [...own.slice(0, 4), `${own.length - 4} more`] : own;
+  const yours = own.length ? `<p class="sub">Left out because you’ve already set their minutes yourself: ${esc(andList(more))}.</p>` : "";
+  const stay = `Corrections stay on this device, count for GW${g} only and clear themselves when it’s over.`;
+  if (!rows.length) return `${title}<p class="lede">Nobody to check for GW${g}: no player who matters much has uncertain minutes right now. Look again nearer the deadline, after the press conferences.</p>${yours}${sheetFoot()}`;
+  const going = (D.meta.pending || []).some(f => f.gw < g) || matchOn();
+  return `${title}<p class="lede">Who might not start in GW${g}, and where it matters most. If you’ve heard team news, tap it and your numbers follow.</p>
+    <div class="mckp"><b>${n === rows.length ? `All ${n} checked` : mckCount(rows)}</b><i aria-hidden="true"><i style="width:${100 * n / rows.length}%"></i></i></div>
+    <p class="sub">${stay}</p>${going ? `<p class="sub">Some earlier matches aren’t in our numbers yet, so this list may change before the deadline.</p>` : ""}
+    ${Object.keys(MCK_HEAD).map(k => { const l = rows.filter(x => x.tier === k); return l.length ? `<h3>${MCK_HEAD[k]}</h3><ul class="mckl">${l.map(mckRow).join("")}</ul>` : ""; }).join("")}
+    ${yours}${fold("mincheck", "How this works", "", `<p class="lede">We rank players by how far their projection would move once we knew the team: the gap between starting and not, times how unsure we are. ${D.my || state.squad.ids.length ? "Your squad comes first, then your plan and watchlist." : "Add your team in Squad to see your own players first."}</p>
+      <p class="lede">Starts counts as 90 minutes for a keeper, 85 for a defender, 80 for a midfielder and 75 for a forward, about what starters have averaged this season. 50–50 counts as 45, Bench as 10 for a defender and 15 for the others, and Out as none. For an exact figure, use “Your minutes” on his page.</p>
+      <p class="lede">Your projections, captain and planner use the new minutes. His chances of a 10+ score or a blank stay as our model has them.</p>`)}${sheetFoot()}`;
+}
+function openMinCheck(){ $("#sheetBody").innerHTML = minCheckHtml(); restoreFolds(); showSheet(); }
+// redraw the open list where it is, with the focus on the row that was tapped
+function drawMinCheck(id, q){
+  const sh = $("#sheet .sheet"), y = sh.scrollTop; $("#sheetBody").innerHTML = minCheckHtml(); restoreFolds(); sh.scrollTop = y;
+  const b = $(`[data-mckrow="${id}"] ${q}`) || $("#sheetTitle"); if (b){ if (b.id) b.tabIndex = -1; b.focus({preventScroll: true}); }
+}
+function mckTap(id, a){
+  const p = P[id]; if (!p) return;
+  if (gwLocked()){ drawMinCheck(id, "button"); toast(`GW${GWS[0]}’s deadline has passed`); return; }
+  if (MINS[id] && !MINS[id].mc){ drawMinCheck(id, "button"); toast(`You’ve set ${p.n}’s minutes on his page`); return; }   // his own custom minutes: never touched here
+  const st = mckStore(), was = MINS[id], had = !!(state.exact || (RULES.result && resultLive()));
+  delete MINS[id]; delete st.left[id];
+  if (a === "left") st.left[id] = mckNews(p); else if (a) MINS[id] = {m: mckMins(p, a), all: false, mc: GWS[0], a, n: mckNews(p)};
+  saveMck();
+  if (was || MINS[id]){ minsChanged(id); guardPlan(); }   // the plan was made with the old minutes
+  softScroll(render); drawMinCheck(id, a ? "[data-mckundo]" : "button");
+  const gone = had && !state.exact && !RULES.result, msg = !a ? `${p.n}: back to our ${mckModel(p)} minutes` : a === "left" ? `${p.n}: left as is` : `${p.n}: ${plural(mckMins(p, a), "minute")}, ${f1(p.ep[0])} points`;
+  toast(gone ? `${msg}. Solve again for a new plan` : msg); announce(`${msg}. ${mckCount(minCheckRows())}.${gone ? " Your plan needs solving again." : ""}`);
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mckopen],[data-mckset],[data-mckundo]"); if (!b) return; const d = b.dataset;
+  if (d.mckopen) openMinCheck(); else if (d.mckset) mckTap(+d.mckid, d.mckset); else mckTap(+d.mckundo, null); });
 
 /* ---------- boot ---------- */
 // On fpllab.co.uk Cloudflare adds its own Web Analytics script to every page (zone setting), so the app doesn't add another.
