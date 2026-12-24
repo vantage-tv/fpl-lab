@@ -482,5 +482,28 @@ class Status(unittest.TestCase):
         self.assertEqual(E.status_export(self.data())["deadlines"], [dict(gw=17, at="2026-12-26T11:00:00Z"), dict(gw=18, at="2027-04-03T12:30:00Z")])
 
 
+class AverageTeam(unittest.TestCase):
+    def test_owned_players_count_for_their_share(self):
+        # a keeper half the teams own (no armband) and an outfielder everyone owns: he starts, and takes the whole armband
+        p = [dict(pos=1, own=50.0, ep=[4.0]), dict(pos=4, own=100.0, ep=[6.0])]
+        want = 0.5 * 4 / (1 + math.exp(-2.8)) + 6 / (1 + math.exp(-6.8)) + 6 + E.AVG_ADD
+        self.assertAlmostEqual(E.average_team(p), round(want, 1))
+        self.assertEqual(E.average_team([]), E.AVG_ADD)
+
+    def test_only_weeks_forecast_beforehand_are_graded(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "gw17.json").write_text(json.dumps(dict(gw=17, avg=53.6))); Path(d, "gw16.json").write_text(json.dumps(dict(gw=16)))
+            self.assertEqual(E.average_record(d, {16: 50, 17: 47, 18: 60}), [dict(gw=17, said=53.6, was=47)])
+        self.assertEqual(E.average_record(None, {16: 50}), [])
+
+    def test_transfer_counts_come_with_the_price(self):
+        base = dict(transfers_in_event="1200", transfers_out_event=200)
+        self.assertEqual({k: E.price_info(base)[k] for k in ("src", "net", "tin", "tout")}, dict(src="transfers", net=1000, tin=1200, tout=200))
+        both = E.price_info({**base, "price_change_percent": 40.0})
+        self.assertEqual((both["src"], both["pct"], both["tin"], both["tout"]), ("fpl", 40.0, 1200, 200))
+        self.assertIsNone(E.price_info({}))
+        self.assertNotIn("tin", E.price_info(dict(price_change_percent=1.0)))
+
+
 if __name__ == "__main__":
     unittest.main()

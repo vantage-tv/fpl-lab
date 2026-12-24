@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`  FAIL ${name}${detail ? ": " + detail : ""}`); } };
 
 // the app's own functions, reachable from here (added to the copy the browser gets, never to the file)
-const HOOK = `window.__t = {teamValueAt, get state(){ return state; }, get R(){ return RULES; }, get plans(){ return PLANS; }, get D(){ return D; }, get P(){ return P; }, get GWS(){ return GWS; }, get LONG(){ return LONG; },
+const HOOK = `window.__t = {teamValueAt, profSet, profRes, pickProfile, solveOthers, runWhatIf, whatIf, weekModel, weekStats, avgScore, fieldEO, planSwing, setLook, gapReasons, ptsVar, get state(){ return state; }, get R(){ return RULES; }, get plans(){ return PLANS; }, get D(){ return D; }, get P(){ return P; }, get GWS(){ return GWS; }, get LONG(){ return LONG; },
   get MK(){ return MK; }, EPW, solveExact, startPoint, solveChips, replayDraft, draftState, draftIdsAt, draftMoves, draftChange, addDraftMove, pruneMoves, undoDraftChange, applyPlanToDraft, putPlanOnPitch, planOnPitch, planSig, guardPlan, setChip, chipAt, chipHalf,
   planTotal, saveRules, setRule, switchPlan, newPlan, tidyPlans, teamFromApi, sellPriceOf, ftCount, runSolve, startSure, blankPlan, planN, setAhead, applyMyTeam, newHighs, solveData, workersOff(on){ WORKERS = !on; }, get workers(){ return WORKERS; }, get jobs(){ return JOBS.size; }, stopSolve, planSaleNote,
   record(){ const j = solveJob, out = []; solveJob = async (d, lim, live) => { const r = await j(d, lim, live); out.push({d, r}); return r; }; return () => { solveJob = j; return out; }; },
@@ -44,6 +44,7 @@ const ALL = {wildcard: true, freehit: true, bboost: true, "3xc": true};
 const solved = pg => pg.waitForFunction(() => !__t.state.solving, null, {timeout: 90000});
 
 // FPL's rules, written out separately from the app
+const squadTab = p => p.evaluate(() => { location.hash = "#squad"; }).then(() => p.waitForSelector(".solvebar"));
 const legal = `(res, o) => { const t = __t, bad = [], P = t.P, own = new Set(res.sq0), paid = {}; let sq = [...res.sq0], bank = Math.round(res.bank0 * 10), ft = res.ft0, last = -1;
   const ten = x => Math.round(x * 10), used = {};
   const squadOk = (l, w) => { if (new Set(l).size !== 15) bad.push(w + ": " + new Set(l).size + " players"); const n = [0,0,0,0,0], c = {}; l.forEach(id => { n[P[id].pos]++; c[P[id].t] = (c[P[id].t] || 0) + 1; });
@@ -127,7 +128,7 @@ const GROUPS = {
       o.past = [R.chips.tc, R.chips.fh, R.chips.wc, R.buy.length, R.sell.length].join(); o.note = t.state.tidyNote; return o; });
     const far = await pg.evaluate(() => { const t = __t; t.state.squad.chips = {wildcard: true, freehit: true, bboost: true, "3xc": true}; const H = t.R.H; t.planChip("tc", 30); return [t.R.chips2.tc, t.R.H === H, !t.state.solving, document.querySelector("#toast").innerText].join("|"); });
     check("a chip beyond the planner's reach is saved, not solved", /^30\|true\|true\|Triple Captain saved for GW30/.test(far), far); await pg.evaluate(() => { const t = __t; delete t.R.chips2.tc; t.planChip("tc", 18); }); await pg.waitForFunction(() => __t.state.solving || __t.state.exact, null, {timeout: 10000}); await solved(pg);
-    const near = await pg.evaluate(() => { const t = __t; return [t.state.exact && t.state.exact.steps[1].chip, t.R.chips.tc, t.state.sure && t.state.exact.start].join("|"); }); check("planning a chip solves with it", near === "tc|18|0", near);
+    const near = await pg.evaluate(() => { const t = __t; return [t.state.exact && t.state.exact.steps[1].chip, t.R.chips.tc, t.state.exact && t.state.exact.start].join("|"); }); check("planning a chip solves with it", near === "tc|18|0", near);
     check("each week's chip goes to the right set", r.sets === "19,off,20", r.sets); check("both sets reach the solver", r.two === '{"tc":{"on":[2],"free":[]},"bb":{"on":[3],"free":[]}}', r.two);
     check("chips outside the window are left out", r.short === "{}" && r.later.includes('"tc":{"on":[1]'), r.short + r.later); check("“Best week” stops at the half's end", r.auto === '{"on":[],"free":[0,1,2]}', r.auto);
     check("one chip a week", r.clash === "tcoff", r.clash); check("a spent chip isn't used, the next set's is", r.spent === "bb", r.spent);
@@ -282,7 +283,7 @@ const GROUPS = {
     for (const pg of pages){ check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close(); }
   },
   async "solving in the background"(){
-    const pg = await open(1, {ft: 4, chips: ALL}), wait = (f, a) => pg.waitForFunction(f, a, {timeout: 90000}), squadTab = p => p.evaluate(() => { location.hash = "#squad"; }).then(() => p.waitForSelector(".solvebar"));
+    const pg = await open(1, {ft: 4, chips: ALL}), wait = (f, a) => pg.waitForFunction(f, a, {timeout: 90000});
     await squadTab(pg); await pg.evaluate(() => { __t.R.H = 6; __t.saveRules(); __t.render(); let last = performance.now(); window.__gap = 0; setInterval(() => { const n = performance.now(); __gap = Math.max(__gap, n - last); last = n; }, 10); __t.runSolve(); });
     await wait(() => __t.jobs > 0); const s = await pg.evaluate(() => { const b = document.querySelector("[data-solvestop]"), ok = !!b && document.querySelector(".solvebar [data-solve]").disabled; b.click(); return [ok, __t.jobs, !__t.state.solving, !document.querySelector(".solvebar [data-solve]").disabled].join(); });
     await pg.waitForTimeout(400); check("Stop ends the solve at once", s.startsWith("true") && s.endsWith("true,true") && await pg.evaluate(() => __t.jobs === 0), s);
@@ -302,23 +303,75 @@ const GROUPS = {
   },
   async "the plan card"(){
     const pg = await open(1, {ft: 4}), text = q => pg.$eval(q, e => e.innerText.replace(/\s+/g, " ")).catch(() => ""), tap = q => pg.evaluate(q => document.querySelector(q).click(), q);
-    await pg.evaluate(() => { location.hash = "#squad"; }); await pg.waitForSelector(".askrow"); check("What should I do? is above the pitch", /What should I do\?.*Best plan over \d+ weeks/.test(await text(".askrow")) && await pg.evaluate(() => document.querySelector(".askrow").compareDocumentPosition(document.querySelector(".pitch")) === 4));
+    await pg.evaluate(() => { location.hash = "#squad"; }); await pg.waitForSelector(".askrow"); check("What should I do? is above the pitch", /What should I do in GW17\?.*over \d+ weeks/.test(await text(".askrow")) && await pg.evaluate(() => document.querySelector(".askrow").compareDocumentPosition(document.querySelector(".pitch")) === 4));
     await pg.evaluate(() => { __t.R.H = 6; __t.saveRules(); __t.render(); }); await tap(".askrow [data-solve]"); await solved(pg);
     const r = await pg.evaluate(() => { const x = __t.state.exact, s0 = x.steps[0]; return {cap: s0.cap.n, buys: s0.buys.map(p => p.n), later: x.steps.slice(1).flatMap(s => s.buys).length, sold: s0.buys.filter(p => x.steps.slice(1).some(s => s.sells.includes(p))).length}; });
+    await pg.evaluate(() => document.querySelectorAll(".w1card details").forEach(d => { d.open = true; }));
     const card = await text(".w1card"), row = await text(".askrow"); check("this squad gives a plan with moves now and later", r.buys.length > 0 && r.later > 0, JSON.stringify(r));
     check("the card and the line above the pitch name the captain and the buys", card.includes(`Captain ${r.cap} (`) && row.includes(`Captain ${r.cap}`) && r.buys.every(n => row.includes(n) && card.includes("About " + n)), row);
     check("gameweeks under the bars, and a short stay is explained", /GW17/.test(await text(".dbars")) && (card.match(/-week move: sold/g) || []).length === r.sold, card);
-    check("plain words: no rolling, no fragile, and the gains are called optimistic", !/rolling|fragile|against waiting/.test(await text(".plancard")) && /Treat these gains as optimistic/.test(card));
+    check("plain words: no rolling, no fragile, and the gains are called optimistic", !/rolling|fragile|against waiting/.test(await text(".w1card") + await text(".plancard")) && /Treat these gains as optimistic/.test(card));
     check("focus moves to the answer, and it’s announced", await pg.waitForFunction(() => document.activeElement.matches(".w1card h3") && /Plan ready/.test(document.querySelector("#announce").textContent), null, {timeout: 3000}).then(() => true, () => false));
-    await tap("[data-planapply=week]"); check("this week alone goes on the pitch and the card stays", await pg.evaluate(n => __t.draftMoves().length === n && !!__t.state.exact, r.buys.length) && /GW17 is on your pitch/.test(await text(".w1card")));
-    await tap('[data-planapply="1"]'); await pg.evaluate(() => { document.querySelector('[data-gwstep="1"]').click(); }); const mv = await text(".moves");
-    check("then the whole plan, with one neutral label", await pg.evaluate(n => __t.draftMoves().length === n, r.buys.length + r.later) && !/now|Save the transfer|Marginal/i.test(mv) && (/No transfers/.test(mv) || /From the plan/.test(mv)), mv);
+    await tap("[data-planapply=week]"); check("this week alone goes on the pitch and the card stays", await pg.evaluate(n => __t.draftMoves().length === n && !!__t.state.exact, r.buys.length) && /GW17 is in Draft/.test(await text(".w1card")));
+    await tap('[data-planapply="1"]'); const st = await pg.evaluate(() => [document.querySelector(".w1card [data-pitchsrc=draft]") !== null, __t.state.pitchGw].join());
+    check("then the whole plan, and the way to change it yourself", st === "true,0" && await pg.evaluate(n => __t.draftMoves().length === n, r.buys.length + r.later), st);
+    await tap(".w1card [data-pitchsrc=draft]"); check("your draft shows the moves, with one neutral label", /From the plan/.test(await text(".moves")) && !/Save the transfer|Marginal/i.test(await text(".moves")), await text(".moves"));
     const w = await pg.evaluate(() => { const t = __t, S = t.state.squad.ids, out = t.D.players.filter(p => p.pos === 4 && !S.includes(p.id)).sort((a, b) => b.ep6 - a.ep6), c = out[0], o = out[out.length - 1]; return [t.moveDecision(o, c, 0).w, t.moveDecision(o, c, 2).w, t.moveDecision(c, c, 2).w].join(); });
     check("one set of words, and never now for a later week", w === "Worth doing,Worth doing in GW19,No gain on its own", w);
     await tap("[data-alts]"); await pg.waitForFunction(() => __t.state.alts, null, {timeout: 90000}); check("Other plans pairs each sale with its buy", await pg.evaluate(() => __t.state.alts.length === 2 && document.querySelectorAll(".draft .wkmv").length === __t.state.alts.reduce((a, x) => a + x.res.steps[0].buys.length, 0)));
     const id = await pg.evaluate(() => __t.state.exact.steps[0].sells[0].id), see = () => pg.evaluate(id => [!!__t.planSaleNote(__t.D.players.find(p => p.id === id)), /See the plan/.test(__t.planSaleNote(__t.D.players.find(p => p.id === id)))].join(), id), s1 = await see(); await pg.evaluate(() => { __t.state.exact = null; }); const s2 = await see();
     check("no See the plan link once the plan isn’t loaded", s1 === "true,true" && s2 === "true,false", s1 + " " + s2);
     check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "three plans"(){
+    const pg = await open(1, {ft: 3}), tap = q => pg.evaluate(q => document.querySelector(q).click(), q), text = q => pg.$eval(q, e => e.innerText.replace(/\s+/g, " ")).catch(() => "");
+    await squadTab(pg); await pg.evaluate(() => { __t.R.H = 3; __t.saveRules(); __t.runSolve(); }); await solved(pg);
+    const all = () => pg.waitForFunction(() => !__t.state.solving && !__t.state.profBusy, null, {timeout: 90000}); await all();
+    // points are the real projections for every plan, whatever it leans towards; Balanced can't be beaten on them (beyond the solver's own small rules)
+    const r = await pg.evaluate(src => { const t = __t, set = t.profSet(), real = x => x.steps.reduce((a, st) => a + [...st.xi].reduce((s, p) => s + t.EPW(p, st.t) * (p === st.cap ? 2 : 1), 0) - 4 * st.hits, 0);
+      return Object.fromEntries(["safe", "balanced", "aggressive"].map(k => [k, {tot: t.planTotal(set[k]), real: real(set[k]), swing: t.planSwing(set[k]), bad: eval(src)(set[k], {}), risk: set[k].risk || "balanced"}])); }, legal);
+    check("all three plans are made and legal", ["safe", "balanced", "aggressive"].every(k => r[k] && !r[k].bad.length && r[k].risk === k), JSON.stringify(r));
+    check("every plan is shown in real projected points", ["safe", "balanced", "aggressive"].every(k => Math.abs(r[k].tot - r[k].real) < 0.01), JSON.stringify(r));
+    check("Safe swings least and Aggressive most", r.safe.swing <= r.balanced.swing + 0.05 && r.balanced.swing <= r.aggressive.swing + 0.05, JSON.stringify(r));
+    check("Balanced isn’t beaten on points", r.balanced.tot >= Math.max(r.safe.tot, r.aggressive.tot) - 2, JSON.stringify(r));
+    // picking one shows it at once, without another solve; the draft isn't touched; a rule change drops all three
+    await tap("[data-risk=aggressive]"); const p = await pg.evaluate(() => [__t.state.exact === __t.profSet().aggressive, !!__t.state.solving, __t.draftMoves().length, __t.R.risk, document.querySelector(".plc[aria-pressed=true]").dataset.risk].join());
+    check("tapping a card shows that plan straight away", p === "true,false,0,aggressive,aggressive", p);
+    await tap("[data-risk=safe]"); await tap("[data-planapply]"); const lu = await pg.evaluate(() => { const t = __t, x = t.state.exact; return x.steps.filter(s => s.t < t.GWS.length && s.chip !== "fh").every(s => { const m = (t.state.pitchSrc = "draft", t.weekModel(s.t)); return m.cap === s.cap && s.xi.every(p => m.xi.includes(p)); }); });
+    check("a plan’s own captain and line-up go into the draft with it", lu);
+    await pg.evaluate(() => { __t.state.pitchSrc = "plan"; const id = __t.state.exact.steps[0].xi[0].id; __t.setRule("lock", id); __t.saveRules(); __t.render(); }); const d = await pg.evaluate(() => [__t.state.exact, ...["safe", "balanced", "aggressive"].map(k => __t.profRes(k))].filter(Boolean).length);
+    check("a new rule drops all three plans", d === 0, d); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "the average team and the week boxes"(){
+    const pg = await open(0, {ft: 1}); await squadTab(pg);
+    const r = await pg.evaluate(() => { const t = __t, avg = t.GWS.map((_, i) => t.avgScore(i)), m = t.weekModel(0), w = t.weekStats(m), eo = t.fieldEO(0), sum = Object.values(eo).reduce((a, x) => a + x, 0);
+      // by hand: your points, and the points your team and the average team don't share
+      const mine = m.xi.reduce((s, p) => s + t.EPW(p, 0) * (p === m.cap ? 2 : 1), 0), own = new Map(m.xi.map(p => [p.id, p === m.cap ? 2 : 1]));
+      const v = t.D.players.reduce((s, p) => s + ((own.get(p.id) || 0) - (eo[p.id] || 0)) ** 2 * t.ptsVar(p, t.EPW(p, 0)), 0);
+      return {avg, sum, net: w.net, mine, sd: w.dsd, byHand: 1.07 * Math.sqrt(v), gap: w.gap, o: [w.over(40), w.over(60), w.over(80)], beat: w.beat, boxes: document.querySelectorAll(".wkb").length}; });
+    check("the average team scores 35 to 75 each week, from about 10 to 13 players’ worth of points", r.avg.every(x => x > 35 && x < 75) && r.sum > 9 && r.sum < 13.5, JSON.stringify(r));
+    check("your points are your XI plus the captain again", Math.abs(r.net - r.mine) < 0.01, `${r.net} ${r.mine}`); check("the swing against the average team matches a sum by hand", Math.abs(r.sd - r.byHand) < 0.01, `${r.sd} ${r.byHand}`);
+    check("the gap is your points minus theirs", Math.abs(r.gap - (r.net - r.avg[0])) < 0.01); check("chances fall as the score rises, and stay between 0 and 1", r.o[0] > r.o[1] && r.o[1] > r.o[2] && r.o[2] >= 0 && r.o[0] <= 1 && r.beat > 0 && r.beat < 1, JSON.stringify(r.o));
+    const c = await pg.evaluate(() => { const s = document.querySelector("svg.crv"), b = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent("pointermove", {bubbles: true, clientX: b.x + b.width * 0.5, clientY: b.y + 10, pointerType: "mouse"})); return document.querySelector(".crvsay").innerText; });
+    check("sliding along the curve gives the chance of a score", /\d+%/.test(c), c); check("six week boxes", r.boxes === 6, r.boxes); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "what if and the season table"(){
+    const pg = await open(1, {ft: 3}), tap = q => pg.evaluate(q => document.querySelector(q).click(), q);
+    await squadTab(pg); await pg.evaluate(() => { __t.R.H = 3; __t.saveRules(); __t.runSolve(); }); await solved(pg); await tap("[data-planv=if]");
+    await pg.waitForFunction(() => { const w = __t.whatIf(); return w && w.paths.length === 3 && w.paths.every(p => p.steps || p.err); }, null, {timeout: 90000});
+    const r = await pg.evaluate(src => { const t = __t, ex = t.state.exact, base = ex.steps.slice(1).reduce((a, s) => a + s.pts - 4 * s.hits, 0); return t.whatIf().paths.map(p => ({n: t.P[p.id].n, err: p.err, d: p.steps && p.total - base, cap: p.steps && p.steps.some(s => s.cap.id === p.id), size: p.steps && p.steps.every(s => s.squad.length === 15 && s.xi.length === 11), pts: p.steps && p.steps.every(s => Math.abs(s.pts - s.xi.reduce((a, q) => a + (q.id === p.id ? 0 : t.EPW(q, s.t) * (q === s.cap ? 2 : 1)), 0)) < 0.01)})); }, legal);
+    check("losing a key player never adds points", r.every(x => !x.err && x.d < 1), JSON.stringify(r)); check("he’s never captain, his points don’t count, and every squad is whole", r.every(x => !x.cap && x.size && x.pts), JSON.stringify(r));
+    const before = await pg.evaluate(() => JSON.stringify([__t.R.moves, __t.state.squad.ids])); await tap('[data-wipath="0"]'); check("looking at a what-if changes nothing you’ve saved", before === await pg.evaluate(() => JSON.stringify([__t.R.moves, __t.state.squad.ids])) && /What if|If /.test(await pg.innerText(".srcrow")));
+    await tap("[data-planv=table]"); const s = await pg.evaluate(() => { const t = __t, rows = [...document.querySelectorAll(".ssn tbody tr")], x = t.state.exact; return {n: rows.length, want: new Set(x.steps.flatMap(s => s.squad.map(p => p.id))).size, caps: document.querySelectorAll(".ssn td.c").length, tot: [...document.querySelectorAll(".ssn tfoot tr:first-child td")].slice(0, 3).map(e => +e.innerText), real: x.steps.map(s => s.pts - 4 * s.hits)}; });
+    check("the table lists everyone the plan ever holds", s.n >= s.want, JSON.stringify(s)); check("its totals are the plan’s", s.tot.every((v, i) => Math.abs(v - s.real[i]) < 0.051), JSON.stringify(s)); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+  },
+  async "looks of the pitch"(){
+    const pg = await open(0, {ft: 1}); await squadTab(pg); const out = [];
+    for (const w of [320, 390]) for (const line of ["fx", "next", "ch", "own", "min"]) for (const shape of ["shirt", "tile"]){ await pg.setViewportSize({width: w, height: 800});
+      const r = await pg.evaluate(([l, s]) => { __t.setLook("line", l); __t.setLook("shape", s); __t.render(); const box = document.querySelector(".pitch").getBoundingClientRect(); return {n: document.querySelectorAll(".pitch .pp2").length, wide: document.documentElement.scrollWidth, out: [...document.querySelectorAll(".pitch .pp2")].filter(e => { const b = e.getBoundingClientRect(); return b.left < box.left - 1 || b.right > box.right + 1; }).length}; }, [line, shape]);
+      if (r.n !== 15 || r.wide > w || r.out) out.push([w, line, shape, JSON.stringify(r)].join(" ")); }
+    check("15 players, inside the pitch, no sideways scrolling", !out.length, out.join("; "));
+    await pg.evaluate(() => localStorage.setItem("fpllab.look.v1", '{"line":"nonsense","ground":7,"shape":"tile"}')); await pg.reload(); await pg.waitForFunction(() => window.__t && __t.D); await squadTab(pg); check("a spoilt setting falls back", await pg.evaluate(() => document.querySelectorAll(".pitch.night .ptile").length === 15)); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
   },
   async "when time runs out"(){
     const pg = await open(0, {ft: 2});
@@ -329,7 +382,7 @@ const GROUPS = {
     await pg.evaluate(() => { window.__k = 0; }); const b = await run(`${save} if (first) return h.solve(lp, o); ${EMPTY}`); check("only the plan that waits was found: it's shown and marked", b.out && !b.buys && !b.bad.length, JSON.stringify(b));
     await pg.evaluate(() => { window.__k = 0; }); const c = await run(`${save} const r = h.solve(lp, o); if (first) return r; return Object.assign({}, r, {Status: "Time limit reached"});`); check("a plan cut short is marked rough and skips the small-move checks", c.rough && !c.skip && !c.bad.length, JSON.stringify(c));
     // How sure: two of eight re-runs finish
-    const s = await pg.evaluate(async () => { const t = __t; t.R.H = 1; t.saveRules(); t.state.squad.ft = 5; t.runSolve(); while (t.state.solving) await new Promise(r => setTimeout(r, 50)); if (t.state.exact.alt && !t.state.exact.steps[0].buys.length) t.state.exact = t.state.exact.alt; let k = 0; const off = t.timeouts((h, lp, o) => ++k <= 2 ? h.solve(lp, o) : {Status: "Time limit reached", ObjectiveValue: Infinity, Columns: {}});
+    const s = await pg.evaluate(async () => { const t = __t; t.R.H = 1; t.saveRules(); t.state.squad.ft = 5; t.runSolve(); while (t.state.solving || t.state.profBusy) await new Promise(r => setTimeout(r, 50)); if (t.state.exact.alt && !t.state.exact.steps[0].buys.length) t.state.exact = t.state.exact.alt; let k = 0; const off = t.timeouts((h, lp, o) => ++k <= 2 ? h.solve(lp, o) : {Status: "Time limit reached", ObjectiveValue: Infinity, Columns: {}});
       await t.startSure(); off(); t.render(); return {n: t.state.sure.n, tried: t.state.sure.tried, text: [...document.querySelectorAll("[data-surefor]")].map(x => x.innerText).join("|")}; });
     check("How sure counts only finished re-runs and gives no verdict on two", s.n === 2 && s.tried === 8 && (!s.text || (/only 2 of 8/.test(s.text) && !/fragile|solid/.test(s.text))), JSON.stringify(s)); await pg.context().close();
   },

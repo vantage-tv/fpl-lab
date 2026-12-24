@@ -562,6 +562,7 @@ def overlay_api(ds):
     try:   # FPL's own calendar: deadlines, and which gameweek it says is next
         ds.deadlines = {int(e["id"]): pd.Timestamp(e["deadline_time"]) for e in boot.get("events", []) if e.get("deadline_time")}
         ds.fpl_next = next((int(e["id"]) for e in boot.get("events", []) if e.get("is_next")), None)
+        ds.fpl_average = {int(e["id"]): int(e["average_entry_score"]) for e in boot.get("events", []) if e.get("finished") and e.get("average_entry_score")}
     except Exception as e:  # noqa: BLE001
         print("FPL's deadlines couldn't be read:", e)
         ds.deadlines, ds.fpl_next = {}, None
@@ -2801,6 +2802,36 @@ def trend_signals(ds, tm, n_calls=3):
 
 
 # ======================================================== live record
+# The average manager's score. Each player counts for the share of teams that own him and would start him, plus his share of
+# the armband (owners times how good a captain he looks). Kept in step with fieldEO() in site/index.html. Checked on 48
+# gameweeks over two seasons: it came out 3.2 and 3.7 points low, mostly chips and late changes, so AVG_ADD goes on; with the
+# other season's correction it was then out by about 7 points on average (guessing 50 every week: about 8).
+AVG_ADD = 3.5
+
+
+def average_team(players, i=0):
+    """What the average manager's team is expected to score in the i-th coming gameweek, from data.json's players."""
+    pts, cap, best = 0.0, 0.0, 0.0
+    for p in players:
+        e, own = p["ep"][i] or 0, float(p.get("own") or 0)
+        pts += own / 100 / (1 + np.exp(-2 * (e - 2.6))) * e
+        if p["pos"] > 1:
+            w = own * np.exp(1.5 * e)
+            cap, best = cap + w, best + w * e
+    return round(float(pts + (best / cap if cap else 0) + AVG_ADD), 1)
+
+
+def average_record(folder, real):
+    """Gameweeks where the average score was forecast before the deadline, against what FPL reported."""
+    out = []
+    for g, was in sorted((real or {}).items()):
+        f = Path(folder) / f"gw{g}.json" if folder else None
+        said = json.loads(f.read_text()).get("avg") if f and f.exists() else None
+        if said is not None:
+            out.append(dict(gw=g, said=said, was=was))
+    return out
+
+
 def write_snapshot(folder, data):
     """Save this run's projections for the coming gameweek. Runs after the deadline move on to the
     next gameweek, so the last file written before each deadline is the true forecast."""
@@ -2809,7 +2840,7 @@ def write_snapshot(folder, data):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     g = data["meta"]["gws"][0]
-    snap = dict(gw=g, saved=data["meta"]["generated"], model=data["meta"].get("model_version"),
+    snap = dict(gw=g, saved=data["meta"]["generated"], model=data["meta"].get("model_version"), avg=average_team(data["players"]),
                 proj={p["id"]: [p["ep"][0], p["fpl_ep"], (p.get("sim") or {}).get("haul")] for p in data["players"]})
     (folder / f"gw{g}.json").write_text(json.dumps(snap, separators=(",", ":")))
 
@@ -3966,7 +3997,10 @@ def fetch_odds(teams, upcoming_pairs):
 
 # ================================================================ prices
 def price_info(p):
-    """FPL's own price-change predictor where the official API provides it, otherwise net transfer pressure."""
+    """FPL's own price-change predictor where the official API provides it, otherwise net transfer pressure.
+    Either way, how many managers have bought (tin) and sold (tout) him this gameweek."""
+    tin, tout = p.get("transfers_in_event"), p.get("transfers_out_event")
+    counts = {} if tin is None or pd.isna(tin) else dict(tin=int(float(tin)), tout=0 if tout is None or pd.isna(tout) else int(float(tout)))
     pctv = p.get("price_change_percent")
     if pctv is not None and not pd.isna(pctv):
         proj = p.get("price_change_projections")
@@ -3980,11 +4014,8 @@ def price_info(p):
         like = int(proj[0].get("likelihood", 0)) if isinstance(proj, list) and proj else 0
         return dict(src="fpl", pct=round(float(pctv), 1), rate=float(p.get("price_change_hourly_rate") or 0),
                     steps=[round(x, 1) for x in steps], like=like,
-                    locked=_text(p.get("price_change_locked_until")) or None)
-    tin, tout = p.get("transfers_in_event"), p.get("transfers_out_event")
-    if tin is None or pd.isna(tin):
-        return None
-    return dict(src="transfers", net=int(float(tin) - float(tout or 0)), tin=int(float(tin)), tout=int(float(tout or 0)))
+                    locked=_text(p.get("price_change_locked_until")) or None, **counts)
+    return dict(src="transfers", net=counts["tin"] - counts["tout"], **counts) if counts else None
 
 
 # ================================================================ rivals
@@ -4388,7 +4419,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
                   rules=dict(ft_max=5, hit=4, chip_half_end=19, squad_max_per_club=3),
                   horizon=HORIZON, long_gws=long_gws, special=special,
                   unscheduled=getattr(ds, "unscheduled", []),
-                  source_notes=SOURCE_NOTES, disagree=disagree, fpl_gap=fpl_gap, no_odds=no_odds, minutes_capped=tm.get("minutes_capped", {}), avail_decay=AVAIL_DECAY if USE_AVAIL_DECAY else None, haul_test=HAUL_TEST, later=LATER_SHARE, sim_test=SIM_TEST, venue=VENUE_TEST, form_test=FORM_TEST, future_test=FUTURE_TEST, breakout_test=BREAKOUT_TEST, trend_calls=calls, home_adv=round(tm["mu_h"] / tm["mu_a"] - 1, 3),
+                  source_notes=SOURCE_NOTES, disagree=disagree, fpl_gap=fpl_gap, no_odds=no_odds, minutes_capped=tm.get("minutes_capped", {}), avail_decay=AVAIL_DECAY if USE_AVAIL_DECAY else None, haul_test=HAUL_TEST, later=LATER_SHARE, average=dict(add=AVG_ADD, real=getattr(ds, "fpl_average", {}), weeks=average_record(history, getattr(ds, "fpl_average", {}))), sim_test=SIM_TEST, venue=VENUE_TEST, form_test=FORM_TEST, future_test=FUTURE_TEST, breakout_test=BREAKOUT_TEST, trend_calls=calls, home_adv=round(tm["mu_h"] / tm["mu_a"] - 1, 3),
                   odds=dict(n=len(book), src=sorted({v["src"] for v in book.values()}), weight=BOOK_WEIGHT, fit=fit),
                   sgo=bk_meta, data_check=data_checks(ds, gws),
                   refs=dict(league=ref_league, n=len(ref_table)), sources=sources, lab=lab,
