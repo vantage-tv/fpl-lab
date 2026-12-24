@@ -3290,10 +3290,11 @@ async function solveExact(squad, bank, ft, opts = {}){
   const s = opts.start || 0;
   const H = Math.min(opts.H || R.H || GWS.length, s ? LONG.length - s : GWS.length);
   const risk = R.risk || "balanced", sig = opts.sig || planSig(R, s), stamp = D.meta.generated;
-  const base = opts.epAt || (risk !== "balanced" ? (p, i) => riskEp(p, i, risk) : EPW);   // takes absolute week indexes
+  const raw = opts.epAt || EPW, base = risk === "balanced" ? raw : (p, i) => riskEp(p, i, risk, raw(p, i));   // takes absolute week indexes
   const epAt = (p, t) => base(p, t + s);
   // captaincy this week uses the Lab captain score (the ranking that picked better captains in testing); it exists for the coming week only
-  const capAt = opts.epAt ? epAt : (p, t) => (s === 0 && t === 0 && p.cap != null && !p.edited ? p.cap : EPW(p, t + s));
+  const capRaw = opts.epAt ? (p, t) => raw(p, t + s) : (p, t) => (s === 0 && t === 0 && p.cap != null && !p.edited ? p.cap : EPW(p, t + s));
+  const capAt = risk === "balanced" ? capRaw : (p, t) => riskCap(p, t + s, risk, raw(p, t + s), capRaw(p, t));
   const idx = gw => Math.max(0, GWS.indexOf(gw)) - s;   // week index within this solve (negative: before it)
   const owned = new Set(squad.map(p => p.id));
   const chips = opts.noChips ? {} : solveChips(R, s, H), chipKeys = Object.keys(chips), anyFree = chipKeys.some(k => chips[k].free.length > 1);
@@ -3352,7 +3353,7 @@ async function solveExact(squad, bank, ft, opts = {}){
       const block = [], skipped = [], forcedNow = new Set(rules.buyBy.filter(r => r.t === 0).map(r => r.id)), soldNow = new Set(rules.sellBy.filter(r => r.t === 0).map(r => r.id));
       for (let it = 0; it < MOVE_ROUNDS; it++){
         const st0 = res.steps[0]; if (!st0.buys.length || chip0()) break;
-        const all = pairsOf(st0).map(([o, c]) => ({o, c, gain: moveImpact(res, st0, o, c).gain})), exempt = new Set(forcedNow);
+        const all = pairsOf(st0).map(([o, c]) => ({o, c, gain: risk === "balanced" ? moveImpact(res, st0, o, c).gain : profileGain(res, st0, o, c, epAt, capAt, s)})), exempt = new Set(forcedNow);
         // each sale a rule forces this week needs a buy at that position: the best ones are let through, whatever they add
         [1,2,3,4].forEach(pos => { const need = st0.sells.filter(p => p.pos === pos && soldNow.has(p.id)).length - st0.buys.filter(p => p.pos === pos && forcedNow.has(p.id)).length;
           all.filter(x => x.c.pos === pos && !forcedNow.has(x.c.id)).sort((a, b) => b.gain - a.gain).slice(0, Math.max(0, need)).forEach(x => exempt.add(x.c.id)); });
@@ -5971,6 +5972,12 @@ function moveImpact(res, st, o, c){
   if (!starts) slot = c.pos === 1 ? "gk" : nw.bench.filter(p => p.pos !== 1).sort((x, y) => EPW(y, t) - EPW(x, t)).indexOf(c) + 1;
   return {weeks, gain: weeks.reduce((x, y) => x + y, 0), starts, oStarted, displaced, slot};
 }
+// the same, on the profile's own measure: what the 2-point bar judges when the plan is Safe or Aggressive
+function profileGain(res, st, o, c, epAt, capAt, s){
+  const val = (sq, t, chip) => { const b = bestXI(sq, t, epAt), out = b.bench.filter(p => p.pos !== 1).sort((x, y) => epAt(y, t) - epAt(x, t));
+    return b.xi.reduce((a, p) => a + epAt(p, t), 0) + Math.max(...b.xi.map(p => capAt(p, t))) * (chip === "tc" ? 2 : 1) + b.bench.filter(p => p.pos === 1).reduce((a, p) => a + (chip === "bb" ? 1 : BENCH_GK) * epAt(p, t), 0) + out.reduce((a, p, k) => a + (chip === "bb" ? 1 : BENCH_SLOTS[k] || 0) * epAt(p, t), 0); };
+  return res.steps.reduce((g, sj) => { if (sj.t < st.t || !sj.squad.includes(c) || sj.squad.includes(o)) return g; const t = sj.t - s; return g + val(sj.squad, t, sj.chip) - val(sj.squad.map(p => p === c ? o : p), t, sj.chip); }, 0);
+}
 function moveRole(m, o, c, res, st){
   const N = x => esc(x.n);
   if (m.starts && !m.oStarted && m.displaced) return c.pos === 1
@@ -6721,12 +6728,23 @@ function planSaleNote(p){
 }
 // risk setting for the solver: Balanced is the tested one; the others trade a little average for safety or upside
 const RISK_TXT = {safe: "Safe: avoids players who often blank (uses each player’s blank chance from this week’s simulations)", balanced: "Balanced: the most points on average, the setting tested for accuracy", aggressive: "Aggressive: favours big-haul chances (each week’s chance of 10+)"};
-function riskEp(p, t, risk){
-  const base = EPW(p, t), r = risk || (RULES && RULES.risk) || "balanced";
-  if (r === "aggressive") return base + 2 * ((p.haul_long && p.haul_long[t] != null) ? p.haul_long[t] : (t === 0 && p.sim ? p.sim.haul : 0));
-  if (r === "safe") return base - 2 * (p.sim ? p.sim.blank : (base >= 1 ? 0.55 : 0.9));
-  return base;
+// v6.68: the profiles judge risk against other managers, because that is what moves your rank. Your swing against the average
+// team is the spread of (what you own minus what they own): adding a player changes it by var × (1 − 2 × EO), the armband by a
+// further var × (3 − 2 × EO). Safe pays a little for a smaller swing, Aggressive for a bigger one (research/planner/README.md).
+const SWING_W = 0.04, PTS_VAR = {1: [1.9, 1.9], 2: [1.4, 2.65], 3: [0.35, 2.82], 4: [-0.3, 3.7]};   // spread of real points by projection, both seasons
+const swingOf = risk => risk === "aggressive" ? SWING_W : risk === "safe" ? -SWING_W : 0;
+const ptsVar = (p, e) => Math.max(0.5, PTS_VAR[p.pos][0] + PTS_VAR[p.pos][1] * e);
+let FIELD_EO = {};
+// the average team in a week: how much of each player it plays (owners who start him, plus his share of the armband)
+function fieldEO(i){
+  if (FIELD_EO[i]) return FIELD_EO[i];
+  const out = {}, cap = {}; let sum = 0;
+  D.players.forEach(p => { const e = EPW(p, i), o = Number(p.own) || 0; out[p.id] = o / 100 / (1 + Math.exp(-2 * (e - 2.6))); if (p.pos > 1){ cap[p.id] = o * Math.exp(1.5 * e); sum += cap[p.id]; } });
+  if (sum) Object.keys(cap).forEach(id => out[id] += cap[id] / sum);
+  return FIELD_EO[i] = out;
 }
+function riskEp(p, t, risk, e = EPW(p, t)){ const w = swingOf(risk); return !w || e <= 0 ? e : e + w * ptsVar(p, e) * (1 - 2 * (fieldEO(t)[p.id] || 0)); }
+function riskCap(p, t, risk, e, c = e){ const w = swingOf(risk); return !w || e <= 0 ? c : c + w * ptsVar(p, e) * (3 - 2 * (fieldEO(t)[p.id] || 0)); }
 // chip sheets: what the chip does, its value each week, and a button to plan it
 const CHIP_FPLKEY = {tc: "3xc", bb: "bboost", fh: "freehit", wc: "wildcard"};
 const CHIP_WHAT = {tc: "Your captain scores three times his points instead of twice, for one gameweek.", bb: "Your four substitutes score as well, for one gameweek.", fh: "Make unlimited transfers for one gameweek; your squad goes back to normal the week after.", wc: "Make unlimited permanent transfers in one gameweek."};
@@ -8439,7 +8457,7 @@ function chipPlanSoon(){
 function setData(data){
   const oldGws = GWS, pitchGw = GWS[state.pitchGw];
   attachMine(data);
-  TEAM_FORM = XG_BINS = CS_BINS = ROLE_NORM = VAR_RATIO = TEAM_SHOTS = null;
+  FIELD_EO = {}; TEAM_FORM = XG_BINS = CS_BINS = ROLE_NORM = VAR_RATIO = TEAM_SHOTS = null;
   state.exact = state.plan = state.alts = state.stress = state.sure = state.chipPlan = null; SURE_ID++;
   state.altsFor = null; if (state.solving){ state.solving = null; SOLVE_ID++; }
   prep(data);
