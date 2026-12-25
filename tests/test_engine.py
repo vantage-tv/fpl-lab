@@ -22,14 +22,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "engine"))
 import flag_watch as W  # noqa: E402
 import football_data as F  # noqa: E402
 import fpl_engine as E  # noqa: E402
+import live as V  # noqa: E402
+import rank_sample as R  # noqa: E402
 
 NOW = pd.Timestamp("2026-12-23T12:00Z")
 
 
 def quiet(fn, *a, **k):
     with contextlib.redirect_stdout(io.StringIO()) as out:
-        r = fn(*a, **k)
-    quiet.log = out.getvalue()
+        try:
+            r = fn(*a, **k)
+        finally:
+            quiet.log = out.getvalue()
     return r
 
 
@@ -1017,6 +1021,190 @@ class MatchesFile(unittest.TestCase):
 
     def test_double(self):
         self.assertEqual([r[13] for r in E.matches_export(self.ds(double=True))["p"][7]], [1, 2])
+
+
+class LiveBonus(unittest.TestCase):
+    """engine/live.py: provisional bonus is worked out per match and never added to FPL's own."""
+    def match(self, i, bps, minutes=60, bonus=(), started=True):
+        return dict(id=i, started=started, minutes=minutes, stats=[dict(identifier="bps", h=[dict(element=e, value=v) for e, v in bps], a=[]),
+                                                                   dict(identifier="bonus", h=[dict(element=e, value=v) for e, v in bonus], a=[])])
+
+    def test_rules(self):
+        top = [(1, 30), (2, 20), (3, 20), (4, 5)]
+        self.assertEqual(V.bonus_to_add([self.match(1, top)], []), {1: 3, 2: 2, 3: 2})
+        self.assertEqual(V.bonus_to_add([self.match(1, top, minutes=19)], []), {})
+        self.assertEqual(V.bonus_to_add([self.match(1, top, bonus=[(1, 3)])], []), {})
+        double = [self.match(1, top), self.match(2, [(1, 40), (9, 10)])]
+        self.assertEqual(V.bonus_to_add(double, []), {1: 6, 2: 2, 3: 2, 9: 2})
+        given = [dict(id=1, explain=[dict(fixture=1, stats=[dict(identifier="bonus", points=3, value=3)])])]
+        self.assertEqual(V.bonus_to_add(double, given), {1: 3, 9: 2})      # FPL's for match 1, ours for match 2
+
+
+class Game:
+    """A made-up FPL with 100,000 managers in gameweek 17. when: "early" (its table is still last week's), "start" (the table has moved on
+    but nobody has a point), "late" (matches on: totals and ranks move, hits are off the totals) or "over" (auto-subs made too)."""
+    N, SHIFT = 100_000, 7919
+
+    def __init__(self, when, deep=True, broken=None):
+        rng = np.random.default_rng(5)
+        self.when, self.deep, self.broken, self.asked = when, deep, broken, []
+        n = self.N
+        self.prior = np.sort(rng.normal(900, 90, n).round().astype(int))[::-1]                 # total after GW16, by rank
+        self.cost = np.where(rng.random(n) < .15, rng.choice([4, 8], n), 0)
+        on = when in ("late", "over")
+        self.pts = np.clip(rng.normal(60 - 6 * np.log10(np.arange(1, n + 1)), 12), 5, None).round().astype(int) if on else np.zeros(n, int)
+        self.total = self.prior + self.pts - (self.cost if on else 0)
+        self.table = np.arange(n) if when == "early" else np.argsort(-self.total, kind="stable")
+        self.now = np.empty(n, int)
+        self.now[self.table] = np.arange(1, n + 1)
+
+    def id(self, k):                      # manager IDs say nothing about rank
+        return int((k * self.SHIFT) % self.N) + 1_000_001
+
+    def who(self, i):
+        return (i - 1_000_001) * pow(self.SHIFT, -1, self.N) % self.N if 1_000_001 <= i <= 1_000_000 + self.N else None
+
+    def squad(self, k):
+        return [1000 + (k // 10 ** d) % 10 + 10 * d for d in range(5)] + list(range(1, 11))   # his number, hidden in his team
+
+    def get(self, url):
+        path = url.split("/api/")[1]
+        self.asked.append(path)
+        if self.broken and self.broken(path):
+            return 503, None
+        if path.startswith("bootstrap"):
+            return 200, dict(total_players=self.N, events=[dict(id=17, is_current=True, finished=False, data_checked=False)])
+        if path.startswith("leagues"):
+            p = int(path.split("=")[1])
+            if not self.deep and p > 1200:
+                return 500 if p % 2 else 200, dict(standings=dict(page=1, results=[]))
+            part = self.table[(p - 1) * 50:p * 50]
+            early = self.when == "early"
+            return 200, dict(standings=dict(page=p, results=[dict(entry=self.id(int(k)), entry_name="Secret FC", player_name="A Person", rank=(p - 1) * 50 + j + 1,
+                             last_rank=int((k * 31) % self.N) + 1 if early else int(k) + 1, total=int(self.total[k]), event_total=55 if early else int(self.pts[k])) for j, k in enumerate(part)]))
+        k = self.who(int(path.split("/")[1]))
+        if k is None:
+            return 404, None
+        if "history" in path:
+            return 200, dict(current=[dict(event=16, overall_rank=k + 1, total_points=int(self.prior[k])), dict(event=17, overall_rank=int(self.now[k]), total_points=int(self.total[k]))])
+        p = self.squad(k)
+        picks = [dict(element=e, position=j + 1, is_captain=j == 9, is_vice_captain=j == 8) for j, e in enumerate(p)]
+        subs = []
+        if self.when == "over":           # FPL has swapped the first two subs in, one after the other
+            for a, b in ((2, 11), (5, 12)):
+                picks[a]["element"], picks[b]["element"] = picks[b]["element"], picks[a]["element"]
+                subs.append(dict(element_out=p[a], element_in=p[b]))
+        return 200, dict(active_chip="3xc" if k % 7 == 0 else None, automatic_subs=subs, picks=picks,
+                         entry_history=dict(event=17, points=int(self.pts[k]), total_points=int(self.total[k]), event_transfers_cost=int(self.cost[k])))
+
+
+class RankSample(unittest.TestCase):
+    """engine/rank_sample.py against the made-up FPL: the same answer whenever it runs."""
+    def run_it(self, game, site=None, **kw):
+        t = [0.0]                         # pretend time, so the polite pauses take none
+
+        def sleep(s):
+            t[0] += s
+        self.took = t
+        out = Path(tempfile.mkdtemp()) / "ranksample.json"
+        get = (lambda u: site if "ranksample.json" in u else game.get(u)) if site else game.get
+        said = None
+        try:
+            said = quiet(R.run, out, "https://site/" if site else None, get, seed=3, reader=lambda g, m: R.Reader(g, m, clock=lambda: t[0], sleep=sleep), **kw)
+        finally:
+            self.log = quiet.log
+            self.file = json.loads(out.read_text()) if out.exists() else None
+        return said
+
+    def check(self, g, fewest=1000):
+        d = self.file
+        self.assertEqual((d["v"], d["gw"], d["managers"]), (1, 17, g.N))
+        self.assertGreater(len(d["teams"]), fewest)
+        low = []
+        for rank, total, cost, chip, cap, vice, p in d["teams"]:
+            k = sum((e - 1000) % 10 * 10 ** ((e - 1000) // 10) for e in p if e >= 1000)
+            self.assertEqual(p, g.squad(k))                                                    # in line-up order, FPL's auto-subs undone
+            self.assertEqual((rank, total, cost, chip), (int(float(f"{k + 1:.3g}")), g.prior[k], g.cost[k], "t" if k % 7 == 0 else ""))
+            self.assertEqual((cap, vice), (p[9], p[8]))
+            low.append(g.pts[k] - (60 - 6 * math.log10(k + 1)))
+        if g.pts.any():                                                                        # drawn by the old rank, so not better or worse than their neighbours
+            self.assertLess(abs(np.mean(low)), 1.5)
+        for a, b in zip(d["curve"], d["curve"][1:]):
+            self.assertTrue(a[0] > b[0] and a[1] < b[1])
+        self.assertEqual(d["curve"][-1][1], g.N)
+        for t, r in d["curve"][100:-1:20]:
+            true = int((g.prior > t).sum()) + 1
+            self.assertLess(abs(math.log10(r / true)), 0.05, (t, r, true))
+        return d
+
+    def test_whenever_it_runs(self):
+        for when in ("early", "start", "late", "over"):
+            with self.subTest(when):
+                g = Game(when)
+                self.assertIn("made", self.run_it(g))
+                self.check(g)
+                self.assertLess(self.took[0], 540)
+
+    def test_nothing_about_managers(self):
+        g = Game("late")
+        self.run_it(g)
+        text = json.dumps(self.file)
+        ids = {i.split("/")[1] for i in g.asked if i.startswith("entry/")}
+        self.assertGreater(len(ids), 1000)
+        for x in ("Secret", "Person", "entry", *ids):
+            self.assertNotIn(x, text)
+            self.assertNotIn(x, self.log)
+
+    def test_bottom_pages_refused(self):
+        g = Game("start", deep=False)
+        with mock.patch.object(R, "SURE", 1200), mock.patch.object(R.random.Random, "sample", lambda s, pop, k: [g.id(s.randrange(g.N)) if j % 5 else 5 for j in range(k)]):
+            self.run_it(g)
+        self.check(g, 900)
+        self.assertIn("at random", self.log)
+
+    def test_totals_moving_apart(self):
+        g = Game("late")
+        real = g.get
+
+        def get(u):                       # points already live, totals not yet
+            code, d = real(u)
+            if d and "picks" in d:
+                d["entry_history"]["total_points"] -= 7
+            return code, d
+        g.get = get
+        self.run_it(g)
+        self.check(g, 700)
+        self.assertIn("every manager", self.log)
+        self.assertLessEqual(self.took[0], 541)
+
+    def test_no_file(self):
+        fresh = dict(gw=17, teams=[[1]])
+        g = Game("late")
+        self.assertIn("already", self.run_it(g, site=(200, fresh)))
+        self.assertEqual((self.file, len(g.asked)), (fresh, 1))
+        self.assertIn("made", self.run_it(Game("start"), site=(200, dict(gw=16, teams=[[1]]))))
+        self.assertIn("kept", self.run_it(Game("late", broken=lambda p: True), site=(200, fresh)))
+        self.assertEqual(self.file, fresh)
+        for broken, why in ((lambda p: "picks" in p, "too many errors"), (lambda p: "leagues" in p, "too many errors")):
+            with self.assertRaisesRegex(R.Stop, why):
+                self.run_it(Game("late", broken=broken))
+            self.assertIsNone(self.file)
+        shut = Game("early")
+        real = shut.get
+        shut.get = lambda u: (404, None) if "picks" in u else real(u)
+        with self.assertRaisesRegex(R.Stop, "open yet"):
+            self.run_it(shut)
+        for ev, why in ((dict(id=17, is_current=False), "no gameweek"), (dict(id=17, is_current=True, finished=True, data_checked=True), "is over")):
+            odd = Game("late")
+            odd.get = lambda u, ev=ev: (200, dict(total_players=5, events=[ev]))
+            self.assertIn(why, self.run_it(odd))
+            self.assertIsNone(self.file)
+
+    def test_never_fails_the_run_or_names_anyone(self):
+        with mock.patch.object(R, "run", side_effect=RuntimeError("entry/1234567/")), mock.patch.object(sys, "argv", ["x"]):
+            quiet(R.main)
+        self.assertIn("RuntimeError", quiet.log)
+        self.assertNotIn("1234567", quiet.log)
 
 
 class ExtraAssists(unittest.TestCase):

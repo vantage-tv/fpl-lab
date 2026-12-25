@@ -11,7 +11,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  if (/\/(live|data|matches)\.json$/.test(u.pathname)) return;   // live scores are never served stale; the app keeps its own copy of the numbers and says when it falls back to it
+  if (/\/(live|data|matches|ranksample)\.json$/.test(u.pathname)) return;   // live scores are never served stale; the app keeps its own copy of the numbers and says when it falls back to it
   if (u.pathname.includes("/vendor/")) {          // the solver: use the saved copy, download it only once
     e.respondWith(caches.open(SOLVER).then(c => c.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request).then(r => {
       if (r.ok) c.put(e.request, r.clone()).catch(() => {});

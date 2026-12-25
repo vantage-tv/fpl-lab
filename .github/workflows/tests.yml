@@ -3,7 +3,7 @@ name: Tests
 # Runs the project's own checks whenever the code changes. It publishes nothing and needs no secrets.
 on:
   push:
-    paths: ["engine/**", "site/index.html", "site/sw.js", "site/vendor/**", "timer/**", "mcp/**", "tests/**", "research/planner/live/*.js", "requirements.txt", ".github/workflows/tests.yml", ".github/workflows/minutes.yml", "push/**"]
+    paths: ["engine/**", "site/index.html", "site/sw.js", "site/vendor/**", "timer/**", "mcp/**", "worker/**", "tests/**", "research/planner/live/*.js", "requirements.txt", ".github/workflows/tests.yml", ".github/workflows/minutes.yml", "push/**"]
   workflow_dispatch: {}
 
 permissions:
@@ -37,6 +37,7 @@ jobs:
       - run: node tests/timer.test.mjs
       - run: node tests/connector.test.mjs
       - run: node tests/push.test.mjs
+      - run: node tests/live.test.mjs
   planner:
     runs-on: ubuntu-latest
     timeout-minutes: 20

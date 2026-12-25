@@ -9,6 +9,17 @@ routes = [{ pattern = "api.fpllab.co.uk", custom_domain = true }]
 # e.g. "https://vantage-tv.github.io,https://fpllab.co.uk". localhost is always allowed for testing.
 ALLOWED_ORIGINS = "https://vantage-tv.github.io,https://fpllab.co.uk,https://www.fpllab.co.uk"
 
+# Live scores for everybody (src/live.js): one small SQLite database inside the Worker (free plan) that keeps FPL's last good
+# live reply. Cloudflare makes it on the first deploy; there's nothing to set up. Without this block /live.json answers 503
+# and the rest of the relay works as before.
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "LiveGame"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveGame"]
+
 # Free rate limit per visitor (IP): 60 requests a minute is far more than loading a team needs
 # (about 6 requests, then one per league opened). Remove this block to turn the limit off.
 [[ratelimits]]

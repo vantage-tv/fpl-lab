@@ -46,6 +46,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
+          wranglerVersion: "4.177.0"   # the live scores need a version that knows SQLite Durable Objects and rate limits
       - if: steps.check.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
