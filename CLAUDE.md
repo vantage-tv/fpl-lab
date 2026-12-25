@@ -1772,3 +1772,22 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
 - **Expected table** (`deservedRows`, `DUE_GAP` = 3): compares the rounded points on screen and ranks by total points; `leaguePositions()` ranks by points a game, so the two can differ when clubs have games in hand.
 - `sheetSwipe`: pulling down closes a sheet only from its top; sideways changes tab from anywhere on it. Thin bars use `--g1` to `--g5`, not the fill colours.
 - Test groups "player rows and tags", "DEFCON over past gameweeks", "the player page", "expected table and team maps". README screenshots are still the old ones. Not tried on a real phone. Service worker cache fpl-lab-v28.
+
+## Changes in v6.75 (live)
+
+App side, all in the module "v6.75: live" in `site/index.html` (classes `.lw-`):
+
+- **Feed**: `loadLive()` asks `<relay>/live.json` every `poll` seconds, only while the page is visible, with longer waits after failures (`liveWait`), and falls back to `site/live.json`.
+  `takeLive(j)` keeps the newest, drops older ones and redraws only when something changed (`liveDraw`: keeps scroll, sheet and focus). After changing `state.live` by hand call
+  `attachLiveMine()`: it clears everything worked out from the scores (X, left, ms, calc, table).
+- **`liveGw()`** is the gameweek being followed: from its deadline until `covered(gw)`, which needs `meta.last_gw` AND nothing of that gameweek in `meta.pending` (last_gw moves on after the first match). Home is
+  the live page while it's set (`onLive()`), unless `state.homePlan` is that gameweek. `#live` opens it too.
+- **Scoring**: `scoreTeam({p, c, v, x, h}, liveBoard(L))` is the only set of rules (you, leagues, sample). A sub whose match is still to come waits for the place and scores 0. `teamOf()` undoes FPL's own auto-subs. Your
+  total before the gameweek is `my.prev`, never FPL's current total.
+- **Rank**: `rankModel(ranksample.json)` gives the same ranks as the Python version it was tested with; a refresh takes under 100 ms on a phone slowed 4 times. `RK` and `rankWidth` are the tested settings.
+  Ranks are shown to three figures with "about". Error by rank is in `openLiveHelp()`: refresh those figures if the sample changes.
+- **What's left** (`liveLeft`, `leftPts`): projections from `history/gwN.json`, times the share of the match left. `winChances`: 2,000 shared runs, leagues of up to 50. The chance a benched player comes on (a quarter) is a judgement.
+- **Leagues** (`loadLiveLeague`): everyone up to 500 teams, else the top 50 and your neighbours; at most 45 requests a minute; kept in the Cache API (`fpllab-live`) for the gameweek. H2H: the relay doesn't
+  pass on who plays who, so it shows FPL's table with live points beside it.
+- **Rank line**: worked out again from the sample at the end of each kick-off slot; between them, points seen on this device (`fpllab.live.v1`). With a double gameweek only the points seen are used.
+- Tests: groups "live ..." with `tests/fixtures/live-gw17.json.gz` (made-up teams, scores and table; the answers come from the Python version). Not yet seen in a real gameweek. Service worker cache fpl-lab-v29.
