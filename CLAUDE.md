@@ -1701,11 +1701,9 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
 - Fault fixed: custom minutes didn't move the Lab captain score (`p.cap`), so a player cut to 45 minutes could still be the captain pick.
 - **How we compare** (24 Dec 2026, replaces an earlier, kinder estimate): FPL Bench (fplbench.com/methodology) picks each site's best £100m squad before every gameweek (vice x1.0322,
   bench keeper x0.0194, subs x0.2603 / 0.0751 / 0.0165) and measures error over players owned by 1%+. A copy of its method gives its own figures for FPL to within about 0.03 RMSE a week (points
-  can differ more: one swapped player moves a week). GW2-16, our model rebuilt as of each deadline (no odds or late news): RMSE 3.00 against FPL Review 2.92, Solio 2.93, Scout 2.94, FPL 3.40;
-  13th of the 20 with every week. We were behind FPL Review in all 15 weeks and Solio in 12 of 15, so the error gap is real, not luck. Squad points 961 against Solio 1048, FPL Review 1002,
-  Scout 999, FPL 869 (9th of 20); -5.8 a week to Solio (se 3.5), -2.7 to FPL Review (se 3.4), so points are not settled. The gap to FPL Review is about 0.11 in GW2-9 and 0.05 in GW10-16: we start
-  seasons badly. The forecasts really saved for GW10-16 (older models) did worse than the rebuilt ones (3.07 against 3.03). We run 0.18 points low on that pool, most for the most-owned players.
-  Knowing every absence would only take us level. Rescaling or blending in FPL's figure doesn't close it. Don't republish their table or tune to it.
+  can differ more: one swapped player moves a week). Corrected 25 Dec (deadline odds, latest news, their player pool), GW2-16: RMSE 2.974 (12.6% below FPL's 3.4025) against FPL Review 2.916 (14.3%) and Solio 2.929 (13.9%); 11th of the 19 sites
+  with every week. Gaps 0.057 (se 0.014, behind in 14 of 15 weeks) and 0.045 (se 0.015, 12 of 15), so they are real; 0.073 in GW2-9, 0.039 in GW10-16, and GW2 alone is about a quarter. Squad points 962 against Solio 1048 and
+  FPL Review 1002, mostly noise. Average miss, top-15 picks and ranking are about level. Main suspect: who will play (70 players others picked and we doubted: we said 37%, 61% did it). That is inference, not proof. Rescaling or blending in FPL's figure doesn't close it. Don't republish their table or tune to it.
 - Tests: `tests/test_engine.py` has 74; planner group “minutes check”. Service worker cache fpl-lab-v24.
 
 ## Changes in v6.71 (model 2026.12-d)
@@ -1730,3 +1728,15 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
   migration: that deletes every sign-up. A 404 for news.json means switched off. Ask for permission straight from the tap. Links use `?n=1#page`. Add a What's new line on the day it's switched on.
 - None of this has run on GitHub, Cloudflare or a real phone yet: the first hand-check issue, the planner record's first run and the first real notification need watching.
 - Service worker cache fpl-lab-v25. New suites: test_minutes.py, push.test.mjs, push.app.test.js, planner-record.test.js.
+
+## Changes in v6.72 (seven screen changes, minutes answers count halfway)
+
+- **Players**: five full rows on the first screen (was two). On phones the weeks slider is behind the "Next gameweek" button and search behind the magnifier.
+- **Starts wording** replaces High / Medium / Low confidence: Likely to start, Usually starts, Few recent starts, Not certain to start, Start in doubt, 50-50 to start, Not expected to play, Can't play this week.
+- **Home** says captain, transfer and alerts once, in "Your three decisions". **Captain** opens with the best three reasons, then "More reasons (n)". **Squad** has one button: Show my plans, then Stop, then "Solve again"
+  in the folded row (this replaces the older notes on the solve bar and "Solve from GW18").
+- **Colours**: light mode uses the pitch's five fixture colours everywhere; `--g1` to `--g5` are the darker set for thin signal bars. No text under 11.5px on Players, Fixtures and Teams; sheets may still have some.
+- **Minutes answers count halfway** (`minutes_check.halfway`, `hand_blend`, `mckMins`, `mckOwn`): Starts, 50-50 and Bench meet our own chance in the middle; Out counts in full. Made-up answers for the 8 least certain players a
+  week, three seasons, change in squared error: answers right 70% of the time +0.158 replacing v +0.002 halfway; 80% +0.078 v -0.034; 90% -0.015 v -0.077; 97% -0.080 v -0.106. `mckFull` = `minutes_for` = what an answer stands for by
+  itself (sent in the message and used to rank the list). `build()` runs the coming gameweek without answers first, then mixes. Keep the app and engine rules the same; both suites check it.
+- Service worker cache fpl-lab-v26.

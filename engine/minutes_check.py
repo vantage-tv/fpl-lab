@@ -52,7 +52,7 @@ TITLE = "Minutes check: GW"       # the workflow looks at nothing else
 
 # ---------------------------------------------------------------- what an answer means
 def minutes_for(pos, answer):
-    """The minutes each answer stands for: the same figures as mckMins in site/index.html (a test compares the two)."""
+    """The minutes each answer stands for by itself, as sent in the message: the same figures as mckFull in site/index.html (a test compares the two)."""
     return {"start": (0, 90, 85, 80, 75)[pos], "half": 45, "bench": (0, 0, 10, 15, 15)[pos], "out": 0}[answer]
 
 
@@ -61,6 +61,19 @@ def chances(m, pos):
     (minutesPoints), except that nobody gets more than P60_MAX."""
     p60 = max(0.0, min(P60_MAX[pos], (m - 30) / 45))
     return round(p60, 3), round(1 - p60, 3) if m > 0 else 0.0
+
+
+def halfway(answer, pos, model):
+    """What an answer counts as: halfway between the chance of 60+ minutes it stands for and our own (`model`, fitness and
+    rotation included). Tested on three seasons with made-up answers for the 8 and 16 least certain players a week: halfway
+    beat putting the answer in place of our chance whether answers were right 70%, 80%, 90% or 97% of the time, and replacing
+    was worse than no answers at all below about 90%. "Out" is for players who are known to be out, so it counts in full.
+    mckMins in site/index.html is the same."""
+    if minutes_for(pos, answer) == 0:
+        return dict(m=0, p60=0.0, p1=0.0)
+    said = {"start": P60_MAX[pos], "half": 0.5, "bench": 0.0}[answer]
+    p60 = round((said + min(1.0, max(0.0, model))) / 2, 3)
+    return dict(m=int(30 + 45 * p60 + 0.5), p60=p60, p1=round(1 - p60, 3))
 
 
 def text(v):

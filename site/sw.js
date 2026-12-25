@@ -1,5 +1,5 @@
 // FPL Lab: keep the app and its last data available offline; always try the network first for fresh data
-const CACHE = "fpl-lab-v25";
+const CACHE = "fpl-lab-v26";
 const CORE = ["./", "index.html", "manifest.json", "favicon-32-v2.png", "icon-192-v2.png", "icon-512-v2.png", "apple-touch-icon-v2.png", "fonts/archivo-latin.woff2"];
 // The planner's solver (3.7 MB) has its own copy, kept from release to release. The name ends in a fingerprint of the
 // files in vendor/: when they change, .github/check_site.py says what to put here. Don't keep app code in vendor/.

@@ -7,13 +7,14 @@ const {chromium, devices} = require("playwright"), fs = require("fs"), path = re
 const SITE = process.env.SITE || path.join(__dirname, "..", "site"), FX = path.join(__dirname, "fixtures");
 const DATA = zlib.gunzipSync(fs.readFileSync(path.join(FX, "data-gw17.json.gz"))), SQUADS = JSON.parse(fs.readFileSync(path.join(FX, "squads.json"))), HIST = JSON.parse(fs.readFileSync(path.join(FX, "histories.json")));
 const TYPES = {html: "text/html; charset=utf-8", js: "text/javascript", json: "application/json", wasm: "application/wasm", css: "text/css", png: "image/png", woff2: "font/woff2"};
-const only = process.argv[2] || "";
+//   PART=1/3 node tests/planner.test.js                         (every third group, to run parts side by side)
+const only = process.argv[2] || "", part = process.env.PART && process.env.PART.split("/").map(Number);
 let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`  FAIL ${name}${detail ? ": " + detail : ""}`); } };
 
 // the app's own functions, reachable from here (added to the copy the browser gets, never to the file)
 const HOOK = `window.__t = {vsFplView, sendKey, teamValueAt, profSet, profRes, pickProfile, solveOthers, runWhatIf, whatIf, weekModel, weekStats, avgScore, fieldEO, planSwing, setLook, gapReasons, ptsVar, get state(){ return state; }, get R(){ return RULES; }, get plans(){ return PLANS; }, worth, ftLeft, edgeOf, lineupFor, lineupAction, wiWait, dropPlanChips, chipAsk, solveChips, openRules, stopSolve, get D(){ return D; }, get P(){ return P; }, get GWS(){ return GWS; }, get LONG(){ return LONG; },
-  get MK(){ return MK; }, EPW, solveExact, mckMark, openPlayer, play60, minCheckRows, minCheckHtml, clearOldChecks, setData, openMinCheck, captainPair, get MINS(){ return MINS; }, get MCK(){ return MCK; },  startPoint, solveChips, replayDraft, draftState, draftIdsAt, draftMoves, draftChange, addDraftMove, pruneMoves, undoDraftChange, applyPlanToDraft, putPlanOnPitch, planOnPitch, planSig, guardPlan, setChip, chipAt, chipHalf,
+  get MK(){ return MK; }, EPW, solveExact, mckMark, mckOwn, mckMins, openPlayer, play60, minCheckRows, minCheckHtml, clearOldChecks, setData, openMinCheck, captainPair, get MINS(){ return MINS; }, get MCK(){ return MCK; },  startPoint, solveChips, replayDraft, draftState, draftIdsAt, draftMoves, draftChange, addDraftMove, pruneMoves, undoDraftChange, applyPlanToDraft, putPlanOnPitch, planOnPitch, planSig, guardPlan, setChip, chipAt, chipHalf,
   planTotal, saveRules, setRule, switchPlan, newPlan, tidyPlans, teamFromApi, sellPriceOf, ftCount, runSolve, startSure, blankPlan, planN, setAhead, applyMyTeam, newHighs, solveData, workersOff(on){ WORKERS = !on; }, get workers(){ return WORKERS; }, get jobs(){ return JOBS.size; }, stopSolve, planSaleNote,
   record(){ const j = solveJob, out = []; solveJob = async (d, lim, live) => { const r = await j(d, lim, live); out.push({d, r}); return r; }; return () => { solveJob = j; return out; }; },
   chipOrder, ensureChipPlan, openChipSheet, tcLine, fhLensHtml, bbLensHtml, tcLensData, chipCall, planNow, captainNow, resultLive, sureText, confidence, minutesSecurity, buildVerdicts, showSheet, closeSheet, firstOpen, applyMyTeam, syncMyTeam, correctStoredFt, attachMine, openMade, saveMade, undoMade, moveDecision, planChip, saveSquad, render, prep, loadHighs,
@@ -511,7 +512,8 @@ const GROUPS = {
     const say = () => pg.locator(".mckp b").innerText(), pts = i => pg.evaluate(i => [__t.P[i].ep[0], __t.P[i].ep[1], __t.P[i].cap], i), was = await pts(id);
     check("nothing is checked to begin with", await say() === `0 of ${n} checked`); check("it says corrections stay on this device", /stay on this device, count for GW17 only/.test(await pg.locator("#sheetBody").innerText()));
     const small = await pg.$$eval("#sheetBody button", b => b.filter(x => x.offsetHeight < 44).map(x => x.innerText + x.offsetHeight)); check("every button is at least 44px tall", !small.length, small.join());
-    for (const [a, m] of [["start", 0], ["half", 45], ["bench", 0], ["out", 0]]){
+    const ownP = await pg.evaluate(i => __t.mckOwn(__t.P[i]), id), mid = Math.floor(30 + 45 * (0.5 + ownP) / 2 + 0.5);
+    for (const [a, m] of [["start", 0], ["half", mid], ["bench", 0], ["out", 0]]){
       const b = row(0).locator(`[data-mckset="${a}"]`), shown = (await b.locator("small").innerText()).split(" ")[0]; await b.tap(); await pg.waitForSelector(`.mckr.on[data-mckrow="${id}"]`); const now = await pts(id), e = await pg.evaluate(i => __t.MINS[i], id);
       check(`${a}: his points become what the button said, this week only, and his captain score follows`, now[0].toFixed(1) === shown && now[1] === was[1] && now[2] === now[0] && !e.all && e.mc === 17 && (!m || e.m === m), JSON.stringify([shown, now, was, e]));
       if (a === "start") check("the plan made before has gone, and the Squad page says why", had && await pg.evaluate(() => !__t.state.exact && !__t.R.result && /minutes/.test(__t.state.planNote)));
@@ -559,6 +561,9 @@ except M.Refused as e: print(json.dumps(str(e)))`, path.join(__dirname, "..", "e
     const marks = await pg.evaluate(() => { const p = __t.D.players.filter(p => p.news).slice(0, 60); return p.map(x => [x.id, __t.mckMark(x)]); }), all = Object.fromEntries(JSON.parse(DATA).players.map(p => [p.id, p]));
     const theirs = JSON.parse(require("child_process").execFileSync("python3", ["-c", "import json,sys; sys.path.insert(0, sys.argv[1]); import minutes_check as M; print(json.dumps([M.mark(*x) for x in json.load(sys.stdin)]))", path.join(__dirname, "..", "engine")], {input: JSON.stringify(marks.map(m => [all[m[0]].st, all[m[0]].news]))}).toString());
     check("both make the same mark for every kind of news", marks.length > 20 && marks.every((m, i) => m[1] === theirs[i]));
+    const half = await pg.evaluate(() => __t.D.players.filter(p => p.p60 != null && !p.hand).slice(0, 80).flatMap(p => ["start", "half", "bench", "out"].map(a => [a, p.pos, __t.mckOwn(p), __t.mckMins(p, a)])));
+    const eng = JSON.parse(require("child_process").execFileSync("python3", ["-c", "import json,sys; sys.path.insert(0, sys.argv[1]); import minutes_check as M; print(json.dumps([M.halfway(*x[:3])['m'] for x in json.load(sys.stdin)]))", path.join(__dirname, "..", "engine")], {input: JSON.stringify(half)}).toString());
+    check("an answer counts halfway to our own estimate, the same in the app and the engine", half.length === 320 && half.every((x, i) => Math.abs(x[3] - eng[i]) <= 1), JSON.stringify(half.map((x, i) => [...x, eng[i]]).filter(x => Math.abs(x[3] - x[4]) > 1).slice(0, 5)));
     const small = await pg.$$eval("#sheetBody button,#sheetBody a,#sheetBody input", b => b.filter(x => x.offsetHeight && x.offsetHeight < 44).map(x => x.innerText + x.offsetHeight)); check("everything to tap is at least 44px tall", !small.length, small.join()); check("no sideways scrolling", await pg.evaluate(() => document.querySelector("#sheetBody").scrollWidth <= document.querySelector("#sheetBody").clientWidth + 1));
     await pg.evaluate(() => { const a = document.querySelector("[data-mcksent]"); a.addEventListener("click", e => e.preventDefault()); a.click(); }); await pg.waitForFunction(() => /Opened on GitHub/.test(document.querySelector("#sheetBody").innerText)); check("afterwards it says what to do on GitHub", /Once you’ve created the issue/.test(await sheet()));
     // news changes after an answer: left behind, and said so
@@ -585,6 +590,6 @@ except M.Refused as e: print(json.dumps(str(e)))`, path.join(__dirname, "..", "e
 };
 (async () => {
   browser = await chromium.launch(); const t0 = Date.now();
-  for (const [name, run] of Object.entries(GROUPS)){ if (!name.includes(only)) continue; const t = Date.now(), f = fail; try { await run(); } catch(e){ fail++; console.log(`  FAIL ${name} stopped: ${e.stack}`); } console.log(`${fail === f ? "ok  " : "BAD "} ${name} (${((Date.now() - t) / 1000).toFixed(1)}s)`); }
+  for (const [i, [name, run]] of Object.entries(GROUPS).entries()){ if (!name.includes(only) || (part && i % part[1] !== part[0] - 1)) continue; const t = Date.now(), f = fail; try { await run(); } catch(e){ fail++; console.log(`  FAIL ${name} stopped: ${e.stack}`); } console.log(`${fail === f ? "ok  " : "BAD "} ${name} (${((Date.now() - t) / 1000).toFixed(1)}s)`); }
   await browser.close(); console.log(`${pass} checks passed, ${fail} failed, ${((Date.now() - t0) / 1000).toFixed(0)}s`); process.exit(fail ? 1 : 0);
 })();

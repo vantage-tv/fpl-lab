@@ -5301,8 +5301,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.71";
+const APP_VERSION = "6.72";
 const WHATS_NEW = [
+  "Quicker to read: more players on the first screen, Home says everything once, captains lead with their best three reasons, clearer fixture colours everywhere, bigger small text, and one button for your plans",
   "DEFCON chances now count every tackle, block, interception and clearance a player makes, so near misses count too",
   "Minutes check: before each deadline, the players most likely to surprise us on minutes, your squad first. Tap Starts, 50–50, Bench or Out and your projections, captain and planner follow",
   "Clearer fixture colours: bright green is great, red is very hard, with a key above your pitch. Dark mode now matches",
@@ -5321,7 +5322,7 @@ const WHATS_NEW = [
   "Search finds names like Ødegaard however you type them",
   "Player pages start with the news when someone is injured, suspended or a doubt, and suspended players are projected 0 until their ban ends",
   "The accuracy page now compares us with a simple average as well as FPL, including where the average does slightly better",
-  "The planner solves from the gameweek on your pitch: put this week’s plan on the pitch, step to next week and tap “Solve from GW18” for that week’s decision, with your free transfers and bank carried over",
+  "The planner solves from the gameweek on your pitch: put this week’s plan on the pitch, step to next week and tap “Solve again” for that week’s decision, with your free transfers and bank carried over",
   "The planner now starts with this week’s decision: make these transfers or save your transfer, what each move really adds to your team, how sure it is, and a “Not this move” button. Small moves (under 2 points) and bench spots that almost never play no longer use up your transfers",
   "Triple Captain now has five ways to choose, like the Captain tab: FPL Lab pick, Ceiling, Safest, Get ahead and Top 500. Tap any week for its top five, with each one’s chance of 30+. Bench Boost and Free Hit get a safer and a get-ahead view too",
   "Chips have their own page in Squad: each chip’s status and best week at a glance, a season planner, and one tap to plan it or build your Wildcard or Free Hit team. The AI connector is now at the top of Settings",
@@ -5397,7 +5398,7 @@ function hoursToDeadline(){
 }
 function statusStrip(){
   const L = state.live && state.live.my ? state.live : null, g = GWS[0], h = hoursToDeadline();
-  const dl = h == null ? "" : h <= 0 ? `GW${g} deadline passed` : `GW${g} deadline in ${h >= 48 ? Math.floor(h / 24) + "d " + Math.floor(h % 24) + "h" : h >= 1 ? Math.floor(h) + "h " + Math.round((h % 1) * 60) + "m" : Math.round(h * 60) + "m"}`;
+  const dl = h == null ? "" : h <= 0 ? `GW${g} deadline passed` : `GW${g} deadline in ${h >= 48 ? Math.floor(h / 24) + "d " + Math.floor(h % 24) + "h" : h >= 1 ? Math.floor(h) + "h " + Math.floor((h % 1) * 60) + "m" : Math.floor(h * 60) + "m"}`;
   const over = L && (L.done || D.meta.last_gw >= L.gw);
   const liveNow = L && !over && Date.now() - new Date(L.updated).getTime() < 36 * 36e5;
   let cls = "", left = dl, right = "";
@@ -9068,8 +9069,12 @@ const MCK_STORE = "fpllab.mincheck.v1", MCK_MAX = 8, MCK_SQUAD = 6, MCK_PLAN = 3
 // minutes each answer stands for. Starts: what starters averaged at each position in this season's league games (90, 85, 78, 77).
 // Bench: what regulars averaged when they didn't start (7 for defenders, about 13 for the others).
 const MCK_ANS = {start: "Starts", half: "50–50", bench: "Bench", out: "Out"};
-const mckMins = (p, a) => a === "start" ? [0, 90, 85, 80, 75][p.pos] : a === "half" ? 45 : a === "bench" ? (p.pos === 1 ? 0 : p.pos === 2 ? 10 : 15) : 0;
-const mckPts = (p, a) => +minutesPoints(p, 0, mckMins(p, a)).toFixed(2), mckBase = p => (p.ep_raw || p.ep)[0] || 0;
+const mckFull = (p, a) => a === "start" ? [0, 90, 85, 80, 75][p.pos] : a === "half" ? 45 : a === "bench" ? (p.pos === 1 ? 0 : p.pos === 2 ? 10 : 15) : 0;
+// What an answer counts as: halfway between the chance of 60+ minutes it stands for and our own, because an answer that's sometimes
+// wrong did worse than our own estimate when it simply replaced it (three seasons, see halfway() in engine/minutes_check.py). Out counts in full.
+const mckOwn = p => p.hand ? p.hand.model.p60 : Math.min(1, play60(p) * ((p.next && p.next.rot) || 1));
+const mckMins = (p, a) => !mckFull(p, a) ? 0 : Math.floor(30 + 45 * ((a === "start" ? [0, 0.99, 0.95, 0.95, 0.95][p.pos] : a === "half" ? 0.5 : 0) + mckOwn(p)) / 2 + 0.5);
+const mckPts = (p, a) => +minutesPoints(p, 0, mckMins(p, a)).toFixed(2), mckFullPts = (p, a) => minutesPoints(p, 0, mckFull(p, a)), mckBase = p => (p.ep_raw || p.ep)[0] || 0;
 const mckMark = p => [...new TextEncoder().encode(`${p.st}|${p.news || ""}`)].reduce((h, b) => Math.imul(h ^ b, 16777619) >>> 0, 2166136261).toString(16).padStart(8, "0");   // the same as mark() in engine/minutes_check.py
 const mckNews = p => [p.st, p.news || "", p.av ? p.av[0] : ""].join("|");
 let MCK = (() => { try { return JSON.parse(localStorage.getItem(MCK_STORE) || "null"); } catch(e) { return null; } })();
@@ -9095,7 +9100,7 @@ function mckDoubt(p){
   const rot = (p.next && p.next.rot) || 1, s = play60(p) * rot, g = (p.form || []).slice(-5), st = g.filter(r => r[7] != null ? r[7] : r[3] >= 60).length;
   const back = (/Minutes risk: (.+?) (?:is|are) back from injury/.exec(p.summary || "") || [])[1], doubt = p.st === "d" && s > 0.05, gap = g.length >= 5 && Math.abs(st / 5 - s) >= 0.3;
   if (!doubt && !(rot < 0.85 && s >= 0.2) && !(back && s <= 0.9) && !(s >= 0.2 && s <= 0.8) && !gap) return null;
-  const move = 2 * s * (1 - s) * (mckPts(p, "start") - mckPts(p, "bench")); if (move < MCK_MOVE) return null;
+  const move = 2 * s * (1 - s) * (mckFullPts(p, "start") - mckFullPts(p, "bench")); if (move < MCK_MOVE) return null;
   const say = `${pct(s)} chance of playing 60+ minutes`, n = g.length, why = [];
   if (doubt) why.push(p.news ? `${p.news.replace(/[.\s]+$/, "")}.` : `FPL has him down as a doubt (${pct(p.av[0])}).`);
   if (back) why.push(`${back} is back from injury and competing for a place.`);
@@ -9103,7 +9108,7 @@ function mckDoubt(p){
   why.splice(1);   // one headline reason, then his starts
   why.push(!n ? `No league minutes yet. We give him ${anNum(say)}.` : gap && st / 5 > s ? `Started ${st === n ? `all of his last ${n}` : `${st} of his last ${n}`}, but we’re less sure: ${say}.`
     : gap ? `Started ${st ? `only ${st}` : "none"} of his last ${n}, yet we give him ${anNum(say)}.` : `Started ${st === n ? `all of his last ${n}` : `${st || "none"} of his last ${n}`}. We give him ${anNum(say)}.`);
-  return {p, s, move, why: why.join(" "), start: mckPts(p, "start")};
+  return {p, s, move, why: why.join(" "), start: mckFullPts(p, "start")};
 }
 // your squad, then players your draft or plan would buy and your watchlist, then the most owned or highest scoring of the rest
 function minCheckRows(){
@@ -9164,7 +9169,7 @@ function minCheckHtml(){
     <p class="sub">${stay}</p>${going ? `<p class="sub">Some earlier matches aren’t in our numbers yet, so this list may change before the deadline.</p>` : ""}
     ${Object.keys(MCK_HEAD).map(k => { const l = rows.filter(x => x.tier === k); return l.length ? `<h3>${MCK_HEAD[k]}</h3><ul class="mckl">${l.map(mckRow).join("")}</ul>` : ""; }).join("")}
     ${others}${yours}${ownerSend()}${fold("mincheck", "How this works", "", `<p class="lede">We rank players by how far their projection would move once we knew the team: the gap between starting and not, times how unsure we are. ${D.my || state.squad.ids.length ? "Your squad comes first, then your plan and watchlist." : "Add your team in Squad to see your own players first."}</p>
-      <p class="lede">Starts counts as 90 minutes for a keeper, 85 for a defender, 80 for a midfielder and 75 for a forward, about what starters have averaged this season. 50–50 counts as 45, Bench as 10 for a defender and 15 for the others, and Out as none. For an exact figure, use “Your minutes” on his page.</p>
+      <p class="lede">Starts, 50–50 and Bench count halfway between your answer and our own estimate, because team news is sometimes wrong: over three seasons that beat going with the answer alone, even when nearly every answer was right. Out counts in full, so save it for players you know are out. For an exact figure, use “Your minutes” on his page.</p>
       <p class="lede">Your projections, captain and planner use the new minutes. His chances of a 10+ score or a blank stay as our model has them.</p>`)}${sheetFoot()}`;
 }
 function openMinCheck(){ $("#sheetBody").innerHTML = minCheckHtml(); restoreFolds(); showSheet(); }
@@ -9215,7 +9220,7 @@ function sendList(){
 }
 const sendKey = l => l.map(x => `${x.p.id}${x.a}${mckMark(x.p)}`).join();   // with his news in it: the same answer after new news is a new list
 function sendUrl(list){
-  const g = GWS[0], rows = list.length ? list.map(x => `${x.p.id} | ${x.p.n} | ${x.a} | ${x.m} | ${mckMark(x.p)}`).join("\n") : "none";
+  const g = GWS[0], rows = list.length ? list.map(x => `${x.p.id} | ${x.p.n} | ${x.a} | ${mckFull(x.p, x.a)} | ${mckMark(x.p)}`).join("\n") : "none";
   const body = `Team news for GW${g} from FPL Lab’s Minutes check. There’s nothing to fill in: just create the issue.\n\n\`\`\`fpl-minutes\nv1 GW${g}\n${rows}\n\`\`\``;
   return `${OWNER_ISSUES}?title=${encodeURIComponent(`Minutes check: GW${g} (${plural(list.length, "player")})`)}&body=${encodeURIComponent(body)}`;
 }

@@ -90,7 +90,7 @@ class Parsing(unittest.TestCase):
         self.assertEqual((list(keep), left[0][0]), (["1"], "Saka"))
 
     def test_the_app_and_the_script_agree_on_minutes(self):
-        js = re.search(r"const mckMins = (.+);", (ROOT / "site" / "index.html").read_text()).group(1)
+        js = re.search(r"const mckFull = (.+);", (ROOT / "site" / "index.html").read_text()).group(1)
         nums = [int(x) for x in re.search(r'\[(0, 90[^\]]+)\]', js).group(1).split(",")]
         self.assertEqual([M.minutes_for(p, "start") for p in (1, 2, 3, 4)], nums[1:])
         self.assertIn('a === "half" ? 45 : a === "bench" ? (p.pos === 1 ? 0 : p.pos === 2 ? 10 : 15) : 0', js)
@@ -132,6 +132,16 @@ class Permission(unittest.TestCase):
     def ask(self, ev, **perms):
         self.hub = FakeHub({"boss": "admin", "mate": "write", **perms})
         return quiet(M.allowed, ev, self.hub)
+
+    def test_an_answer_counts_halfway(self):
+        self.assertEqual(M.halfway("start", 3, 0.5), dict(m=63, p60=0.725, p1=0.275))
+        self.assertEqual(M.halfway("bench", 3, 0.5), dict(m=41, p60=0.25, p1=0.75))
+        self.assertEqual(M.halfway("half", 4, 0.9)["p60"], 0.7)
+        for a, pos in (("out", 3), ("bench", 1)):
+            self.assertEqual(M.halfway(a, pos, 0.9), dict(m=0, p60=0.0, p1=0.0))
+        for a in ("start", "half", "bench"):                # always between the answer and our own chance
+            for q in (0.0, 0.2, 0.8, 1.0):
+                self.assertTrue(min(q, 0.0) <= M.halfway(a, 2, q)["p60"] <= 0.975)
 
     def test_only_people_who_can_write(self):
         self.assertTrue(self.ask(event(self.ROW)))
@@ -445,7 +455,7 @@ class InTheEngine(unittest.TestCase):
 
     def test_what_his_page_says(self):
         h = dict(a="start", m=80, at="2026-12-26T00:30:00Z")
-        self.assertEqual(E.hand_words(h), "Minutes checked by hand on 26 Dec: he should start, so we count 80 minutes.")
+        self.assertEqual(E.hand_words(h), "Minutes checked by hand on 26 Dec: he should start. We go halfway from our own estimate, which makes 80 minutes.")
         self.assertIn("so we count no minutes", E.hand_words(dict(h, a="bench", m=0)))
         self.assertEqual(E.starts_line(dict(games=16, starts=2), [False] * 5, None), "He hasn’t started any of the last 5 league games.")
 

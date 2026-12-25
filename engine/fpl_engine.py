@@ -1528,8 +1528,8 @@ def upcoming_dates(ds, gws):
 
 
 def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=False, hand=None):
-    """hand: minutes checked by hand (minutes_check.standing). For the first gameweek only, they replace the model's minutes,
-    the rotation factor and FPL's chance of playing; what comes back as `r`, `av` and the rotation factor stays the model's."""
+    """hand: minutes checked by hand (minutes_check.standing). For the first gameweek only, they stand in for the model's minutes,
+    the rotation factor and FPL's chance of playing (hand_blend has already mixed the answer with those); what comes back as `r`, `av` and the rotation factor stays the model's."""
     hand = hand or {}
     rot = rot or {"fixture": {}, "player": {}}
     rng = np.random.default_rng(2026)
@@ -2973,12 +2973,19 @@ def hand_model(it):
     return dict(p60=round(min(1.0, r["p60"] * av * rot), 3), m=round(r["emins"] * av * rot), ep=it["ep"][0])
 
 
+def hand_blend(hand, alone):
+    """Each answer mixed with what the model alone had for him (minutes_check.halfway)."""
+    return {pid: {**h, **minutes_check.halfway(h["a"], int(alone[pid]["p"]["element_type"]), hand_model(alone[pid])["p60"])}
+            for pid, h in hand.items() if pid in alone}
+
+
 def hand_words(h):
     """The sentence on a player whose minutes were checked by hand."""
     day = pd.Timestamp(h["at"]).tz_convert("Europe/London").strftime("%-d %b")
     return f"Minutes checked by hand on {day}: " + {
-        "start": f"he should start, so we count {h['m']} minutes.", "half": f"it’s about 50–50 whether he starts, so we count {h['m']} minutes.",
-        "bench": f"he’s likely to be on the bench, so we count {h['m'] or 'no'} minutes.", "out": "he isn’t expected to play, so we count no minutes."}[h["a"]]
+        "start": f"he should start. We go halfway from our own estimate, which makes {h['m']} minutes.",
+        "half": f"it’s about 50–50 whether he starts. We go halfway from our own estimate, which makes {h['m']} minutes.",
+        "bench": f"he’s likely to be on the bench. We go halfway from our own estimate, which makes {h['m']} minutes." if h["m"] else "he’s likely to be on the bench, so we count no minutes.", "out": "he isn’t expected to play, so we count no minutes."}[h["a"]]
 
 
 def hand_record(folder, ds):
@@ -4370,9 +4377,10 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     sources["Match data up to date with the official game"] = not getattr(ds, "behind", 0)
 
     hand, hand_off = hand_checks(ds, gws, now=now)         # the owner's Minutes check: never in the backtests above
+    # first the coming gameweek without the answers, for everyone (a penalty taker's answer moves his team-mates too)
+    alone = {int(it["p"]["id"]): it for it in fit_and_project(ds, gws, detail=True, book=book, refs=refs)[-1]} if hand else {}
+    hand = hand_blend(hand, alone)                         # an answer counts halfway between what it says and our own chance
     tm, prof, league, rates, rot, proj = fit_and_project(ds, long_gws, detail=True, simulate=True, book=book, refs=refs, hand=hand)
-    # the coming gameweek without the answers, for everyone (a penalty taker's answer moves his team-mates too)
-    alone = {int(it["p"]["id"]): it for it in project(ds, tm, rates, prof, gws, rot=rot)} if hand else {}
     # the same projections with each team's home and away splits switched on, for the app's venue view
     global VENUE_IN_MODEL
     VENUE_IN_MODEL = True
