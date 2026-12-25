@@ -1303,11 +1303,6 @@ dialog.psheet .sheet{padding-top:6px}
 .srcards{display:grid;gap:8px;margin:6px 0}
 .srcard{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px 12px;cursor:pointer}
 .srcard > b{margin-right:6px}.srbar{display:block;height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin:7px 0 3px}.srbar i{display:block;height:100%}.srcard small{color:var(--muted);font-size:12px}
-.xtab{display:grid;margin:6px 0}
-.xrow{display:grid;grid-template-columns:24px 62px 1fr 48px 32px;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:7px 2px;color:var(--ink);cursor:pointer}
-.xrk{font-weight:900;text-align:center}.xrow > b{white-space:nowrap;font-size:13px}
-.xbars{position:relative;display:grid;gap:2px}.xbars i{display:block;height:7px;border-radius:4px}.xbars .xp{background:#378ADD}.xbars .ap{background:#85B7EB;opacity:.75}
-.xnum{text-align:right;font-weight:800;font-size:13.5px}.xnum small{display:block;font-weight:600;font-size:10.5px;color:var(--muted)}.xrow em{font-style:normal;font-weight:800;font-size:12px;text-align:right}
 .tcany .name .apill{margin-left:4px}
 .ttile .ttop{flex-wrap:wrap;row-gap:3px}.ttile .ttop b{min-width:0}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mgrnote{background:#412402;color:#FAC775} :root:not([data-theme="light"]) .mres.l{background:#501313;color:#F7C1C1} }
@@ -1521,10 +1516,16 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 .ttop .tpill,.ttop .apill{font-size:11.5px;padding:1px 6px}.tnum small,.tfl{font-size:11.5px}.tfxs{grid-template-columns:13px repeat(3,minmax(0,1fr))}.tfxs .tfx{font-size:11.5px}.tfxs .tfxw:has(.tfx+.tfx){flex-direction:column}.ttile .ttal{white-space:normal}
 .ftrow{grid-template-columns:18px 82px minmax(0,1fr) auto}.ftrow .tm b{display:flex;align-items:baseline}.ftrow .tm em{margin-left:auto;font-style:normal;font-weight:600;font-size:11.5px;color:var(--muted)}.ftrow .tm small{font-size:11.5px}
 .ftrow .fsq{gap:2px}.ftrow .fsq i{width:14.8px;height:16px;font-size:11.5px;border-radius:4px}.ptsbar small,.rtagw small{font-size:11.5px}.rtagw{width:76px}
-.xnum small,.h2hbar em,.h2hpick small,.spst small,.spst em,.spchip small{font-size:11.5px}
-.tmap .mlab,.tmap .qlab,.tmap .alab{font-size:12.8px}@media (min-width:700px){.tmap{max-width:680px;margin:0 auto}.tmap .mlab,.tmap .qlab,.tmap .alab{font-size:9px}}.why .tone{font-size:11.5px}.maps .map text{font-size:7.4px}.spst em{font-variation-settings:"wdth" 88}
+.h2hbar em,.h2hpick small,.spst small,.spst em,.spchip small{font-size:11.5px}
+.why .tone{font-size:11.5px}.maps .map text{font-size:7.4px}.spst em{font-variation-settings:"wdth" 88}
 .triple small,.triple em,.frow.head,.fres i,.fbar2 small,.tcard small,.trkr2 small{font-size:11.5px}.frow{grid-template-columns:56px 108px minmax(0,1fr)}.fres i{font-variation-settings:"wdth" 84}.fbar2{grid-template-columns:54px 1fr 30px}.trkr-t{font-size:21px}
 .bypitch .pp2{-webkit-text-size-adjust:none;text-size-adjust:none}.bypitch .pp2 .pn{font-family:var(--cond);font-variation-settings:"wdth" 66;font-size:12.5px}.bypitch .fxc{font-size:11.5px}
+.durow{display:grid;grid-template-columns:22px 30px minmax(92px,1fr) minmax(0,2fr) 44px 40px;gap:7px;align-items:center;width:100%;min-height:48px;padding:4px 0;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);cursor:pointer}.durk{font-weight:900;text-align:center}
+.durow>svg path:not(:last-child),.zmap svg path:not(:last-child),.zrow svg path:not(:last-child){stroke:var(--muted);stroke-width:1.2}.dunm b{display:block;font-size:13px;line-height:1.15}.dunm small,.dupts small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}.dupts{text-align:right;font-size:14px;white-space:nowrap}.durow em{font-style:normal;font-weight:800;font-size:13px;text-align:center;border-radius:6px;padding:4px 0;white-space:nowrap}
+.duline{position:relative;height:16px;margin:0 8px}.duline::before{content:"";position:absolute;inset:7px -8px;background:var(--line)}.duline i{position:absolute}.duline .dugap{top:6px;height:4px}.dudot,.during{box-sizing:border-box;width:14px;height:14px;border-radius:50%}.during{border:2.5px solid var(--ink)}.duline .dudot,.duline .during{top:1px;margin-left:-7px}.duline .dudot{box-shadow:0 0 0 2px var(--bg)}
+.dukey i{font-size:12px}.dudots{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;font-weight:600;color:var(--muted)}.dudots .during{margin-left:10px}@media (max-width:359px){.durow{grid-template-columns:18px 26px 86px minmax(0,1fr) 40px 36px;gap:5px}.durow>svg{width:26px;height:24px}.duline .dudot,.duline .during{width:12px;height:12px;top:2px;margin-left:-6px}}
+.zmap{display:block;max-width:100%;height:auto;margin:0 auto}.zmap g{cursor:pointer}.zbg{opacity:.2}.zname{font-size:13px;font-weight:800;fill:var(--ink)}.zclub{font-size:11.5px;font-weight:800;fill:var(--ink)}.zax{font-size:12px;font-weight:600;fill:var(--muted)}
+.zrow{border-top:1px solid var(--line);padding:9px 0 3px}.zrow h3{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:0;font-family:var(--body);font-variation-settings:"wdth" 100;letter-spacing:0;font-size:13px;font-weight:500;color:var(--muted)}.zrow h3 i{font-style:normal;font-weight:800;border-radius:5px;padding:3px 8px;font-size:12.5px}.zrow>div{display:flex;flex-wrap:wrap;gap:0 14px}.zrow button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;background:none;border:0;color:var(--ink);font-size:13.5px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2073,7 +2074,7 @@ function viewTeams(){
   if (view === "trends"){ state.teamView = "strength"; state.fxMode = "swings"; state.swMode = "trend"; setTimeout(() => { location.hash = "#fixtures"; }, 0); return head; }
   if (view === "form") return head + viewFormTable();
   if (view === "map") return head + viewFormMap();
-  if (view === "quality") return head + `<p class="lede">How good each team is at both ends this season.</p>${qualityMap()}`;
+  if (view === "quality") return head + qualityMap();
   if (view === "h2h") return head + viewTeamH2H();
   if (view === "xtable") return head + viewExpectedTable();
   if (view === "setpieces") return head + viewSetPieces();
@@ -4113,33 +4114,46 @@ function mapDots(pts, bounds, fs = 10, taken = []){
   });
   return out.map(p => `<g data-team="${p.id}" role="button" tabindex="0" aria-label="${esc(p.label)}" style="cursor:pointer"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${p.fill}" stroke="var(--surface)" stroke-width="1.5"/><text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" class="mlab" style="text-anchor:${p.anchor}">${esc(p.label)}</text></g>`).join("");
 }
-function formMap(){
-  const W = 360, H = 304, L = 34, R = 350, Tp = 12, B = 266, xs = v => L + (R - L) * v / 100, ys = r => { const c = Math.max(0.55, Math.min(1.45, r)); return Tp + (B - Tp) * (1.45 - c) / 0.9; };
-  const midY = ys(1), midX = xs(50);
-  const dots = mapDots(D.teams.map(t => { const x = teamTrend(t.id);
-    return {id: t.id, label: t.short, x: xs(t.att_score), y: ys(x.ratio), fill: x.ratio >= 1.08 ? "#D85A30" : x.ratio <= 0.92 ? "#378ADD" : "#888780"}; }), [L, R, Tp, B], 12.8, [{x0: L, x1: L + 92, y0: Tp, y1: Tp + 18}, {x0: R - 104, x1: R, y0: Tp, y1: Tp + 18}, {x0: L, x1: L + 100, y0: B - 20, y1: B}, {x0: R - 110, x1: R, y0: B - 20, y1: B}]);
-  return `<svg class="fmap tmap" viewBox="0 0 ${W} ${H}" role="group" aria-label="Form map: attack quality across, recent trend up">
-    <rect x="${L}" y="${Tp}" width="${midX - L}" height="${midY - Tp}" class="qz qz-a"/><rect x="${midX}" y="${Tp}" width="${R - midX}" height="${midY - Tp}" class="qz qz-g"/>
-    <rect x="${L}" y="${midY}" width="${midX - L}" height="${B - midY}" class="qz qz-n"/><rect x="${midX}" y="${midY}" width="${R - midX}" height="${B - midY}" class="qz qz-b"/>
-    <text x="${L + 6}" y="${Tp + 14}" class="qlab" data-q="a">Weak but hot</text><text x="${R - 6}" y="${Tp + 14}" class="qlab" text-anchor="end" data-q="g">Strong and hot</text>
-    <text x="${L + 6}" y="${B - 6}" class="qlab" data-q="n">Weak and cold</text><text x="${R - 6}" y="${B - 6}" class="qlab" text-anchor="end" data-q="b">Strong but cold</text>
-    <line x1="${L}" y1="${midY}" x2="${R}" y2="${midY}" stroke="var(--chalk)"/><line x1="${midX}" y1="${Tp}" x2="${midX}" y2="${B}" stroke="var(--chalk)"/>
-    ${dots}
-    <text x="${(L + R) / 2}" y="${H - 18}" class="alab" text-anchor="middle">Attack quality this season →</text>
-    <text x="12" y="${(Tp + B) / 2}" class="alab" text-anchor="middle" transform="rotate(-90 12 ${(Tp + B) / 2})">Last ${FORM_N} against season →</text></svg>`;
+// The Quality map and the Form map: club shirts in named zones, then the same clubs as a list. o.at(t) says which zone a club is in (column c, row r from
+// the bottom) and where inside it (u across, v up, both 0 to 1), and both the map and the list use that one answer. Every club gets a box of its own for the
+// shirt and its name: boxes never overlap, leave their zone or cover its name, and a row of zones grows when it has to hold more clubs.
+function zoneMap(o){
+  const W = Math.max(280, Math.min(680, $("#view").clientWidth || innerWidth - 32)), sz = W > 500 ? 32 : 28, bw = sz + 10, bh = sz * 44 / 48 + 14, pad = 4, L = 22, top = 24, cw = (W - L) / 2, cols = Math.floor((cw - 2 * pad) / bw);
+  const pts = D.teams.map(t => Object.assign({t}, o.at(t))), inZone = (c, r) => pts.filter(p => p.c === c && p.r === r), n = o.rows.length;
+  const hs = o.rows.map((_, r) => Math.max(W * 0.62 / n, top + 2 * bh + 2 * pad, top + 2 * pad + bh * Math.max(...[0, 1].map(c => Math.ceil(inZone(c, r).length / cols))))), H = hs.reduce((a, b) => a + b, 0);
+  const y0 = r => hs.slice(r + 1).reduce((a, b) => a + b, 0), x0 = c => L + c * cw;
+  o.zones.forEach(z => spreadOut(inZone(z.c, z.r), {x0: x0(z.c) + pad + bw / 2, x1: x0(z.c) + cw - pad - bw / 2, y0: y0(z.r) + top + pad + bh / 2, y1: y0(z.r) + hs[z.r] - pad - bh / 2}, bw, bh));
+  const n1 = x => x.toFixed(1);
+  return `<svg class="zmap" viewBox="0 0 ${W} ${n1(H + 22)}" width="${W}" data-w="${W}" role="img" aria-label="${esc(o.label)}. The list below has the same clubs.">
+    ${o.zones.map(z => `<rect x="${n1(x0(z.c) + 1)}" y="${n1(y0(z.r) + 1)}" width="${n1(cw - 2)}" height="${n1(hs[z.r] - 2)}" rx="6" class="zbg" style="fill:var(--f${z.k})"/><text x="${n1(x0(z.c) + 10)}" y="${n1(y0(z.r) + 18)}" class="zname">${z.name}</text>`).join("")}
+    ${o.rows.map((name, r) => `<text class="zax" text-anchor="middle" transform="translate(13 ${n1(y0(r) + hs[r] / 2)}) rotate(-90)">${name}</text>`).join("")}
+    ${pts.map(p => `<g data-team="${p.t.id}"><rect x="${n1(p.x - bw / 2)}" y="${n1(p.y - bh / 2)}" width="${bw}" height="${n1(bh)}" fill="transparent"/>${shirt(p.t.id, sz).replace("<svg ", `<svg x="${n1(p.x - sz / 2)}" y="${n1(p.y - bh / 2)}" `)}<text class="zclub" x="${n1(p.x)}" y="${n1(p.y + bh / 2 - 3)}" text-anchor="middle">${esc(p.t.short)}</text></g>`).join("")}
+    <text class="zax" x="${L + 2}" y="${n1(H + 16)}">Weaker attack</text><text class="zax" x="${W - 2}" y="${n1(H + 16)}" text-anchor="end">Stronger attack →</text></svg>
+    ${o.zones.map(z => { const l = inZone(z.c, z.r).sort((a, b) => o.score(b.t) - o.score(a.t)); return l.length ? `<section class="zrow"><h3><i class="d${z.k}">${z.name}</i> <span>${z.say}</span></h3><div>${l.map(p => `<button data-team="${p.t.id}">${shirt(p.t.id, 20)}${esc(p.t.name)}</button>`).join("")}</div></section>` : ""; }).join("")}`;
+}
+// puts each club where its numbers say inside the box b (which bounds the centres), then nudges apart any that would overlap. When a zone is too full for
+// nudging, they take the nearest free places on a grid, which zoneMap has made big enough.
+function spreadOut(l, b, bw, bh){
+  l.forEach(p => { p.x = p.tx = b.x0 + p.u * (b.x1 - b.x0); p.y = p.ty = b.y1 - p.v * (b.y1 - b.y0); });
+  const pairs = f => l.forEach((p, i) => l.slice(i + 1).forEach(q => { const dx = q.x - p.x, dy = q.y - p.y, ox = bw - Math.abs(dx), oy = bh - Math.abs(dy); if (ox > 0.2 && oy > 0.2) f(p, q, dx, dy, ox, oy); }));
+  let hit = true;
+  for (let k = 0; k < 300 && hit; k++){ hit = false;
+    pairs((p, q, dx, dy, ox, oy) => { hit = true; if (ox / bw <= oy / bh){ const m = (dx < 0 ? -1 : 1) * ox / 2; p.x -= m; q.x += m; } else { const m = (dy < 0 ? -1 : 1) * oy / 2; p.y -= m; q.y += m; } });
+    l.forEach(p => { p.x = Math.max(b.x0, Math.min(b.x1, p.x)); p.y = Math.max(b.y0, Math.min(b.y1, p.y)); }); }
+  if (!hit) return;
+  const nx = Math.floor((b.x1 - b.x0) / bw + 1e-6) + 1, ny = Math.floor((b.y1 - b.y0) / bh + 1e-6) + 1, far = (p, q) => p ? (p.tx - q.x) ** 2 + (p.ty - q.y) ** 2 : 0;
+  const spots = Array.from({length: nx * ny}, (_, i) => ({x: b.x0 + (i % nx) * (b.x1 - b.x0) / Math.max(1, nx - 1), y: b.y0 + Math.floor(i / nx) * (b.y1 - b.y0) / Math.max(1, ny - 1), p: l[i]}));
+  for (let k = 0, better = true; k < 50 && better; k++){ better = false;
+    spots.forEach((s, i) => spots.slice(i + 1).forEach(q => { if (far(s.p, q) + far(q.p, s) < far(s.p, s) + far(q.p, q) - 0.01){ [s.p, q.p] = [q.p, s.p]; better = true; } })); }
+  spots.forEach(s => { if (s.p){ s.p.x = s.x; s.p.y = s.y; } });
 }
 function viewFormMap(){
-  // "hot" and "cold" mean what the team tiles mean by them: Hot or Warming up, Cooling or Cold; anything between is steady
-  const groups = {sh: [], ss: [], sc: [], wh: [], wc: []};
-  D.teams.forEach(t => { const tr = teamTrend(t.id).trend, strong = t.att_score >= 50, k = tr === "hot" || tr === "warming up" ? "h" : tr === "steady" ? "s" : "c"; groups[strong ? "s" + k : k === "h" ? "wh" : "wc"].push(t); });
-  const names = l => l.length ? l.sort((a,b) => b.att_score - a.att_score).map(t => esc(t.short)).join(", ") : "none";
-  return `<p class="lede">Every team on one picture: how good their attack is this season (across) and how their last ${FORM_N} games compare with their season (up). Orange dots are hot or warming up, blue are cooling, grey are steady. Tap a team to open it.</p>${formMap()}
-    <ul class="why" style="margin-top:6px">
-      <li>${toneDot("up")}<div><h4>Strong and hot: ${names(groups.sh)}</h4><p>Good attacks in form; check their fixtures.</p></div></li>
-      <li>${toneDot("flat")}<div><h4>Strong and steady: ${names(groups.ss)}</h4><p>Good attacks doing about what they’ve done all season.</p></div></li>
-      <li>${toneDot("flat")}<div><h4>Strong but cold: ${names(groups.sc)}</h4><p>Good attacks in a dip. Dips like this usually end (see <button class="term" data-goto="fixtures" data-fxset="swings" data-swset="trend">Swings › Trend</button>), so hold their players and look for cheap buys.</p></div></li>
-      <li>${toneDot("flat")}<div><h4>Weak but hot: ${names(groups.wh)}</h4><p>Lesser attacks on a good run. Fine as short-term picks, but runs like this usually fade.</p></div></li>
-      <li>${toneDot("down")}<div><h4>Weak and steady or cold: ${names(groups.wc)}</h4><p>Avoid their attackers unless the fixtures are very kind.</p></div></li></ul>`;
+  // hot, steady and cooling mean what the pills on the team tiles mean by them (teamTrend)
+  const at = t => { const {ratio, trend} = teamTrend(t.id), r = trend === "hot" || trend === "warming up" ? 2 : trend === "steady" ? 1 : 0, [lo, hi] = [[0.55, 0.92], [0.92, 1.08], [1.08, 1.45]][r], c = t.att_score >= 50 ? 1 : 0;
+    return {c, r, u: (t.att_score - 50 * c) / 50, v: Math.max(0, Math.min(1, (ratio - lo) / (hi - lo)))}; };
+  return `<div class="fxcap"><b>Attacks: last ${FORM_N} games v season</b><button class="term" data-maphelp="form">How to read this</button></div>` + zoneMap({label: "Form map: how good each attack is, against how its last games compare with its season", at, score: t => t.att_score, rows: ["Cooling", "Steady", "Heating up"],
+    zones: [{c: 1, r: 2, k: 1, name: "Strong and hot", say: "Good attacks in form"}, {c: 1, r: 1, k: 2, name: "Strong, steady", say: "Doing what they’ve done all season"}, {c: 0, r: 2, k: 3, name: "Weak but hot", say: "Runs like this usually fade"},
+      {c: 1, r: 0, k: 3, name: "Strong, in a dip", say: "Dips usually end: hold their players"}, {c: 0, r: 1, k: 4, name: "Weak, steady", say: "Only with a kind fixture"}, {c: 0, r: 0, k: 5, name: "Weak and cold", say: "Avoid their attackers"}]});
 }
 
 // colour key
@@ -4154,7 +4168,6 @@ function openKey(){
     <p class="sub">Arrows by a player’s name show his team’s trend. Mini bars are xG in each of the last ${FORM_N} games; the dashed line is the season average.</p>
     <h3>Points blocks</h3><p class="sub">Each block is half a point this week, one point over six weeks. Outlined blocks show a typical nailed player in his position.</p><div class="pbkey">${PB.map(([k, l, c]) => `<span>${sw(c)}${l}</span>`).join("")}</div>
     <h3>Reasons and changes</h3><dl class="kv"><dt>${toneDot("up")} ▲</dt><dd>Helps him</dd><dt>${toneDot("down")} ▼</dt><dd>Counts against him</dd><dt>${toneDot("flat")} ●</dt><dd>Context</dd><dt><span class="chip up">Due a return</span></dt><dd>Chances without returns lately</dd><dt><span class="fmark up">▲0.4</span></dt><dd>Form view change</dd></dl>
-    <h3>Form map</h3><p class="lede">${sw("#E1F5EE")} Strong and hot ${sw("#E6F1FB")} Strong but cold ${sw("#FAEEDA")} Weak but hot ${sw("#F1EFE8")} Weak and cold</p>
     ${sheetFoot()}`;
   showSheet();
 }
@@ -4496,19 +4509,25 @@ function teamTile(t, sortLine = ""){
     <div class="tfxs"><span class="tfl">A</span>${next.map(g => chipFx(g, "a")).join("")}<span class="tfl">D</span>${next.map(g => chipFx(g, "d")).join("")}</div>
     ${sortLine}<div class="tcall ${c.tone}">${esc(c.txt)}</div></button>`;
 }
+const GOOD_END = 55;   // a rating from here up counts as good at that end
 function qualityMap(){
-  const W = 360, H = 316, L = 34, R = 346, Tp = 34, B = 262, xs = v => L + 12 + (R - L - 24) * v / 100, ys = v => B - 12 - (B - Tp - 24) * v / 100, midX = xs(55), midY = ys(55);
-  const dots = mapDots(D.teams.map(t => ({id: t.id, label: t.short, x: xs(t.att_score), y: ys(t.def_score), fill: colours(t.id)[0] === "#F5F5F5" ? colours(t.id)[1] : colours(t.id)[0]})), [L, R, Tp, B], 12.8);
-  return `<svg class="fmap tmap" viewBox="0 0 ${W} ${H}" role="group" aria-label="Quality map: attack across, defence up">
-    <rect x="${midX}" y="${Tp}" width="${R - midX}" height="${midY - Tp}" class="qz qz-g"/><rect x="${L}" y="${Tp}" width="${midX - L}" height="${midY - Tp}" class="qz qz-b"/>
-    <rect x="${midX}" y="${midY}" width="${R - midX}" height="${B - midY}" class="qz qz-a"/><rect x="${L}" y="${midY}" width="${midX - L}" height="${B - midY}" class="qz qz-n"/>
-    <text x="${R}" y="12" class="qlab" text-anchor="end" data-q="g">Target both</text><text x="${L}" y="12" class="qlab" data-q="b">Defenders only</text>
-    <text x="${R}" y="${B + 24}" class="qlab" text-anchor="end" data-q="a">Attackers only</text><text x="${L}" y="${B + 24}" class="qlab" data-q="n">Avoid</text>
-    <line x1="${L}" y1="${midY}" x2="${R}" y2="${midY}" stroke="var(--chalk)"/><line x1="${midX}" y1="${Tp}" x2="${midX}" y2="${B}" stroke="var(--chalk)"/>${dots}
-    <text x="${(L + R) / 2}" y="${H - 8}" class="alab" text-anchor="middle">Attack rating →</text>
-    <text x="12" y="${(Tp + B) / 2}" class="alab" text-anchor="middle" transform="rotate(-90 12 ${(Tp + B) / 2})">Defence rating →</text></svg>
-    <p class="sub">Season ratings, 100 is the league’s best. Tap a team to open it. Fixtures decide when to buy; this shows who is worth buying at all.</p>`;
+  const side = v => v >= GOOD_END ? [1, (v - GOOD_END) / (100 - GOOD_END)] : [0, v / GOOD_END], at = t => { const [c, u] = side(t.att_score), [r, v] = side(t.def_score); return {c, r, u, v}; };
+  return `<div class="fxcap"><b>Who is worth picking from</b><button class="term" data-maphelp="quality">How to read this</button></div>` + zoneMap({label: "Quality map: each club’s attack against its defence this season", at, score: t => t.att_score + t.def_score, rows: ["Weaker defence", "Stronger defence"],
+    zones: [{c: 1, r: 1, k: 1, name: "Pick from both", say: "Good at both ends"}, {c: 0, r: 1, k: 2, name: "Defenders only", say: "Hard to score against"}, {c: 1, r: 0, k: 2, name: "Attackers only", say: "Score, but let goals in"}, {c: 0, r: 0, k: 4, name: "Mostly avoid", say: "Weak at both ends"}]});
 }
+function openMapHelp(which){
+  const form = which === "form";
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the ${form ? "form" : "quality"} map</h2>${form ? `
+    <p class="lede"><b>Across</b> is how good the attack is this season, from 0 (the league’s weakest) to 100 (its best). From 50 up it counts as strong.</p>
+    <p class="lede"><b>Up</b> is the expected goals (xG) a game over the last ${FORM_N} games against the season’s average. 8% or more above is heating up, 8% or more below is cooling, and anything between is steady.</p>
+    <p class="lede">Most runs and dips move back towards the season’s level, which is why we say to hold good attacks in a dip. <button class="term" data-goto="fixtures" data-fxset="swings" data-swset="trend">Swings</button> shows what the fixtures do next.</p>` : `
+    <p class="lede"><b>Across</b> is the attack and <b>up</b> is the defence. Both are season ratings from the chances each team creates and allows, allowing for who they played: 0 is the league’s weakest, 100 its best. From ${GOOD_END} up counts as good at that end.</p>
+    <p class="lede">It shows who is worth picking from at all. The fixtures decide when.</p>`}
+    <p class="lede">Shirts that would cover each other are moved slightly apart, always inside their own zone. Tap a shirt or a name to open the team.</p>${sheetFoot()}`;
+  showSheet();
+}
+// the map is drawn for the width it has, so draw it again when the phone is turned
+addEventListener("resize", () => { const m = document.querySelector("#view .zmap"); if (m && Math.abs(+m.dataset.w - Math.max(280, Math.min(680, $("#view").clientWidth))) > 8) softRender(); });
 
 /* ---------- v6.11: squad fixture grid, captain confidence, better options, verdict changes, rivals, chip calendar, review, live ---------- */
 // squad fixture grid: next six for every squad player, attack for MID/FWD, clean sheet for GK/DEF
@@ -8046,16 +8065,42 @@ function surpriseHtml(){
         <span class="srbar"><i style="width:${w}%;background:${hot ? "#E8B10C" : "#378ADD"}"></i></span><small>${hot ? "+" : "−"}${f2(Math.abs(t.surprise))} goals a game ${hot ? "above" : "below"} what was expected</small></button>`; }).join("")}</div>`;
 }
 // ---------- expected table
-function viewExpectedTable(){
-  const rows = tableRows("season", "all"), act = {}; rankRows(rows, "pts").forEach(r => act[r.t.id] = r.rank);
-  const xr = rankRows(tableRows("season", "all"), "xpts").sort((a,b) => a.rank - b.rank), mx = Math.max(...xr.map(r => Math.max(r.pts, r.xpts)), 1);
-  return `<p class="lede">Where each team would be on the quality of its chances: expected points from every match’s xG, against the points they actually have.</p>
-    <div class="xtab">${xr.map(r => { const d = act[r.t.id] - r.rank;
-      return `<button class="xrow" data-team="${r.t.id}"><span class="xrk">${r.rank}</span><b>${dot(r.t.id)}${esc(r.t.short)}</b>
-        <span class="xbars"><i class="xp" style="width:${100 * r.xpts / mx}%"></i><i class="ap" style="width:${100 * r.pts / mx}%"></i></span>
-        <span class="xnum">${f1(r.xpts)}<small>${r.pts} pts</small></span><em class="${d > 0 ? "downc" : d < 0 ? "upc" : ""}">${d === 0 ? "–" : d > 0 ? `▼${d}` : `▲${-d}`}</em></button>`; }).join("")}</div>
-    <p class="sub">Darker bar: expected points. Lighter: actual points. The arrow is their real league position against this one: ▲ means they’re higher in the real table than their chances deserve, so they may drop; ▼ means they deserve better.</p>`;
+// Points deserved: each match's win and draw chances from both teams' xG. A match whose xG isn't in yet counts as it finished.
+function deservedRows(){
+  const rows = D.teams.map(t => { const r = {t, p: 0, pts: 0, gd: 0, gf: 0, xpts: 0, late: 0};
+    (t.results || []).forEach(([, , , xf, xa, gf, ga]) => { const got = gf > ga ? 3 : gf === ga ? 1 : 0; r.p++; r.pts += got; r.gd += gf - ga; r.gf += gf; if (xf == null || xa == null){ r.late++; r.xpts += got; } else r.xpts += outcome(xf, xa).xpts; });
+    r.due = Math.round(r.xpts); r.gap = r.pts - r.due; return r; });
+  [...rows].sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf).forEach((r, i) => r.now = i + 1);
+  return rows.sort((a, b) => b.xpts - a.xpts).map((r, i) => Object.assign(r, {rank: i + 1}));
 }
+const DUE_GAP = 3;   // points apart before we say a team should climb or may drop: about one result
+state.xtSort = state.xtSort || "best";
+function viewExpectedTable(){
+  let l = deservedRows(); const most = Math.max(...l.map(r => r.p)), hi = Math.max(...l.map(r => Math.max(r.pts, r.xpts))), lo = Math.max(0, Math.min(...l.map(r => Math.min(r.pts, r.xpts))) - 2), late = l.reduce((s, r) => s + r.late, 0) / 2;
+  if (!most) return `<p class="lede">No league matches yet. This fills in after the first gameweek.</p>`;
+  if (state.xtSort === "gap") l = [...l].sort((a, b) => a.gap - b.gap || (a.pts - a.xpts) - (b.pts - b.xpts));
+  const at = v => (100 * (v - lo) / ((hi - lo) || 1)).toFixed(1), pts = n => `${n} point${n === 1 ? "" : "s"}`;
+  return `<div>${seg("xtsort", [["best", "Best teams"], ["gap", "Unluckiest first"]], state.xtSort, "Order")}</div>
+    <div class="fxcap"><b>Points deserved from their chances</b><button class="term" data-xthelp="1">How to read this</button></div>
+    <div class="fxkey fxscale dukey"><i class="d1">Should climb<small>${DUE_GAP}+ points short</small></i><i class="d3">About right<small>gap under ${DUE_GAP}</small></i><i class="d4">May drop<small>${DUE_GAP}+ points extra</small></i></div>
+    <p class="dudots" aria-hidden="true"><i class="dudot d3"></i> Points deserved <i class="during"></i> Points they have</p>
+    <div class="dutab">${l.map(r => { const k = r.gap <= -DUE_GAP ? 1 : r.gap >= DUE_GAP ? 4 : 3, n = Math.abs(r.gap), a = +at(r.pts), x = +at(r.xpts), hand = most - r.p;
+      return `<button class="durow" data-team="${r.t.id}" aria-label="${r.rank}. ${esc(r.t.name)}, ${ord(r.now)} now${hand ? `, ${hand} fewer played` : ""}. Deserves ${pts(r.due)}, has ${r.pts}: ${k === 1 ? `${n} short, should climb` : k === 4 ? `${n} extra, may drop` : "about right"}"><b class="durk">${r.rank}</b>${shirt(r.t.id, 30)}<span class="dunm"><b>${esc(r.t.name)}</b><small>${ord(r.now)} now${hand ? `, ${hand} in hand` : ""}</small></span>
+        <span class="duline"><i class="dugap d${k}" style="left:${Math.min(a, x)}%;width:${Math.abs(a - x).toFixed(1)}%"></i><i class="dudot d${k}" style="left:${x}%"></i><i class="during" style="left:${a}%"></i></span>
+        <span class="dupts"><b>${r.due}</b><small>has ${r.pts}</small></span><em class="d${k}">${k === 1 ? `▲ ${n}` : k === 4 ? `▼ ${n}` : "="}</em></button>`; }).join("")}</div>
+    ${late ? `<p class="sub">${late === 1 ? "One match has" : `${Math.round(late)} matches have`} no chances recorded yet, so ${late === 1 ? "it counts as it" : "they count as they"} finished.</p>` : ""}`;
+}
+function openXtHelp(){
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the expected table</h2>
+    <p class="lede"><b>Points deserved</b>: for every match we take the chances both teams had (expected goals, or xG) and work out how often chances like those would bring a win, a draw or a defeat. Three points for the share of wins and one for the share of draws, added up over the season. A team that makes 2.0 xG and allows 1.0 deserves ${f1(outcome(2, 1).xpts)} points, whatever the score was.</p>
+    <p class="lede"><b>The dot</b> is the points deserved and <b>the ring</b> is the points they have. The number on the left is where they’d be on points deserved; “now” is where they are in the real table.</p>
+    <p class="lede"><b>▲ 5</b> means 5 points short of what they deserve, so results should pick up. <b>▼ 5</b> means 5 more than they deserve, so results may drop off. <b>=</b> means the gap is under ${DUE_GAP} points, about one result.</p>
+    <p class="lede">It’s a guide, not a promise. Points already won stay won, and good finishers or a good keeper can keep a team ahead of its chances.</p>${sheetFoot()}`;
+  showSheet();
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-xtsort],[data-xthelp],[data-maphelp]"); if (!b) return;
+  if (b.dataset.xthelp) openXtHelp(); else if (b.dataset.maphelp) openMapHelp(b.dataset.maphelp);
+  else { state.xtSort = b.dataset.xtsort; softScroll(render); const n = document.querySelector(`#view [data-xtsort="${state.xtSort}"]`); if (n) n.focus({preventScroll: true}); } });
 // ---------- talismans and leaders (Players views)
 function talismansView(){
   const list = D.teams.map(t => talisman(t.id)).filter(Boolean).sort((a,b) => b.tot - a.tot), mine = new Set(state.squad.ids);
