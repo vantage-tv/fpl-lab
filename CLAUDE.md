@@ -1748,4 +1748,5 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
   Gone: the Run column, the Best / Getting better / Avoid pills, the count of your players per club (`i.mine`) and the unlabelled legend.
 - `fxScale(mode)`: Great to Very hard with the figures each colour covers, also in the colour key sheet. The Squad pitch keeps the words-only `fxKey()`, because it mixes goals and clean sheets.
 - `xgClass` and `csClass` grade the rounded figure people see (`to1`, `to2`), so the same number has the same colour everywhere. Before, one 1.6 could be grey and another green.
+- `diff()` (player pages, head to head) now uses the same two graders; its own cut points are gone. A turn note only shows when the weekly totals agree with it, and Both ranks clubs by `worthOf` (5 for a great match down to 1), so a double counts twice.
 - The weeks slider sits behind a "5 weeks" button under 700px (`state.fxWk`, `[data-fxwk]`). Test group "the Fixtures page". Service worker cache fpl-lab-v27.

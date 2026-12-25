@@ -904,8 +904,7 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 .tick.wk1{min-width:0}.tick.wk1 td:first-child,.tick.wk1 th:first-child{box-shadow:none}
 .wk1 .onec{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px}.wk1 .onec span,.tick.wk1 td.c .onec span{font-size:14px}.wk1 .onec span small{font-size:11px}
 .wk1 .onec.both{display:grid;grid-template:auto/1.1fr 1fr 1fr;gap:0;padding:0}.wk1 .onec.both span{padding:7px 4px}.wk1 .onec.both b{font-size:14.5px;padding:8px 2px}
-.bsort{font-size:10.5px;font-weight:900;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:5px;padding:0 5px;margin-left:4px;cursor:pointer;min-height:20px}
-.bsort.on{background:var(--accent, var(--ink));color:var(--accent-ink, var(--bg));border-color:var(--accent, var(--ink))}
+.fxsort{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:2px 0 6px}.fxsort button{position:relative;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:32px;padding:0 13px;font-size:13px;font-weight:700;cursor:pointer}.fxsort button::after{content:"";position:absolute;inset:-4px 0}.fxsort button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* v6.38 sort and filter */
 #sheetTitle:focus,#sheetTitle:focus-visible{outline:none}
@@ -1452,9 +1451,9 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 /* one set of fixture colours on the pitch, light or dark, so good and bad always look the same */
 .fxbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.fxbar .seg{margin:0}.fxbar .plwk{min-height:40px;padding:0 14px}.fxwks{display:none;flex:1 1 100%}.fxbar.open .fxwks{display:block}
 .fxcap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin:12px 0 6px}.fxcap .term{font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
-.fxscale i{font-size:12px;padding:4px 0}.fxscale small{display:block;font-size:11.5px;font-weight:600}@media (max-width:359px){.fxscale i{font-size:11.5px;letter-spacing:-.4px}}
+.fxscale i{font-size:12px;padding:4px 0}.fxscale small{display:block;font-size:11.5px;font-weight:600}@media (max-width:379px){.fxscale i{font-size:11.5px;letter-spacing:-.4px}}@media (max-width:339px){#sheet .fxscale i{white-space:normal;line-height:1.2}}
 .fxteam{display:flex;align-items:center;gap:7px;min-width:112px;cursor:pointer;text-align:left}.fxteam svg{flex:none}.fxteam svg path:not(:last-child){stroke:var(--muted);stroke-width:1.2}.fxteam b{display:block;font-size:13px;line-height:1.15;white-space:normal}.fxteam small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;margin-top:1px}.fxteam small.ez{color:var(--up)}.fxteam small.hd{color:var(--wrnt)}
-.fxgrid .splitt{min-width:0}.fxgrid .splitt td.one{min-width:56px;padding:2px}.fxgrid .splitt td:first-child{padding:4px 5px 4px 0}.fxgrid .wk1 td:first-child,.fxgrid .wk1 th:first-child{width:150px}
+.fxgrid{margin-left:0;padding-left:0}.fxgrid .splitt{min-width:0}.fxgrid .splitt td.one{min-width:56px;padding:2px}.fxgrid .splitt td:first-child{padding:4px 5px 4px 0}.fxgrid .wk1 td:first-child,.fxgrid .wk1 th:first-child{width:150px}
 @media (min-width:700px){.fxbar .plwk{display:none}.fxwks{display:block;flex:0 1 460px}}
 .fxkey{display:flex;gap:4px;margin:0 0 8px}.fxkey i{flex:1 1 0;min-width:0;font-style:normal;font-size:11px;font-weight:800;text-align:center;border-radius:4px;padding:3px 0;white-space:nowrap}
 .nx5{display:flex;gap:2px;align-items:flex-end;height:29px;margin-top:4px;background:#fff;border-radius:5px;padding:3px 4px 2px}.nx5 i{width:8px;border-radius:2px 2px 0 0}
@@ -1501,7 +1500,7 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 .plwk{position:relative;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:34px;padding:0 13px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .plwk::after,.plhead .infobtn::after{content:"";position:absolute;inset:-4px}.plhead .infobtn{position:relative}.plhead .infobtn::after{inset:-8px}
 .plhead+.seg,.plhead+.seg+.segmore,.plrow .seg{margin:0}.plhead+.seg+.segmore{margin-top:4px}
-.plhead+.seg button,.plhead+.seg+.segmore button,.plrow .seg button{position:relative;min-height:34px}.plhead+.seg button::after,.plhead+.seg+.segmore button::after,.plrow .seg button::after{content:"";position:absolute;inset:-3px 0}
+.plhead+.seg button,.plhead+.seg+.segmore button,.plrow .seg button,.fxbar .seg button,.fxcap .term{position:relative;min-height:34px}.plhead+.seg button::after,.plhead+.seg+.segmore button::after,.plrow .seg button::after,.fxbar .seg button::after,.fxcap .term::after{content:"";position:absolute;inset:-4px 0}
 .plhead~.quick{padding:4px 0}.plhead~.quick .qchip{position:relative;height:32px}.plhead~.quick .qchip::after{content:"";position:absolute;inset:-5px 0}
 .plhead~.plsticky{padding:4px 0 2px;margin:0}.plrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:stretch}.plsticky .plrow .seg{flex:1 1 0;padding:3px}.plrow .seg button{flex:1 1 auto;padding-left:6px;padding-right:6px}
 .plfbtn{flex:0 0 44px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;padding:0}.plfbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -1524,7 +1523,7 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 .ftrow .fsq{gap:2px}.ftrow .fsq i{width:14.8px;height:16px;font-size:11.5px;border-radius:4px}.ptsbar small,.rtagw small{font-size:11.5px}.rtagw{width:76px}
 .xnum small,.h2hbar em,.h2hpick small,.spst small,.spst em,.spchip small{font-size:11.5px}
 .tmap .mlab,.tmap .qlab,.tmap .alab{font-size:12.8px}@media (min-width:700px){.tmap{max-width:680px;margin:0 auto}.tmap .mlab,.tmap .qlab,.tmap .alab{font-size:9px}}.why .tone{font-size:11.5px}.maps .map text{font-size:7.4px}.spst em{font-variation-settings:"wdth" 88}
-.triple small,.triple em,.bsort,.frow.head,.fres i,.fbar2 small,.tcard small,.trkr2 small{font-size:11.5px}.frow{grid-template-columns:56px 108px minmax(0,1fr)}.fres i{font-variation-settings:"wdth" 84}.fbar2{grid-template-columns:54px 1fr 30px}.trkr-t{font-size:21px}
+.triple small,.triple em,.frow.head,.fres i,.fbar2 small,.tcard small,.trkr2 small{font-size:11.5px}.frow{grid-template-columns:56px 108px minmax(0,1fr)}.fres i{font-variation-settings:"wdth" 84}.fbar2{grid-template-columns:54px 1fr 30px}.trkr-t{font-size:21px}
 .bypitch .pp2{-webkit-text-size-adjust:none;text-size-adjust:none}.bypitch .pp2 .pn{font-family:var(--cond);font-variation-settings:"wdth" 66;font-size:12.5px}.bypitch .fxc{font-size:11.5px}
 </style>
 </head>
@@ -1558,7 +1557,7 @@ const LIMIT = {1:2,2:5,3:5,4:3};
 const STORE = "fpllab.squad.v1";
 const CHIP_NAMES = {wildcard:"Wildcard", freehit:"Free Hit", bboost:"Bench Boost", "3xc":"Triple Captain"};
 const DIST_LABELS = ["≤0","1","2","3","4","5","6","7","8","9","10","11–12","13–14","15–17","18+"];
-let D, T = {}, P = {}, FX = {}, GWS = [], LONG = [], BINS = [];
+let D, T = {}, P = {}, FX = {}, GWS = [], LONG = [];
 // Saved settings are checked once, before anything reads them. Each entry returns the value as it is, a repaired copy
 // when part of it is damaged, or undefined when it can't be used (it goes back to the default). Import uses the same list.
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
@@ -1637,8 +1636,6 @@ function prep(data){
   D.teams.forEach(t => { T[t.id] = t; FX[t.id] = {}; LONG.forEach(g => FX[t.id][g] = []); });
   D.players.forEach(p => P[p.id] = p);
   D.fixtures.forEach(f => { if (!FX[f.h][f.gw]) return; FX[f.h][f.gw].push({opp:f.a, home:true, lf:f.lh, la:f.la, f}); FX[f.a][f.gw].push({opp:f.h, home:false, lf:f.la, la:f.lh, f}); });
-  const lf = D.fixtures.filter(f => GWS.includes(f.gw)).flatMap(f => [f.lh, f.la]).sort((a,b) => a-b);
-  BINS = [0.2,0.4,0.6,0.8].map(k => lf[Math.min(lf.length-1, Math.floor(k*lf.length))]);
   state.squad.ids = state.squad.ids.filter(id => P[id]);
   D.players.forEach(p => { p.ep_raw = [...p.ep]; });
   clearOldChecks();
@@ -1653,11 +1650,8 @@ function applyMyTeam(announce = true){
   state.squad.chips = Object.assign({}, m.chips); delete state.squad.made; saveSquad(); state.plan = null; state.chipPlan = null;
   if (announce) toast(`Loaded ${m.team}`);
 }
-function diff(mode, fx){
-  if (!fx) return 0; const b = BINS;
-  if (mode === "attack"){ const v = fx.lf; return v >= b[3] ? 1 : v >= b[2] ? 2 : v >= b[1] ? 3 : v >= b[0] ? 4 : 5; }
-  const v = fx.la; return v <= b[0] ? 1 : v <= b[1] ? 2 : v <= b[2] ? 3 : v <= b[3] ? 4 : 5;
-}
+// 1 (great) to 5 (very hard), with the same grading as every other fixture colour
+const diff = (mode, fx) => !fx ? 0 : mode === "attack" ? xgClass(fx.lf) : csClass(Math.exp(-fx.la));
 const modeFor = p => (p.pos <= 2 ? "defence" : "attack");
 const fxText = (t, gw) => { const l = FX[t][gw]; return l.length ? l.map(f => `${T[f.opp].short} (${f.home ? "H" : "A"})`).join(", ") : "No game"; };
 const available = p => p.st !== "u";
@@ -5010,16 +5004,16 @@ function viewSplit(){
   const gA = f => xgClass(f.lf), gD = f => csClass(Math.exp(-f.la));
   const fxs = t => win.map(g => FX[t.id][g] || []);
   const tot = (t, k) => fxs(t).reduce((s, l) => s + l.reduce((a, f) => a + (k === "d" ? Math.exp(-f.la) : f.lf), 0), 0);
-  const avgGrade = (t, k) => { const gs = fxs(t).flatMap(l => l.map(f => k === "d" ? gD(f) : gA(f))); return gs.length ? gs.reduce((a,b) => a + b, 0) / gs.length : 9; };
-  // when a run turns: the second half of a team's matches at least a whole grade easier or harder than the first
+  const worthOf = t => fxs(t).flat().reduce((a, f) => a + 12 - gA(f) - gD(f), 0);   // 5 for a great match down to 1, attack and defence together
+  // when a run turns: the second half of a team's matches at least a whole grade easier or harder than the first, and the weekly totals agree (a double counts twice)
   const turnOf = (t, k) => {
-    const gs = fxs(t).map((l, w) => l.length ? {g: win[w], v: l.reduce((a, f) => a + (k === "d" ? gD(f) : gA(f)), 0) / l.length} : null).filter(Boolean), half = Math.ceil(gs.length / 2);
+    const gs = fxs(t).map((l, w) => l.length ? {g: win[w], v: l.reduce((a, f) => a + (k === "d" ? gD(f) : gA(f)), 0) / l.length, s: l.reduce((a, f) => a + (k === "d" ? Math.exp(-f.la) : f.lf), 0)} : null).filter(Boolean), half = Math.ceil(gs.length / 2);
     if (gs.length < 4) return null;
-    const mean = a => a.reduce((x, y) => x + y.v, 0) / a.length, d = mean(gs.slice(0, half)) - mean(gs.slice(half));
-    return Math.abs(d) < 1 ? null : {txt: d > 0 ? "Easier" : "Harder", g: gs[half].g};
+    const mean = (a, q) => a.reduce((x, y) => x + y[q], 0) / a.length, one = gs.slice(0, half), two = gs.slice(half), d = mean(one, "v") - mean(two, "v"), up = mean(two, "s") - mean(one, "s");
+    return Math.abs(d) < 1 || d * up <= 0 ? null : {txt: d > 0 ? "Easier" : "Harder", g: gs[half].g};
   };
   const bs = state.bothSort || "all", key = both ? (bs === "a" ? "a" : bs === "d" ? "d" : null) : (def ? "d" : "a");
-  const teams = [...D.teams].sort((a,b) => key ? tot(b, key) - tot(a, key) : (avgGrade(a, "a") + avgGrade(a, "d")) - (avgGrade(b, "a") + avgGrade(b, "d")));
+  const teams = [...D.teams].sort((a,b) => key ? tot(b, key) - tot(a, key) : worthOf(b) - worthOf(a));
   const cellOne = (f, g) => {
     const at = `data-match="${g}:${f.home ? "h" : "a"}:${f.opp}" role="button" tabindex="0" aria-label="${esc(T[f.opp].name)} ${f.home ? "at home" : "away"}, GW${g}: ${f1(f.lf)} goals expected, ${pct(Math.exp(-f.la))} clean sheet chance. Tap for the match."`;
     const opp = `<span>${esc(T[f.opp].short)} <small>${f.home ? "H" : "A"}</small></span>`;
@@ -5039,23 +5033,23 @@ function viewSplit(){
       <button class="plwk" data-fxwk="1" aria-expanded="${open}" aria-label="${L.lab}: change how many weeks to show">${one ? "1 week" : `${n} weeks`} ${open ? "▴" : "▾"}</button><div class="fxwks">${weeksSlider("fx")}</div></div>
     ${one ? `<div class="gwstep fxstep"><button class="ghost" data-fxone="-1" ${wk === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${LONG[wk]}</b><button class="ghost" data-fxone="1" ${wk >= LONG.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button></div>
       <p class="sub" style="text-align:center;margin-top:-4px">${(() => { const c = D.teams.map(t => (FX[t.id][LONG[wk]] || []).length); const dbl = c.filter(x => x > 1).length, bl = c.filter(x => x === 0).length; return dbl || bl ? `${dbl ? `${dbl} team${dbl === 1 ? "" : "s"} play twice` : ""}${dbl && bl ? ", " : ""}${bl ? `${bl} team${bl === 1 ? "" : "s"} don’t play` : ""} this week.` : "Every team plays once this week."; })()}</p>` : ""}
-    <div class="fxcap"><b>${what}</b><button class="term" data-fxhelp="1">How to read this</button></div>${fxScale(mode)}
-    <div class="scroller fxgrid"><table class="tick splitt onet ${both ? "bothm" : ""} ${one ? "wk1" : ""}"><thead><tr><th scope="col">${both ? `Best for <button class="bsort ${bs === "a" ? "on" : ""}" data-bothsort="${bs === "a" ? "all" : "a"}" aria-pressed="${bs === "a"}" aria-label="Sort by attack only">A</button><button class="bsort ${bs === "d" ? "on" : ""}" data-bothsort="${bs === "d" ? "all" : "d"}" aria-pressed="${bs === "d"}" aria-label="Sort by defence only">D</button>` : "Best first"}</th>${win.map(g => `<th scope="col">GW${g}</th>`).join("")}</tr></thead>
+    <div class="fxcap"><b>${what}</b><button class="term" data-fxhelp="1">How to read this</button></div>${fxScale(mode)}${both ? `<div class="fxsort" role="group" aria-label="Sort teams by"><span>Best for</span>${[["all", "Both"], ["a", "Attack"], ["d", "Defence"]].map(([k, l]) => `<button data-bothsort="${k}" aria-pressed="${bs === k}">${l}</button>`).join("")}</div>` : ""}
+    <div class="scroller fxgrid"><table class="tick splitt onet ${both ? "bothm" : ""} ${one ? "wk1" : ""}"><thead><tr><th scope="col">Best first</th>${win.map(g => `<th scope="col">GW${g}</th>`).join("")}</tr></thead>
     <tbody>${teams.map(t => `<tr>${teamCell(t)}${fxs(t).map((l, k) => cell(l, win[k])).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 // the five colours in words, as on the Squad pitch, with the figures each one covers
 function fxScale(mode){
-  diffBins(); const range = (b, show, st) => [`${show(b[3])}+`, ...[2, 1, 0].map(k => { const lo = show(b[k]), hi = show(b[k + 1] - st); return b[k + 1] - b[k] < st * 1.5 ? lo : `${lo.replace("%", "")}–${hi}`; }), `under ${show(b[0])}`];
+  diffBins(); const range = (b, show, st) => [`${show(b[3])}+`, ...[2, 1, 0].map(k => { const lo = show(b[k]), hi = show(b[k + 1] - st); return b[k + 1] - b[k] < st * 1.5 ? lo : `${lo.replace("%", "")}–${hi}`; }), `<${show(b[0])}`];
   const g = range(XG_BINS, f1, 0.1), c = range(CS_BINS, x => `${Math.round(x * 100)}%`, 0.01), rows = mode === "both" ? [g, c] : [mode === "def" ? c : g];
-  return `<div class="fxkey fxscale" role="img" aria-label="${FX_WORDS.map((w, k) => `${w}: ${rows.map(r => r[k]).join(" goals, ")}${mode === "both" ? " clean sheet" : mode === "def" ? " clean sheet chance" : " goals"}`).join(". ")}">${FX_WORDS.map((w, k) => `<i class="d${k + 1}">${w}${rows.map(r => `<small>${r[k]}</small>`).join("")}</i>`).join("")}</div>`;
+  return `<div class="fxkey fxscale" role="img" aria-label="${FX_WORDS.map((w, k) => `${w}: ${rows.map(r => r[k].replace("<", "under ")).join(" goals, ")}${mode === "both" ? " clean sheet" : mode === "def" ? " clean sheet chance" : " goals"}`).join(". ")}">${FX_WORDS.map((w, k) => `<i class="d${k + 1}">${w}${rows.map(r => `<small>${r[k].replace("<", "&lt;")}</small>`).join("")}</i>`).join("")}</div>`;
 }
 document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest("[data-fxwk]"))) return; state.fxWk = !state.fxWk; softScroll(render); const b = document.querySelector("#view [data-fxwk]"); if (b) b.focus({preventScroll: true}); });
 function openFxHelp(){
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the fixtures</h2>
     <p class="lede"><b>Attackers</b> shows the goals each team is expected to score, from the model’s team ratings and, for the next round, bookmaker odds. <b>Defenders</b> shows the chance of keeping a clean sheet. <b>Both</b> puts goals on top and the clean-sheet chance underneath, each coloured for its own side.</p>
-    <p class="lede"><b>The colours</b> split every match in the next ${GWS.length} gameweeks into five groups of about the same size, from great to very hard, so they compare fixtures with each other. The key says which numbers each colour covers. They’re the same colours as on your Squad pitch.</p>
-    <p class="lede">Teams are listed best first. Under each name is the total for the weeks you’ve chosen, or “Easier GW20+” or “Harder GW20+” when the fixtures turn during them. In <b>Both</b>, tap A or D to sort by attack or defence alone.</p>
-    <p class="lede">The weeks button changes how many weeks you see, up to ${FXLIST().length}. At one week, arrows step through the gameweeks. Tap any match for likely scores and the referee, or a team for everything about it.</p>${sheetFoot()}`;
+    <p class="lede"><b>The colours</b> compare each match with all the others in the next ${GWS.length} gameweeks, in five steps from great to very hard. The key says which numbers each colour covers. They’re the same colours as on your Squad pitch.</p>
+    <p class="lede">Teams are listed best first. Under each name is the total for the weeks you’ve chosen, or “Easier GW20+” or “Harder GW20+” when the fixtures turn during them. In <b>Both</b>, tap Attack or Defence to sort by one of them.</p>
+    <p class="lede">Choose how many weeks you see, up to ${FXLIST().length}, with the weeks button or slider. At one week, arrows step through the gameweeks. Tap any match for likely scores and the referee, or a team for everything about it.</p>${sheetFoot()}`;
   showSheet();
 }
 function openMatch(g, side, opp, teamId){
@@ -8317,7 +8311,7 @@ document.addEventListener("change", e => {
   if (e.target.classList && e.target.classList.contains("wkrange") && e.target.id !== "tmwin"){ const v = +e.target.value;
     if (e.target.dataset.ctx === "sq"){ const had = !!state.exact; RULES.H = v; saveRules(); VERDICTS = null; render(); if (had && !state.exact) toast(`Plan cleared: solve again for ${v} week${v === 1 ? "" : "s"}`); announce(`Planning over ${v} week${v === 1 ? "" : "s"}`); return; }
     setAhead(v); if ((location.hash || "").includes("players") && state.pl.quick === "watch") state.pl.watchAhead = Math.min(v, GWS.length) > 1;
-    else if (state.pl.sort === "next" || state.pl.sort === "six") state.pl.sort = Math.min(v, GWS.length) === 1 ? "next" : "six"; render(); announce(`Looking ahead ${v} week${v === 1 ? "" : "s"}`); }
+    else if (state.pl.sort === "next" || state.pl.sort === "six") state.pl.sort = Math.min(v, GWS.length) === 1 ? "next" : "six"; softScroll(render); announce(`Looking ahead ${v} week${v === 1 ? "" : "s"}`); }
   if (e.target.id === "tmwin"){ state.tWin = TWIN[+e.target.value] || 0; render(); }
   if (e.target.id === "msortsel"){ state.mSort = e.target.value; render(); }
   if (e.target.id === "spsortsel"){ state.spSort = e.target.value; render(); }
