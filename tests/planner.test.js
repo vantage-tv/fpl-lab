@@ -499,6 +499,14 @@ const GROUPS = {
     check("every match has a card with the projections' own numbers", r.all && r.nums, JSON.stringify(r)); check("each of your players is on a card", r.players);
     check("the odds show only when they differ, and both sets are on the match page", r.differ && r.quiet && r.bars === 2 && r.sheet, JSON.stringify(r)); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
   },
+  async "the deadline bar"(){
+    const at = "2026-12-25T12:00:00Z", where = pg => pg.evaluate(() => [location.hash, __t.state.squadView, __t.state.pitchGw]);
+    let pg = await open(0, {}, {}, at); await pg.waitForSelector(".sstrip.soon"); await pg.evaluate(() => { __t.state.squadView = "chips"; __t.state.pitchGw = 3; });
+    await pg.tap(".sstrip"); await pg.waitForSelector(".pitch"); check("tapping it before the deadline opens your team at this gameweek", (await where(pg)).join() === "#squad,mine,0", (await where(pg)).join());
+    await pg.evaluate(() => { location.hash = "#players"; }); await pg.waitForTimeout(200); await pg.tap(".sstrip"); await pg.waitForSelector(".pitch"); check("from another page too", (await where(pg))[0] === "#squad"); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
+    pg = await open(0, {ids: []}, {}, at); await pg.waitForSelector(".sstrip.soon"); const say = await pg.locator(".sstrip").innerText(); await pg.tap(".sstrip"); await pg.waitForTimeout(300); check("with no team it says so and opens Squad", /Add your team/.test(say) && (await where(pg))[0] === "#squad", say); await pg.context().close();
+    pg = await open(0, {}, {}, AFTER); await pg.waitForSelector(".sstrip"); check("once it has passed, it opens Home", await pg.evaluate(() => document.querySelector(".sstrip").dataset.goto === "week")); await pg.context().close();
+  },
   async "the Fixtures page"(){
     const pg = await open(0); await pg.evaluate(() => { __t.state.ahead = 5; __t.state.fxMode = "split"; location.hash = "#fixtures"; }); await pg.waitForSelector(".fxteam");
     const look = () => pg.evaluate(() => { const v = document.querySelector("#view"), col = {}, key = [...v.querySelectorAll(".fxscale i")].map(x => x.innerText.split("\n"));
