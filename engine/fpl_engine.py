@@ -425,6 +425,49 @@ def points_check(h, pos):
     return {int(g): int(n) for g, n in h.loc[pts != v.event_points, "gw"].value_counts().sort_index().items()}
 
 
+MATCH_PARTS = ["app", "goals", "assists", "cs", "gc", "saves", "bonus", "defcon", "cards"]
+
+
+def matches_export(ds):
+    """site/matches.json: every player's matches this season and where the points came from, for the player page and the
+    DEFCON page. Its own file, downloaded only when one of them is opened, so data.json doesn't grow.
+
+    p[player id] = one row per gameweek his club played, oldest first: [gameweek, opponent, home, goals for, goals against,
+    minutes, started, points, goals, assists, xG, xA, defensive actions, matches, parts...]. parts are the points from each
+    of MATCH_PARTS in that order (cards also holds own goals and missed penalties, saves also holds penalty saves), with
+    zeros at the end left off. In a double gameweek our source has one row for both matches: matches is 2, the opponent and
+    score are the first one's, and the parts needn't add up to the points."""
+    h = ds.hist
+    if h is None or not len(h):
+        return dict(season=ds.season, parts=MATCH_PARTS, p={})
+    pos = h["element"].map(dict(zip(ds.players["id"], ds.players["element_type"])))
+    n = lambda c: pd.to_numeric(h[c], errors="coerce").fillna(0) if c in h else pd.Series(0, index=h.index)
+    m, dc = n("minutes"), n("defensive_contribution")
+    parts = pd.DataFrame(dict(
+        app=(m > 0).astype(int) + (m >= 60).astype(int), goals=pos.map(GOAL) * n("goals_scored"), assists=ASSIST * n("assists"),
+        cs=pos.map(CLEAN_SHEET) * n("clean_sheets"), gc=-1 * (pos <= 2).astype(int) * (n("goals_conceded") // 2),
+        saves=(pos == 1).astype(int) * (n("saves") // 3) + 5 * n("penalties_saved"), bonus=n("bonus"),
+        defcon=DEFCON_POINTS * (dc >= pos.map(DEFCON_THRESHOLD).fillna(999)).astype(int),
+        cards=-n("yellow_cards") - 3 * n("red_cards") - 2 * n("own_goals") - 2 * n("penalties_missed")))[MATCH_PARTS].fillna(0).astype(int).to_numpy()
+    fx, done = ds.fixtures, ds.fixtures[ds.fixtures["finished"]]
+    score = dict(zip(fx["id"], zip(fx["hs"], fx["as"])))
+    games = pd.concat([done["event"] * 100 + done["team_h"], done["event"] * 100 + done["team_a"]]).value_counts().to_dict()
+    whole = lambda v: None if pd.isna(v) else int(v)
+    t = pd.DataFrame(dict(id=h["element"].astype(int), gw=h["event"].astype(int), opp=h["opp"].astype(int), home=h["was_home"].astype(bool), fixture=h["fixture"],
+                          team=h["team"].astype(int), mins=m.astype(int), st=n("starts").astype(int), pts=n("event_points").astype(int), g=n("goals_scored").astype(int),
+                          a=n("assists").astype(int), xg=n("xg").round(2), xa=n("xa").round(2), dc=dc.astype(int), i=range(len(h))))
+    t = t[t["id"].isin(set(t.loc[t["mins"] > 0, "id"]))]    # leave out anyone who hasn't played
+    out = {}
+    for r in t.sort_values("gw", kind="stable").itertuples():
+        hs, as_ = score.get(r.fixture, (None, None))
+        row = [r.gw, r.opp, int(r.home), whole(hs if r.home else as_), whole(as_ if r.home else hs), r.mins, r.st, r.pts, r.g, r.a,
+               round(float(r.xg), 2), round(float(r.xa), 2), r.dc, int(games.get(r.gw * 100 + r.team, 1))] + [int(v) for v in parts[r.i]]
+        while len(row) > 14 and row[-1] == 0:
+            row.pop()
+        out.setdefault(r.id, []).append(row)
+    return dict(season=ds.season, parts=MATCH_PARTS, p=out)
+
+
 def build_history(pg, pm, players, fixtures, clubs=None):
     """One row per player per finished match, FPL scoring stats plus match detail."""
     if pg.empty:
@@ -4578,6 +4621,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         referees=[dict(name=k, **v) for k, v in sorted(ref_table.items(), key=lambda kv: -kv[1]["pens"])],
         live=live_record(history, ds),
         my=import_team(team_id, gws[0]) if team_id else None,
+        matches=matches_export(ds),                     # main() saves it as its own file
         season_hist=season_history(ds, (acc or {}).get("stack_rows", [])),
     )
     if data["my"] and data["my"].get("raw"):
@@ -4966,6 +5010,7 @@ def main():
     team_loaded = bool(data.get("my"))
     for k in ("my", "leagues", "rivals"):
         data.pop(k, None)
+    matches = data.pop("matches", None)               # its own file: downloaded only when a player's matches are opened
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     data["meta"]["checks"] = dict(passed=passed, failed=failed, at=data["meta"]["generated"])
@@ -4984,7 +5029,7 @@ def main():
     json.loads(text)                                  # the file must be valid, strict JSON
     out.write_text(text)
     # the AI connector's compact copy (mcp/), the timer's dates (timer/) and the notification service's news (push/); never block the run
-    for name, make in (("mcp.json", mcp_export), ("status.json", status_export), ("news.json", news_export)):
+    for name, make in (("matches.json", lambda _: matches), ("mcp.json", mcp_export), ("status.json", status_export), ("news.json", news_export)):
         try:
             made = make(data)
             if made is None:                          # news.json while notifications are off

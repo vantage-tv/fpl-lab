@@ -5,7 +5,8 @@ root = Path(__file__).resolve().parents[1] / "site"
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "preview.html"
 html = (root / "index.html").read_text()
 data = (root / "data.json").read_text().replace("</", "<\\/")
-inject = f"window.FPL_DATA={data};"
+matches = root / "matches.json"
+inject = f"window.FPL_DATA={data};" + (f"window.FPL_MATCHES={matches.read_text()};" if matches.exists() else "")
 vendor = root / "vendor"
 if (vendor / "highs.js").exists() and "--no-solver" not in sys.argv:
     js = (vendor / "highs.js").read_text().replace("</script", "<\\/script")

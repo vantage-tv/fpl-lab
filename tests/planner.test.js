@@ -6,6 +6,7 @@
 const {chromium, devices} = require("playwright"), fs = require("fs"), path = require("path"), zlib = require("zlib");
 const SITE = process.env.SITE || path.join(__dirname, "..", "site"), FX = path.join(__dirname, "fixtures");
 const DATA = zlib.gunzipSync(fs.readFileSync(path.join(FX, "data-gw17.json.gz"))), SQUADS = JSON.parse(fs.readFileSync(path.join(FX, "squads.json"))), HIST = JSON.parse(fs.readFileSync(path.join(FX, "histories.json")));
+const MATCHES_GW17 = zlib.gunzipSync(fs.readFileSync(path.join(FX, "matches-gw17.json.gz")));   // the engine's matches.json for the same gameweek
 const TYPES = {html: "text/html; charset=utf-8", js: "text/javascript", json: "application/json", wasm: "application/wasm", css: "text/css", png: "image/png", woff2: "font/woff2"};
 //   PART=1/3 node tests/planner.test.js                         (every third group, to run parts side by side)
 const only = process.argv[2] || "", part = process.env.PART && process.env.PART.split("/").map(Number);
@@ -32,6 +33,7 @@ async function open(team = 0, squad = {}, store = {}, at = BEFORE){
     const p = u.pathname === "/" ? "/index.html" : u.pathname, f = path.join(SITE, p);
     if (p === "/index.html") return r.fulfill({body: HTML, contentType: TYPES.html});
     if (p === "/data.json") return r.fulfill({body: DATA, contentType: TYPES.json});
+    if (p === "/matches.json") return r.fulfill({body: MATCHES_GW17, contentType: TYPES.json});
     if (p === "/live.json" || !fs.existsSync(f)) return r.fulfill({status: 404, body: ""});
     return r.fulfill({body: fs.readFileSync(f), contentType: TYPES[f.split(".").pop()] || "application/octet-stream"}); });
   await ctx.addInitScript(setClock, at);

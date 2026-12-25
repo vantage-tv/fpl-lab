@@ -992,6 +992,33 @@ class WhoStarts(unittest.TestCase):
         self.assertEqual(list(W.who_started(dict(elements=el), {str(i): 1 if i < 20 else 2 if i < 40 else 3 for i in range(50)})), ["2"])
 
 
+class MatchesFile(unittest.TestCase):
+    """site/matches.json: a player's matches and the points from each part."""
+    def ds(self, double=False):
+        fx = [dict(id="a", event=1, team_h=1, team_a=2, finished=True, hs=2.0, **{"as": 1.0}), dict(id="b", event=2, team_h=3, team_a=1, finished=True, hs=0.0, **{"as": 0.0})]
+        if double:
+            fx.append(dict(id="c", event=2, team_h=1, team_a=4, finished=True, hs=3.0, **{"as": 0.0}))
+        row = lambda **k: {**dict(element=7, team=1, was_home=True, minutes=90, starts=1, goals_scored=0, assists=0, clean_sheets=0, goals_conceded=0, saves=0, bonus=0,
+                                  yellow_cards=0, red_cards=0, own_goals=0, penalties_saved=0, penalties_missed=0, defensive_contribution=0, xg=0.0, xa=0.0), **k}
+        hist = pd.DataFrame([row(event=2, opp=3, was_home=False, fixture="b", minutes=70, clean_sheets=1, defensive_contribution=10, event_points=8),
+                             row(event=1, opp=2, fixture="a", goals_scored=1, goals_conceded=3, yellow_cards=1, xg=0.456, event_points=6),
+                             row(element=8, event=1, opp=2, fixture="a", minutes=0, starts=0, event_points=0)], index=[5, 9, 2])
+        return SimpleNamespace(hist=hist, fixtures=pd.DataFrame(fx), players=pd.DataFrame(dict(id=[7, 8], element_type=[2, 3])), season="2026-2027")
+
+    def test_rows(self):
+        p = E.matches_export(self.ds())["p"]
+        self.assertEqual(list(p), [7])                                             # someone who hasn't played is left out
+        first, second = p[7]
+        self.assertEqual(first, [1, 2, 1, 2, 1, 90, 1, 6, 1, 0, 0.46, 0.0, 0, 1, 2, 6, 0, 0, -1, 0, 0, 0, -1])
+        self.assertEqual(second[:7], [2, 3, 0, 0, 0, 70, 1])                       # away: his own team's goals come first
+        for r in p[7]:
+            self.assertEqual(sum(r[14:]), r[7])
+        json.dumps(p, allow_nan=False)
+
+    def test_double(self):
+        self.assertEqual([r[13] for r in E.matches_export(self.ds(double=True))["p"][7]], [1, 2])
+
+
 class ExtraAssists(unittest.TestCase):
     """The switch for counting forwards' assists at FPL's rate in expected points. It ships off."""
     def points(self, pos, where):

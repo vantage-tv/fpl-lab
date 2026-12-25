@@ -64,7 +64,7 @@ jobs:
         run: |
           python engine/live.py --extras site || echo "::warning::couldn't rebuild every extra file from data.json"
           # Anything that couldn't be rebuilt is copied from the site. A missing extra never holds up live scores.
-          for f in mcp.json status.json; do
+          for f in mcp.json status.json matches.json; do   # matches.json only comes from a data run, so it is always copied
             [ -s "site/$f" ] && continue
             curl -fsSL --retry 2 "${SITE_URL}$f?run=$GITHUB_RUN_ID" -o "site/$f" || { rm -f "site/$f"; echo "::warning::$f is missing until the next data run"; }
           done

@@ -9322,6 +9322,7 @@ function chipPlanSoon(){
 function setData(data){
   const oldGws = GWS, pitchGw = GWS[state.pitchGw];
   attachMine(data);
+  MATCHES = MATCHES_JOB = null;
   FIELD_EO = {}; TEAM_FORM = XG_BINS = CS_BINS = ROLE_NORM = VAR_RATIO = TEAM_SHOTS = null;
   state.exact = state.plan = state.alts = state.stress = state.sure = state.chipPlan = state.profBusy = state.wantProf = state.whatIf = null; SURE_ID++; PROF_ID++;
   state.altsFor = null; if (state.solving){ state.solving = null; SOLVE_ID++; }
@@ -9361,6 +9362,25 @@ function parseData(text){
 }
 let NEW_DATA = null, DATA_AT = 0, DATA_TAG = null, CHECKING = null;   // a newer file waiting; last check; the shown file's version tag; the check under way
 // the last file that loaded, unless it's damaged or missing
+// ---------- match by match (matches.json): downloaded the first time a player's Matches tab or the DEFCON page is opened
+// One object a match: g gameweek, o opponent, h at home, us, them, m minutes, st started, p points, G goals, A assists, xg, xa,
+// d defensive actions, n matches in that gameweek (2 = a double in one row, whose parts needn't add up), b points from each part
+const MATCH_PARTS = ["app","goals","assists","cs","gc","saves","bonus","defcon","cards"];
+let MATCHES = null, MATCHES_JOB = null;
+const matchRow = r => ({g: r[0], o: r[1], h: !!r[2], us: r[3], them: r[4], m: r[5], st: !!r[6], p: r[7], G: r[8], A: r[9], xg: r[10], xa: r[11], d: r[12], n: r[13], b: Object.fromEntries(MATCH_PARTS.map((k, i) => [k, r[14 + i] || 0]).filter(([, v]) => v))});
+const playerMatches = id => MATCHES ? MATCHES[id] = (MATCHES[id] || []).map(r => Array.isArray(r) ? matchRow(r) : r) : null;   // null until loaded; [] = hasn't played
+// true once the matches are here, false if they couldn't be loaded (call it again to retry)
+function loadMatches(){
+  if (MATCHES) return Promise.resolve(true);
+  const at = D.meta.generated;
+  return MATCHES_JOB = MATCHES_JOB || (async () => {
+    try { let d = window.FPL_MATCHES;
+      if (!d){ const stop = new AbortController(), t = setTimeout(() => stop.abort(), 30000);
+        try { const r = await fetch(`matches.json?v=${encodeURIComponent(at)}`, {signal: stop.signal}); if (!r.ok) return false; d = await r.json(); } finally { clearTimeout(t); } }
+      if (!d || !d.p || D.meta.generated !== at) return false;   // newer numbers arrived meanwhile
+      MATCHES = d.p; return true; } catch(e){ return false; } finally { MATCHES_JOB = null; }
+  })();
+}
 async function lastGood(){
   try { const c = await caches.open("fpllab-data"), r = await c.match("last-good-data.json"); if (!r) return null;
     const d = parseData(await r.text()); return d && d.players && d.players.length && d.meta ? {d, tag: r.headers.get("etag")} : null; } catch(e){ return null; }

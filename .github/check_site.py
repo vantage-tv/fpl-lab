@@ -32,6 +32,7 @@ elif not isinstance(data, dict) or len(data.get("players") or []) < 300 or not (
     problems.append("data.json has too few players or no gameweeks in it")
 
 for name, what in (("mcp.json", "the Claude and ChatGPT connector has no data"), ("status.json", "the timer can't see deadlines"),
+                   ("matches.json", "players' matches and the DEFCON page have no history"),
                    ("live.json", "no live scores"), ("manifest.json", "the app can't be installed")):
     _, why = load(name)
     if why:
