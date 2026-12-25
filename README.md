@@ -35,7 +35,7 @@ Three ideas run through it:
 
 - **Every number has a reason.** Tap any player, team or verdict and you get the explanation in plain English: where his points come from, why his fixture is good or bad, and what would change the picture.
 - **Every model choice is tested.** Nothing goes into the projections because it sounds clever. Ideas are tested on past seasons first, and the ones that didn't improve accuracy were left out (see [what was tested and rejected](#what-was-tested-and-rejected)).
-- **Glanceable first, detail on tap.** Colours, signal bars and short tags tell you the answer at a glance; the full working sits one tap away.
+- **Glanceable first, detail on tap.** Colours, numbers and one short tag tell you the answer at a glance; the full working sits one tap away.
 
 It runs entirely on free services: GitHub runs the engine on a schedule, GitHub Pages hosts the app, and a small Cloudflare Worker lets each visitor load their own FPL team. It installs to your home screen like a normal app.
 
@@ -90,9 +90,10 @@ Swipeable cards answer one question: *what do you want from your captain this we
 <img src="docs/screenshots/04-player-verdict.png" width="220" align="right" alt="Player page">
 
 - **Every player ranked and filterable**: by projected points, pick score, value, haul chance, xG, xA, box touches, DEFCON chance, price changes, top-manager ownership and more. Tap any sort again to flip it.
-- **Quick views**: Differentials, In form, Due a return.
+- **Quick views**: Differentials, In form, Due points.
 - **Verdicts on every player**: **Buy, Watch, Don't buy** (or **Hold** and **Sell** for your own players), driven by a **pick score from 0 to 100**. The pick score is mostly how many points he projects over the next six weeks compared with a typical nailed player at his price, plus fixture timing, minutes security and ceiling. The weights were fitted on last season.
-- **A small set of tags on each row**: position, minutes light (green, amber or red), player type (*Goal threat, Creator, Clean-sheet defender, DEFCON earner…*) and outcome shape (*Ceiling, Boom or bust, Safe floor*).
+- **Calm rows**: name, verdict, position, club, price and the next opponent in a coloured box, with at most one tag, and only when it could change a choice (*Out: hamstring, 75% to play, May not start, 1 yellow from a ban, Due points, On penalties*).
+- **DEFCON, past and next**: who has been earning the 2 points over any number of past gameweeks, one box a week, and the chance for the next match.
 
 **Each player's page includes:**
 - The verdict with its reason and a score ring
@@ -205,7 +206,7 @@ For the coming gameweek, bookmaker prices (via The Odds API) are turned into exp
 <details>
 <summary><b>Simulations and outcome shape</b></summary>
 
-Each player's next match is simulated 3,000 times to give haul chance (10+), blank chance (2 or fewer), the range of outcomes and the *Ceiling, Boom or bust* and *Safe floor* tags.
+Each player's next match is simulated 3,000 times to give haul chance (10+), blank chance (2 or fewer), and the range of outcomes.
 </details>
 
 <details>
@@ -296,7 +297,7 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
 - **Plain English everywhere**, with tappable terms explained in the glossary.
 - **Colour that means something**:
   - green for good and red for bad;
-  - signal bars for fixtures;
+  - the same five fixture colours everywhere, from great to very hard;
   - club colours on cards;
   - position labels (**GK** amber, **DEF** green, **MID** blue, **FWD** red);
   - and calm everywhere else.
