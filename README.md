@@ -134,8 +134,9 @@ Swipeable cards answer one question: *what do you want from your captain this we
 <img src="docs/screenshots/07-form-table.png" width="220" align="right" alt="Form table">
 
 - **Team tiles**: attack and defence ratings, trend, next three fixtures and one plain FPL call (*Buy attackers, Buy defenders, Buy both, Wait, Avoid*).
-- **Quality map**: attack against defence, in quadrants (*Target both, Defenders only, Attackers only, Avoid*).
-- **Form map**: attack quality against recent trend.
+- **Quality map**: club shirts on attack against defence, in four zones (*Pick from both, Defenders only, Attackers only, Mostly avoid*), and the same clubs as a list.
+- **Form map**: attack quality against recent trend, in the same style.
+- **Expected table**: the points each team’s chances deserved against the points it has.
 - **Form table**: real points as a bar, deserved points as a line, with **▲ Over / ▼ Under / Strong / Poor** tags, and *Best form, Due a rise, Due a fall* chips.
 - **Luck table**: finishing and goalkeeping luck at both ends, as diverging bars.
 - **Head to head**, set pieces, and a full page for every team.
