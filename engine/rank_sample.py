@@ -33,6 +33,7 @@ MINUTES = 9               # overall limit
 MANAGERS = 2000
 EVERY_PAGE = 20           # pages read one by one at the top; below that they thin out evenly by rank
 STRIPS = 185
+DEEP = 0.9                # pages down to this share of all managers reach the bottom (the last strip, about 5%, is read at one random page)
 FEWEST = 700              # teams: fewer than this isn't worth publishing
 CHIPS = {"wildcard": "w", "freehit": "f", "bboost": "b", "3xc": "t"}
 # Share of the sample by rank before the gameweek; within a band, even steps of log rank (tested in research/live-rank)
@@ -235,7 +236,7 @@ def build(read, gw, everyone, seed=None):
     ranks, totals = list(r0), list(s0)
 
     # 3. the bottom of the table, if FPL doesn't serve pages that far down: managers at random
-    if deepest < 0.97 * everyone:
+    if deepest < DEEP * everyone:
         ids = rnd.sample(range(1, int(everyone * 1.01)), 320)
         found = [(i, t) for i, t in zip(ids, read.many(past, ids)) if t]
         deep = [(i, t) for i, t in found if t[0] > deepest]

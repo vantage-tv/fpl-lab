@@ -1775,6 +1775,19 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
 
 ## Changes in v6.75 (live)
 
+Live scores every 30 seconds, live league tables and a live overall rank. The relay reads FPL once for everybody, a data run publishes one anonymous sample, and each device does the rest.
+
+Server side:
+
+- **Relay** (`worker/src/live.js`, GET `/live.json`): one Durable Object, `LiveGame` (binding LIVE, migration v1: never rename or delete it), keeps FPL's last good live reply and shares it. `poll` says when to ask
+  again: 30 seconds during matches, 5 minutes between them, 10 when all are over, an hour once final. FPL failing: the last good copy with its own time, and waits of 30 seconds, 1, 2 and 5 minutes. `refuse()` drops replies
+  for another gameweek or with players missing. It isn't counted by the visitor limit. Each phone's check is one Worker request (the free plan allows 100,000 a day for all the Workers together).
+- **Bonus** is worked out per match (`matchBonus`; the same rules in `bonus_to_add`, `engine/live.py`): from 20 minutes, never on top of FPL's own. `pts` includes it and `b` is all of it, ours or FPL's.
+- **Sample** (`engine/rank_sample.py` writes `site/ranksample.json`, not in git): about 200 overall league pages for the total at every rank before the gameweek, then about 1,900 teams, at 5 requests a second. No IDs or names, in the file or
+  the log. update.yml makes it after a deadline; live.yml keeps the site's copy, or makes it if missing. Any problem means no file and a warning. Curve rows are [total, managers with more points, plus 1].
+  `DEEP` = 0.9: at 0.97 two runs in five would have made no sample, because the last page read is a random one from the bottom 5%.
+- **Fallback**: `site/live.json` from `engine/live.py`, with the same players and clubs but no matches.
+
 App side, all in the module "v6.75: live" in `site/index.html` (classes `.lw-`):
 
 - **Feed**: `loadLive()` asks `<relay>/live.json` every `poll` seconds, only while the page is visible, with longer waits after failures (`liveWait`), and falls back to `site/live.json`.
@@ -1790,4 +1803,7 @@ App side, all in the module "v6.75: live" in `site/index.html` (classes `.lw-`):
 - **Leagues** (`loadLiveLeague`): everyone up to 500 teams, else the top 50 and your neighbours; at most 45 requests a minute; kept in the Cache API (`fpllab-live`) for the gameweek. H2H: the relay doesn't
   pass on who plays who, so it shows FPL's table with live points beside it.
 - **Rank line**: worked out again from the sample at the end of each kick-off slot; between them, points seen on this device (`fpllab.live.v1`). With a double gameweek only the points seen are used.
-- Tests: groups "live ..." with `tests/fixtures/live-gw17.json.gz` (made-up teams, scores and table; the answers come from the Python version). Not yet seen in a real gameweek. Service worker cache fpl-lab-v29.
+- A 404 for a team right after a deadline means FPL hasn't opened it yet (`readTeam`): only someone with no history has no team. Leagues wait until your own team for the gameweek is in.
+- **Checked end to end** (25 Dec): the real relay, engine sample and app against a pretend FPL playing GW16 from deadline to final. Points matched FPL's for all 1,830 sampled teams, league places matched a separate calculation, and
+  ranks matched the Python method to 0.1%. Against the whole pretend game the rank was about 3% out below rank 30,000 and 6% inside it. Not tested: FPL's real live pages, a real match, a real phone, Cloudflare itself.
+- Tests: `node tests/live.test.mjs` (relay) and RankSample in test_engine.py; in the planner suite, groups "live ..." with `tests/fixtures/live-gw17.json.gz` (made-up teams, scores and table; the answers come from the Python version). Not yet seen in a real gameweek. Service worker cache fpl-lab-v29.

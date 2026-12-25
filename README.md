@@ -57,7 +57,7 @@ Your gameweek in one place, ordered by what matters now: before the deadline it 
 
 - **A greeting and your week at a glance**, with the deadline countdown.
 - **Stacked cards in the order that matters this week**: your three decisions, your XI, captain, transfer (with a plain "worth doing" label and a hit check), alerts, chips and leagues.
-- **Live gameweek scores** during matches, with provisional bonus, auto-subs and the time of the last update, which turn into a **gameweek review** once the last match finishes: your points, how your captain did against the best pick you had, and your best and worst players.
+- **Live** while a gameweek is on, checked every 30 seconds: your points with provisional bonus and auto-subs, an estimate of your **live overall rank** and what moved it, your **mini-league tables** as they stand with each team's chance of finishing the gameweek top, and every match with your players in it. Afterwards it turns into a **gameweek review**: your points, how your captain did against the best pick you had, and your best and worst players.
 - **"How did we do?"**: last week's forecasts scored against what actually happened.
 - **"What changed"**: verdict changes, projection swings, injury news and price changes since your last visit.
 - **A watchlist and search**: star any player to follow him from Home, and find any player or team from the magnifier at the top.
@@ -278,7 +278,7 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
 
 ## Updates and reliability
 
-- **Automatic updates**: the engine is due to run at about 02:00, 08:00 and 18:00 UTC, every hour in the last 12 hours before a deadline, 90 and 40 minutes before it, and an hour after it. Live scores are due every 15 minutes while a match is on. A small Cloudflare Worker (`timer/`) starts the runs, because GitHub skips or delays many of its own scheduled ones. When only GitHub's schedule is running, expect one to three data updates on most days and live scores only a few times on a match day.
+- **Automatic updates**: the engine is due to run at about 02:00, 08:00 and 18:00 UTC, every hour in the last 12 hours before a deadline, 90 and 40 minutes before it, and an hour after it. Live scores come through the relay every 30 seconds while a match is on, with a 15-minute file on the site as the backup. A small Cloudflare Worker (`timer/`) starts the runs, because GitHub skips or delays many of its own scheduled ones. When only GitHub's schedule is running, expect one to three data updates on most days, and the backup file only a few times on a match day.
 - **The age is on show**: the app says when its numbers were last updated.
 - **Safety net**: every update must pass checks (enough players and fixtures, sensible projections, no impossible numbers, normal accuracy) before it replaces the live data. If anything looks wrong, yesterday's numbers stay up and the run is flagged.
 - **Deadline reminder**: an optional phone notification the day before each deadline.

@@ -1162,6 +1162,13 @@ class RankSample(unittest.TestCase):
         self.check(g, 900)
         self.assertIn("at random", self.log)
 
+    def test_deep_pages_always_reach_the_bottom(self):
+        # the last page read is a random one of the last strip: never so high up that the random managers are asked for as well
+        for n in (9_000_000, 11_391_203, 13_000_000):
+            for seed in range(300):
+                last = -(-n // R.PER_PAGE)
+                self.assertGreater(max(p for p, _ in R.plan_pages(last, R.random.Random(seed))) * R.PER_PAGE, R.DEEP * n)
+
     def test_totals_moving_apart(self):
         g = Game("late")
         real = g.get

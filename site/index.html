@@ -3250,7 +3250,7 @@ const GLOSSARY = {
   confidence:["Likely to start", "How regularly he’s been starting, from his last five league games: Likely to start if he started all five, Usually starts for three or four, Few recent starts for two or fewer. If he’s flagged, or we think he may not play an hour this week, it says Not certain to start or Start in doubt instead.", "It’s only about starting, not about how many points he’ll score, so a player can be likely to start and still score next to nothing. It does say how far to trust the projection: over two seasons a typical week’s miss was about two-thirds of the projection for players who started all five, three-quarters for three or four starts and four-fifths for two or fewer."],
   cards:["Yellow-card bans", "Five league yellow cards within a club’s first 19 league matches means a one-match ban; ten up to and including their 32nd match means a two-match ban. The ban is served in the next league match or matches. Cup and European bookings don’t count towards these.", "FPL Lab works out each player’s chance of reaching the next threshold from how often he’s booked and how many minutes he’s expected to play, and lowers his projection for the matches he might miss. Players close to a ban get booked about half as often as their usual rate suggests (tested on last season: 57% of players on four yellows were banned by the cut-off, against 77% at their full rate), so the chance is scaled down accordingly. Players one booking away get a yellow-card warning."],
   pick:["Pick score", "0 to 100 within his position. Mostly how many more points he projects over the next six gameweeks than a typical nailed player at his price (75%), then whether his fixtures are best now or later (15%), how secure his minutes are (6%) and his share of his team’s chances (4%). Buy is 85 and up with secure minutes, Watch 65 to 84, Don’t buy below 65. For your own players, Sell means an affordable replacement adds at least 3 points more than a free transfer is worth.", "The score compares him with regular starters at his position (3+ starts in the last 5). The weights were fitted on last season and checked on weeks held back from the fit: regular starters scoring 85+ beat others at their price by 4.6 points over the next six weeks on average (59% of the time), 65 to 84 by 2.3, while those under 40 fell 1.2 short. Underlying form and price momentum were tested too and added nothing, so they aren’t in it."],
-  liverank:["Live rank", "An estimate of your overall rank while matches are on, from about 2,000 teams read after the deadline and scored with the latest points.", "It’s usually within 2 to 4%, a little more near the very top, and it already allows for auto-subs."],
+  liverank:["Live rank", "An estimate of your overall rank while matches are on, from about 2,000 teams read after the deadline and scored with the latest points.", "It’s usually within about 3%, or about 6% inside the top 30,000, and it already allows for auto-subs."],
   solver:["Exact solver", "A mathematical optimiser that searches combinations of transfers, captains and line-ups over the weeks you choose for the plan with the most projected points after hits. It looks at up to three transfers a week, or more when you’ve drafted or forced them.", "Two checks keep it sensible: this week’s moves must beat waiting a week by a point, and each one must add 2 points to your team on its own. Subs count by how often they come on (first 27%, second 8%, third 1%, backup keeper 3%). All three were tested by replaying two seasons. Treat the gains as optimistic: in our replays of past weeks, moves delivered about half of what was projected, and less this season so far, partly because players get injured, rested or dropped. The coming week was closest. It starts from the gameweek on your pitch, so you can plan one week at a time."],
   robust:["How sure", "The solver run eight more times with the projections nudged up and down, counting how often it still buys the same player this week.", "Seven or eight times out of eight is solid. Fewer means other moves score about the same, not that this one is bad."],
 };
@@ -5285,9 +5285,9 @@ function setLeague(i){
   try { localStorage.setItem("fpllab.league.v1", String(D.leagues[i].id)); } catch(e) {}
   if (!D.rivals.entries && !D.rivals.new && !onLive()) loadLeagueEntries(D.rivals).then(softRender);   // the live page reads the teams it needs itself
 }
-function leaguePicker(){
+function leaguePicker(live = false){   // live: the live table says where you are; the rank here is the one from the last import
   if (!D.leagues || D.leagues.length < 2) return "";
-  return `<label class="sortsel">League <select id="leaguesel" aria-label="Choose a mini league">${D.leagues.map((l, i) => `<option value="${i}" ${D.rivals && D.rivals.id === l.id ? "selected" : ""}>${esc(l.name)}${l.kind === "h2h" ? " · head-to-head" : ""}${l.new ? " · starts next gameweek" : l.failed ? " · couldn’t load" : l.my_rank ? ` (you’re ${ordinal(l.my_rank)})` : ""}</option>`).join("")}</select></label>`;
+  return `<label class="sortsel">League <select id="leaguesel" aria-label="Choose a mini league">${D.leagues.map((l, i) => `<option value="${i}" ${D.rivals && D.rivals.id === l.id ? "selected" : ""}>${esc(l.name)}${l.kind === "h2h" ? " · head-to-head" : ""}${l.new ? " · starts next gameweek" : l.failed ? " · couldn’t load" : l.my_rank && !live ? ` (you’re ${ordinal(l.my_rank)})` : ""}</option>`).join("")}</select></label>`;
 }
 function leagueInsights(){
   const R = D.rivals; if (!R || !R.entries) return "";
@@ -9602,7 +9602,7 @@ function viewLive(){
 }
 const liveDot = L => `<i class="lw-dot ${L.done ? "off" : ""}"></i>`;
 const invite = what => `<div class="empty-state"><p class="name" style="margin:0 0 6px">Load your FPL team to see your ${what}.</p><p class="lede">It takes your FPL ID, no password. Scores and matches work without it.</p>${proxyUrl() ? `<button class="primary" data-connect="1">Load my FPL team</button>` : ""}</div>`;
-function liveNoTeam(L, what){
+function liveNoTeam(L, what = ""){
   if (!D.my) return invite(what);
   return `<div class="empty-state"><p class="name" style="margin:0 0 6px">${D.my.gw < L.gw ? `Waiting for your GW${L.gw} team.` : `We couldn’t read your GW${L.gw} team.`}</p><p class="lede">${D.my.gw < L.gw ? "FPL shows teams a little while after the deadline. We ask again every few minutes while this page is open." : "It may be your first gameweek still to come."} Matches works in the meantime.</p></div>`;
 }
@@ -9643,7 +9643,7 @@ function liveRankView(L){
 function openLiveHelp(){
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How live rank works</h2>
     <p class="lede"><b>It’s an estimate.</b> Soon after each deadline we read about 2,000 teams, spread over every rank, and the overall table as it stood before the gameweek. Your phone scores all of them with the latest points, and works out how many managers have passed you or been passed.</p>
-    <p class="lede"><b>How close it is.</b> Replaying GW16, the typical error was about 4% around rank 1,000, 3% around 10,000, 2% around 100,000, 1.5% around 500,000 and under 1% below 5 million. One time in ten it was more than twice that. So 38,400 means somewhere near 38,000, not exactly that place.</p>
+    <p class="lede"><b>How close it is.</b> Replaying GW16, the typical error was about 4% around rank 1,000, 3% around 10,000, 2% around 100,000, 1.5% around 500,000 and under 1% below 5 million. One time in ten it was more than twice that, and inside the top 30,000 two full run-throughs were nearer 6% out. So 38,400 means somewhere near 38,000, not exactly that place.</p>
     <p class="lede"><b>Points</b> include bonus as it stands, your captain (or vice, if your captain’s matches are over and he didn’t play), your chip, transfer hits and auto-subs as soon as they’re certain.</p>
     <p class="lede"><b>FPL’s own rank</b> can move during matches too, but it leaves out auto-subs until the gameweek ends. When it moves, we show it under ours.</p>
     <p class="lede"><b>What moved your rank</b> takes one player’s points off every team, yours included, and ranks you again. The difference is his effect. <b>Near you</b> is how many managers around your rank have him in their team; a captain counts twice, so it can pass 100%.</p>
@@ -9668,7 +9668,7 @@ async function paced(paths, want){
 function readTeam(pk, hs){
   if (!isObj(hs) || hs.error || !isObj(pk) || (pk.error && pk.error !== 404)) return null;
   const tot = (hs.current || []).map(r => [r.event, r.total_points]);
-  if (pk.error || !(pk.picks || []).length) return {none: 1, tot};
+  if (pk.error || !(pk.picks || []).length) return tot.length ? null : {none: 1, tot};   // someone who has played before has a team: FPL just doesn't show it yet
   return {...teamOf(pk.picks, autoSubs(pk), pk.active_chip, (pk.entry_history || {}).event_transfers_cost), tot};
 }
 async function loadLiveLeague(R, gw){
@@ -9727,8 +9727,9 @@ function liveTable(L, R){
 const lwNames = (l, n = 4) => l.slice(0, n).map(nm).join(", ") + (l.length > n ? ` and ${l.length - n} more` : "");
 function liveLeaguesView(L){
   if (!D.my) return invite("live league tables");
+  if (D.my.gw < L.gw) return liveNoTeam(L);   // nobody's team is open yet
   const R = D.rivals; if (!R) return `<div class="empty-state"><p class="name" style="margin:0 0 6px">You’re not in any mini-leagues yet.</p><p class="lede">Join or create one on the FPL site and it appears here within the hour.</p></div>`;
-  const pick = leaguePicker(); if (R.new) return `${pick}<div class="empty-state"><p class="name" style="margin:0 0 6px">${esc(R.name)} starts next gameweek.</p><p class="lede">Its live table appears once it’s under way.</p></div>`;
+  const pick = leaguePicker(true); if (R.new) return `${pick}<div class="empty-state"><p class="name" style="margin:0 0 6px">${esc(R.name)} starts next gameweek.</p><p class="lede">Its live table appears once it’s under way.</p></div>`;
   state.lwView = "leagues"; if (LT.gw !== L.gw) leagueStore(L.gw);
   const V = liveTable(L, R), err = state.lwErr && state.lwErr.k === lkey(R) ? state.lwErr.m : null; if (!err && (!V || !V.whole)) setTimeout(() => runLeague(R, L.gw), 0);
   const again = `<button class="secbtn" data-lwretry="1">Try again</button>`;
