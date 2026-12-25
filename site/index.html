@@ -172,8 +172,6 @@ table.tick{border-collapse:separate;border-spacing:3px;min-width:560px;width:100
 .pitch{--g1:var(--f1); --g2:var(--f2); --g3:var(--f3); --g4:var(--f4); --g5:var(--f5)}
 /* text on a fixture colour is never faded: white on the red would drop under 4.5:1 */
 .tick td.c .onec.d5 span,.tick td.c span.gcell,.tick td.c .gcell small{opacity:1}
-.legend{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
-.legend i{width:22px;height:12px;border-radius:3px;display:inline-block}
 
 /* teams */
 .team{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px;cursor:pointer}
@@ -642,9 +640,6 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .onec span{display:block;font-size:11px;font-weight:700;opacity:.9}.onec span small{font-size:9.5px}
 .onec b{display:block;font-size:15px;font-weight:800;line-height:1.15}
 .tick td.c .onec span{display:block;opacity:.9}
-.runc{min-width:94px;text-align:left;padding:4px 6px !important}
-.runc small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
-.tbar1{height:5px;border-radius:3px;background:var(--sunk);margin-top:4px;overflow:hidden}.tbar1 i{display:block;height:100%;background:var(--up)}
 .ft3{display:grid;margin-top:6px}
 .ftrow{display:grid;grid-template-columns:22px 92px 1fr 62px;gap:8px;align-items:center;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
 .ftrow .rk{color:var(--muted);font-weight:800;font-size:13px}
@@ -905,15 +900,12 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 .onec[data-match]{cursor:pointer}.onec[data-match]:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .onec.both{padding:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr 1fr;background:var(--surface)}
 .onec.both span{padding:2px 2px 1px}.onec.both b{display:block;font-size:13px;padding:1px 2px}
-.runb div{display:flex;align-items:center;gap:4px}.runb em{font-style:normal;font-size:10px;font-weight:900;color:var(--muted);width:10px}
-.runb .tbar1{margin:2px 0 4px 14px}
 /* one week: team, match, verdict, all inside a phone's width */
-.tick.wk1{min-width:0}.tick.wk1 td:first-child,.tick.wk1 th:first-child{width:74px;box-shadow:none}.wk1 .runc{width:86px;min-width:0;text-align:center}.wk1 .runb div{justify-content:center;margin:2px 0}
+.tick.wk1{min-width:0}.tick.wk1 td:first-child,.tick.wk1 th:first-child{box-shadow:none}
 .wk1 .onec{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px}.wk1 .onec span,.tick.wk1 td.c .onec span{font-size:14px}.wk1 .onec span small{font-size:11px}
 .wk1 .onec.both{display:grid;grid-template:auto/1.1fr 1fr 1fr;gap:0;padding:0}.wk1 .onec.both span{padding:7px 4px}.wk1 .onec.both b{font-size:14.5px;padding:8px 2px}
 .bsort{font-size:10.5px;font-weight:900;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:5px;padding:0 5px;margin-left:4px;cursor:pointer;min-height:20px}
 .bsort.on{background:var(--accent, var(--ink));color:var(--accent-ink, var(--bg));border-color:var(--accent, var(--ink))}
-i.mine{display:inline-block;font-style:normal;font-size:9.5px;font-weight:900;background:var(--accent, var(--ink));color:var(--accent-ink, var(--bg));border-radius:999px;min-width:15px;height:15px;line-height:15px;text-align:center;margin-left:4px;vertical-align:2px}
 
 /* v6.38 sort and filter */
 #sheetTitle:focus,#sheetTitle:focus-visible{outline:none}
@@ -1324,7 +1316,7 @@ dialog.psheet .sheet{padding-top:6px}
 
 /* v6.59: chips view, connector group, quiet "yours" markers */
 i.ydot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent, var(--me));margin-left:5px;vertical-align:2px;font-style:normal}
-i.mine{background:none !important;color:var(--accent, var(--me)) !important;min-width:0 !important;font-size:11px !important;margin-left:3px !important}
+
 .chban{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--up-soft);border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:14.5px;line-height:1.3}
 .chban b{color:var(--up)}.chban.quiet{background:var(--sunk)}.chban.quiet b{color:var(--ink)}
 .chgo{flex:none;background:var(--up);color:#fff;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
@@ -1458,6 +1450,12 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 .plines~.prow .pp2{flex:1 1 0;width:auto;min-width:0;max-width:96px;-webkit-text-size-adjust:none;text-size-adjust:none}.plines~.prow .pn{font-size:12px}.plines~.prow .fxc{font-size:11.5px;padding:1px 5px}.pn .bno{font-size:10.5px}
 .plines~.prow .pbadge{font-size:11px}
 /* one set of fixture colours on the pitch, light or dark, so good and bad always look the same */
+.fxbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.fxbar .seg{margin:0}.fxbar .plwk{min-height:40px;padding:0 14px}.fxwks{display:none;flex:1 1 100%}.fxbar.open .fxwks{display:block}
+.fxcap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin:12px 0 6px}.fxcap .term{font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.fxscale i{font-size:12px;padding:4px 0}.fxscale small{display:block;font-size:11.5px;font-weight:600}@media (max-width:359px){.fxscale i{font-size:11.5px;letter-spacing:-.4px}}
+.fxteam{display:flex;align-items:center;gap:7px;min-width:112px;cursor:pointer;text-align:left}.fxteam svg{flex:none}.fxteam svg path:not(:last-child){stroke:var(--muted);stroke-width:1.2}.fxteam b{display:block;font-size:13px;line-height:1.15;white-space:normal}.fxteam small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;margin-top:1px}.fxteam small.ez{color:var(--up)}.fxteam small.hd{color:var(--wrnt)}
+.fxgrid .splitt{min-width:0}.fxgrid .splitt td.one{min-width:56px;padding:2px}.fxgrid .splitt td:first-child{padding:4px 5px 4px 0}.fxgrid .wk1 td:first-child,.fxgrid .wk1 th:first-child{width:150px}
+@media (min-width:700px){.fxbar .plwk{display:none}.fxwks{display:block;flex:0 1 460px}}
 .fxkey{display:flex;gap:4px;margin:0 0 8px}.fxkey i{flex:1 1 0;min-width:0;font-style:normal;font-size:11px;font-weight:800;text-align:center;border-radius:4px;padding:3px 0;white-space:nowrap}
 .nx5{display:flex;gap:2px;align-items:flex-end;height:29px;margin-top:4px;background:#fff;border-radius:5px;padding:3px 4px 2px}.nx5 i{width:8px;border-radius:2px 2px 0 0}
 .cb3{display:flex;gap:2px;width:min(60px,92%);height:8px;margin-top:5px;background:#fff;border-radius:5px;padding:1px;box-sizing:content-box}.cb3 i{border-radius:3px}
@@ -1518,8 +1516,8 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 /* nothing on Players, Fixtures or Teams under 11.5px */
 .vpill,.otag,.apill,.rtag,.vtag,.poslab,.metric small,.wkticks span{font-size:11.5px}.vpill.big{font-size:14px}.vpill,.otag,.rtag,.apill{padding-left:7px;padding-right:7px}.wkticks span{width:15px}.wchip{font-size:11.5px}
 .row .glance .sig small{font-size:11.5px;font-weight:700}
-i.mine{font-size:11.5px !important}
-.tick td.c .onec span{font-size:12px}.onec span small,.wk1 .onec span small{font-size:11.5px}.runc small,.runb em{font-size:11.5px}.runb em{width:11px}
+
+.tick td.c .onec span{font-size:12px}.onec span small,.wk1 .onec span small{font-size:11.5px}
 .swc{font-size:11.5px;font-variation-settings:"wdth" 84;padding:1px 4px}.swrow2 em small{font-size:11.5px}
 .ttop .tpill,.ttop .apill{font-size:11.5px;padding:1px 6px}.tnum small,.tfl{font-size:11.5px}.tfxs{grid-template-columns:13px repeat(3,minmax(0,1fr))}.tfxs .tfx{font-size:11.5px}.tfxs .tfxw:has(.tfx+.tfx){flex-direction:column}.ttile .ttal{white-space:normal}
 .ftrow{grid-template-columns:18px 82px minmax(0,1fr) auto}.ftrow .tm b{display:flex;align-items:baseline}.ftrow .tm em{margin-left:auto;font-style:normal;font-weight:600;font-size:11.5px;color:var(--muted)}.ftrow .tm small{font-size:11.5px}
@@ -4010,9 +4008,11 @@ function adjLine(p){
 // Simpler difficulty: plain numbers, expected team goals and clean sheet chance
 function binsOf(vals){ const s = [...vals].sort((a,b) => a-b); return [0.2,0.4,0.6,0.8].map(k => s[Math.min(s.length - 1, Math.floor(k * s.length))]); }
 let XG_BINS = null, CS_BINS = null;
-function diffBins(){ if (!XG_BINS){ const lf = D.fixtures.filter(f => GWS.includes(f.gw)).flatMap(f => [f.lh, f.la]); XG_BINS = binsOf(lf); CS_BINS = binsOf(lf.map(x => Math.exp(-x))); } }
-const xgClass = v => { diffBins(); const b = XG_BINS; return v >= b[3] ? 1 : v >= b[2] ? 2 : v >= b[1] ? 3 : v >= b[0] ? 4 : 5; };
-const csClass = v => { diffBins(); const b = CS_BINS; return v >= b[3] ? 1 : v >= b[2] ? 2 : v >= b[1] ? 3 : v >= b[0] ? 4 : 5; };
+// graded on the figure people see (1.6 goals, 24%), so the same number always has the same colour
+const to1 = x => Math.round(x * 10) / 10, to2 = x => Math.round(x * 100) / 100;
+function diffBins(){ if (!XG_BINS){ const lf = D.fixtures.filter(f => GWS.includes(f.gw)).flatMap(f => [f.lh, f.la]); XG_BINS = binsOf(lf.map(to1)); CS_BINS = binsOf(lf.map(x => to2(Math.exp(-x)))); } }
+const xgClass = v => { diffBins(); v = to1(v); const b = XG_BINS; return v >= b[3] ? 1 : v >= b[2] ? 2 : v >= b[1] ? 3 : v >= b[0] ? 4 : 5; };
+const csClass = v => { diffBins(); v = to2(v); const b = CS_BINS; return v >= b[3] ? 1 : v >= b[2] ? 2 : v >= b[1] ? 3 : v >= b[0] ? 4 : 5; };
 function splitCell(list){
   if (!list.length) return `<td class="c d0">Blank</td>`;
   return `<td class="c split">${list.map(f => { const cs = Math.exp(-f.la), a = xgClass(f.lf), d = csClass(cs);
@@ -4152,9 +4152,9 @@ function viewFormMap(){
 function openKey(){
   const sw = c => `<i class="ksw" style="background:${c}"></i>`;
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Colour key</h2>
-    <h3>Fixtures and grades</h3><p class="lede">${[1,2,3,4,5].map(k => `<span class="gchip d${k}">${k}</span>`).join(" ")} Green is good for that team, red is bad.</p>
+    <h3>Fixtures and grades</h3><p class="sub">Goals expected on top, clean-sheet chance underneath.</p>${fxScale("both")}
     <dl class="kv"><dt>${sig(1, "Att")} ${sig(5, "Att")}</dt><dd>How good this fixture is for the team’s attackers (goals expected). Five bars is a great week, one a poor one</dd><dt>${sig(1, "Def")} ${sig(4, "Def")}</dt><dd>How good it is for the team’s defenders and keeper (clean sheet chance), same scale</dd></dl>
-    <h3>Your players</h3><dl class="kv"><dt>Name<i class="ydot"></i></dt><dd>In your squad</dd><dt>ARS <i class="mine">2</i></dt><dd>How many of your players a team has</dd></dl>
+    <h3>Your players</h3><dl class="kv"><dt>Name<i class="ydot"></i></dt><dd>In your squad</dd></dl>
     <h3>Minutes</h3><dl class="kv"><dt><i class="ms green"></i>Green</dt><dd>Nailed</dd><dt><i class="ms yellow"></i>Yellow</dt><dd>Some benchings</dd><dt><i class="ms red"></i>Red</dt><dd>Rarely starts, injured or banned</dd></dl>
     <h3>Team form</h3><p class="lede">${["hot","warming up","steady","cooling","cold"].map(k => `<span class="tpill" style="background:${TREND_STYLE[k][0]};color:${TREND_STYLE[k][1]}">${TREND_STYLE[k][2]} ${k[0].toUpperCase() + k.slice(1)}</span>`).join(" ")}</p>
     <p class="sub">Arrows by a player’s name show his team’s trend. Mini bars are xG in each of the last ${FORM_N} games; the dashed line is the season average.</p>
@@ -5011,62 +5011,51 @@ function viewSplit(){
   const fxs = t => win.map(g => FX[t.id][g] || []);
   const tot = (t, k) => fxs(t).reduce((s, l) => s + l.reduce((a, f) => a + (k === "d" ? Math.exp(-f.la) : f.lf), 0), 0);
   const avgGrade = (t, k) => { const gs = fxs(t).flatMap(l => l.map(f => k === "d" ? gD(f) : gA(f))); return gs.length ? gs.reduce((a,b) => a + b, 0) / gs.length : 9; };
-  const runTag = (t, k) => {
-    const gs = fxs(t).map(l => l.length ? l.reduce((a, f) => a + (k === "d" ? gD(f) : gA(f)), 0) / l.length : null).filter(x => x != null);
-    if (!gs.length) return {txt: "No games", cls: "flat"};
-    const avg = gs.reduce((a,b) => a + b, 0) / gs.length, half = Math.ceil(gs.length / 2);
-    const first = gs.slice(0, half).reduce((a,b) => a + b, 0) / half, second = gs.slice(half).reduce((a,b) => a + b, 0) / Math.max(1, gs.length - half);
-    if (gs.length >= 4 && first - second >= 1) return {txt: `Better from GW${win[half]}`, cls: "info"};
-    if (gs.length >= 4 && second - first >= 1) return {txt: `Harder from GW${win[half]}`, cls: "warn"};
-    if (avg <= 2.2) return {txt: one ? "Great week" : "Great run", cls: "up"};
-    if (avg <= 2.8) return {txt: one ? "Good week" : "Good run", cls: "up2"};
-    if (avg >= 3.8) return {txt: one ? "Tough week" : "Tough run", cls: "down"};
-    return {txt: "Mixed", cls: "flat"};
+  // when a run turns: the second half of a team's matches at least a whole grade easier or harder than the first
+  const turnOf = (t, k) => {
+    const gs = fxs(t).map((l, w) => l.length ? {g: win[w], v: l.reduce((a, f) => a + (k === "d" ? gD(f) : gA(f)), 0) / l.length} : null).filter(Boolean), half = Math.ceil(gs.length / 2);
+    if (gs.length < 4) return null;
+    const mean = a => a.reduce((x, y) => x + y.v, 0) / a.length, d = mean(gs.slice(0, half)) - mean(gs.slice(half));
+    return Math.abs(d) < 1 ? null : {txt: d > 0 ? "Easier" : "Harder", g: gs[half].g};
   };
   const bs = state.bothSort || "all", key = both ? (bs === "a" ? "a" : bs === "d" ? "d" : null) : (def ? "d" : "a");
   const teams = [...D.teams].sort((a,b) => key ? tot(b, key) - tot(a, key) : (avgGrade(a, "a") + avgGrade(a, "d")) - (avgGrade(b, "a") + avgGrade(b, "d")));
-  const maxA = Math.max(...D.teams.map(t => tot(t, "a")), 0.01), maxD = Math.max(...D.teams.map(t => tot(t, "d")), 0.01);
-  const mine = {}; state.squad.ids.forEach(id => { const p = P[id]; if (p) mine[p.t] = (mine[p.t] || 0) + 1; });
-  const chip = (lab, list, cls) => list.length ? `<span class="hchip ${cls}"><b>${lab}</b> ${list.map(t => `<button class="term" data-team="${t.id}">${esc(t.short)}</button>`).join(", ")}</span>` : "";
-  const turnsK = both ? null : (def ? "d" : "a");
-  const turns = teams.filter(t => turnsK ? runTag(t, turnsK).cls === "info" : (runTag(t, "a").cls === "info" && runTag(t, "d").cls !== "warn") || (runTag(t, "d").cls === "info" && runTag(t, "a").cls !== "warn")).slice(0, 3);
-  const best = teams.slice(0, 3), worst = teams.slice(-3).reverse();
   const cellOne = (f, g) => {
     const at = `data-match="${g}:${f.home ? "h" : "a"}:${f.opp}" role="button" tabindex="0" aria-label="${esc(T[f.opp].name)} ${f.home ? "at home" : "away"}, GW${g}: ${f1(f.lf)} goals expected, ${pct(Math.exp(-f.la))} clean sheet chance. Tap for the match."`;
     const opp = `<span>${esc(T[f.opp].short)} <small>${f.home ? "H" : "A"}</small></span>`;
     if (both) return `<div class="onec both" ${at}>${opp}<b class="d${gA(f)}">${f1(f.lf)}</b><b class="d${gD(f)}">${pct(Math.exp(-f.la))}</b></div>`;
     return `<div class="onec d${def ? gD(f) : gA(f)}" ${at}>${opp}<b>${def ? pct(Math.exp(-f.la)) : f1(f.lf)}</b></div>`;
   };
-  // one week: the match comes straight after the team, and the number isn't repeated in a bar
-  const oneRunCell = t => { const tag = k => { const x = runTag(t, k); return `<span class="rtag ${x.cls}">${esc(x.txt)}</span>`; };
-    return both ? `<td class="runc runb"><div><em>A</em>${tag("a")}</div><div><em>D</em>${tag("d")}</div></td>` : `<td class="runc">${tag(def ? "d" : "a")}</td>`; };
   const cell = (l, g) => !l.length ? `<td class="c d0">Blank</td>` : `<td class="c one">${l.map(f => cellOne(f, g)).join("")}</td>`;
-  const runCell = t => {
-    if (!both){ const k = def ? "d" : "a", tg = runTag(t, k), v = tot(t, k);
-      return `<td class="runc"><span class="rtag ${tg.cls}">${esc(tg.txt)}</span><div class="tbar1"><i style="width:${Math.round(100 * v / (k === "d" ? maxD : maxA))}%"></i></div><small>${k === "d" ? f1(v) + " clean sheets" : f1(v) + " goals"}</small></td>`; }
-    const ta = runTag(t, "a"), td = runTag(t, "d");
-    return `<td class="runc runb"><div><em>A</em><span class="rtag ${ta.cls}">${esc(ta.txt)}</span></div><div class="tbar1 a"><i style="width:${Math.round(100 * tot(t, "a") / maxA)}%"></i></div>
-      <div><em>D</em><span class="rtag ${td.cls}">${esc(td.txt)}</span></div><div class="tbar1 d"><i style="width:${Math.round(100 * tot(t, "d") / maxD)}%"></i></div></td>`;
+  // the team: his shirt, his name, and underneath either when the run turns or what the weeks add up to
+  const teamCell = t => {
+    const [x, y] = both ? [turnOf(t, "a"), turnOf(t, "d")] : [turnOf(t, def ? "d" : "a")], turn = x && (!both || (y && y.txt === x.txt)) ? x.txt : "", turnGw = turn && x.g;
+    const goals = `${f1(tot(t, "a"))} goals`, cs = `${f1(tot(t, "d"))} clean sheets`, sum = both ? `${goals}, ${cs}` : def ? cs : goals;
+    const under = turn ? `<small class="${turn === "Easier" ? "ez" : "hd"}">${turn === "Easier" ? "▲" : "▼"} ${turn} GW${turnGw}+</small>` : one ? "" : both ? `<small>${goals}</small><small>${cs}</small>` : `<small>${sum}</small>`;
+    return `<td data-team="${t.id}"><span class="fxteam" role="button" tabindex="0" aria-label="${esc(t.name)}: ${sum} expected${one ? "" : ` over ${win.length} weeks`}${turn ? `, ${turn.toLowerCase()} from GW${turnGw}` : ""}">${shirt(t.id, 32)}<span><b>${esc(t.name)}</b>${under}</span></span></td>`;
   };
-  const lede = both ? "Both at once: the top number is goals expected (for attackers), the bottom the clean-sheet chance (for defenders)."
-    : def ? "The chance of a clean sheet in each match, for defenders and keepers." : "The goals each team is expected to score, for attackers.";
-  const runHead = both ? `${one ? "Week" : "Run"} <button class="bsort ${bs === "a" ? "on" : ""}" data-bothsort="${bs === "a" ? "all" : "a"}" aria-pressed="${bs === "a"}">A</button><button class="bsort ${bs === "d" ? "on" : ""}" data-bothsort="${bs === "d" ? "all" : "d"}" aria-pressed="${bs === "d"}">D</button>` : one ? "This week" : "Run";
-  return `<p class="lede">${lede} Green good, red hard. <button class="term" data-fxhelp="1">How to read this</button></p>
-    ${seg("splitsort", [["att","For attackers"],["def","For defenders"],["both","Both"]], mode, "Whose fixtures")}${weeksSlider("fx")}
+  const what = both ? "Goals and clean-sheet chance" : def ? "Chance of a clean sheet" : "Goals each team should score", L = weeksLabel(n, FXLIST().length, FXLIST()), open = !!state.fxWk;
+  return `<div class="fxbar ${open ? "open" : ""}">${seg("splitsort", [["att","Attackers"],["def","Defenders"],["both","Both"]], mode, "Whose fixtures")}
+      <button class="plwk" data-fxwk="1" aria-expanded="${open}" aria-label="${L.lab}: change how many weeks to show">${one ? "1 week" : `${n} weeks`} ${open ? "▴" : "▾"}</button><div class="fxwks">${weeksSlider("fx")}</div></div>
     ${one ? `<div class="gwstep fxstep"><button class="ghost" data-fxone="-1" ${wk === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${LONG[wk]}</b><button class="ghost" data-fxone="1" ${wk >= LONG.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button></div>
       <p class="sub" style="text-align:center;margin-top:-4px">${(() => { const c = D.teams.map(t => (FX[t.id][LONG[wk]] || []).length); const dbl = c.filter(x => x > 1).length, bl = c.filter(x => x === 0).length; return dbl || bl ? `${dbl ? `${dbl} team${dbl === 1 ? "" : "s"} play twice` : ""}${dbl && bl ? ", " : ""}${bl ? `${bl} team${bl === 1 ? "" : "s"} don’t play` : ""} this week.` : "Every team plays once this week."; })()}</p>` : ""}
-    <div class="hchips">${chip(`Best for ${both ? "both" : def ? "defenders" : "attackers"}:`, best, "up")}${chip("Getting better:", turns, "info")}${chip("Avoid:", worst, "down")}</div>
-    <div class="scroller fxgrid"><table class="tick splitt onet ${both ? "bothm" : ""} ${one ? "wk1" : ""}"><thead><tr><th scope="col">Team</th>${one ? "" : `<th scope="col">${runHead}</th>`}${win.map(g => `<th scope="col">GW${g}</th>`).join("")}${one ? `<th scope="col">${runHead}</th>` : ""}</tr></thead>
-    <tbody>${teams.map(t => `<tr><td data-team="${t.id}" style="cursor:pointer"><span role="button" tabindex="0" aria-label="${esc(t.name)}${mine[t.id] ? `, you own ${mine[t.id]}` : ""}">${dot(t.id)}${t.short}${mine[t.id] ? `<i class="mine" title="You own ${mine[t.id]} of their players">${mine[t.id]}</i>` : ""}</span></td>
-        ${one ? "" : runCell(t)}${fxs(t).map((l, k) => cell(l, win[k])).join("")}${one ? oneRunCell(t) : ""}</tr>`).join("")}</tbody></table></div>
-    <div class="legend">Better <i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i><i class="d5"></i> Worse</div>
-    <p class="sub">${Object.keys(mine).length ? `<i class="mine">2</i> beside a team is how many of your players play for them. ` : ""}Tap any fixture for the match.</p>`;
+    <div class="fxcap"><b>${what}</b><button class="term" data-fxhelp="1">How to read this</button></div>${fxScale(mode)}
+    <div class="scroller fxgrid"><table class="tick splitt onet ${both ? "bothm" : ""} ${one ? "wk1" : ""}"><thead><tr><th scope="col">${both ? `Best for <button class="bsort ${bs === "a" ? "on" : ""}" data-bothsort="${bs === "a" ? "all" : "a"}" aria-pressed="${bs === "a"}" aria-label="Sort by attack only">A</button><button class="bsort ${bs === "d" ? "on" : ""}" data-bothsort="${bs === "d" ? "all" : "d"}" aria-pressed="${bs === "d"}" aria-label="Sort by defence only">D</button>` : "Best first"}</th>${win.map(g => `<th scope="col">GW${g}</th>`).join("")}</tr></thead>
+    <tbody>${teams.map(t => `<tr>${teamCell(t)}${fxs(t).map((l, k) => cell(l, win[k])).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+// the five colours in words, as on the Squad pitch, with the figures each one covers
+function fxScale(mode){
+  diffBins(); const range = (b, show, st) => [`${show(b[3])}+`, ...[2, 1, 0].map(k => { const lo = show(b[k]), hi = show(b[k + 1] - st); return b[k + 1] - b[k] < st * 1.5 ? lo : `${lo.replace("%", "")}–${hi}`; }), `under ${show(b[0])}`];
+  const g = range(XG_BINS, f1, 0.1), c = range(CS_BINS, x => `${Math.round(x * 100)}%`, 0.01), rows = mode === "both" ? [g, c] : [mode === "def" ? c : g];
+  return `<div class="fxkey fxscale" role="img" aria-label="${FX_WORDS.map((w, k) => `${w}: ${rows.map(r => r[k]).join(" goals, ")}${mode === "both" ? " clean sheet" : mode === "def" ? " clean sheet chance" : " goals"}`).join(". ")}">${FX_WORDS.map((w, k) => `<i class="d${k + 1}">${w}${rows.map(r => `<small>${r[k]}</small>`).join("")}</i>`).join("")}</div>`;
+}
+document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest("[data-fxwk]"))) return; state.fxWk = !state.fxWk; softScroll(render); const b = document.querySelector("#view [data-fxwk]"); if (b) b.focus({preventScroll: true}); });
 function openFxHelp(){
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the fixtures</h2>
-    <p class="lede"><b>For attackers</b> shows the goals each team is expected to score in each match, from the model’s team ratings and, for the next round, bookmaker odds. <b>For defenders</b> shows the chance of keeping a clean sheet. <b>Both</b> shows the two together: goals on top, clean-sheet chance underneath, each coloured for its own side.</p>
-    <p class="lede">Colours run from green (a good week for that team’s players) to red (a hard one). The <b>Run</b> column sums the window: its tag says how the run looks overall, or when it turns (“Better from GW14”), and the bar is the total expected goals or clean sheets. In <b>Both</b>, tap A or D to sort by attack or defence alone; otherwise teams are sorted by the two together.</p>
-    <p class="lede">Drag the slider for how many weeks to include; at one week, the arrows step through the gameweeks. A number beside a team is how many of your players play for them. Tap any fixture for the likely scores, both teams’ expected goals and the referee.</p>${sheetFoot()}`;
+    <p class="lede"><b>Attackers</b> shows the goals each team is expected to score, from the model’s team ratings and, for the next round, bookmaker odds. <b>Defenders</b> shows the chance of keeping a clean sheet. <b>Both</b> puts goals on top and the clean-sheet chance underneath, each coloured for its own side.</p>
+    <p class="lede"><b>The colours</b> split every match in the next ${GWS.length} gameweeks into five groups of about the same size, from great to very hard, so they compare fixtures with each other. The key says which numbers each colour covers. They’re the same colours as on your Squad pitch.</p>
+    <p class="lede">Teams are listed best first. Under each name is the total for the weeks you’ve chosen, or “Easier GW20+” or “Harder GW20+” when the fixtures turn during them. In <b>Both</b>, tap A or D to sort by attack or defence alone.</p>
+    <p class="lede">The weeks button changes how many weeks you see, up to ${FXLIST().length}. At one week, arrows step through the gameweeks. Tap any match for likely scores and the referee, or a team for everything about it.</p>${sheetFoot()}`;
   showSheet();
 }
 function openMatch(g, side, opp, teamId){
@@ -5301,8 +5290,9 @@ function statusChips(p){
 }
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.72";
+const APP_VERSION = "6.73";
 const WHATS_NEW = [
+  "Fixtures made simpler: every club by shirt and name, a key that says what each colour means, and twice as many teams on the first screen",
   "Quicker to read: more players on the first screen, Home says everything once, captains lead with their best three reasons, clearer fixture colours everywhere, bigger small text, and one button for your plans",
   "DEFCON chances now count every tackle, block, interception and clearance a player makes, so near misses count too",
   "Minutes check: before each deadline, the players most likely to surprise us on minutes, your squad first. Tap Starts, 50–50, Bench or Out and your projections, captain and planner follow",
@@ -5455,7 +5445,7 @@ const GUIDE_STORE = "fpllab.guide.v1";
 const TIP_STORE = "fpllab.tips.v1";
 const TIPS = {
   players: "Every player has a verdict and a pick score out of 100. Tap anyone for the reasons.",
-  fixtures: "Each box is one match: the opponent, H or A, and the goals expected (for attackers) or the chance of a clean sheet (for defenders). Green is a good week, red a hard one. Tap a match for likely scores.",
+  fixtures: "Each box is one match: the opponent, H or A, and the goals expected (attackers) or the chance of a clean sheet (defenders). The key says what each colour means. Tap a match for likely scores.",
   captain: "Swipe the cards for different ways to pick: our pick, the easy choice, the highest ceiling and what the top 500 are doing.",
   teams: "Tap a team for its shot maps, recent form, best players and set-piece takers.",
   squad: "Show my plans gives you a safe, a balanced and an aggressive plan. Tap a gameweek or a player to see more.",

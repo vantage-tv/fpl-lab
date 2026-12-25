@@ -497,6 +497,25 @@ const GROUPS = {
     check("every match has a card with the projections' own numbers", r.all && r.nums, JSON.stringify(r)); check("each of your players is on a card", r.players);
     check("the odds show only when they differ, and both sets are on the match page", r.differ && r.quiet && r.bars === 2 && r.sheet, JSON.stringify(r)); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close();
   },
+  async "the Fixtures page"(){
+    const pg = await open(0); await pg.evaluate(() => { __t.state.ahead = 5; __t.state.fxMode = "split"; location.hash = "#fixtures"; }); await pg.waitForSelector(".fxteam");
+    const look = () => pg.evaluate(() => { const v = document.querySelector("#view"), col = {}, key = [...v.querySelectorAll(".fxscale i")].map(x => x.innerText.split("\n"));
+      v.querySelectorAll(".onec").forEach(c => (c.matches(".both") ? [...c.querySelectorAll("b")] : [c]).forEach(x => { const n = (x.matches("b") ? x : x.querySelector("b")).textContent; (col[n] = col[n] || new Set()).add(x.className.match(/d([1-5])/)[1]); }));
+      return {col: Object.fromEntries(Object.entries(col).map(([k, s]) => [k, [...s]])), key, rows: v.querySelectorAll("tbody tr").length, names: [...v.querySelectorAll(".fxteam b")].map(x => x.textContent), text: v.innerText, side: document.documentElement.scrollWidth - innerWidth}; });
+    // the key's own words decide which colour each number should be
+    const fits = (n, r) => { const x = parseFloat(n), v = r.replace(/%/g, ""); return v.startsWith("under") ? x < +v.slice(6) : v.endsWith("+") ? x >= +v.slice(0, -1) : v.includes("–") ? x >= +v.split("–")[0] && x <= +v.split("–")[1] : x === +v; };
+    for (const m of ["att", "def", "both"]){ await pg.tap(`[data-splitsort="${m}"]`); const r = await look();
+      const bad = Object.entries(r.col).filter(([n, c]) => c.length !== 1 || !fits(n, r.key[c[0] - 1][m === "both" && n.includes("%") ? 2 : 1]));
+      check(`${m}: every number has the colour the key gives it`, r.key.length === 5 && Object.keys(r.col).length > 10 && !bad.length, JSON.stringify([bad, r.key]));
+      check(`${m}: 20 clubs by name, no sideways scrolling`, r.rows === 20 && r.names.includes("Arsenal") && new Set(r.names).size === 20 && r.side <= 0 && !/NaN|undefined/.test(r.text), JSON.stringify([r.rows, r.side])); }
+    await pg.tap('[data-splitsort="att"]'); check("the weeks slider is behind its button", !await pg.locator("#wk-fx").isVisible()); await pg.tap("[data-fxwk]"); check("the button opens it and keeps the focus", await pg.locator("#wk-fx").isVisible() && await pg.evaluate(() => document.activeElement.dataset.fxwk === "1"));
+    // a blank and a double gameweek: the turn names a week the club plays in, and nothing breaks
+    const odd = await pg.evaluate(() => { const d = JSON.parse(JSON.stringify(__t.D)), g = d.meta.gws, id = 1, m = d.fixtures.filter(f => f.h === id || f.a === id), lam = (f, v) => { if (f.h === id) f.lh = v; else f.la = v; };
+      m.forEach(f => { const k = g.indexOf(f.gw); if (k >= 0) lam(f, k < 3 ? 0.6 : 3); }); m.find(f => f.gw === g[2]).gw = g[4]; __t.setData(d); __t.state.ahead = 6; __t.state.splitSort = "att"; __t.render();
+      const tr = document.querySelector(`#view td[data-team="${id}"]`).parentElement; return {under: tr.querySelector("small").textContent, blank: tr.innerText.includes("Blank"), two: tr.querySelectorAll("td:nth-child(6) .onec").length, g}; });
+    check("a blank and a double show, and the turn is a week he plays in", odd.blank && odd.two === 2 && odd.under.includes(`Easier GW${odd.g[4]}+`), JSON.stringify(odd));
+    await pg.evaluate(() => { __t.state.ahead = 1; __t.render(); }); check("one week has arrows and one match column", await pg.locator("[data-fxone]").count() === 2 && await pg.locator("#view thead th").count() === 2);
+    await pg.tap(".fxteam"); await pg.waitForSelector("#sheet[open]"); check("tapping a club opens it", (await pg.locator("#sheetTitle").innerText()).length > 2); check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close(); },
   async "minutes check"(){
     const ST = "fpllab.mincheck.v1", MS = "fpllab.mins.v1", home = p => p.evaluate(() => { location.hash = "#week"; }).then(() => p.waitForSelector("[data-mckopen]"));
     // a team loaded: squad 2 owns Palmer, whose minutes are uncertain, and has set someone's minutes himself

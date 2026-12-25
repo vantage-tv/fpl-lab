@@ -1741,3 +1741,11 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
   week, three seasons, change in squared error: answers right 70% of the time +0.158 replacing v +0.002 halfway; 80% +0.078 v -0.034; 90% -0.015 v -0.077; 97% -0.080 v -0.106. `mckFull` = `minutes_for` = what an answer stands for by
   itself (sent in the message and used to rank the list). `build()` runs the coming gameweek without answers first, then mixes. Keep the app and engine rules the same; both suites check it.
 - Service worker cache fpl-lab-v26.
+
+## Changes in v6.73 (Fixtures page)
+
+- `viewSplit`: each club is its shirt (`shirt`) and full name; real club badges are trademarks, so don't use them. Under the name: the total for the weeks shown, or "Easier GW20+" / "Harder GW20+" (`turnOf`, counts only weeks with a match).
+  Gone: the Run column, the Best / Getting better / Avoid pills, the count of your players per club (`i.mine`) and the unlabelled legend.
+- `fxScale(mode)`: Great to Very hard with the figures each colour covers, also in the colour key sheet. The Squad pitch keeps the words-only `fxKey()`, because it mixes goals and clean sheets.
+- `xgClass` and `csClass` grade the rounded figure people see (`to1`, `to2`), so the same number has the same colour everywhere. Before, one 1.6 could be grey and another green.
+- The weeks slider sits behind a "5 weeks" button under 700px (`state.fxWk`, `[data-fxwk]`). Test group "the Fixtures page". Service worker cache fpl-lab-v27.
