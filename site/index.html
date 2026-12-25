@@ -404,7 +404,6 @@ h3 .term{font-weight:inherit}
 .fstrip{vertical-align:middle;margin:0 4px}
 .tline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
 .pbar2{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--sunk);margin:8px 0 4px}
-.pbar2.thin{height:5px;border-radius:3px;margin:6px 0 0;max-width:220px}
 .pbar2 i{display:block;height:100%}
 .pbkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
 .pbkey i,.ksw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -447,7 +446,6 @@ nav.tabs a{font-size:10.5px}
 .topbar{display:none}
 /* quieter rows: name, tag, next match and the number lead; detail recedes */
 .row .chips .chip{font-size:11.5px;font-weight:700;padding:2px 7px;opacity:.82}
-.row .pbar2.thin{opacity:.6}
 .row .sub{font-size:13px}
 
 /* v6.10 plain card, verdicts, team tiles */
@@ -2759,7 +2757,7 @@ function playerAgainst(p){
 }
 function playerStats(p){
   const n = p.next, s = p.season || {}, opp = n ? T[n.opp] : null, np = (p.shots || []).filter(x => !x[5]).length;
-  const shots = p.pos === 1 ? "" : np ? shotMapHtml(p) : s.shots90 > 0 && !p.shots ? "" : `<h3>Every shot this season</h3><p class="lede">${(p.shots || []).length ? "Only penalties so far, and the map leaves those out." : "No shots this season."}</p>`;
+  const shots = p.pos === 1 ? "" : np ? shotMapHtml(p) : s.shots90 > 0 && !p.shots ? "" : `<h3>Every shot except penalties</h3><p class="lede">${(p.shots || []).length ? "Only penalties so far, and the map leaves those out." : "No shots this season."}</p>`;
   const why = n ? `${p.why && p.why.length ? whyList(p) : ""}${ctxBlock(p)}${cantPlay(p) ? "" : `<h3>The numbers behind GW${GWS[0]}</h3><dl class="kv"><dt>Expected minutes${p.hand ? " (checked by hand)" : ""}</dt><dd>${weekMins(p)}</dd>${p.pos > 1 ? `<dt>Expected goals, assists</dt><dd>${f2(n.xg)}, ${f2(n.xa)}</dd><dt>Goal or assist</dt><dd>${pct(n.ret)}</dd>` : ""}
     ${p.pos <= 3 ? `<dt>Clean sheet</dt><dd>${pct(n.cs)}</dd>` : ""}${p.pos >= 2 ? `<dt>DEFCON points (${f1(n.dc_proj)} actions expected)</dt><dd>${pct(dcReal(p))}</dd>` : ""}</dl>`}` : "";
   const matchup = n && p.pos > 1 && p.prof && opp.prof.def.six ? `<p class="lede">Left: where ${esc(p.n)}’s non-penalty xG comes from. Right: where ${esc(opp.name)} concede, as a multiple of the league average.</p>
@@ -4165,17 +4163,6 @@ function formStrip(t, w = 96){
   const yAvg = 24 - 22 * avg / max;
   return `<svg class="fstrip" viewBox="0 0 ${w} 26" width="${w}" height="26" role="img" aria-label="${esc(teamTrendText(t))}">${r.map((x, i) => { const h = Math.max(2, 22 * x[3] / max); return `<rect x="${4 + i * bw + 2}" y="${24 - h}" width="${bw - 5}" height="${h}" rx="2" fill="${col}"><title>GW${x[0]} v ${esc(x[1])}: ${f2(x[3])} xG</title></rect>`; }).join("")}<line x1="0" y1="${yAvg}" x2="${w}" y2="${yAvg}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="3 3"/></svg>`;
 }
-// fixture grades: A (goals expected) and D (clean sheet chance), 1 = best, 5 = worst
-// points split into a coloured bar
-const PB = [["app","Minutes","#B4B2A9"],["goals","Goals","#D85A30"],["pens","Penalties","#993C1D"],["assists","Assists","#EF9F27"],["cs","Clean sheet","#1D9E75"],["defcon","DEFCON","#7F77DD"],["saves","Saves","#378ADD"],["bonus","Bonus","#D4537E"]];
-function pointsBar(bd, total, thin){
-  if (!bd) return "";
-  const parts = PB.map(([k, l, c]) => [k, l, c, Math.max(0, bd[k] || 0)]).filter(x => x[3] >= 0.05), sum = parts.reduce((s, x) => s + x[3], 0) || 1;
-  const neg = (bd.gc || 0) + (bd.cards || 0);
-  const bar = `<div class="pbar2 ${thin ? "thin" : ""}" role="img" aria-label="Where the points come from">${parts.map(([k, l, c, v]) => `<i style="width:${100 * v / sum}%;background:${c}" title="${l}: ${f1(v)}"></i>`).join("")}</div>`;
-  if (thin) return bar;
-  return bar + `<div class="pbkey">${parts.map(([k, l, c, v]) => `<span><i style="background:${c}"></i>${l} ${f1(v)}</span>`).join("")}${neg < -0.04 ? `<span><i style="background:var(--down)"></i>Deductions −${f1(-neg)}</span>` : ""}</div>`;
-}
 // "If form continues": two bars
 function formBars(p){
   if (!p.ep) return "";
@@ -4285,7 +4272,7 @@ function openKey(){
     <h3>Beside a name</h3><dl class="kv"><dt><i class="ydot"></i>Name</dt><dd>In your squad</dd><dt>${tagPill(["bad", "Rarely starts"])}</dt><dd>Red: he can’t play, or rarely starts</dd><dt>${tagPill(["warn", "May not start"])}</dt><dd>Amber: a risk, such as an injury doubt or a ban close</dd><dt>${tagPill(["good", "Due points"])}</dt><dd>Green: chances without the points to match lately</dd><dt>${tagPill(["", "On penalties"])}</dt><dd>Grey: worth knowing</dd></dl>
     <h3>Team form</h3><p class="lede">${["hot","warming up","steady","cooling","cold"].map(k => `<span class="tpill" style="background:${TREND_STYLE[k][0]};color:${TREND_STYLE[k][1]}">${TREND_STYLE[k][2]} ${k[0].toUpperCase() + k.slice(1)}</span>`).join(" ")}</p>
     <p class="sub">Mini bars are xG in each of the last ${FORM_N} games; the dashed line is the season average.</p>
-    <h3>Points blocks</h3><p class="sub">Each block is half a point this week, one point over six weeks. Outlined blocks show a typical nailed player in his position.</p><div class="pbkey">${PB.map(([k, l, c]) => `<span>${sw(c)}${l}</span>`).join("")}</div>
+    <h3>Points blocks</h3><p class="sub">Each block is half a point this week, one point over six weeks. Outlined blocks show a typical nailed player in his position.</p><div class="pbkey">${PB_ORDER.map(([k, l, c]) => `<span>${sw(c)}${l}</span>`).join("")}</div>
     <h3>Reasons and changes</h3><dl class="kv"><dt>${toneDot("up")} ▲</dt><dd>Helps him</dd><dt>${toneDot("down")} ▼</dt><dd>Counts against him</dd><dt>${toneDot("flat")} ●</dt><dd>Context</dd><dt><span class="fmark up">▲0.4</span></dt><dd>Form view change</dd></dl>
     ${sheetFoot()}`;
   showSheet();
@@ -7866,7 +7853,7 @@ function talismanCard(tid){
   const x = talisman(tid); if (!x) return "";
   const col = colours(tid)[0] === "#F5F5F5" ? colours(tid)[1] : colours(tid)[0];
   return `<button class="talcard" data-open="${x.p.id}"><span class="talh">Talisman</span><b>${mineDot(x.p.id)}${esc(x.p.n)}</b> ${verdictPill(x.p)} ${tagPill(playerTag(x.p))}
-    <span class="sub">${posLab(x.p.pos)} · ${money(x.p.price)} · ${f1(x.p.own)}% owned</span>
+    <span class="sub">${posLab(x.p.pos)} ${money(x.p.price)}, ${f1(x.p.own)}% owned</span>
     <span class="talbar"><i style="width:${Math.min(100, 100 * x.g)}%;background:${col}"></i><i style="width:${Math.min(100, 100 * x.a)}%;background:${col};opacity:.5"></i></span>
     <span class="sub">Takes <b>${pct(x.g)}</b> of ${esc(T[tid].name)}’s expected goals and sets up <b>${pct(x.a)}</b> of their expected assists${(k => k && k <= 10 ? `: the ${k === 1 ? "" : ordinal(k) + "-"}biggest share in the league` : "")(talismanRank(tid))}.${x.p.taker ? " On penalties." : ""} ${!spFit(x.p.id) ? "He’s out at the moment, so somebody else has to step up." : x.g >= 0.25 ? "If he’s out, their attack loses its main outlet." : "He’s their biggest single threat, but they share chances around."}</span></button>`;
 }
@@ -7908,7 +7895,7 @@ function shotMapBlock(shots, title, who){
     <div class="shotleg"><span><i class="g"></i>Goal</span><span><i class="s"></i>Saved</span><span><i class="m"></i>Missed or blocked</span><span>Bigger = better chance</span></div>
     <p class="sub">${s.n < 5 ? "Only a few shots so far, so don’t read much into where they came from" : `${pct(s.closeShare)} of ${who} expected goals came from the six-yard box or the middle of the penalty area: ${s.closeShare >= 0.6 ? "good chances like these tend to keep coming" : s.closeShare >= 0.4 ? "a fair share of good chances" : "many come from harder positions, which are less reliable"}`}. Penalties left off${s.pens ? ` (${s.pens} taken)` : ""}.</p>`;
 }
-function shotMapHtml(p){ return shotMapBlock(p.shots, "Every shot this season", "his"); }
+function shotMapHtml(p){ return shotMapBlock(p.shots, "Every shot except penalties", "his"); }
 let TEAM_SHOTS = null;
 function teamShots(tid){
   if (!TEAM_SHOTS){ TEAM_SHOTS = {}; D.players.forEach(p => (p.shots || []).forEach(s => { (TEAM_SHOTS[p.t] = TEAM_SHOTS[p.t] || {f: [], a: []}).f.push(s); if (s[4]) (TEAM_SHOTS[s[4]] = TEAM_SHOTS[s[4]] || {f: [], a: []}).a.push(s); })); }
