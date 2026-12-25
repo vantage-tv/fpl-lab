@@ -4669,7 +4669,7 @@ function betterOptions(p){
   const v = verdict(p); if (!v || !["Sell","Don’t buy","Watch"].includes(v.word)) return "";
   const owned = new Set(state.squad.ids), banned = new Set((RULES && RULES.ban) || []);
   const budget = owned.has(p.id) ? (sellPriceOf(p) || p.price) + Number(state.squad.bank || 0) : p.price + 0.5;
-  const alts = D.players.filter(q => q.pos === p.pos && q.id !== p.id && !owned.has(q.id) && !banned.has(q.id) && available(q) && minutesSecurity(q).level === "green" && q.price <= budget + 1e-9 && q.ep6 > p.ep6)
+  const alts = D.players.filter(q => q.pos === p.pos && q.id !== p.id && !owned.has(q.id) && !banned.has(q.id) && goodGet(q) && minutesSecurity(q).level === "green" && q.price <= budget + 1e-9 && q.ep6 > p.ep6)
     .sort((a,b) => b.ep6 - a.ep6).slice(0, 3);
   if (!alts.length) return "";
   return `<h3>Better options for ${owned.has(p.id) ? "the money" : "about the same price"}</h3><ul class="list">${alts.map(q => playerRow(q, "+" + f1(q.ep6 - p.ep6), `over ${GWS.length} GWs`)).join("")}</ul>`;
