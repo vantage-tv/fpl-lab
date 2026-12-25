@@ -2975,8 +2975,8 @@ def hand_model(it):
 
 def hand_blend(hand, alone):
     """Each answer mixed with what the model alone had for him (minutes_check.halfway)."""
-    return {pid: {**h, **minutes_check.halfway(h["a"], int(alone[pid]["p"]["element_type"]), hand_model(alone[pid])["p60"])}
-            for pid, h in hand.items() if pid in alone}
+    had = {pid: hand_model(alone[pid]) for pid in hand if pid in alone}
+    return {pid: {**hand[pid], **minutes_check.halfway(hand[pid]["a"], int(alone[pid]["p"]["element_type"]), x["p60"], x["m"])} for pid, x in had.items()}
 
 
 def hand_words(h):

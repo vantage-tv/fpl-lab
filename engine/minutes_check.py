@@ -63,17 +63,24 @@ def chances(m, pos):
     return round(p60, 3), round(1 - p60, 3) if m > 0 else 0.0
 
 
-def halfway(answer, pos, model):
-    """What an answer counts as: halfway between the chance of 60+ minutes it stands for and our own (`model`, fitness and
-    rotation included). Tested on three seasons with made-up answers for the 8 and 16 least certain players a week: halfway
-    beat putting the answer in place of our chance whether answers were right 70%, 80%, 90% or 97% of the time, and replacing
-    was worse than no answers at all below about 90%. "Out" is for players who are known to be out, so it counts in full.
-    mckMins in site/index.html is the same."""
-    if minutes_for(pos, answer) == 0:
+def halfway(answer, pos, model, mins):
+    """What an answer counts as: halfway between what it says and what the model alone had, for the chance of 60+ minutes (`model`)
+    and the minutes (`mins`), both with fitness and rotation in them. Tested on three seasons with made-up answers for the 8 and
+    16 least certain players a week: halfway beat putting the answer in place of ours whether answers were right 70%, 80%, 90%
+    or 97% of the time, and replacing was worse than no answers at all below about 90%. "Starts" never lowers a player we
+    already expected to start, and "Bench" never adds minutes. "Out" is for players known to be out, so it counts in full.
+    mckHalf in site/index.html is the same."""
+    full = minutes_for(pos, answer)
+    if full == 0:
         return dict(m=0, p60=0.0, p1=0.0)
-    said = {"start": P60_MAX[pos], "half": 0.5, "bench": 0.0}[answer]
-    p60 = round((said + min(1.0, max(0.0, model))) / 2, 3)
-    return dict(m=int(30 + 45 * p60 + 0.5), p60=p60, p1=round(1 - p60, 3))
+    said, q = {"start": P60_MAX[pos], "half": 0.5, "bench": 0.0}[answer], min(1.0, max(0.0, model))
+    p60, m = (said + q) / 2, (full + mins) / 2
+    if answer == "start":
+        p60, m = max(p60, q), max(m, mins)
+    elif answer == "bench":
+        m = min(m, mins)
+    p60 = round(p60, 3)
+    return dict(m=int(m + 0.5), p60=p60, p1=round(1 - p60, 3))
 
 
 def text(v):

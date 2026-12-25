@@ -134,14 +134,17 @@ class Permission(unittest.TestCase):
         return quiet(M.allowed, ev, self.hub)
 
     def test_an_answer_counts_halfway(self):
-        self.assertEqual(M.halfway("start", 3, 0.5), dict(m=63, p60=0.725, p1=0.275))
-        self.assertEqual(M.halfway("bench", 3, 0.5), dict(m=41, p60=0.25, p1=0.75))
-        self.assertEqual(M.halfway("half", 4, 0.9)["p60"], 0.7)
+        self.assertEqual(M.halfway("start", 3, 0.5, 48), dict(m=64, p60=0.725, p1=0.275))
+        self.assertEqual(M.halfway("bench", 3, 0.5, 48), dict(m=32, p60=0.25, p1=0.75))
+        self.assertEqual(M.halfway("half", 4, 0.9, 79), dict(m=62, p60=0.7, p1=0.3))
         for a, pos in (("out", 3), ("bench", 1)):
-            self.assertEqual(M.halfway(a, pos, 0.9), dict(m=0, p60=0.0, p1=0.0))
-        for a in ("start", "half", "bench"):                # always between the answer and our own chance
-            for q in (0.0, 0.2, 0.8, 1.0):
-                self.assertTrue(min(q, 0.0) <= M.halfway(a, 2, q)["p60"] <= 0.975)
+            self.assertEqual(M.halfway(a, pos, 0.9, 80), dict(m=0, p60=0.0, p1=0.0))
+
+    def test_an_answer_never_moves_him_the_wrong_way(self):
+        for pos in (2, 3, 4):
+            for q, m in ((0.0, 0), (0.1, 13), (0.5, 48), (0.9, 79), (0.97, 84), (1.0, 86)):
+                up, down = M.halfway("start", pos, q, m), M.halfway("bench", pos, q, m)
+                self.assertTrue(up["m"] >= m and up["p60"] >= q and down["m"] <= m and down["p60"] <= q, (pos, q, m))
 
     def test_only_people_who_can_write(self):
         self.assertTrue(self.ask(event(self.ROW)))

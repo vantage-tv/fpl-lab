@@ -3131,11 +3131,11 @@ function handBox(p){
 const MINS_STORE = "fpllab.mins.v1";
 let MINS = (() => { try { return JSON.parse(localStorage.getItem(MINS_STORE) || "{}"); } catch(e) { return {}; } })();
 function saveMins(){ try { localStorage.setItem(MINS_STORE, JSON.stringify(MINS)); } catch(e) {} }
-function minutesPoints(p, i, m){
+function minutesPoints(p, i, m, c){   // c: his chance of 60+ minutes, when known; otherwise worked out from the minutes
   const full = p.epf ? p.epf[i] : null;
   if (full == null) return p.ep_orig ? p.ep_orig[i] : p.ep[i];
   if (!full) return 0;   // no fixture that week
-  const p60 = Math.max(0, Math.min(1, (m - 30) / 45)), app = 2 * p60 + (m > 0 ? 1 - p60 : 0);
+  const p60 = c != null ? c : Math.max(0, Math.min(1, (m - 30) / 45)), app = 2 * p60 + (m > 0 ? 1 - p60 : 0);
   return Math.max(0, app + Math.max(0, full - 2) * (m / 88));
 }
 function applyMinutes(p){
@@ -3143,7 +3143,7 @@ function applyMinutes(p){
   if (!p.ep_orig) p.ep_orig = [...p.ep];
   let e = MINS[p.id]; if (e && e.mc && p.hand && p.hand.a === e.a) e = null;   // the same answer is already in the site's own number
   p.ep = [...p.ep_orig];
-  if (e){ for (let i = 0; i < p.ep.length; i++) if (e.all || i === 0) p.ep[i] = +minutesPoints(p, i, e.m).toFixed(2); }
+  if (e){ for (let i = 0; i < p.ep.length; i++) if (e.all || i === 0) p.ep[i] = +minutesPoints(p, i, e.m, e.p).toFixed(2); }
   p.ep6 = +p.ep.reduce((a,b) => a + b, 0).toFixed(1);
   if (p.cap_orig === undefined) p.cap_orig = p.cap ?? null;
   p.cap = e && p.cap_orig != null ? p.ep[0] : p.cap_orig;   // the captain picks rank on this, so it has to follow the minutes too
@@ -9072,9 +9072,17 @@ const MCK_ANS = {start: "Starts", half: "50–50", bench: "Bench", out: "Out"};
 const mckFull = (p, a) => a === "start" ? [0, 90, 85, 80, 75][p.pos] : a === "half" ? 45 : a === "bench" ? (p.pos === 1 ? 0 : p.pos === 2 ? 10 : 15) : 0;
 // What an answer counts as: halfway between the chance of 60+ minutes it stands for and our own, because an answer that's sometimes
 // wrong did worse than our own estimate when it simply replaced it (three seasons, see halfway() in engine/minutes_check.py). Out counts in full.
-const mckOwn = p => p.hand ? p.hand.model.p60 : Math.min(1, play60(p) * ((p.next && p.next.rot) || 1));
-const mckMins = (p, a) => !mckFull(p, a) ? 0 : Math.floor(30 + 45 * ((a === "start" ? [0, 0.99, 0.95, 0.95, 0.95][p.pos] : a === "half" ? 0.5 : 0) + mckOwn(p)) / 2 + 0.5);
-const mckPts = (p, a) => +minutesPoints(p, 0, mckMins(p, a)).toFixed(2), mckFullPts = (p, a) => minutesPoints(p, 0, mckFull(p, a)), mckBase = p => (p.ep_raw || p.ep)[0] || 0;
+// "Starts" never lowers a player we already expected to start, and "Bench" never adds minutes.
+const mckOwn = p => p.hand ? [p.hand.model.p60, p.hand.model.m] : [Math.min(1, play60(p) * ((p.next && p.next.rot) || 1)), weekMins(p)];
+function mckHalf(p, a){
+  const full = mckFull(p, a), [q, own] = mckOwn(p); if (!full) return {m: 0, p: 0};
+  const said = a === "start" ? [0, 0.99, 0.95, 0.95, 0.95][p.pos] : a === "half" ? 0.5 : 0; let c = (said + q) / 2, m = (full + own) / 2;
+  if (a === "start"){ c = Math.max(c, q); m = Math.max(m, own); } else if (a === "bench") m = Math.min(m, own);
+  return {m: Math.floor(m + 0.5), p: +c.toFixed(3)};
+}
+const mckMins = (p, a) => mckHalf(p, a).m;
+const mckPts = (p, a) => { const h = mckHalf(p, a); return +minutesPoints(p, 0, h.m, h.p).toFixed(2); };
+const mckFullPts = (p, a) => minutesPoints(p, 0, mckFull(p, a)), mckBase = p => (p.ep_raw || p.ep)[0] || 0;
 const mckMark = p => [...new TextEncoder().encode(`${p.st}|${p.news || ""}`)].reduce((h, b) => Math.imul(h ^ b, 16777619) >>> 0, 2166136261).toString(16).padStart(8, "0");   // the same as mark() in engine/minutes_check.py
 const mckNews = p => [p.st, p.news || "", p.av ? p.av[0] : ""].join("|");
 let MCK = (() => { try { return JSON.parse(localStorage.getItem(MCK_STORE) || "null"); } catch(e) { return null; } })();
@@ -9185,7 +9193,7 @@ function mckTap(id, a){
   const st = mckStore(), was = MINS[id], had = !!(state.exact || (RULES.result && resultLive())), site = OWNER && p.hand;
   delete MINS[id]; delete st.left[id];
   if (site){ st.drop = {...st.drop}; if (a && a !== "left") delete st.drop[id]; else st.drop[id] = 1; }   // off his list, so off the site with the next one sent
-  if (a === "left") st.left[id] = mckNews(p); else if (a) MINS[id] = {m: mckMins(p, a), all: false, mc: GWS[0], a, n: mckNews(p)};
+  if (a === "left") st.left[id] = mckNews(p); else if (a) MINS[id] = {...mckHalf(p, a), all: false, mc: GWS[0], a, n: mckNews(p)};
   saveMck();
   if (was || MINS[id]){ minsChanged(id); guardPlan(); }   // the plan was made with the old minutes
   softScroll(render); drawMinCheck(id, a ? "[data-mckundo]" : "button");

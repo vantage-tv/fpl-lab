@@ -1736,7 +1736,8 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
 - **Home** says captain, transfer and alerts once, in "Your three decisions". **Captain** opens with the best three reasons, then "More reasons (n)". **Squad** has one button: Show my plans, then Stop, then "Solve again"
   in the folded row (this replaces the older notes on the solve bar and "Solve from GW18").
 - **Colours**: light mode uses the pitch's five fixture colours everywhere; `--g1` to `--g5` are the darker set for thin signal bars. No text under 11.5px on Players, Fixtures and Teams; sheets may still have some.
-- **Minutes answers count halfway** (`minutes_check.halfway`, `hand_blend`, `mckMins`, `mckOwn`): Starts, 50-50 and Bench meet our own chance in the middle; Out counts in full. Made-up answers for the 8 least certain players a
+- **Minutes answers count halfway** (`minutes_check.halfway`, `hand_blend`, `mckHalf`, `mckOwn`): Starts, 50-50 and Bench meet our own chance in the middle; Out counts in full; "Starts" never lowers a player
+  and "Bench" never adds minutes. Made-up answers for the 8 least certain players a
   week, three seasons, change in squared error: answers right 70% of the time +0.158 replacing v +0.002 halfway; 80% +0.078 v -0.034; 90% -0.015 v -0.077; 97% -0.080 v -0.106. `mckFull` = `minutes_for` = what an answer stands for by
   itself (sent in the message and used to rank the list). `build()` runs the coming gameweek without answers first, then mixes. Keep the app and engine rules the same; both suites check it.
 - Service worker cache fpl-lab-v26.
