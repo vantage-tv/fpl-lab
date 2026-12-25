@@ -94,16 +94,11 @@ Swipeable cards answer one question: *what do you want from your captain this we
 - **Verdicts on every player**: **Buy, Watch, Don't buy** (or **Hold** and **Sell** for your own players), driven by a **pick score from 0 to 100**. The pick score is mostly how many points he projects over the next six weeks compared with a typical nailed player at his price, plus fixture timing, minutes security and ceiling. The weights were fitted on last season.
 - **A small set of tags on each row**: position, minutes light (green, amber or red), player type (*Goal threat, Creator, Clean-sheet defender, DEFCON earner…*) and outcome shape (*Ceiling, Boom or bust, Safe floor*).
 
-**Each player's page includes:**
-- The verdict with its reason and a score ring
-- A plain-English summary of this week's fixture, the most likely scores and his share of his team's chances
-- **Where his points come from**, as blocks you can count, compared with a typical player in his position
-- Next six gameweeks, form match by match, a percentile radar, a shot map and matchup notes
-- A **role tracker** for midfielders: deep, mixed or advanced, game by game
-- The range of outcomes from 3,000 simulations
-- What-ifs: *if recent form continues* and *on home/away record*
-- Minutes and rotation, including cup and European games either side
-- Better options at the same price
+**Each player's page has four tabs, one question each:**
+- **Overview** (should I buy him?): the verdict with its score ring, his expected points, his next six fixtures in five colours, what's for and against him, and better options at the same price. One fold holds the longer reading: where his points come from, what could move the number and how sure we are
+- **Matches** (what has he done?): points and starts, a minutes bar for every gameweek, where his season's points came from, and every match to open
+- **Fixtures** (when should I have him?): his points week by week, his best and lowest weeks, the ten matches after that, and rules for the planner
+- **Stats** (are his numbers real?): his role, bars against others in his position (saves, goals prevented and clean sheets for keepers), a shot map, and the range of outcomes from 3,000 simulations
 
 <br clear="right">
 
@@ -158,7 +153,7 @@ Team profiles with tabs and shot maps, each team's talisman, Triple Captain opti
 
 <img src="docs/screenshots/09-squad-pitch.png" width="220" align="right" alt="Squad pitch">
 
-- **Your team on a pitch**, in club-coloured shirts, with captain, vice-captain, swaps and minutes edits, for any gameweek.
+- **Your team on a pitch**, in club-coloured shirts, with captain, vice-captain and swaps, for any gameweek.
 - **Draft transfers on the pitch**: tap a player, choose *Transfer out*, and pick from affordable replacements ranked by the points they'd add to your team. Free transfers, bank, hits and the points change update as you go. Plan several weeks ahead in separate drafts (A, B, C…).
 - **The planner**: lock players, sell-by and buy-by rules, bans, chips and settings. An **exact optimiser** (the HiGHS solver, running in your browser) finds the best six-week plan around your choices and leads with this week’s decision: each move’s gain to your whole team, how often it survives eight re-runs with the numbers shaken up, and a “Not this move” button. It counts the bench by how often each sub really plays and skips moves worth under 2 points; both rules were tested by replaying two seasons (about +25 points over last season, give or take 16, and about +5 over 11 weeks of this one). It works in the background while you carry on, and proves its plan is within 0.05 projected points of the best available from the players it considers, unless it says it ran out of time.
 - **Chips page**: the best week for each chip you have left, chosen together because you can only play one a gameweek. Weeks are compared as if the player stays fit, with a **risk-of-waiting** note alongside.
@@ -300,7 +295,7 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
   - club colours on cards;
   - position labels (**GK** amber, **DEF** green, **MID** blue, **FWD** red);
   - and calm everywhere else.
-- **Your data stays on your device**: your FPL ID, squad, drafts, rules and minute edits are saved in your browser, with export and import to back them up. No accounts, cookies, tracking or ads; the font is served from the site itself.
+- **Your data stays on your device**: your FPL ID, squad, drafts and rules are saved in your browser, with export and import to back them up. No accounts, cookies, tracking or ads; the font is served from the site itself.
 
 <p align="center">
   <img src="docs/screenshots/11-home-light.png" width="200" alt="Light mode">
