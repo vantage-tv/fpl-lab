@@ -1003,7 +1003,7 @@ class MatchesFile(unittest.TestCase):
         hist = pd.DataFrame([row(event=2, opp=3, was_home=False, fixture="b", minutes=70, clean_sheets=1, defensive_contribution=10, event_points=8),
                              row(event=1, opp=2, fixture="a", goals_scored=1, goals_conceded=3, yellow_cards=1, xg=0.456, event_points=6),
                              row(element=8, event=1, opp=2, fixture="a", minutes=0, starts=0, event_points=0)], index=[5, 9, 2])
-        return SimpleNamespace(hist=hist, fixtures=pd.DataFrame(fx), players=pd.DataFrame(dict(id=[7, 8], element_type=[2, 3])), season="2026-2027")
+        return NS(hist=hist, fixtures=pd.DataFrame(fx), players=pd.DataFrame(dict(id=[7, 8], element_type=[2, 3])), season="2026-2027")
 
     def test_rows(self):
         p = E.matches_export(self.ds())["p"]
