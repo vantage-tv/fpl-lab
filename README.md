@@ -112,18 +112,17 @@ Swipeable cards answer one question: *what do you want from your captain this we
 
 <img src="docs/screenshots/06-fixtures.png" width="220" align="right" alt="Fixture difficulty">
 
-- **Split fixture difficulty**: one view for **attackers** (goals the team is expected to score) and one for **defenders** (clean sheet chance), for the next 3, 6 or 10 gameweeks.
-- **Run tags and chips**: *Great run, Better from GW12, Harder from GW13*, plus "Best for attackers", "Getting better" and "Avoid".
-- **Likely scores** for every match.
+- **Every club's next 1 to 10 gameweeks**: for **attackers** (goals the team is expected to score), for **defenders** (clean-sheet chance) or both, in five colours from great to very hard, with a key that gives the figures behind each colour.
+- **When it turns**: *Easier GW20+* or *Harder GW20+* under a club's name.
+- **Matches**: a card for each match with goals expected, clean-sheet chances, one win bar and your players. Tap it for the bookmakers, likely scores and the referee.
 - **Swings**: who's getting easier or harder.
-- **Bookies vs model**: each match as a card with a win/draw/loss bar, bookmaker and model goals side by side, and what any disagreement means for FPL.
 - **Referees** (penalty and card records) and **rotation** around cup and European games.
 
 <br clear="right">
 
 ### 📈 Swings (Fixtures › Swings, with Fixtures and Form)
 
-- Each team's **next-four forecast against its last four**, as a dumbbell chart.
+- Each team's **next few matches against its last few**, as coloured opponents side by side, and when it turns.
 - **Heating up** and **cooling down**, with reasons.
 - Attackers to get ahead of, and ones to think about selling.
 - **Surprise runs**: teams beating the model's forecast, with how often that kind of run lasts.

@@ -1750,3 +1750,25 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
 - `xgClass` and `csClass` grade the rounded figure people see (`to1`, `to2`), so the same number has the same colour everywhere. Before, one 1.6 could be grey and another green.
 - `diff()` (player pages, head to head) now uses the same two graders; its own cut points are gone. A turn note only shows when the weekly totals agree with it, and Both ranks clubs by `worthOf` (5 for a great match down to 1), so a double counts twice.
 - The weeks slider sits behind a "5 weeks" button under 700px (`state.fxWk`, `[data-fxwk]`). Test group "the Fixtures page". Service worker cache fpl-lab-v27.
+
+## Changes in v6.74 (player pages, one tag a player, DEFCON history, Teams maps)
+
+- **Match file**: the engine writes `site/matches.json` with data.json (every player's matches and the points from each part). The app downloads it only when needed: `loadMatches()`, then `playerMatches(id)`
+  (null = not loaded, [] = hasn't played). It isn't in git. live.yml must keep copying it from the live site, as it does mcp.json, or every live run removes it. A double is ONE row (`n: 2`) and its parts
+  may not add up: never count actions, use `b.defcon`. setData() clears `MATCHES`.
+- **Player page** (`openPlayer`, `PTABS`, `ptabNow`): Overview, Matches, Fixtures, Stats; an old saved "role" tab opens Stats. `state.pz` = {open, all, far}. Redraw with `redrawPlayer(id, selector)`. `needMatches` / `matchesWait`
+  handle loading, failure and Try again. Classes `.pz-`. `forAgainst(p)` gives up to five [title, detail] pairs a side: every flag, and one yellow from a ban, must be under Against.
+- **Rows**: build every player list from `rowName(p)` and `rowSub(p)` (or `playerRow`). The next match is a coloured box (`gradeChips`): goals for MID and FWD, clean sheet for DEF and GK. The dot (`mineDot`) only means "in your squad".
+- **Tags**: one at most, the first that applies in `playerTag`: can't play, may not start, 1 yellow from a ban, Due points, On penalties. Red, amber, green, grey (`.ptag`; `.rtag` is the form table's). `rowTag` lets a quick view
+  show its own figure unless there's a risk. "Rarely starts" = one start or none in the last five and under 50% for an hour (judgement, not fitted).
+- **Same words everywhere**: `startKey` and `START_WORDS` are the only source for words about starting; `startTag` turns them into the tag, and `forAgainst` uses the tag's own words. A new tag needs a matching line in `forAgainst`.
+- **Gone**: signal bars, minutes dots, player types, Boom or bust / Ceiling / Safe floor tags (the Captain page's lenses stay), the Role tab, the radar on the player page (Compare keeps it), what-if chips, and setting minutes by hand.
+  Saved forecasts keep the shape ["", haul, blank, due]; the accuracy page checks Due points only.
+- **Minutes check is for the owner only** (Owner tools on). `clearOldChecks()` deletes any other saved minutes at start-up, and turning Owner tools off clears the answers. This replaces the v6.70 note about the user's own
+  minutes. Keep `fpllab.mins.v1` in STORE_SHAPES so old exports still import.
+- **DEFCON page** (`defconView`, `dcRecord`, `dcBoxes`): Past gameweeks or Next match. Its slider is `state.dcN` (default 6) and must not change the look-ahead: a shared weeks slider only does that when it has `data-ctx`.
+- **Teams maps** (`zoneMap`, `spreadOut`): one function draws the shirts and the list below from the same `o.at(t)`; never work a zone out twice. Quality map: 55+ is good (`GOOD_END`, as on the tiles). Form map: attack 50+ is
+  strong, so a club at 53 is strong on one and not the other; each help sheet says its own cut-off.
+- **Expected table** (`deservedRows`, `DUE_GAP` = 3): compares the rounded points on screen and ranks by total points; `leaguePositions()` ranks by points a game, so the two can differ when clubs have games in hand.
+- `sheetSwipe`: pulling down closes a sheet only from its top; sideways changes tab from anywhere on it. Thin bars use `--g1` to `--g5`, not the fill colours.
+- Test groups "player rows and tags", "DEFCON over past gameweeks", "the player page", "expected table and team maps". README screenshots are still the old ones. Not tried on a real phone. Service worker cache fpl-lab-v28.

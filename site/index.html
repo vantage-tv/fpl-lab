@@ -378,10 +378,7 @@ h3 .term{font-weight:inherit}
 .dbars i{display:block;width:16px;border-radius:3px}
 .dbars small{font-size:10px;color:var(--muted)}
 
-/* v6.5 minutes lights, split difficulty, variance */
-.ms{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1.5px var(--surface)}
-.ms.green{background:#1FA463}.ms.yellow{background:#E8B10C}.ms.red{background:#D6453A}
-.ms-t.green{color:#1FA463}.ms-t.yellow{color:#B7860B}.ms-t.red{color:#D6453A}
+/* split difficulty, variance */
 .fdr2{display:inline-flex;gap:2px;margin-left:4px;vertical-align:1px}
 .fdr2 i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:4px;padding:0 4px;line-height:16px}
 .tick td.split{padding:2px;min-width:66px}
@@ -648,14 +645,13 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .quick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}
 .qchip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
 .qchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.schip.up{background:var(--up-soft);color:var(--up)}.schip.warn{background:#FAEEDA;color:#854F0B}.schip.info{background:#E6F1FB;color:#0C447C}
 .lgbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
 .lgtop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.lgtop small{display:block;font-size:11px;color:var(--muted)}.lgtop b{font-size:15px}
 .note-box{background:#FAEEDA;color:#633806;border-radius:10px;padding:8px 12px;font-size:13.5px}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .vtag.warn,:root:not([data-theme="light"]) .schip.warn,:root:not([data-theme="light"]) .note-box{background:#412402;color:#FAC775}
-  :root:not([data-theme="light"]) .vtag.info,:root:not([data-theme="light"]) .schip.info{background:#042C53;color:#B5D4F4} }
-:root[data-theme="dark"] .vtag.warn,:root[data-theme="dark"] .schip.warn,:root[data-theme="dark"] .note-box{background:#412402;color:#FAC775}
-:root[data-theme="dark"] .vtag.info,:root[data-theme="dark"] .schip.info{background:#042C53;color:#B5D4F4}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .vtag.warn,:root:not([data-theme="light"]) .note-box{background:#412402;color:#FAC775}
+  :root:not([data-theme="light"]) .vtag.info{background:#042C53;color:#B5D4F4} }
+:root[data-theme="dark"] .vtag.warn,:root[data-theme="dark"] .note-box{background:#412402;color:#FAC775}
+:root[data-theme="dark"] .vtag.info{background:#042C53;color:#B5D4F4}
 .hswipe{align-items:stretch}.hswipe .hcard{height:auto;min-height:0;max-height:none;justify-content:flex-start}.hcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hcard .twl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hcard .tws{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hcard .twl{font-size:12px;font-weight:800;color:var(--muted)}
 
 /* v6.24 row bar removed, form tags, club accents, position colours */
@@ -806,7 +802,6 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--accent, var(--ink))}
 .triple div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
 .triple small{display:block;font-size:11px;font-weight:700;color:var(--muted)}.triple b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:19px;line-height:1.15;white-space:nowrap}
 .triple em{display:block;font-style:normal;font-size:11px;color:var(--muted);line-height:1.3}
-.warnc{color:#BA7517}
 .evid{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--muted);margin:2px 0 10px}.evid .ico{margin-top:2px}
 .dline{display:flex;gap:8px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:13.5px;line-height:1.45}.dline .ico{margin-top:3px}
 .ahead{display:flex;align-items:center;gap:4px;margin:4px 0 8px;font-size:12.5px;color:var(--muted);font-weight:700;flex-wrap:nowrap}
@@ -1405,11 +1400,11 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 /* one set of fixture colours on the pitch, light or dark, so good and bad always look the same */
 .fxbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.fxbar .seg{margin:0}.fxbar .plwk{min-height:40px;padding:0 14px}.fxwks{display:none;flex:1 1 100%}.fxbar.open .fxwks{display:block}
 .fxcap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin:12px 0 6px}.fxcap .term{font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
-.fxscale i{font-size:12px;padding:4px 0}.fxscale small{display:block;font-size:11.5px;font-weight:600}@media (max-width:379px){.fxscale i{font-size:11.5px;letter-spacing:-.4px}}@media (max-width:339px){#sheet .fxscale i{white-space:normal;line-height:1.2}}
+.fxkey.fxscale i{font-size:12px;padding:4px 0}.fxscale small{display:block;font-size:11.5px;font-weight:600}@media (max-width:379px){.fxkey.fxscale i{font-size:11.5px;letter-spacing:-.4px}}@media (max-width:339px){#sheet .fxscale i{white-space:normal;line-height:1.2}}
 .fxteam{display:flex;align-items:center;gap:7px;min-width:112px;cursor:pointer;text-align:left}.fxteam svg{flex:none}.fxteam svg path:not(:last-child){stroke:var(--muted);stroke-width:1.2}.fxteam b{display:block;font-size:13px;line-height:1.15;white-space:normal}.fxteam small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;margin-top:1px}.fxteam small.ez{color:var(--up)}.fxteam small.hd{color:var(--wrnt)}
 .fxgrid{margin-left:0;padding-left:0}.fxgrid .splitt{min-width:0}.fxgrid .splitt td.one{min-width:56px;padding:2px}.fxgrid .splitt td:first-child{padding:4px 5px 4px 0}.fxgrid .wk1 td:first-child,.fxgrid .wk1 th:first-child{width:150px}
 @media (min-width:700px){.fxbar .plwk{display:none}.fxwks{display:block;flex:0 1 460px}}
-.fxkey{display:flex;gap:4px;margin:0 0 8px}.fxkey i{flex:1 1 0;min-width:0;font-style:normal;font-size:11px;font-weight:800;text-align:center;border-radius:4px;padding:3px 0;white-space:nowrap}
+.fxkey{display:flex;gap:4px;margin:0 0 8px}.fxkey i{flex:1 1 0;min-width:0;font-style:normal;font-size:11.5px;font-weight:800;text-align:center;border-radius:4px;padding:3px 0;white-space:nowrap}
 .nx5{display:flex;gap:2px;align-items:flex-end;height:29px;margin-top:4px;background:#fff;border-radius:5px;padding:3px 4px 2px}.nx5 i{width:8px;border-radius:2px 2px 0 0}
 .cb3{display:flex;gap:2px;width:min(60px,92%);height:8px;margin-top:5px;background:#fff;border-radius:5px;padding:1px;box-sizing:content-box}.cb3 i{border-radius:3px}
 .mnb{display:block;width:min(60px,92%);height:8px;margin-top:5px;background:#D5DAE2;border-radius:5px;padding:1px;box-sizing:content-box}.mnb i{display:block;height:100%;border-radius:4px}
@@ -2573,23 +2568,26 @@ function forAgainst(p){
   if (hand && hand !== "start") no({half: "50–50 to start", bench: "Likely to be on the bench", out: "Not expected to play"}[hand], p.edited ? "Your Minutes check answer" : "Checked by hand after team news");
   else if (out) no(p.st === "s" ? "Suspended" : gone ? "Out for now" : "Can’t play this week", news || `Misses GW${GWS[0]}`);
   else if (doubt) no(p.av[0] < 0.995 ? "A doubt this week" : "Just coming back", p.av[0] < 0.995 ? `${pct(p.av[0])} chance of playing` : news || "Flagged by FPL");
-  if (onBanEdge(p)) no("One booking from a ban", `${p.cards.y} yellow cards: the ${ord(p.cards.need)} means a ${p.cards.ban}-match ban`);
+  if (onBanEdge(p)) no("1 yellow from a ban", `${p.cards.y} yellow cards: the ${ord(p.cards.need)} means a ${p.cards.ban}-match ban`);
   // does he play?
-  const last = g5 === 5 ? "last five" : `last ${g5}`, all = g5 === 5 ? "Started all of the last five" : `Started all ${g5} so far`, some = s5 === g5 ? all : s5 ? `Started ${s5} of the ${last}` : `None in the ${last}`, hour = `${pct(s60)} likely to play an hour`;
+  const last = g5 === 5 ? "last five" : `last ${g5}`, all = g5 === 5 ? "Started all of the last five" : `Started all ${g5} so far`, some = s5 === g5 ? all : s5 ? `Started ${s5} of the ${last}` : `None in the ${last}`, hour = `${pct(s60)} likely to play an hour`,
+    may = !doubt && startTag(p), sayStart = w => may ? may[1] : w;   // a warning beside his name in lists is said in the same words here
   if (!s.mins) no("No league minutes yet", "Nothing to judge him on this season");
   else if (out || (hand && hand !== "start")){ if ((p.p60 || 0) >= 0.7 && s.starts >= 0.5 * s.games) yes("Regular starter when he can play", `Started ${s.starts} of ${s.games} this season`); }
-  else if (g5 < 3) no(s60 >= 0.5 ? "Few games to go on" : "Not certain to start", g5 ? `${some}, ${hour}` : `No recent starts, ${hour}`);
+  else if (g5 < 3) no(s60 >= 0.5 ? "Few games to go on" : sayStart("Not certain to start"), g5 ? `${some}, ${hour}` : `No recent starts, ${hour}`);
   else if (doubt && s5 >= 4 && (p.p60 || 0) >= 0.5) yes("Regular starter when fit", some);
   else if (doubt && s5 >= 4) no("May not start even if fit", `${pct(p.p60 || 0)} likely to play an hour`);
-  else if (s5 >= 4 || s5 === g5){ if (s60 >= 0.7) yes(s5 === g5 && !rival && !rest ? "Plays every week" : "Regular starter", some); else no("May not play an hour", `${pct(s60)} chance, though he started ${s5 === g5 ? `all of the ${last}` : `${s5} of the ${last}`}`); }
+  else if (s5 >= 4 || s5 === g5){ if (s60 >= 0.7) yes(s5 === g5 && !rival && !rest ? "Plays every week" : "Regular starter", some); else no(sayStart("May not play an hour"), `${pct(s60)} likely to play an hour, though he started ${s5 === g5 ? `all of the ${last}` : `${s5} of the ${last}`}`); }
   else if (s5 >= 3 && s60 >= 0.75) yes("Usually starts", `${s5} of the ${last}, ${hour}`);
   else if (doubt || s60 >= 0.75) no("Few recent starts", s60 >= 0.75 ? `${s5 || "None"} of the ${last}, but ${hour}` : some);
-  else if (s60 < 0.15) no("Not expected to start", s5 ? `${s5} of the ${last}, ${hour}` : some);
-  else no("Not certain to start", some);
+  else if (s60 < 0.15) no(sayStart("Not expected to start"), s5 ? `${s5} of the ${last}, ${hour}` : some);
+  else no(sayStart("Doesn’t always start"), s60 >= 0.5 ? `${some}, ${hour}` : some);
   if (!out && rest) no("May be rested this week", `A midweek game makes him ${pct(1 - n.rot)} less likely to start`);
   if (!out && rival && !hand) no("More competition for his place", rival);
   if (s.mins && s.mins < 270 && g5 >= 3) no("Little to go on", `Only ${plural(s.mins, "league minute")} this season`);
   if (!gone){
+    const due = variance(p) || {};
+    if (due.unlucky) yes("Due points", `${plural(due.goals, "goal")} and ${plural(due.ast, "assist")} from chances worth ${f1(due.xgi)} in his last ${plural(due.games, "game")}`);
     // what he does
     const pens = ((T[p.t].sp || {}).order || {}).pen || [], ahead = P[pens[0]], big = {2: 0.065, 3: 0.16, 4: 0.3}[p.pos], few = {3: 0.06, 4: 0.18}[p.pos], seen = s.mins >= 270;
     if (p.taker) yes("On penalties", ahead && ahead !== p && pens.includes(p.id) && !spFit(ahead.id) ? `While ${ahead.n} is out` : out ? "First choice when he plays" : `First choice for ${club}`);
@@ -2614,7 +2612,7 @@ function forAgainst(p){
     // are the points real?
     const over = s.goals - s.xg_total, per = `${plural(s.goals, "goal")} from chances worth ${f1(s.xg_total)}`;
     if (p.pos > 1 && over >= 2) no("Scoring more than his chances", `${per}: rarely lasts`);
-    if (p.pos > 1 && over <= -2) yes("Due more goals", `${s.goals ? per : `None from chances worth ${f1(s.xg_total)}`}`);
+    if (p.pos > 1 && over <= -2 && !due.unlucky) yes("Due more goals", `${s.goals ? per : `None from chances worth ${f1(s.xg_total)}`}`);
     if (p.pos === 1 && s.gp_total >= 3) yes("Saving more than expected", `${f1(s.gp_total)} goals better than the shots he faced`);
     if (p.pos === 1 && s.gp_total <= -3) no("Saving less than expected", `${f1(-s.gp_total)} goals worse than the shots he faced`);
   }
@@ -3385,18 +3383,6 @@ function validXI(ids){
   const c = {1:0,2:0,3:0,4:0}; ids.forEach(id => c[P[id].pos]++);
   return ids.length === 11 && c[1] === 1 && c[2] >= 3 && c[2] <= 5 && c[3] >= 2 && c[3] <= 5 && c[4] >= 1 && c[4] <= 3;
 }
-function openPitchPlayer(id){
-  const i = state.pitchGw, squad = draftSquadAt(i), L = lineupFor(squad, i), p = P[id];
-  const inXI = L.xi.includes(p);
-  const swaps = (inXI ? L.bench : L.xi).filter(q => validXI((inXI ? L.xi.map(x => x === p ? q : x) : L.xi.map(x => x === q ? p : x)).map(x => x.id)));
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${dot(p.t)}${esc(p.n)}</h2><p class="sub">${f1(p.ep[i])} projected for GW${GWS[i]}, ${esc(fxText(p.t, GWS[i]))}</p>
-    <button class="primary" style="margin-top:12px" data-draftoutsheet="${id}">Transfer out in GW${GWS[i]}</button>
-    <div class="optgrid" style="margin-top:10px">${inXI ? `<button class="optrow" data-luact="cap" data-pid="${id}">Make captain</button><button class="optrow" data-luact="vice" data-pid="${id}">Make vice-captain</button>` : ""}
-    <button class="optrow" data-open="${id}">Full details and minutes</button>
-    <button class="optrow" data-ruletoggle="lock" data-pid="${id}" aria-pressed="${RULES.lock.includes(id)}">${RULES.lock.includes(id) ? "Unlock in planner" : "Lock in planner"}</button></div>
-    <h3>${inXI ? "Move to the bench for" : "Bring on for"}</h3><div class="optgrid">${swaps.map(q => `<button class="optrow" data-luact="swap" data-pid="${id}" data-with="${q.id}">${esc(q.n)} <span class="sub">${f1(q.ep[i])}</span></button>`).join("") || `<p class="sub">No swap keeps a legal formation.</p>`}</div>${sheetFoot()}`;
-  showSheet();
-}
 function lineupAction(act, id, other){
   const i = state.pitchGw, squad = draftSquadAt(i), L = lineupFor(squad, i);
   const o = {xi: L.xi.map(p => p.id), cap: L.cap.id, vice: L.vice ? L.vice.id : null};
@@ -4108,7 +4094,6 @@ function minutesSecurity(p){
   const away = p.st === "n" && cantPlay(p); if (away && level === "green") level = "yellow";   // fit, but not allowed or not there this week
   return {level, starts, games: g.length, mins, text: `Started ${starts} of his last ${g.length}, ${mins} minutes${p.hand ? `; checked by hand: ${HAND_SAY[p.hand.a]} this week` : p.st === "d" ? ", and he’s flagged as doubtful" : ""}${rot ? `, and he’s a rotation risk this week (start chance down ${pct(1 - p.next.rot)})` : ""}${rested ? ", and he was rested in midweek, so no rotation worry this week" : ""}${away ? ", but he can’t play this week" : ""}`};
 }
-const msDot = p => { const m = minutesSecurity(p); return `<i class="ms ${m.level}" title="${esc(m.text)}" aria-label="Minutes security ${m.level === "green" ? "high" : m.level === "yellow" ? "medium" : "low"}: ${esc(m.text)}"></i>`; };
 
 /* ---------- v6.6: slice × pie, team trend, attacking-only form, simpler difficulty, why A beats B ---------- */
 const lamNp = (lf, t) => Math.max(0.05, lf - (T[t].pen || 0) * Math.min(1.6, lf / 1.35));
@@ -5342,12 +5327,12 @@ const QUICK = {
 };
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.73";
+const APP_VERSION = "6.74";
 const WHATS_NEW = [
+  "New player pages: what’s for and against him, every match he’s played and where his points came from. Players > DEFCON shows who has been earning those points over any number of past gameweeks. Simpler tags: one beside a name, only when it matters. And clearer Teams maps, with shirts showing who to pick from",
   "Fixtures made simpler: every club by shirt and name, a key that says what each colour means, and twice as many teams on the first screen",
   "Quicker to read: more players on the first screen, Home says everything once, captains lead with their best three reasons, clearer fixture colours everywhere, bigger small text, and one button for your plans",
   "DEFCON chances now count every tackle, block, interception and clearance a player makes, so near misses count too",
-  "Minutes check: before each deadline, the players most likely to surprise us on minutes, your squad first. Tap Starts, 50–50, Bench or Out and your projections, captain and planner follow",
   "Clearer fixture colours: bright green is great, red is very hard, with a key above your pitch. Dark mode now matches",
   "A new planner in Squad: safe, balanced and aggressive plans side by side, all six weeks at a glance, and every week on the pitch. What if shows your next move if a key player is out, and Season table lays the whole plan out",
   "Your points against the average team’s: a chart of what you could score this week, your chance of beating the average, and who helps or costs you",
@@ -5836,14 +5821,12 @@ function confidence(p){
   if (p.hand ? p.hand.a !== "start" : p.st === "d") lv = lv === "High" ? "Medium" : "Low";
   if (["i","s","u"].includes(p.st) || cantPlay(p)) lv = "Low";
   const ep = p.ep[0] || 0, key = startKey(p, lv), w = START_WORDS[key];
-  return {lv, key, c: w[2], word: w[0], short: w[1], miss: CONF_REL[lv] * ep,
-    why: p.st === "n" && cantPlay(p) ? "can’t play this week" : ms.starts == null && ms.games == null ? (p.st === "u" ? "not at the club now" : ["i","s","n"].includes(p.st) ? (cantPlay(p) ? "out for now" : "just coming back") : "no league minutes yet") : `${st >= 5 && games >= 5 ? "started all of his last five" : `started ${st} of his last ${games || 5}`}${p.hand ? `; checked by hand: ${HAND_SAY[p.hand.a]} this week` : p.st === "d" ? ", and he’s flagged as doubtful" : ""}${p.edited && MINS[p.id] ? `; your answer: ${MCK_ANS[MINS[p.id].a]}` : ""}`};
+  return {lv, key, c: w[1], word: w[0], miss: CONF_REL[lv] * ep};
 }
 // what the page says about it. The level only counts recent starts, so the words follow this week too: a flag, a check by hand,
-// an answer on this device, or an even chance at best of playing an hour. [pill, short form under "Starts", colour]
-const START_WORDS = {
-  likely: ["Likely to start", "Likely", "up"], usual: ["Usually starts", "Usually", "warn"], unsure: ["Not certain to start", "Not certain", "warn"],
-  even: ["50–50 to start", "50–50", "warn"], few: ["Few recent starts", "Few lately", "down"], doubt: ["Start in doubt", "In doubt", "down"], out: ["Not expected to play", "Unlikely", "down"], no: ["Can’t play this week", "Can’t play", "down"]};
+// an answer on this device, or an even chance at best of playing an hour. [words, colour]
+const START_WORDS = {likely: ["Likely to start", "up"], usual: ["Usually starts", "warn"], unsure: ["Not certain to start", "warn"], even: ["50–50 to start", "warn"],
+  few: ["Few recent starts", "down"], doubt: ["Start in doubt", "down"], out: ["Not expected to play", "down"], no: ["Can’t play this week", "down"]};
 function startKey(p, lv){
   const own = p.edited && MINS[p.id] ? MINS[p.id].m : null;
   if (cantPlay(p)) return "no";
