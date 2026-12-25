@@ -100,6 +100,20 @@ redeploys by itself when that file changes on `main`.
 it gets "Too many requests just now" for a minute. Delete the `[[ratelimits]]`
 block to switch it off.
 
+**Live scores.** The same Worker answers `/live.json`: every player's live points
+with provisional bonus, for everybody. One small Durable Object (`LiveGame` in
+`worker/src/live.js`, free plan, made by Cloudflare on the first deploy) reads
+FPL at most every 30 seconds while matches are on, however many people are
+watching, and keeps the last good copy if FPL goes down. Nothing to set up. Each
+phone on the live page asks twice a minute, and every ask counts towards the free
+plan's 100,000 requests a day for all the Workers together: roughly 800 hours of
+watching a day. These requests don't count towards the rate limit above.
+
+The live overall rank also needs `site/ranksample.json`, an anonymous sample of
+about 2,000 managers' teams. The data run an hour after each deadline makes it
+(`engine/rank_sample.py`, up to 9 minutes, once a gameweek); if it couldn't, the
+first live run does. Look for "Rank sample" in the run's log.
+
 **Visit counts (optional, cookie-free).** Cloudflare dashboard > Analytics &
 Logs > Web Analytics > Add a site > enter the site's address > choose the
 JavaScript snippet option. Copy only the `token` value from the snippet and add

@@ -80,6 +80,12 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}          # optional: your ntfy.sh topic for the deadline reminder
           PAGES_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}
         run: python engine/fpl_engine.py --out site/data.json
+      - name: Managers' teams for the live overall rank (once a gameweek, after the deadline; otherwise keeps the site's file)
+        # The run an hour after the deadline makes it: about 3 minutes for everything else and 9 at most here, so it's on the
+        # site well before the first kick-off, 90 minutes after the deadline. No manager IDs or names in the file or the log.
+        continue-on-error: true
+        timeout-minutes: 11
+        run: python engine/rank_sample.py --out site/ranksample.json --site "${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}"
       - name: Crowd check (research only; creators' calls against ours, never published)
         run: python engine/crowd_watch.py || true
       - name: Flags and predicted line-ups (research only; nothing here moves a projection)

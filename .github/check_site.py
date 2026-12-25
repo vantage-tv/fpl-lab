@@ -39,6 +39,11 @@ for name, what in (("mcp.json", "the Claude and ChatGPT connector has no data"),
         warnings.append(f"{name} {why}: {what}")
 if data and (data.get("meta") or {}).get("push") and load("news.json")[1]:
     warnings.append("news.json is missing or damaged: no phone notifications until the next run")
+live, _ = load("live.json")
+if live and live.get("gw") and not live.get("final"):  # a gameweek is on: engine/rank_sample.py makes this after the deadline
+    sample, why = load("ranksample.json")
+    if why or sample.get("gw") != live["gw"]:
+        warnings.append(f"ranksample.json {why or 'is for another gameweek'}: no live overall rank")
 status, _ = load("status.json")
 if status and data and not problems:                  # the timer starts live scores from these kick-offs
     soon = str(data["meta"].get("generated"))[:10]

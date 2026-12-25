@@ -3,8 +3,8 @@
 // which fetches the page from FPL and passes it back with the header browsers need.
 //
 // Only a short list of public, read-only FPL addresses is allowed (a manager's entry, history, transfers and picks,
-// and league standings). Replies are cached at Cloudflare's edge for a few minutes (picks for half an hour) so FPL isn't asked the same thing
-// twice. Nothing is logged or stored beyond that cache.
+// and league standings). Replies are cached at Cloudflare's edge for a few minutes (picks for half an hour) so FPL isn't
+// asked the same thing twice. Nothing about visitors is logged or stored.
 //
 //   GET /api/entry/123/history/                -> https://fantasy.premierleague.com/api/entry/123/history/
 //   GET /batch?p=entry/123/&p=entry/123/history/  -> {"entry/123/": {...}, "entry/123/history/": {...}}  (up to 16)

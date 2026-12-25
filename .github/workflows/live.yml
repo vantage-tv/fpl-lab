@@ -2,6 +2,7 @@ name: Live gameweek
 
 # Live scores: started every 15 minutes while a match is on by the timer (timer/, a Cloudflare Worker). The schedule below
 # is the backup, and GitHub skips most of it. Each run takes under two minutes.
+# The app's own live scores come from the relay (worker/src/live.js); this file is what it falls back to.
 on:
   schedule:
     - cron: "*/15 11-22 * * 6,0"     # Saturday and Sunday
@@ -68,6 +69,13 @@ jobs:
             [ -s "site/$f" ] && continue
             curl -fsSL --retry 2 "${SITE_URL}$f?run=$GITHUB_RUN_ID" -o "site/$f" || { rm -f "site/$f"; echo "::warning::$f is missing until the next data run"; }
           done
+      - name: Managers' teams for the live overall rank
+        # Kept from the site when it's for this gameweek. Made here (up to 9 minutes, once) if the data run after the deadline couldn't.
+        continue-on-error: true
+        timeout-minutes: 11
+        run: python engine/rank_sample.py --out site/ranksample.json --site "$SITE_URL"
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://fpllab.co.uk/' }}
       - name: Live scores
         run: python engine/live.py --out site/live.json   # public: shared match data only, no one's team
       - name: Check the site folder before publishing
