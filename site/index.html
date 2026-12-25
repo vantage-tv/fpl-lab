@@ -233,9 +233,6 @@ dialog::backdrop{background:rgba(6,10,18,.6)}
 .gwgrid div{border-radius:9px;padding:7px 2px;text-align:center;font-size:11px;font-weight:600}
 .gwgrid b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:22px;line-height:1.1}
 .callout{background:var(--down-soft);color:var(--down);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:10px}
-.versus{display:flex;gap:16px;align-items:flex-end;margin-top:10px}
-.versus .big{font-family:var(--cond);font-variation-settings:"wdth" 62;font-weight:900;font-size:64px;line-height:.8}
-.versus .sm{font-size:13px;color:var(--muted)}
 .actions{display:flex;gap:8px;margin-top:20px}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -385,7 +382,6 @@ h3 .term{font-weight:inherit}
 .ms{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1.5px var(--surface)}
 .ms.green{background:#1FA463}.ms.yellow{background:#E8B10C}.ms.red{background:#D6453A}
 .ms-t.green{color:#1FA463}.ms-t.yellow{color:#B7860B}.ms-t.red{color:#D6453A}
-.statline{display:grid;gap:6px;background:var(--sunk);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
 .fdr2{display:inline-flex;gap:2px;margin-left:4px;vertical-align:1px}
 .fdr2 i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:4px;padding:0 4px;line-height:16px}
 .tick td.split{padding:2px;min-width:66px}
@@ -395,11 +391,6 @@ h3 .term{font-weight:inherit}
 .row.due{box-shadow:inset 3px 0 0 var(--up)}
 
 /* v6.6 slice and pie, plain-number difficulty */
-.pie{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
-.pierow{display:grid;grid-template-columns:70px 1fr 56px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
-.pierow i{display:block;height:12px;border-radius:6px;background:var(--me)}
-.pierow i.sl{background:var(--up)}
-.pierow b{text-align:right}
 .spd2{display:grid;grid-template-columns:1fr 1fr}
 .spd2 em{font-style:normal;font-size:11px;font-weight:800;padding:3px 1px}
 
@@ -456,7 +447,6 @@ nav.tabs a{font-size:10.5px}
 .twc .tws.up{color:var(--up)}.twc .tws.down{color:var(--down)}
 .infobtn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;min-height:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:italic 800 14px/1 Georgia,serif;vertical-align:middle;margin-left:8px;cursor:pointer}
 .quietline{font-size:13px;color:var(--muted);margin:-4px 0 10px}
-.fbnote{margin:-2px 0 6px 108px;font-size:12px}
 .topbar{display:none}
 /* quieter rows: name, tag, next match and the number lead; detail recedes */
 .row .chips .chip{font-size:11.5px;font-weight:700;padding:2px 7px;opacity:.82}
@@ -464,15 +454,8 @@ nav.tabs a{font-size:10.5px}
 .row .sub{font-size:13px}
 
 /* v6.10 plain card, verdicts, team tiles */
-.plaincard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
-.plaincard .head{display:flex;justify-content:space-between;align-items:baseline}
-.plaincard .big{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:30px;line-height:1}
-.pbar3{position:relative;height:14px;border-radius:7px;background:var(--sunk);margin:8px 0 4px;overflow:hidden}
-.pbar3 .solid{position:absolute;left:0;top:0;bottom:0;background:var(--me);border-radius:7px}
-.pbar3 .maybe{position:absolute;top:0;bottom:0;background:var(--me);opacity:.3}
 .plainlist{list-style:none;padding:0;margin:8px 0 4px;display:grid;gap:6px;font-size:14px}
 .plainlist b{font-weight:700}
-.trust{font-size:12px;margin:4px 0}
 .vpill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;vertical-align:1px;white-space:nowrap}
 .vpill.big{font-size:14px;padding:4px 12px}
 .vpill.big small{font-weight:700;opacity:.75}
@@ -532,14 +515,11 @@ nav.tabs a{font-size:10.5px}
 .pblocks{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
 .pblocks .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .pblocks .head .seg{margin:0}.pblocks .head .seg button{min-height:34px;padding:4px 10px;font-size:13px}
-.pbtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 6px}
-.pbtotal{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:28px;line-height:1}
-.pbtotal small{font-family:var(--body);font-size:12px;font-weight:700;color:var(--muted);margin-left:5px}
 .pbrows{display:grid;grid-template-columns:92px 1fr 34px;gap:7px 8px;align-items:center;font-size:13px}
 .pbl{color:var(--muted);font-weight:700}
 .pbb{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
 .pbb i{display:block;width:13px;height:13px;border-radius:3px}
-.pbb i.ghost{background:transparent;border:1.5px dashed;opacity:.6}
+.pbb i.ghost{min-height:0;padding:0;background:transparent;border:1.5px dashed;opacity:.6}
 .pbrows b{text-align:right}
 .pbsent{font-size:15px;margin:10px 0 4px}
 .tmark{display:block;width:2px;height:17px;background:var(--ink);opacity:.55;border-radius:1px;margin:0 1px}
@@ -595,11 +575,6 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .sp2 .opp small{font-size:10px;font-weight:700;opacity:.7;margin-left:2px}
 .sp2 .two{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 2px 2px}
 .sp2 .two em{font-style:normal;font-size:12px;font-weight:800;text-align:center;padding:4px 0;border-radius:5px}
-.rstrip{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px}
-.rr{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;border-radius:8px;padding:5px 4px;font-size:11px;font-weight:800;color:#fff}
-.rr b{font-size:10px;opacity:.85}.rr em{font-style:normal;font-size:10px}
-.rr.advanced{background:#D85A30}.rr.mixed{background:#8a6a3d}.rr.deep{background:#5F5E5A}
-.rtab td,.rtab th{padding:6px 6px}
 .fmap .mlab,.dumb .mlab{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 .tick td.c .sp2 .two{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 2px 2px;font-size:12px;opacity:1;font-weight:800}
 .tick td.c .sp2 .two em{display:block}
@@ -673,7 +648,6 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .quick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}
 .qchip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
 .qchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.schips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}.schip{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--chalk);color:var(--ink)}
 .schip.up{background:var(--up-soft);color:var(--up)}.schip.warn{background:#FAEEDA;color:#854F0B}.schip.info{background:#E6F1FB;color:#0C447C}
 .lgbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
 .lgtop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.lgtop small{display:block;font-size:11px;color:var(--muted)}.lgtop b{font-size:15px}
@@ -922,7 +896,7 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 
 /* v6.40 */
 .ostrip{display:flex;height:36px;border-radius:9px;overflow:hidden;margin:8px 0 4px}
-.ostrip span{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-size:10.5px;line-height:1.15;min-width:0;overflow:hidden;white-space:nowrap}
+.ostrip span{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-size:11.5px;line-height:1.15;min-width:0;overflow:hidden;white-space:nowrap}
 .ostrip b{font-size:13px}.ostrip .r{background:#A32D2D}.ostrip .m{background:#5F5E5A}.ostrip .g{background:#0F6E56}
 .ostext{margin:2px 0 6px}
 .caplist .caprow{list-style:none}
@@ -1166,9 +1140,6 @@ dialog.psheet .sheet{padding-top:6px}
 .cwk{display:flex;flex-direction:column;align-items:center;gap:2px}.cwk small{font-size:9.5px;color:var(--muted)}.cwk i{display:block;width:70%;border-radius:4px;background:#9FE1CB}.cwk b{font-size:10.5px}
 .cwk.best i{background:#0F6E56}.cwk.best b{color:#0F6E56}
 .optrow.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.qmins{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
-.qmh,.qmf{display:flex;justify-content:space-between;align-items:center;gap:8px}.qmh b#minsv{font-size:18px}.qmh b#minsv::after{content:"'"}
-.qmins input{width:100%;margin:4px 0}
 /* transitions: short, and off when the phone asks for less motion */
 @media (prefers-reduced-motion: no-preference){
   dialog[open] .sheet{animation:sheetIn .2s ease-out}
@@ -1269,7 +1240,7 @@ dialog.psheet .sheet{padding-top:6px}
 .ttal{font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttal b{color:var(--ink)}
 .shotmap{width:100%;max-width:420px;height:auto;display:block;margin:6px auto}
 .shotstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
-.shotstats > div{background:var(--sunk);border-radius:9px;padding:5px 6px;text-align:center}.shotstats small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}.shotstats b{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:19px}
+.shotstats > div{background:var(--sunk);border-radius:9px;padding:5px 6px;text-align:center}.shotstats small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}.shotstats b{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:19px}
 .shotleg{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted);margin:4px 0}.shotleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .shotleg i.g{background:#F2C14E}.shotleg i.s{border:2px solid var(--ink)}.shotleg i.m{border:1.5px solid var(--muted)}
 .h2hpick{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:6px 0}
@@ -1473,6 +1444,32 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 @media (min-width:1000px) and (max-width:1150px){body.sheet-open .pbd:not(.one){grid-template-columns:minmax(0,1fr);grid-template-rows:none}body.sheet-open .pbd:not(.one)>*{grid-column:1;grid-row:auto}}
 @media (min-width:1000px){dialog.side.psheet{width:min(480px,42vw);margin:0;height:100dvh;max-height:100dvh;border-radius:0}}
 @media (max-width:639px){.wkb{position:relative}.wkb .chp{position:absolute;top:-7px;right:4px}.ssn th .chp{display:block;width:max-content;margin:1px auto 0}.ssn td.c{vertical-align:bottom;line-height:1.1;padding-bottom:4px}}
+/* the player page */
+.pz-h svg{vertical-align:-7px;margin-right:8px}.pz-say{font-size:14.5px;margin:0 0 10px}.pz-more{width:100%;margin-top:10px}
+.pz-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}.pz-tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pz-tiles div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}.pz-tiles b{display:block;font-size:24px;font-weight:900;font-variation-settings:"wdth" 75;line-height:1.1}
+.pz-tiles b i{font-style:normal;font-size:16px;color:var(--muted)}.pz-tiles small{display:block;font-size:12px;line-height:1.25;color:var(--muted)}
+.pz-next{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.pz-next>div{display:flex;flex-direction:column;justify-content:space-between;border-radius:10px;text-align:center;padding:7px 2px}.pz-next b{font-size:14px}.pz-next small{font-size:11.5px}.pz-next strong{font-size:19px;font-weight:900;font-variation-settings:"wdth" 75}
+.pz-next .two{gap:3px}.pz-next .two b{font-size:11.5px;border-radius:5px;padding:1px 0;white-space:nowrap}.pz-next .two strong{color:var(--ink)}
+.pz-fa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:14px}.pz-fa ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.pz-fa li{display:flex;gap:8px}.pz-fa li>div{min-width:0;overflow-wrap:anywhere}
+.pz-fa li i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:12.5px;margin-top:1px;background:var(--line)}.pz-fa i.up{background:var(--f1);color:var(--t1)}.pz-fa i.dn{background:var(--f4);color:var(--t4)}
+.pz-fa b{display:block;font-size:14px;line-height:1.25}.pz-fa small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.pz-min{display:flex;gap:4px;height:84px}.pz-min span{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0;height:100%}.pz-min i{width:100%;border-radius:4px;max-height:62px;box-sizing:border-box}.pz-min small{flex:none;height:16px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}.pz-min.few{gap:2px}.pz-min.few small{width:0;display:flex;justify-content:center}
+.pz-min i.s,.pz-key i.s{background:var(--f1)}.pz-min i.b,.pz-key i.b{background:var(--f4)}.pz-min i.o,.pz-key i.o{border:1.5px dashed var(--muted);opacity:.55}
+.pz-key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--muted);margin:6px 0 0}.pz-key i{display:inline-block;width:12px;height:12px;border-radius:3px;box-sizing:border-box;margin-right:5px;vertical-align:-1px}
+.pz-bar{display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden}.pz-src{margin-top:8px}.pz-src>div{display:grid;grid-template-columns:12px auto minmax(0,1fr) 34px;gap:9px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.pz-src i{width:12px;height:12px;border-radius:3px;box-sizing:border-box}.pz-src small{font-size:13px;color:var(--muted);text-align:right}.pz-src b{font-size:16px;text-align:right}
+.pz-m{border-bottom:1px solid var(--line)}.pz-m .ln{display:grid;grid-template-columns:36px 26px minmax(0,1fr) auto 40px;gap:8px;align-items:center;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left}.pz-m button.ln{cursor:pointer}
+.pz-m .g{font-weight:700;color:var(--muted)}.pz-m small{display:block;font-size:12.5px;color:var(--muted)}.pz-m b{font-size:14.5px}.pz-m em{font-style:normal;font-weight:600;color:var(--muted)}.pz-m .rt{font-size:13px;font-weight:700;text-align:right;max-width:110px}
+.pz-m strong{border-radius:8px;text-align:center;padding:6px 0;font-size:16px;font-weight:900}.pz-m strong.no{background:var(--sunk);color:var(--muted)}
+.pz-det{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px 44px}.pz-det span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.pz-det span b{font-size:13px}.pz-det small{flex-basis:100%}
+.pz-fx .ln{grid-template-columns:36px 26px minmax(0,1fr) 74px minmax(50px,130px) 34px}.pz-fx .w{font-style:normal;font-size:12.5px;font-weight:800;border-radius:6px;padding:5px 0;text-align:center}.pz-fx .pb i{display:block;height:8px;border-radius:4px;background:var(--ink)}.pz-fx strong{padding:0;text-align:right}.pz-fx strong.with{font-size:11.5px;font-weight:600;line-height:1.15;color:var(--muted)}
+.pz-role>div,.pz-cmp>div{border-bottom:1px solid var(--line);padding:8px 0}.pz-role>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}.pz-role b,.pz-cmp b{font-size:14.5px}.pz-role small,.pz-cmp small{display:block;font-size:12.5px;color:var(--muted)}
+.pz-role i{font-style:normal;font-weight:800;font-size:13px;border-radius:6px;padding:5px 10px;white-space:nowrap}.pz-role i.no{color:var(--muted);font-weight:600}
+.pz-cmp>div{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 112px;gap:12px;align-items:center}.pz-cmp .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.pz-cmp .bar i{display:block;height:100%;border-radius:6px}.pz-cmp em{font-style:normal;font-size:12.5px;color:var(--muted);text-align:right}
+.pz-wait{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted)}.pz-wait p{margin:0}
+@media (max-width:480px){.pz-fx .ln{grid-template-columns:36px 26px minmax(0,1fr) 70px 32px}.pz-fx .pb{display:none}.pz-cmp>div{grid-template-columns:minmax(0,1fr) 116px;gap:4px 12px}.pz-cmp>div>span:first-child{grid-column:1/-1}}
+@media (max-width:359px){.sheet .ptabs:not(.five) button{padding:6px 5px;font-size:12.5px}.pz-fa{gap:10px}.pz-m .ln{gap:6px;grid-template-columns:36px minmax(0,1fr) auto 36px}.pz-m .ln svg{display:none}.pz-m .rt{max-width:76px}.pz-fx .ln{grid-template-columns:36px minmax(0,1fr) 66px 30px}.pz-det{padding-left:0}.pz-next{gap:3px}.pz-next b{font-size:13px}.pz-next strong{font-size:17px}.pz-tiles{gap:5px}}
 /* minutes check */
 .mckp{display:flex;align-items:center;gap:10px;margin:8px 0 4px}.mckp b{white-space:nowrap}.mckp>i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.mckp>i>i{display:block;height:100%;background:var(--accent, var(--ink))}
 .mckl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.mckr{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.mckr.on{background:none;padding:6px 8px 6px 12px}
@@ -1642,8 +1639,6 @@ const diff = (mode, fx) => !fx ? 0 : mode === "attack" ? xgClass(fx.lf) : csClas
 const modeFor = p => (p.pos <= 2 ? "defence" : "attack");
 const fxText = (t, gw) => { const l = FX[t][gw]; return l.length ? l.map(f => `${T[f.opp].short} (${f.home ? "H" : "A"})`).join(", ") : "No game"; };
 const available = p => p.st !== "u";
-const outcomeLine = () => "", typeTag = () => "";   // the retired style tags: delete once openPlayer no longer calls them
-const penTag = p => p.pen === 1 ? `<span class="pen">Pens</span>` : "";
 const haul = p => (p.sim && p.sim.haul) || 0;
 // the chance of the 2 DEFCON points next gameweek, including the chance he plays (next.dc_p is only "if he plays 60 minutes")
 const dcReal = p => Math.max(0, Math.min(1, ((p.next && p.next.breakdown && p.next.breakdown.defcon) || 0) / 2));
@@ -2519,62 +2514,274 @@ function viewModel(){
 }
 
 /* ---------- sheets ---------- */
+/* ---------- the player page: Overview (should I buy him?), Matches (what has he done, does he play?), Fixtures (when should I have him?), Stats (are his numbers real?) ---------- */
+const PTABS = [["overview","Overview"],["matches","Matches"],["fixtures","Fixtures"],["stats","Stats"]];
+const ptabNow = () => PTABS.some(([k]) => k === state.ptab) ? state.ptab : state.ptab === "role" ? "stats" : "overview";
+const pzTile = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
+const pzKeep = () => state.pz = state.pz || {open: null, all: false, far: false};   // what's open on this player's page: a match, all his matches, all ten fixtures
+const newsTxt = p => (p.news || "").trim().replace(/[.\s]+$/, "");
+const noDate = p => cantPlay(p) && /unknown return/i.test(p.news || "");
+const lastStarts = p => { const l = (p.form || []).slice(-5); return {n: l.length, st: l.filter(r => r[7] != null ? r[7] : r[3] >= 60).length}; };
 function openPlayer(id){
-  const p = P[id], n = p.next, s = p.season || {}, inSquad = state.squad.ids.includes(id), inCmp = state.compare.includes(id);
-  const labels = {app:"Appearance",goals:"Goals",assists:"Assists",cs:"Clean sheet",gc:"Goals conceded",saves:"Saves",defcon:"DEFCON",bonus:"Bonus",cards:"Cards"};
-  const opp = n ? T[n.opp] : null;
-  const bd = n ? Object.entries(n.breakdown).filter(([k,v]) => Math.abs(v) >= 0.05).sort((a,b) => b[1]-a[1]) : [];
-  const bmax = Math.max(0.1, ...bd.map(([,v]) => Math.abs(v)));
-  const pctRows = [["npxg90","Non-penalty xG per 90",f2(s.npxg90)],["xa90","Expected assists per 90",f2(s.xa90)],["shots90","Shots per 90",f1(s.shots90)],["box90","Box touches per 90",f1(s.box90)],["aerial90","Aerial duels won per 90",f1(s.aerial90)],["dc90","DEFCON actions per 90",f1(s.dc90)]]
-    .filter(([k]) => p.pct && p.pct[k] != null && (k !== "dc90" || p.pos > 1));
-  const SIT = ["head","setpiece","fast"];
-  const matchup = n && p.prof && opp && opp.prof.def.six ? `<h3>Matchup map</h3><p class="lede">Left: where ${esc(p.n)}’s non-penalty xG comes from. Right: where ${esc(opp.name)} concede, as a multiple of the league average.</p>
-    <div class="maps"><figure class="map" style="margin:0"><figcaption>${esc(p.n)}</figcaption>${playerMap(p)}</figure><figure class="map" style="margin:0"><figcaption>${esc(opp.name)} concede</figcaption>${teamMap(opp, "def")}</figure></div>
-    <div class="trio">${SIT.map(c => `<div>${D.meta.cats[c]}<b>${pct(p.prof[c])}</b>of his xG, ${esc(opp.short)} concede ${opp.prof.def[c][1].toFixed(1)}×</div>`).join("")}</div><div class="keyline"><i></i> Less than league average, average, more</div>` : "";
-  const range = p.sim ? `<h3>Range of outcomes</h3><p class="sub">${term("haul", "Haul chance")} and ${term("blank", "blank chance")}, explained.</p><p class="lede">GW${GWS[0]} played ${D.meta.sims.toLocaleString("en-GB")} times.</p>${outcomeStrip(p)}
-    <div class="mini"><span class="up">${pct(p.sim.haul)} chance of 10+</span><span>${pct(p.sim.ret)} chance of 4+</span><span class="down">${pct(p.sim.blank)} chance of 2 or fewer</span><span>Middle 80%: ${p.sim.q[0]} to ${p.sim.q[2]}</span></div>
-    <h3>Ownership effect</h3><dl class="kv"><dt>Owned by</dt><dd>${f1(p.own)}%</dd><dt>Points gained on the field if you own him</dt><dd>${f1(p.ep[0] * (1 - own(p)))}</dd><dt>Points lost to the field if you don’t</dt><dd>${f1(p.ep[0] * own(p))}</dd></dl>
-    <p class="sub">Based on overall ownership. The higher the second number, the more he works as a shield; the higher the first, the more he works as a sword.</p>` : "";
-  const luck = s.mins >= 270 ? `<h3>Luck check</h3><dl class="kv"><dt>Goals vs xG</dt><dd>${s.goals} vs ${f1(s.xg_total)} (${sgn(s.goals - s.xg_total)})</dd><dt>Assists vs xA</dt><dd>${s.assists} vs ${f1(s.xa_total)} (${sgn(s.assists - s.xa_total)})</dd>
-    ${s.xgot_total ? `<dt>Shot placement (xG on target minus xG)</dt><dd>${sgn(s.xgot_total - s.xg_total)}</dd>` : ""}${p.pos === 1 ? `<dt>Goals prevented</dt><dd>${sgn(s.gp_total)}</dd>` : ""}</dl>
-    <p class="sub">Gaps between goals and xG tend to shrink, so the model projects from xG. Positive shot placement is the most repeatable sign of a good finisher.</p>` : "";
-  const rot = p.rot ? `<h3>Rotation record</h3><dl class="kv"><dt>League starts after a cup or European game</dt><dd>${p.rot.s_c} of ${p.rot.n_c}</dd><dt>Other league starts</dt><dd>${p.rot.s_n} of ${p.rot.n_n}</dd>
-    ${p.rot.last_cup ? `<dt>Last ${esc(p.rot.last_cup.comp)} match</dt><dd>${p.rot.last_cup.mins} mins</dd>` : ""}${T[p.t].cong && T[p.t].cong[GWS[0]] ? `<dt>Next to GW${GWS[0]}</dt><dd>${esc(T[p.t].cong[GWS[0]].comp)}, ${new Date(T[p.t].cong[GWS[0]].ko).toLocaleDateString("en-GB",{weekday:"short", day:"numeric"})}</dd>` : ""}</dl>` : "";
-  if (state.ptabFor !== id){ state.ptab = "overview"; state.ptabFor = id; }
-  const tab = state.ptab || "overview";
-  const tabs = `<div class="seg ptabs" role="group" aria-label="Player sections">${[["overview","Overview"],["stats","Stats"],["fixtures","Fixtures"],["role","Role"]].map(([k, l]) => `<button data-ptab="${k}" data-pid="${p.id}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
+  const p = P[id], inSquad = state.squad.ids.includes(id), inCmp = state.compare.includes(id);
+  if (state.ptabFor !== id){ state.ptab = "overview"; state.ptabFor = id; state.pz = null; state.pzFail = false; }
+  const tab = state.ptab = ptabNow();
+  const tabs = `<div class="seg ptabs" role="group" aria-label="Player sections">${PTABS.map(([k, l]) => `<button data-ptab="${k}" data-pid="${p.id}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   const star = `<button class="starbtn" data-watch="${p.id}" aria-pressed="${isWatched(p.id)}">${isWatched(p.id) ? "★ Watching" : "☆ Watch"}</button>`;
-  const body = {
-    overview: () => `${handBox(p)}${newsBox(p)}${verdictLine(p)}${planSaleNote(p)}${p.next ? triple(p) : ""}${disagreeLine(p)}${cardLine(p)}${outcomeLine(p)}${statusChips(p)}${betterOptions(p)}${playerWeek(p)}${summaryText(p) ? `<p class="lede">${esc(summaryText(p))}</p>` : ""}
-  ${plainCard(p)}
-  ${n && cantPlay(p) ? (p.ep6 >= 1 ? pointBlocks(p) : "") : n ? `<div class="versus"><div class="big">${f1(p.ep[0])}</div><div class="sm">projected for GW${GWS[0]}<br>${esc(fxText(p.t, GWS[0]))}${p.fpl_ep != null ? `<br>FPL’s own projection: ${f1(p.fpl_ep)}` : ""}</div></div>
-  ${scorerOdds(p)}${pointBlocks(p)}` : `<p class="lede">No fixture in GW${GWS[0]}.</p>`}`,
-    stats: () => `${n ? `${labBlock(p)}<h3>Why</h3>${whyList(p)}${ctxBlock(p)}
-  <dl class="kv" style="margin-top:12px"><dt>Expected minutes${p.hand ? " (checked by hand)" : ""}</dt><dd>${weekMins(p)}</dd><dt>Expected goals, assists</dt><dd>${f2(n.xg)}, ${f2(n.xa)}</dd><dt>Goal or assist</dt><dd>${pct(n.ret)}</dd>
-    ${p.pos <= 3 ? `<dt>Clean sheet</dt><dd>${pct(n.cs)}</dd>` : ""}${p.pos >= 2 ? `<dt>DEFCON points (${f1(n.dc_proj)} actions expected)</dt><dd>${pct(dcReal(p))}</dd>` : ""}</dl>${range}${matchup}` : ""}${shotMapHtml(p)}
-  ${pctRows.length ? `<h3>${term("pct", "Percentiles")} among ${POS_LONG[p.pos]}s</h3>${radar([p])}<p class="lede">Against every ${POS_LONG[p.pos]} with at least 360 minutes. The centre line is the median.</p>${pctRows.map(([k,l,v]) => pbar(l, v, p.pct[k], `${ord(p.pct[k])} pct`)).join("")}` : ""}
-  ${luck}${opinions(p)}
-  <h3>Season so far</h3><dl class="kv"><dt>Points</dt><dd>${s.pts ?? 0}</dd><dt>Minutes (starts)</dt><dd>${s.mins ?? 0} (${s.starts ?? 0} of ${s.games ?? 0})</dd>
-    <dt>Goals, assists</dt><dd>${s.goals ?? 0}, ${s.assists ?? 0}</dd><dt>Share of team xG</dt><dd>${pct(p.share_g)}</dd><dt>Share of team xA</dt><dd>${pct(p.share_a)}</dd>${p.pos >= 2 ? `<dt>DEFCON hit rate</dt><dd>${pct(p.dc_hit)}</dd>` : ""}</dl>
-`,
-    fixtures: () => `<h3>Next ${GWS.length} gameweeks</h3><div class="gwgrid">${GWS.map((g,i) => { const l = FX[p.t][g]; const d = l.length ? Math.round(l.reduce((a,f) => a + diff(modeFor(p), f), 0) / l.length) : 0;
-    return `<div class="d${d}">GW${g}<b>${f1(p.ep[i])}</b>${l.length ? l.map(f => T[f.opp].short + " " + (f.home ? "H" : "A")).join(" ") : "None"}</div>`; }).join("")}</div>${laterNote() ? `<p class="sub">${f1(p.ep6)} points in all. ${laterNote()}</p>` : ""}
-  <h3>Form, match by match</h3>${formChart(p.form)}${n ? ruleEditor(p) : ""}`,
-    role: () => `<p class="lede">${typeTag(p)}</p>${outcomeLine(p)}${p.pos >= 2 ? pieLine(p) : ""}${roleTracker(p)}
-  <div class="statline"><span>${term("ms", "Minutes security")}: <b class="ms-t ${minutesSecurity(p).level}">${{green: "High", yellow: "Medium", red: "Low"}[minutesSecurity(p).level]}</b>. ${esc(minutesSecurity(p).text)}.</span>
-
-    ${(() => { const v = variance(p); return v ? `<span>Last ${v.games === 1 ? "game" : `${v.games} games`}: ${f1(v.xg)} xG and ${f1(v.xa)} xA, for ${v.goals} goal${v.goals === 1 ? "" : "s"} and ${v.ast} assist${v.ast === 1 ? "" : "s"}. ${v.unlucky ? `<b>${term("variance", "Due a return")}</b>: about ${f1(v.gap)} points of returns missing.` : v.lucky ? "He’s scored well above his chances lately, which rarely lasts." : "Returns are in line with his chances."}</span>` : ""; })()}
-    <span>Next fixture at a glance: ${gradeChips(p.t, GWS[0])}</span></div>
-  ${rot}${n ? minutesEditor(p) : ""}`,
-  };
   $("#sheetBody").innerHTML = `
-  <div class="clubbar" style="--club:${clubCol(p.t)}"></div>${star}${shareBtn("p", p.id)}<h2 id="sheetTitle">${msDot(p)}${dot(p.t)}${esc(p.n)}${penTag(p)}${p.edited ? ' <span class="chip">Your minutes</span>' : ""}${handChip(p)}</h2><p class="sub">${posLab(p.pos)} ${esc(T[p.t].name)}, ${money(p.price)}, ${f1(p.own)}% owned</p>
+  <div class="clubbar" style="--club:${clubCol(p.t)}"></div>${star}${shareBtn("p", p.id)}<h2 id="sheetTitle" class="pz-h">${shirt(p.t, 38)}${esc(p.n)}</h2><p class="sub">${posLab(p.pos)} ${esc(T[p.t].name)}, ${money(p.price)}, ${f1(p.own)}% owned</p>
   ${tabs}
-  ${(body[tab] || body.overview)()}
+  ${{overview: playerOverview, matches: playerGames, fixtures: playerFixtures, stats: playerStats}[tab](p)}
   ${sheetFoot(`<button class="primary" data-cmp="${p.id}">${inCmp ? "Uncompare" : "Compare"}</button>
     ${inSquad ? `<button class="ghost" data-remove="${p.id}" data-close="1">Remove</button>` : `<button class="ghost" data-add="${p.id}">Add</button>`}`)}`;
-  showSheet();
+  restoreFolds(); showSheet();
+  if (tab === "matches" || (tab === "stats" && p.pos === 1)) needMatches(id, tab);
 }
+// draw the page again where it is, with the focus back on what was tapped
+function redrawPlayer(id, sel){ openPlayer(id); const b = sel && $(`#sheetBody ${sel}`); if (b) b.focus({preventScroll: true}); }
+// download the matches once, then draw the tab that was waiting for them, if it's still on screen
+function needMatches(id, tab){
+  if (MATCHES || state.pzFail) return;
+  const at = D.meta.generated, there = () => $("#sheet").open && !$("#sheet").classList.contains("closing") && !!$(`#sheetBody [data-ptab="${tab}"][data-pid="${id}"][aria-pressed="true"]`);
+  loadMatches().then(ok => { if (!there()) return; if (!ok && D.meta.generated !== at) return needMatches(id, tab);
+    const a = document.activeElement, k = a && a.dataset && a.dataset.ptab; state.pzFail = !ok; redrawPlayer(id, k ? `[data-ptab="${k}"]` : ""); });
+}
+const matchesWait = () => state.pzFail ? `<div class="pz-wait"><p>His matches didn’t load.</p><button class="ghost" data-pzretry="1">Try again</button></div>` : `<div class="pz-wait" role="status"><p>Loading his matches…</p></div>`;
+
+// ---------- Overview
+// the points a week, coloured by the match: MID and FWD by goals expected, GK and DEF by clean-sheet chance
+const fxWk = (p, i) => { const g = LONG[i]; return {i, g, fs: (FX[p.t][g] || []).map(f => ({f, d: diff(modeFor(p), f)})), e: EPW(p, i), out: !!p.av && p.av[i] === 0}; };
+const backNote = p => noDate(p) && p.ep6 > 0 ? `<p class="sub">There’s no return date yet. Weeks after GW${GWS[0]} assume he’s on his way back.</p>` : "";
+function playerNext(p){
+  return `<h3>Next six</h3><div class="pz-next">${GWS.map((_, i) => { const w = fxWk(p, i), one = w.fs[0];
+    const pts = w.out && one ? "Out" : one ? f1(w.e) : "–";
+    if (w.fs.length > 1) return `<div class="d0 two"><small>GW${w.g}</small>${w.fs.map(x => `<b class="d${x.d}">${esc(T[x.f.opp].short)} ${x.f.home ? "H" : "A"}</b>`).join("")}<strong>${pts}</strong></div>`;
+    return one ? `<div class="d${one.d}"><small>GW${w.g}</small><b>${esc(T[one.f.opp].short)}</b><small>${one.f.home ? "Home" : "Away"}</small><strong>${pts}</strong></div>` : `<div class="d0"><small>GW${w.g}</small><b>–</b><small>No game</small><strong>${pts}</strong></div>`; }).join("")}</div>${backNote(p)}`;
+}
+// the next six gameweeks he can play in, match by match: kind, hard or mixed (the Overview and the Fixtures tab both use this)
+function fixtureRun(p){
+  const m = GWS.map((_, i) => fxWk(p, i)).filter(w => !w.out).flatMap(w => w.fs), n = m.length, good = m.filter(x => x.d <= 2).length, hard = m.filter(x => x.d >= 4).length;
+  return {n, good, hard, mid: n - good - hard, kind: n < 3 ? "few" : good >= n * 0.6 ? "kind" : hard >= n * 0.6 ? "hard" : "mixed"};
+}
+// What speaks for him and what speaks against, most important first. Facts only, from the same numbers as the rest of the page.
+function forAgainst(p){
+  const n = p.next, club = T[p.t].name, s = p.season || {}, posn = POS_LONG[p.pos], good = [], bad = [], yes = (h, t) => good.push([h, t]), no = (h, t) => bad.push([h, t]);
+  const out = cantPlay(p), weeks = GWS.map((_, i) => fxWk(p, i)), gone = weeks.every(w => w.out), news = newsTxt(p), hand = p.edited && MINS[p.id] ? MINS[p.id].a : p.hand ? p.hand.a : "", doubt = !hand && !out && p.st !== "a";
+  const {n: g5, st: s5} = lastStarts(p), rest = rotCut(p), s60 = play60(p) * (p.hand ? 1 : (n && n.rot) || 1), rival = (/Minutes risk: (.+? (?:is|are) back from injury)/.exec(p.summary || "") || [])[1];
+  // can he play this week?
+  if (hand && hand !== "start") no({half: "50–50 to start", bench: "Likely to be on the bench", out: "Not expected to play"}[hand], p.edited ? "Your Minutes check answer" : "Checked by hand after team news");
+  else if (out) no(p.st === "s" ? "Suspended" : gone ? "Out for now" : "Can’t play this week", news || `Misses GW${GWS[0]}`);
+  else if (doubt) no(p.av[0] < 0.995 ? "A doubt this week" : "Just coming back", p.av[0] < 0.995 ? `${pct(p.av[0])} chance of playing` : news || "Flagged by FPL");
+  if (onBanEdge(p)) no("One booking from a ban", `${p.cards.y} yellow cards: the ${ord(p.cards.need)} means a ${p.cards.ban}-match ban`);
+  // does he play?
+  const last = g5 === 5 ? "last five" : `last ${g5}`, all = g5 === 5 ? "Started all of the last five" : `Started all ${g5} so far`, some = s5 === g5 ? all : s5 ? `Started ${s5} of the ${last}` : `None in the ${last}`, hour = `${pct(s60)} likely to play an hour`;
+  if (!s.mins) no("No league minutes yet", "Nothing to judge him on this season");
+  else if (out || (hand && hand !== "start")){ if ((p.p60 || 0) >= 0.7 && s.starts >= 0.5 * s.games) yes("Regular starter when he can play", `Started ${s.starts} of ${s.games} this season`); }
+  else if (g5 < 3) no(s60 >= 0.5 ? "Few games to go on" : "Not certain to start", g5 ? `${some}, ${hour}` : `No recent starts, ${hour}`);
+  else if (doubt && s5 >= 4 && (p.p60 || 0) >= 0.5) yes("Regular starter when fit", some);
+  else if (doubt && s5 >= 4) no("May not start even if fit", `${pct(p.p60 || 0)} likely to play an hour`);
+  else if (s5 >= 4 || s5 === g5){ if (s60 >= 0.7) yes(s5 === g5 && !rival && !rest ? "Plays every week" : "Regular starter", some); else no("May not play an hour", `${pct(s60)} chance, though he started ${s5 === g5 ? `all of the ${last}` : `${s5} of the ${last}`}`); }
+  else if (s5 >= 3 && s60 >= 0.75) yes("Usually starts", `${s5} of the ${last}, ${hour}`);
+  else if (doubt || s60 >= 0.75) no("Few recent starts", s60 >= 0.75 ? `${s5 || "None"} of the ${last}, but ${hour}` : some);
+  else if (s60 < 0.15) no("Not expected to start", s5 ? `${s5} of the ${last}, ${hour}` : some);
+  else no("Not certain to start", some);
+  if (!out && rest) no("May be rested this week", `A midweek game makes him ${pct(1 - n.rot)} less likely to start`);
+  if (!out && rival && !hand) no("More competition for his place", rival);
+  if (s.mins && s.mins < 270 && g5 >= 3) no("Little to go on", `Only ${plural(s.mins, "league minute")} this season`);
+  if (!gone){
+    // what he does
+    const pens = ((T[p.t].sp || {}).order || {}).pen || [], ahead = P[pens[0]], big = {2: 0.065, 3: 0.16, 4: 0.3}[p.pos], few = {3: 0.06, 4: 0.18}[p.pos], seen = s.mins >= 270;
+    if (p.taker) yes("On penalties", ahead && ahead !== p && pens.includes(p.id) && !spFit(ahead.id) ? `While ${ahead.n} is out` : out ? "First choice when he plays" : `First choice for ${club}`);
+    if (seen && p.pos > 1 && p.share_g >= big) yes(p.pos === 2 ? "Goal threat for a defender" : "Big part of the attack", `Takes ${pct(p.share_g)} of the team’s expected goals`);
+    else if (seen && p.pos > 2 && p.share_g < few && p.share_a < 0.12) no(`Few chances for a ${posn}`, `Takes ${pct(p.share_g)} of the team’s expected goals`);
+    if (seen && p.pos > 1 && p.share_a >= (p.pos === 2 ? 0.07 : 0.13)) yes("Creates chances", `${pct(p.share_a)} of the team’s expected assists`);
+    if (!out && p.pos > 1 && dcReal(p) >= 0.3) yes("Good for DEFCON points", `${pct(dcReal(p))} chance of the 2 points this week`);
+    if (!out && p.pos === 1 && n && (n.breakdown || {}).saves >= 0.9) yes("Plenty of saves", `Worth about ${f1(n.breakdown.saves)} points this week`);
+    // who he plays: this week, then the run
+    const w = weeks[0], one = w.fs.length === 1 ? w.fs[0] : null, run = fixtureRun(p), where = one && `${T[one.f.opp].name} ${one.f.home ? "at home" : "away"}`;
+    if (one && !out && p.pos <= 2 && (one.d <= 2 || one.d >= 4)) (one.d <= 2 ? yes : no)(one.d <= 2 ? "Good chance of a clean sheet" : "Clean sheet unlikely this week", `${pct(Math.exp(-one.f.la))}: ${where}`);
+    if (one && !out && p.pos > 2 && one.d >= 4) no("Hard match this week", where);
+    if (one && !out && p.pos > 2 && one.d <= 2 && run.kind !== "kind") yes("Good match this week", where);
+    const later = out ? "once he’s back" : `of the next ${run.n}`, of = k => out ? `${k} of ${run.n} ${later}` : `${k} ${later}`;
+    const idle = s60 < 0.15 && !out || noDate(p);   // who he plays says little when he's not expected to
+    if (idle) run.kind = "";
+    if (run.kind === "kind") yes("Kind fixtures", run.good === run.n ? `All ${run.n} ${out ? later : "of the next six weeks’ matches"} are good or great`.replace("All 6 of the next six weeks’ matches", "All of the next six") : `${of(run.good)} are good or great`);
+    else if (run.kind === "hard") no("Hard fixtures", `${of(run.hard)} are hard`);
+    else if (!idle && run.good >= 3 && run.good > run.hard) yes("Some good fixtures", `${of(run.good)} are good or great`);
+    weeks.filter(x => !x.fs.length).slice(0, 1).forEach(x => no(`No match in GW${x.g}`, "A blank gameweek for his club"));
+    weeks.filter(x => x.fs.length > 1 && !x.out).slice(0, 1).forEach(x => yes(`Two matches in GW${x.g}`, "A double gameweek"));
+    // are the points real?
+    const over = s.goals - s.xg_total, per = `${plural(s.goals, "goal")} from chances worth ${f1(s.xg_total)}`;
+    if (p.pos > 1 && over >= 2) no("Scoring more than his chances", `${per}: rarely lasts`);
+    if (p.pos > 1 && over <= -2) yes("Due more goals", `${s.goals ? per : `None from chances worth ${f1(s.xg_total)}`}`);
+    if (p.pos === 1 && s.gp_total >= 3) yes("Saving more than expected", `${f1(s.gp_total)} goals better than the shots he faced`);
+    if (p.pos === 1 && s.gp_total <= -3) no("Saving less than expected", `${f1(-s.gp_total)} goals worse than the shots he faced`);
+  }
+  return {good: good.slice(0, 5), bad: bad.slice(0, 5)};
+}
+function playerOverview(p){
+  const n = p.next, gone = p.st === "u", top = `${handBox(p)}${newsBox(p)}${verdictLine(p)}${planSaleNote(p)}`, away = cantPlay(p) || handOut(p), fx = FX[p.t][GWS[0]] || [];
+  if (gone) return `${top}<p class="lede">He isn’t at the club now, so there’s nothing to project.</p>${betterOptions(p)}`;
+  const rank = 1 + D.players.filter(q => q.pos === p.pos && q.ep6 > p.ep6).length, {good, bad} = forAgainst(p);
+  const side = (h, l, c, i, none) => `<div><h3>${h}</h3><ul>${l.length ? l.map(([a, b]) => `<li><i class="${c}" aria-hidden="true">${i}</i><div><b>${esc(a)}</b><small>${esc(b)}</small></div></li>`).join("") : `<li><i aria-hidden="true">–</i><div><b>Nothing stands out</b><small>${none}</small></div></li>`}</ul></div>`;
+  return `${top}
+  <div class="pz-tiles three">${fx.length ? pzTile(f1(p.ep[0]), `points expected GW${GWS[0]}`) : pzTile("–", `no match in GW${GWS[0]}`)}${pzTile(p.sim && fx.length ? pct(away ? 0 : p.sim.haul) : "–", "chance of 10+")}${pzTile(f1(p.ep6), `over six weeks${p.ep6 >= 6 ? `, ${ord(rank)} ${POS_LONG[p.pos]}` : ""}`)}</div>
+  ${playerNext(p)}
+  <div class="pz-fa">${side("For", good, "up", "✓", "No strong reason to pick him right now")}${side("Against", bad, "dn", "!", "No warnings on him right now")}</div>
+  ${betterOptions(p)}${fold("pz-more", "More on this projection", "", moreOnHim(p))}`;
+}
+// the longer reading: this week in words, what could move the number, and where the points come from
+function moreOnHim(p){
+  const sum = summaryText(p).replace(/(He has started \d+ of|Minutes risk:|Worth checking his news)[^.]*\.\s*/g, "").trim();   // For and Against already say these
+  return `${playerWeek(p)}${sum ? `<p class="lede">${esc(sum)}</p>` : ""}${cardLine(p)}${whatMoves(p)}${disagreeLine(p) || (p.fpl_ep != null && p.next && !p.hand && !cantPlay(p) ? `<p class="sub">FPL’s own figure for him this week is ${f1(p.fpl_ep)}, from his recent points.</p>` : "")}${scorerOdds(p)}${p.next && (!cantPlay(p) || p.ep6 >= 1) ? pointBlocks(p) : ""}${evidLine(p)}`;
+}
+function evidLine(p){
+  if (!p.next || cantPlay(p) || handOut(p)) return "";
+  const c = confidence(p), book = !!(D.meta.sources || {})["Bookmaker odds for the next round"], tested = ((D.accuracy && D.accuracy.summary && D.accuracy.summary.n) || 0) + 35;
+  return `<p class="evid">${icon("flask")} <span>A typical week can miss by about ${f1(c.miss)} points either way. Behind the number: ${p.sim ? "3,000 simulations of his next match, " : ""}${plural((p.season && p.season.apps) ?? 0, "league game")} this season${book ? ", bookmaker odds" : ""}, and testing on ${tested} gameweeks. ${term("confidence", "About starts")}</span></p>`;
+}
+// what-ifs the projection leaves out, and how far each would move it
+function whatMoves(p){
+  if (!p.next || cantPlay(p) || handOut(p)) return "";
+  const w = whatIfs(p), tm = T[p.t], O = T[p.next.opp], oside = p.next.home ? "away" : "home", ov = O[oside], out = [];
+  if (Math.abs(w.form) >= 0.1) out.push(`<b>If recent form carries on:</b> ${esc(tm.name)} have been making ${w.form > 0 ? "more" : "fewer"} chances than usual, so he could get about ${f1(Math.abs(w.form))} ${w.form > 0 ? "more" : "less"}.`);
+  if (ov && Math.abs(w.venue) >= 0.1){
+    const where = oside === "away" ? "away from home" : "at home", up = w.venue > 0, say = p.pos >= 3 ? `${up ? "easy" : "hard"} to score against ${where} (they concede ${f2(ov.xga)} xG a game there)` : `${up ? "less dangerous" : "more dangerous"} ${where} (${f2(ov.xgf)} xG a game)`;
+    out.push(`<b>On ${p.next.home ? "home" : "away"} games alone:</b> ${esc(O.name)} are ${say}, so he could get about ${f1(Math.abs(w.venue))} ${up ? "more" : "less"}.`);
+  }
+  return `<h3>What could move it</h3>${out.length ? `<ul class="plainlist">${out.map(x => `<li>${x}</li>`).join("")}</ul><p class="sub">Rough guides. Neither made our predictions better in testing, so the projection leaves them out.</p>` : `<p class="sub">Recent form and home or away records barely change it.</p>`}`;
+}
+
+// ---------- Matches
+const pzSrc = () => PB_ORDER.filter(([k]) => k !== "pens").map(([k, l, c]) => [k, {cs: "Clean sheets", defcon: "Defending (DEFCON)"}[k] || l, c]);   // the match file has penalties inside goals
+// the points can't say which: -3 is a red card, or a yellow and an own goal
+const cardWord = v => v === -1 ? "Yellow card" : v === -2 ? "Own goal or missed penalty" : "Cards or own goals";
+const pzCol = x => x >= 10 ? 1 : x >= 6 ? 2 : x >= 3 ? 3 : 4;
+function playerGames(p){
+  const all = playerMatches(p.id); if (!all) return matchesWait();
+  const pl = all.filter(x => x.m > 0), n = all.length; if (!pl.length) return `<p class="lede">He hasn’t played a league match this season.</p>`;
+  const sum = f => all.reduce((a, x) => a + (f(x) || 0), 0), pts = sum(x => x.p), starts = all.filter(x => x.st), st = starts.length, sub = pl.length - st, miss = n - pl.length, dbl = all.some(x => x.n > 1);
+  const solo = starts.filter(x => x.n < 2), avg = solo.length ? Math.round(solo.reduce((a, x) => a + x.m, 0) / solo.length) : null, l5 = all.slice(-5), s5 = l5.filter(x => x.st).length, wk = dbl ? "gameweek" : "game";
+  const recent = n <= 5 ? "" : s5 === 5 ? " Has started the last five." : s5 ? ` Started ${s5} of the last five.` : " Hasn’t started any of the last five.";
+  const play = st === n ? `${n === 1 ? "Started his only game" : `Started every ${wk}`}.${avg ? ` Averages ${avg} minutes.` : ""}` : `${st ? `Started ${st} of ${n}` : `No starts in ${n}`}${sub ? `, came on in ${sub}` : ""}${miss ? `, missed ${miss}` : ""}.${recent}`;
+  const tall = x => Math.min(100, Math.max(8, 100 * x.m / (90 * Math.max(1, x.n)))), few = n > 20, kinds = [["s", "Started", st], ["b", "Came on", sub], ["o", "Didn’t play", miss]];
+  return `<div class="pz-tiles">${pzTile(pts, pts === 1 ? "point" : "points")}${pzTile(f1(pts / pl.length), `a ${wk}`)}${pzTile(`${st}<i>/${n}</i>`, st === 1 ? "start" : "starts")}${pzTile(avg ?? "–", "mins a start")}</div>
+  <h3>Minutes</h3><p class="pz-say">${play}</p>
+  <div class="pz-min${few ? " few" : ""}" role="img" aria-label="Minutes by gameweek: ${all.map(x => `GW${x.g} ${x.m ? `${x.m}${x.st ? "" : " as a sub"}` : "didn’t play"}`).join(", ")}">${all.map((x, i) => `<span><i class="${x.st ? "s" : x.m ? "b" : "o"}" style="height:${x.m ? tall(x) : 100}%"></i><small>${!few || x.g % 5 === 0 || i === 0 ? x.g : ""}</small></span>`).join("")}</div>
+  <p class="pz-key">${kinds.map(([c, l]) => `<span><i class="${c}"></i>${l}</span>`).join("")}</p>
+  ${pointsFrom(p, all, pts)}${matchList(p, all)}`;
+}
+// one thing worth knowing about where his points came from, or nothing
+function pointsTake(p, all, tot, up){
+  const s = p.season || {}, sum = k => all.reduce((a, x) => a + (x[k] || 0), 0), G = sum("G"), A = sum("A"), xg = sum("xg"), xa = sum("xa"), st = all.filter(x => x.st).length, dc = all.filter(x => x.b.defcon).length, club = T[p.t].name;
+  if (p.pos === 1) return s.gp_total >= 2 ? `He’s kept out ${f1(s.gp_total)} goals more than an average keeper would from the same shots.` : s.gp_total <= -2 ? `He’s let in ${f1(-s.gp_total)} goals more than an average keeper would from the same shots.` : "";
+  if (G - xg >= 2) return `He’s scored ${G} from chances worth ${f1(xg)}, so expect fewer goals from here.`;
+  if (xg - G >= 2) return `He’s scored ${G || "none"} from chances worth ${f1(xg)}, so more goals should come.`;
+  if (p.pos === 2 && G + A >= 3 && ((tot.goals || 0) + (tot.assists || 0)) >= 0.4 * up) return `Goals and assists brought ${(tot.goals || 0) + (tot.assists || 0)} of them. For a defender those come and go.`;
+  if (dc >= 5 && dc >= 0.4 * st) return `DEFCON points in ${dc} of his ${plural(st, "start")}: they don’t depend on ${p.pos === 2 ? `${club} keeping a clean sheet` : "goals or assists"}.`;
+  if (A - xa >= 2) return `He has ${plural(A, "assist")} from passes worth ${f1(xa)}, so expect fewer from here.`;
+  return p.pos > 2 && G >= 3 ? `His ${plural(G, "goal")} fit the chances he’s had (${f1(xg)} expected), so this looks repeatable.` : "";
+}
+function pointsFrom(p, all, pts){
+  const tot = {}; all.forEach(x => Object.entries(x.b).forEach(([k, v]) => tot[k] = (tot[k] || 0) + v));
+  const rows = pzSrc().filter(([k]) => tot[k] > 0).sort((a, b) => tot[b[0]] - tot[a[0]]), up = rows.reduce((a, [k]) => a + tot[k], 0), lost = (tot.gc || 0) + (tot.cards || 0), rest = pts - up - lost; if (!rows.length) return "";
+  const of = k => all.filter(x => x.b[k]).length, sum = k => all.reduce((a, x) => a + x[k], 0), take = pointsTake(p, all, tot, up), bad = all.filter(x => x.b.cards).map(x => x.b.cards);
+  const said = {app: plural(all.filter(x => x.m > 0).length, "game"), goals: plural(sum("G"), "goal"), assists: plural(sum("A"), "assist"), cs: `${of("cs")} kept`, defcon: plural(of("defcon"), "game"), saves: plural(of("saves"), "game"), bonus: plural(of("bonus"), "game")};
+  const row = (c, l, m, v) => `<div><i style="${c}"></i><span>${l}</span><small>${m}</small><b>${v < 0 ? "−" : ""}${Math.abs(v)}</b></div>`;
+  return `<h3>Where his ${plural(pts, "point")} came from</h3>${take ? `<p class="pz-say">${esc(take)}</p>` : ""}
+  <div class="pz-bar" aria-hidden="true">${rows.map(([k, , c]) => `<i style="flex:${tot[k]};background:${c}"></i>`).join("")}</div>
+  <div class="pz-src">${rows.map(([k, l, c]) => row(`background:${c}`, l, said[k], tot[k])).join("")}${rest ? row("border:2px solid var(--muted)", "Not split", all.some(x => x.n > 1) ? "from double gameweeks" : "", rest) : ""}${lost ? row("border:2px solid var(--muted)", "Lost points", [bad.length ? bad.every(v => v === -1) ? "yellow cards" : "cards, own goals, missed penalties" : "", tot.gc ? "goals conceded" : ""].filter(Boolean).join(", "), lost) : ""}</div>`;
+}
+function matchList(p, all){
+  const pz = pzKeep(), n = all.length, list = [...(pz.all ? all : all.slice(-6))].reverse(), first = list.find(x => x.m), open = pz.open == null ? first && first.g : pz.open;
+  const res = x => x.us == null || x.them == null ? "" : `${x.us > x.them ? "Won" : x.us < x.them ? "Lost" : "Drew"} ${x.us}–${x.them} · `;
+  const did = x => [x.G ? plural(x.G, "goal") : "", x.A ? plural(x.A, "assist") : "", x.b.cs && p.pos <= 2 ? "clean sheet" : "", x.b.defcon ? "DEFCON" : ""].filter(Boolean).join(", ").replace(/^c/, "C");
+  const bits = x => ["goals", "assists", "cs", "defcon", "saves", "bonus", "app", "gc", "cards"].filter(k => x.b[k]).map(k => [{app: `${x.m} mins`, goals: plural(x.G, "goal"), assists: plural(x.A, "assist"), cs: "Clean sheet", defcon: "DEFCON", saves: "Saves", bonus: "Bonus", gc: "Goals conceded", cards: cardWord(x.b.cards)}[k], x.b[k]]);
+  const row = x => { const two = x.n > 1, on = x.m && x.g === open;
+    const line = `<small class="g">GW${x.g}</small>${shirt(x.o, 26)}<span><b>${esc((T[x.o] || {}).name || "")} <em>${x.h ? "H" : "A"}</em>${two ? " and one more" : ""}</b><small>${two ? "Two matches · " : res(x)}${x.m ? `${plural(x.m, "min")}${x.st ? "" : " (sub)"}` : "didn’t play"}</small></span><span class="rt">${did(x)}</span><strong class="${x.m ? `d${pzCol(x.p)}` : "no"}">${x.m ? x.p < 0 ? `−${-x.p}` : x.p : "–"}</strong>`;
+    if (!x.m) return `<div class="pz-m"><div class="ln">${line}</div></div>`;
+    const more = [p.pos > 1 || x.xg || x.xa ? `${f2(x.xg)} xG` : "", p.pos > 1 || x.xg || x.xa ? `${f2(x.xa)} xA` : "", p.pos > 1 ? plural(x.d, "defensive action") : ""].filter(Boolean).join(", ");
+    return `<div class="pz-m"><button class="ln" data-pzopen="${x.g}" aria-expanded="${!!on}">${line}</button>${on ? `<div class="pz-det">${bits(x).map(([l, v]) => `<span>${l} <b>${v > 0 ? "+" : "−"}${Math.abs(v)}</b></span>`).join("")}${two ? `<small>Both matches together, so the parts may not add up.</small>` : ""}${more ? `<small>${more}</small>` : ""}</div>` : ""}</div>`; };
+  return `<h3>Match by match</h3><div class="pz-list">${list.map(row).join("")}</div>${n > 6 ? `<button class="ghost pz-more" data-pzall="1">${pz.all ? "Show the last six" : `Show all ${n} ${all.some(x => x.n > 1) ? "gameweeks" : "matches"}`}</button>` : ""}`;
+}
+
+// ---------- Fixtures
+function playerFixtures(p){
+  if (p.st === "u") return `<p class="lede">He isn’t at the club now, so these matches aren’t his.</p>`;
+  const att = p.pos >= 3, weeks = LONG.slice(0, p.ep_long ? 10 : GWS.length).map((_, i) => fxWk(p, i)), six = weeks.slice(0, GWS.length), far = pzKeep().far, show = far ? weeks : six, on = six.filter(w => w.fs.length && !w.out && w.e >= 0.05), N = show.length;
+  const best = [...on].sort((a, b) => b.e - a.e)[0], low = [...on].sort((a, b) => a.e - b.e)[0], mx = Math.max(1, ...weeks.map(w => w.e)), nm = w => w.fs.map(x => `${esc(T[x.f.opp].name)} ${x.f.home ? "H" : "A"}`).join(" and ");
+  const run = fixtureRun(p), said = [[run.good, "good or great"], [run.mid, "average"], [run.hard, "hard"]].filter(x => x[0]), back = weeks.find(w => w.fs.length && !w.out);
+  let say = !run.n ? "" : said.length === 1 && run.n > 1 ? `${{kind: "A kind run", hard: "A hard run"}[run.kind] || "An even run"}: all ${run.n} are ${said[0][1]}.` : `${{kind: "A kind run", hard: "A hard run", few: "Next up"}[run.kind] || "A mixed run"}: ${andList(said.map(([k, l]) => `${k} ${l}`))}.`;
+  if (weeks[0].out) say = `${!back ? `Not expected back in the next ${weeks.length} gameweeks.` : noDate(p) ? `Misses GW${LONG[0]}, and there’s no return date yet. Later weeks assume he’s on his way back.` : back.g > LONG[0] + 1 ? `Not expected back before GW${back.g}.` : `Misses GW${LONG[0]}.`} ${run.n > 1 && back && !noDate(p) ? `After that: ${say.replace(/^./, c => c.toLowerCase())}` : ""}`;
+  const four = weeks.slice(0, Math.max(0, weeks.length - 3)).map((w, i) => ({w, end: weeks[i + 3], s: weeks.slice(i, i + 4).reduce((a, x) => a + x.e, 0)})).sort((a, b) => b.s - a.s);
+  if (four.length > 1 && four[0].s - four[four.length - 1].s >= 1) say += ` His best four weeks${four[0].end.i > 5 ? " of the next ten" : ""} are GW${four[0].w.g} to GW${four[0].end.g}.`;
+  const day = f => f.f && f.f.ko ? `${new Date(f.f.ko).toLocaleDateString("en-GB", {day: "numeric", month: "short"})} · ` : "", ms = show.reduce((a, w) => a + w.fs.length, 0);
+  const row = w => w.fs.length ? w.fs.map((x, k) => { const f = x.f, two = w.fs.length > 1;
+    return `<div class="pz-m"><div class="ln"><small class="g">GW${w.g}</small>${shirt(f.opp, 26)}<span><b>${esc(T[f.opp].name)} <em>${f.home ? "H" : "A"}</em></b><small>${day(f)}${att ? `${esc(T[p.t].name)} to score ${f1(f.lf)}` : `${pct(Math.exp(-f.la))} clean sheet`}</small></span><i class="w d${x.d}">${FX_WORDS[x.d - 1]}</i>${k ? `<span class="pb"></span><strong class="with">both<br>matches</strong>` : `<span class="pb"><i style="width:${(100 * w.e / mx).toFixed(0)}%"></i></span><strong>${w.out ? "Out" : f1(w.e)}</strong>`}</div></div>`; }).join("")
+    : `<div class="pz-m"><div class="ln"><small class="g">GW${w.g}</small><span></span><span><b>No match</b><small>Blank gameweek</small></span><i class="w"></i><span class="pb"></span><strong>–</strong></div></div>`;
+  return `<div class="pz-tiles three">${pzTile(f1(p.ep6), "points over six weeks")}${pzTile(best ? `GW${best.g}` : "–", best ? `best week: ${nm(best)}` : "best week")}${pzTile(low ? `GW${low.g}` : "–", low ? `lowest week: ${nm(low)}` : "lowest week")}</div>
+  <h3>Next ${N} ${ms === N ? "matches" : "gameweeks"}</h3>${say ? `<p class="pz-say">${say.trim()}</p>` : ""}
+  <div class="pz-list pz-fx">${show.map(row).join("")}</div>
+  ${weeks.length > six.length ? `<button class="ghost pz-more" data-pzfar="1">${far ? "Show the next six" : `Show the next ${weeks.length}`}</button>` : ""}
+  ${laterNote() ? `<p class="sub">${laterNote()}</p>` : ""}
+  ${fold("pz-rule", "Set a rule for the planner", state.squad.ids.includes(p.id) ? "Keep him, sell by a week, what you paid" : "Buy by a week, or never buy", ruleEditor(p))}`;
+}
+
+// ---------- Stats
+const pzGrade = v => v >= 80 ? 1 : v >= 60 ? 2 : v >= 40 ? 3 : v >= 20 ? 4 : 5;
+function playerRole(p){
+  const rows = [], add = (h, v, d, sub = "") => rows.push([h, v, d, sub]), sp = T[p.t].sp || {}, order = sp.order || {}, l = (p.form || []).map(matchRole).filter(Boolean).slice(-5), c = k => l.filter(z => z === k).length;
+  if (p.pos === 3 && l.length >= 3){ const a = c("advanced"), d = c("deep"), far = a >= 0.8 * l.length, deep = d >= 0.6 * l.length;
+    add(term("role", "Where he plays"), far ? "Far forward" : deep ? "Deep" : "Switches", far ? 1 : deep ? 4 : 3, far ? `${a === l.length ? "All" : a} of his last ${l.length} games` : deep ? `${d === l.length ? "All" : d} of his last ${l.length} games, so fewer shots` : "Forward in some games, deeper in others"); }
+  if (p.pos > 1){
+    const at = k => (order[k] || []).indexOf(p.id), jobs = [["pen", "Penalties"], ["corner", "Corners"], ["fk", "Free kicks"]].filter(([k]) => at(k) >= 0 || (k === "pen" && p.taker));
+    jobs.forEach(([k, h]) => { const i = at(k), first = k === "pen" ? p.taker : i === 0, ahead = P[(order[k] || [])[0]]; add(h, first ? "First choice" : i < 1 ? "On the list" : `${ord(i + 1)} choice`, first ? 1 : 3, first && ahead && ahead !== p ? spFit(ahead.id) ? "" : `While ${esc(ahead.n)} is out` : i > 0 && ahead ? `${esc(ahead.n)} is first choice` : ""); });
+    if (!jobs.length) add("Set pieces", "None", 0, "Not on penalties, corners or free kicks");
+    if ((p.season || {}).mins){ const v = p.pct && p.pct.share_g; add("Share of the team’s goals", pct(p.share_g), v == null ? 0 : pzGrade(v), "Expected goals he takes when he’s on the pitch");
+      if (p.share_a >= 0.1) add("Share of the team’s assists", pct(p.share_a), 1, "Expected assists he makes when he’s on the pitch"); }
+  }
+  if (p.rot && p.rot.n_c){ const q = p.rot.s_c / p.rot.n_c, cong = T[p.t].cong && T[p.t].cong[GWS[0]];
+    add("After a midweek game", `Starts ${p.rot.s_c} of ${p.rot.n_c}`, p.rot.n_c < 2 ? 3 : q >= 0.8 ? 1 : q >= 0.5 ? 3 : 4, cong ? `There’s one next to GW${GWS[0]}: ${esc(cong.comp)}, ${new Date(cong.ko).toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"})}` : "League starts straight after a cup or European tie"); }
+  return rows.length ? `<h3>His role</h3><div class="pz-role">${rows.map(([h, v, d, sub]) => `<div><span><b>${h}</b>${sub ? `<small>${sub}</small>` : ""}</span><i class="${d ? `d${d}` : "no"}">${v}</i></div>`).join("")}</div>` : "";
+}
+// a keeper's own measures, against every keeper with 360 minutes; saves and clean sheets need the match file
+function keeperRows(p){
+  const by = q => { const s = q.season || {}, l = playerMatches(q.id) || [], on = l.filter(x => x.m >= 60), nin = s.mins / 90; return {gp: s.gp_total / nin, bonus: q.bonus90, cs: on.length ? on.filter(x => x.b.cs).length / on.length : 0, kept: on.filter(x => x.b.cs).length, on: on.length, saves: l.reduce((a, x) => a + (x.b.saves || 0), 0) / nin}; };
+  const peers = D.players.filter(q => q.pos === 1 && (q.season || {}).mins >= 360).map(q => [q.id, by(q)]), me = by(p), rank = k => Math.round(100 * peers.filter(([id, x]) => id !== p.id && x[k] < me[k] - 1e-9).length / Math.max(1, peers.length - 1));
+  return [["saves", "Saves", `${f1(me.saves)} save points per 90`], ["gp", "Goals prevented", `${sgn(me.gp)} per 90, against an average keeper`], ["cs", "Clean sheets", `${me.kept} in ${plural(me.on, "game")}`], ["bonus", "Bonus", `${f1(me.bonus)} points per 90`]].map(([k, l, s]) => [l, s, rank(k)]);
+}
+function playerAgainst(p){
+  const s = p.season || {}, posn = `${POS_LONG[p.pos]}s`, h = `<h3>Against other ${posn}</h3>`;
+  if (!(s.mins >= 360)) return `${h}<p class="lede">We compare players once they’ve played 360 league minutes. He has ${s.mins || 0}.</p>`;
+  if (p.pos === 1 && !MATCHES) return h + matchesWait();
+  const out = [["npxg90", "Goal threat", `${f2(s.npxg90)} expected goals per 90`], ["xa90", "Creating chances", `${f2(s.xa90)} expected assists per 90`], ["shots90", "Shots", `${f1(s.shots90)} per 90`], ["box90", "Touches in the box", `${f1(s.box90)} per 90`], ["dc90", "Defensive work", `${f1(s.dc90)} DEFCON actions per 90`]].filter(([k]) => p.pct && p.pct[k] != null).map(([k, l, t]) => [l, t, p.pct[k]]);
+  const rows = p.pos === 1 ? keeperRows(p) : p.pos === 2 ? [...out.slice(-1), ...out.slice(0, -1)] : out;
+  return `${h}<p class="pz-say">A full bar is the best in the league.</p><div class="pz-cmp">${rows.map(([l, t, v]) => `<div><span><b>${l}</b><small>${t}</small></span><span class="bar"><i style="width:${Math.max(4, v)}%;background:var(--g${pzGrade(v)})"></i></span><em>${v >= 100 ? "the best" : v <= 0 ? "the lowest" : `better than ${v}%`}</em></div>`).join("")}</div><p class="sub">Counts ${posn} with 360 minutes or more this season.</p>`;
+}
+function playerStats(p){
+  const n = p.next, s = p.season || {}, opp = n ? T[n.opp] : null, np = (p.shots || []).filter(x => !x[5]).length;
+  const shots = p.pos === 1 ? "" : np ? shotMapHtml(p) : s.shots90 > 0 && !p.shots ? "" : `<h3>Every shot this season</h3><p class="lede">${(p.shots || []).length ? "Only penalties so far, and the map leaves those out." : "No shots this season."}</p>`;
+  const why = n ? `${p.why && p.why.length ? whyList(p) : ""}${ctxBlock(p)}${cantPlay(p) ? "" : `<h3>The numbers behind GW${GWS[0]}</h3><dl class="kv"><dt>Expected minutes${p.hand ? " (checked by hand)" : ""}</dt><dd>${weekMins(p)}</dd>${p.pos > 1 ? `<dt>Expected goals, assists</dt><dd>${f2(n.xg)}, ${f2(n.xa)}</dd><dt>Goal or assist</dt><dd>${pct(n.ret)}</dd>` : ""}
+    ${p.pos <= 3 ? `<dt>Clean sheet</dt><dd>${pct(n.cs)}</dd>` : ""}${p.pos >= 2 ? `<dt>DEFCON points (${f1(n.dc_proj)} actions expected)</dt><dd>${pct(dcReal(p))}</dd>` : ""}</dl>`}` : "";
+  const matchup = n && p.pos > 1 && p.prof && opp.prof.def.six ? `<p class="lede">Left: where ${esc(p.n)}’s non-penalty xG comes from. Right: where ${esc(opp.name)} concede, as a multiple of the league average.</p>
+    <div class="maps"><figure class="map" style="margin:0"><figcaption>${esc(p.n)}</figcaption>${playerMap(p)}</figure><figure class="map" style="margin:0"><figcaption>${esc(opp.name)} concede</figcaption>${teamMap(opp, "def")}</figure></div>
+    <div class="trio">${["head","setpiece","fast"].map(c => `<div>${D.meta.cats[c]}<b>${pct(p.prof[c])}</b>of his xG, ${esc(opp.short)} concede ${opp.prof.def[c][1].toFixed(1)}×</div>`).join("")}</div><div class="keyline"><i></i> Less than league average, average, more</div>` : "";
+  const range = p.sim && n && !cantPlay(p) && !handOut(p) ? `<p class="lede">GW${GWS[0]} played ${D.meta.sims.toLocaleString("en-GB")} times. ${term("haul", "Haul chance")} and ${term("blank", "blank chance")}, explained.</p>${outcomeStrip(p)}
+    <div class="mini"><span>${pct(p.sim.ret)} chance of 4+</span><span>Middle 80%: ${p.sim.q[0]} to ${p.sim.q[2]}</span></div>
+    <h3>Ownership effect</h3><dl class="kv"><dt>Points gained on the field if you own him</dt><dd>${f1(p.ep[0] * (1 - own(p)))}</dd><dt>Points lost to the field if you don’t</dt><dd>${f1(p.ep[0] * own(p))}</dd></dl>
+    <p class="sub">Based on overall ownership. The higher the second number, the more he works as a shield; the higher the first, the more he works as a sword.</p>${opinions(p)}` : "";
+  const luck = s.mins >= 270 ? `<dl class="kv">${p.pos > 1 ? `<dt>Goals vs xG</dt><dd>${s.goals} vs ${f1(s.xg_total)} (${sgn(s.goals - s.xg_total)})</dd><dt>Assists vs xA</dt><dd>${s.assists} vs ${f1(s.xa_total)} (${sgn(s.assists - s.xa_total)})</dd>` : ""}
+    ${p.pos > 1 && s.xgot_total ? `<dt>Shot placement (xG on target minus xG)</dt><dd>${sgn(s.xgot_total - s.xg_total)}</dd>` : ""}${p.pos === 1 ? `<dt>Goals prevented</dt><dd>${sgn(s.gp_total)}</dd>` : ""}</dl>
+    <p class="sub">${p.pos === 1 ? "Goals prevented compares the goals he’s let in with what an average keeper would have let in from the same shots. Part of it is luck, so it usually shrinks." : "Gaps between goals and xG tend to shrink, so the model projects from xG. Positive shot placement is the most repeatable sign of a good finisher."}</p>` : "";
+  if (p.st === "u") return playerAgainst(p) + shots;
+  const f = (k, h, b) => b ? fold(k, h, "", b) : "";
+  return `${playerRole(p)}${playerAgainst(p)}${shots}${f("pz-why", cantPlay(p) || !n ? "What’s behind his numbers" : `Why we project ${f1(p.ep[0])}`, why)}${f("pz-matchup", "This week’s matchup", cantPlay(p) ? "" : matchup)}${f("pz-range", "Range of outcomes", range)}${f("pz-luck", "Luck so far", luck)}`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pzopen],[data-pzall],[data-pzfar],[data-pzretry]"); if (!b || !state.ptabFor) return; const d = b.dataset, pz = pzKeep(), id = state.ptabFor;
+  if (d.pzopen){ pz.open = b.getAttribute("aria-expanded") === "true" ? 0 : +d.pzopen; redrawPlayer(id, `[data-pzopen="${d.pzopen}"]`); }
+  else if (d.pzall){ pz.all = !pz.all; redrawPlayer(id, "[data-pzall]"); }
+  else if (d.pzfar){ pz.far = !pz.far; redrawPlayer(id, "[data-pzfar]"); }
+  else { state.pzFail = false; redrawPlayer(id, `[data-ptab="${ptabNow()}"]`); } });
 // the news, first thing under the tabs; a doubt's projection already allows for the chance he's out
 function newsBox(p){
   const news = (p.news || "").trim().replace(/\.+$/, ""), a = p.av ? p.av[0] : 1, ep = p.ep[0] || 0; if (!news) return "";
@@ -2597,15 +2804,6 @@ function teamCtx(t){
   return block(`Why ${esc(t.short)} concede what they concede`, t.ctx.def) + block(`Why ${esc(t.short)} create what they create`, t.ctx.att);
 }
 const sheetFoot = (extra = "") => `<div class="sheet-foot">${extra}<button class="ghost" data-close="1">Close</button></div>`;
-function labBlock(p){
-  const L = D.meta.lab; if (!p.next) return "";
-  const rows = [`<dt>Our model</dt><dd>${f1(p.model_ep ?? p.ep[0])}</dd>`];
-  if (p.fpl_ep != null) rows.push(`<dt>FPL’s own figure</dt><dd>${f1(p.fpl_ep)}</dd>`);
-  rows.push(`<dt><b>Lab points</b></dt><dd>${f1(p.ep[0])}</dd>`);
-  if (p.cap != null && L && L.kappa) rows.push(`<dt><b>Lab captain score</b> (adds ${L.kappa} × ${f2(p.next.xg + p.next.xa)} expected goal involvements)</dt><dd>${f1(p.cap)}</dd>`);
-  return `<h3>How the Lab score is built</h3><dl class="kv">${rows.join("")}</dl>
-    <p class="sub">${L ? `The blend weights come from testing on ${L.gws} past gameweeks: the model gets ${pct(1 - L.w_fpl)} and FPL gets ${pct(L.w_fpl)}, because that mix predicted actual points best.` : "Lab points are the model’s projection."} Bookmaker odds and the referee are already inside the model figure when they’re available.</p>`;
-}
 function opinions(p){
   const rows = [], s = p.season || {};
   if (p.us) rows.push(`<dt>Understat npxG per 90 (ours)</dt><dd>${f2(p.us.npxg90)} (${f2(s.npxg90)})</dd><dt>Understat xA per 90 (ours)</dt><dd>${f2(p.us.xa90)} (${f2(s.xa90)})</dd><dt>xG chain per 90</dt><dd>${f2(p.us.chain90)}</dd>`);
@@ -3032,6 +3230,7 @@ const GLOSSARY = {
   fdr2:["Goals and clean sheets", "Each fixture shows the goals the team is expected to score and its chance of a clean sheet, from the model’s ratings of both sides (and bookmaker odds when available).", "Plain numbers say more than a 1 to 5 scale: 2.1 expected goals and a 45% clean sheet chance tell you exactly what the fixture offers attackers and defenders."],
   variance:["Due points", "Flags players whose expected goals and assists over their last four games are well ahead of the goals and assists they actually got (at least 1.0 xG plus xA, and roughly a goal’s worth of points missing). Midfielders and defenders can be due assists as much as goals.", "Chances tend to turn into returns over time, so these players are often good value before the points arrive. Check his minutes are secure first."],
   ms:["Minutes security", "High: started at least four of his last five (or every game recently) with 70% or more of the minutes. Medium: some benchings or early substitutions. Low: rarely starting, injured or suspended.", "Expected points mean nothing without minutes. In lists, “May not start” or “Rarely starts” beside a name is the quickest warning."],
+  role:["Where he plays", "Judged from two figures in each of his last five league games: how many passes he makes, and how often he touches the ball in the opposition’s penalty area. Few passes or lots of box touches means far forward; lots of passes and few box touches means deep.", "It’s our reading of the numbers, not his real position on the pitch, and it’s for information only: the projection already leans on his recent games."],
   confidence:["Likely to start", "How regularly he’s been starting, from his last five league games: Likely to start if he started all five, Usually starts for three or four, Few recent starts for two or fewer. If he’s flagged, or we think he may not play an hour this week, it says Not certain to start or Start in doubt instead.", "It’s only about starting, not about how many points he’ll score, so a player can be likely to start and still score next to nothing. It does say how far to trust the projection: over two seasons a typical week’s miss was about two-thirds of the projection for players who started all five, three-quarters for three or four starts and four-fifths for two or fewer."],
   cards:["Yellow-card bans", "Five league yellow cards within a club’s first 19 league matches means a one-match ban; ten up to and including their 32nd match means a two-match ban. The ban is served in the next league match or matches. Cup and European bookings don’t count towards these.", "FPL Lab works out each player’s chance of reaching the next threshold from how often he’s booked and how many minutes he’s expected to play, and lowers his projection for the matches he might miss. Players close to a ban get booked about half as often as their usual rate suggests (tested on last season: 57% of players on four yellows were banned by the cut-off, against 77% at their full rate), so the chance is scaled down accordingly. Players one booking away get a yellow-card warning."],
   pick:["Pick score", "0 to 100 within his position. Mostly how many more points he projects over the next six gameweeks than a typical nailed player at his price (75%), then whether his fixtures are best now or later (15%), how secure his minutes are (6%) and his share of his team’s chances (4%). Buy is 85 and up with secure minutes, Watch 65 to 84, Don’t buy below 65. For your own players, Sell means an affordable replacement adds at least 3 points more than a free transfer is worth.", "The score compares him with regular starters at his position (3+ starts in the last 5). The weights were fitted on last season and checked on weeks held back from the fit: regular starters scoring 85+ beat others at their price by 4.6 points over the next six weeks on average (59% of the time), 65 to 84 by 2.3, while those under 40 fell 1.2 short. Underlying form and price momentum were tested too and added nothing, so they aren’t in it."],
@@ -3068,13 +3267,13 @@ const rotCut = p => !p.hand && !!p.next && p.next.rot < 0.9;      // rotation ri
 const handAlert = p => !p.hand || !["a", "d"].includes(p.st) || (p.st === "a" && p.hand.a === "start") ? null : {start: "flagged, but expected to start", half: "50–50 to start", bench: "not expected to start", out: "not expected to play"}[p.hand.a];
 const handOut = p => !!p.hand && p.hand.a === "out" && !p.edited;       // no minutes this week, so nothing to say about his match
 const handDay = p => new Date(p.hand.at).toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "Europe/London"});
-const handChip = p => p.hand && !p.edited ? ` <span class="chip">Checked by hand</span>` : "";
 function handBox(p){
-  const h = p.hand; if (!h) return "";
-  return `<div class="callout handc"><b>Minutes checked by hand</b> on ${handDay(p)}: ${HAND_SAY[h.a]}, so GW${GWS[0]} counts ${h.m ? plural(h.m, "minute") : "no minutes"}. Our model alone had ${plural(h.model.m, "minute")} and ${f1(h.model.ep)} points.${p.edited ? " You’ve set your own minutes, and those count on this device." : ""}</div>`;
+  const h = p.hand; if (!h) return p.edited && MINS[p.id] ? `<div class="callout handc"><b>Your Minutes check answer: ${MCK_ANS[MINS[p.id].a]}.</b> It counts on this device, for GW${GWS[0]} only.</div>` : "";
+  return `<div class="callout handc"><b>Minutes checked by hand</b> on ${handDay(p)}: ${HAND_SAY[h.a]}, so GW${GWS[0]} counts ${h.m ? plural(h.m, "minute") : "no minutes"}. Our model alone had ${plural(h.model.m, "minute")} and ${f1(h.model.ep)} points.${p.edited ? " Your newer answer counts on this device." : ""}</div>`;
 }
 
-/* ---------- v6: your minutes ---------- */
+/* ---------- Minutes check answers on this device ---------- */
+// MINS[id] = {m: minutes, p: chance of 60+, mc: gameweek, a: answer, n: his news then}. Only the owner's Minutes check writes here; clearOldChecks() drops the rest.
 const MINS_STORE = "fpllab.mins.v1";
 let MINS = (() => { try { return JSON.parse(localStorage.getItem(MINS_STORE) || "{}"); } catch(e) { return {}; } })();
 function saveMins(){ try { localStorage.setItem(MINS_STORE, JSON.stringify(MINS)); } catch(e) {} }
@@ -3088,9 +3287,9 @@ function minutesPoints(p, i, m, c){   // c: his chance of 60+ minutes, when know
 function applyMinutes(p){
   FIELD_EO = {};
   if (!p.ep_orig) p.ep_orig = [...p.ep];
-  let e = MINS[p.id]; if (e && e.mc && p.hand && p.hand.a === e.a) e = null;   // the same answer is already in the site's own number
+  let e = MINS[p.id]; if (e && p.hand && p.hand.a === e.a) e = null;   // the same answer is already in the site's own number
   p.ep = [...p.ep_orig];
-  if (e){ for (let i = 0; i < p.ep.length; i++) if (e.all || i === 0) p.ep[i] = +minutesPoints(p, i, e.m, e.p).toFixed(2); }
+  if (e){ for (let i = 0; i < p.ep.length; i++) if (i === 0) p.ep[i] = +minutesPoints(p, i, e.m, e.p).toFixed(2); }
   p.ep6 = +p.ep.reduce((a,b) => a + b, 0).toFixed(1);
   if (p.cap_orig === undefined) p.cap_orig = p.cap ?? null;
   p.cap = e && p.cap_orig != null ? p.ep[0] : p.cap_orig;   // the captain picks rank on this, so it has to follow the minutes too
@@ -3115,13 +3314,6 @@ function ruleEditor(p){
     : `<div class="seg" role="group" aria-label="Ban"><button data-ruletoggle="ban" data-pid="${p.id}" aria-pressed="${!!(r && r.kind === "ban")}">${r && r.kind === "ban" ? "Banned from every plan" : "Ban: never buy him"}</button></div>
       <p class="sub" style="margin:6px 0 2px">Or make sure you buy him by</p><div class="seg" role="group" aria-label="Buy by">${gwBtns("buy")}</div>`}
     ${r ? `<button class="term" data-rmrule="${p.id}">Remove this rule</button>` : ""}`;
-}
-function minutesEditor(p){
-  if (!p.epf) return "";
-  const e = MINS[p.id], cur = e ? e.m : weekMins(p);
-  return `<h3>Your minutes</h3><p class="lede">If you know something the model doesn’t, set his expected minutes here. Every projection, plan and chip pick that uses him updates straight away.${e ? ` <b>You’ve set ${e.m} minutes for ${e.all ? "all six gameweeks" : "this gameweek"}.</b>` : ""}</p>
-    <div class="minrow"><input type="range" id="minsr" min="0" max="90" step="5" value="${cur}" aria-label="Expected minutes"><b id="minsv">${cur}</b><span class="sub">mins</span></div>
-    <div class="seg" role="group" aria-label="Apply minutes"><button data-minset="gw" data-pid="${p.id}">This gameweek</button><button data-minset="all" data-pid="${p.id}">All six</button>${e ? `<button data-minset="reset" data-pid="${p.id}">Reset to model</button>` : ""}</div>`;
 }
 
 /* ---------- v6: what changed ---------- */
@@ -3925,16 +4117,6 @@ function pieSlice(p, gws = GWS){
   const sg = p.share_g || 0, sa = p.share_a || 0;
   return {pie, pieNp, pens, sg, sa, slice: sg + sa, xg: sg * pieNp + pens, xa: sa * pie, xgi: sg * pieNp + pens + sa * pie};
 }
-function pieLine(p, short){
-  const s = pieSlice(p), tm = T[p.t];
-  if (s.slice < 0.02) return "";
-  const txt = `${pct(s.sg)} of ${esc(tm.short)}’s non-penalty chances and ${pct(s.sa)} of their assists, from ${f1(s.pieNp)} non-penalty expected goals over the next ${GWS.length}${p.taker ? `, plus their penalties (${f1(s.pens)} xG)` : ""}`;
-  if (short) return `<div class="sub">${pct(s.slice)} of ${esc(tm.short)}’s ${f1(s.pie)} xG pie${p.taker ? " + pens" : ""}</div>`;
-  const max = Math.max(14, s.pie);
-  return `<div class="pie"><div class="pierow"><span>Team pie</span><i style="width:${Math.min(100, 100 * s.pie / max)}%"></i><b>${f1(s.pie)} xG</b></div>
-    <div class="pierow"><span>His slice</span><i class="sl" style="width:${Math.min(100, 100 * s.slice / 0.5)}%"></i><b>${pct(s.slice)}</b></div>
-    <p class="sub">${txt}. That works out at about ${f1(s.xgi)} expected goal involvements over the next ${GWS.length}. ${teamTrendText(p.t)}.</p></div>`;
-}
 function teamTrend(t){
   const tm = T[t], r = (tm.results || []).slice(-FORM_N), recent = r.length ? r.reduce((s, x) => s + x[3], 0) / r.length : tm.xgf;
   const ratio = tm.xgf ? recent / tm.xgf : 1;
@@ -4278,19 +4460,8 @@ function whatIfs(p){
   const venue = p.epv && p.ep_raw && (p.ep_raw[0] || 0) > 0.05 ? base * (p.epv[0] / p.ep_raw[0]) - base : 0;
   return {form, venue, base};
 }
-function scenarioCard(p){
-  const w = whatIfs(p); if (!p.next) return "";
-  const fc = w.base + w.form, vc = w.base + w.venue, max = Math.max(w.base, fc, vc, 1) * 1.15, m = recentForm(p.t);
-  const row = (label, v, d, note) => `<div class="fbrow"><span>${label}</span><i style="width:${100 * v / max}%;background:${d == null ? "var(--chalk)" : d >= 0 ? "var(--up)" : "var(--down)"}"></i><b>${f1(v)}</b></div>${note ? `<div class="sub fbnote">${note}</div>` : ""}`;
-  const formNote = `${m >= 1 ? "▲" : "▼"} ${esc(T[p.t].name)} are creating ${pct(Math.abs(m - 1))} ${m >= 1 ? "more" : "less"} than expected lately`;
-  const O = T[p.next.opp], side = p.next.home ? "away" : "home", ov = O[side];
-  const venueNote = ov ? `${p.next.home ? "At home" : "Away"} to ${esc(O.name)}, who ${side === "away" ? "on the road" : "at home"} create ${f2(ov.xgf)} xG and concede ${f2(ov.xga)} xGC a game` : "";
-  return `<div class="fbars"><div class="head"><b>Three ways to see this week</b>${term("adjxp", "What’s this?")}</div>
-    ${row("Normal", w.base, null, "")}${row("If form continues", fc, w.form, formNote)}${row("On home/away record", vc, w.venue, venueNote)}
-    <div class="tline">${trendPill(p.t)}${formStrip(p.t, 84)}</div></div>`;
-}
 function backupHtml(){
-  return `<h3>Back up your settings</h3><p class="lede">Your squad, planner drafts, locks and bans, minute edits and prices paid are saved only in this browser. Export them to a file to keep them safe, or to move them to another phone.</p>
+  return `<h3>Back up your settings</h3><p class="lede">Your squad, planner drafts, locks and bans, watchlist and prices paid are saved only in this browser. Export them to a file to keep them safe, or to move them to another phone.</p>
     <div class="optgrid"><button class="optrow" data-backup="export">Export settings</button><label class="optrow" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Import settings<input type="file" id="importfile" accept="application/json,.json" style="display:none"></label></div>`;
 }
 function exportSettings(){
@@ -4320,29 +4491,6 @@ function wholeAppViews(){
 }
 
 /* ---------- v6.10: plain expected card, verdict badges, team tiles, quality map ---------- */
-// 1. One bar: the expected number is solid, the what-ifs are a lighter "maybe" range around it
-function plainCard(p){
-  if (!p.next || cantPlay(p) || handOut(p)) return "";
-  const w = whatIfs(p), base = w.base, fc = base + w.form, vc = base + w.venue;
-  const lo = Math.min(base, fc, vc), hi = Math.max(base, fc, vc), max = Math.max(hi, 1) * 1.15, X = v => 100 * v / max;
-  const tm = T[p.t], O = T[p.next.opp], oside = p.next.home ? "away" : "home", ov = O[oside];
-  let formTxt = "";
-  if (Math.abs(w.form) < 0.1) formTxt = "";
-  else if (w.form > 0) formTxt = `${esc(tm.name)} have been making more chances than usual lately. If that keeps up, he could get about ${f1(w.form)} more.`;
-  else formTxt = `${esc(tm.name)} have been making fewer chances than usual lately. If that carries on, he could get about ${f1(-w.form)} less.`;
-  let venueTxt = "";
-  if (ov && Math.abs(w.venue) >= 0.1){
-    const where = oside === "away" ? "away from home" : "at home";
-    if (p.pos >= 3) venueTxt = w.venue < 0 ? `${esc(O.name)} are hard to score against ${where} (${f2(ov.xga)} xGC a game), so this could be nearer ${f1(vc)}.` : `${esc(O.name)} are easy to score against ${where} (${f2(ov.xga)} xGC a game), so this could be nearer ${f1(vc)}.`;
-    else venueTxt = w.venue < 0 ? `${esc(O.name)} are dangerous ${where} (${f2(ov.xgf)} xG a game), so this could be nearer ${f1(vc)}.` : `${esc(O.name)} offer little ${where} (${f2(ov.xgf)} xG a game), so this could be nearer ${f1(vc)}.`;
-  }
-  return `<div class="plaincard"><div class="head"><b>Expected this week</b><span class="big">${f1(base)}</span></div>
-    <div class="pbar3" role="img" aria-label="Expected ${f1(base)} points, could be ${f1(lo)} to ${f1(hi)}"><i class="solid" style="width:${X(base)}%"></i>${hi - lo >= 0.1 ? `<i class="maybe" style="left:${X(lo)}%;width:${X(hi) - X(lo)}%"></i>` : ""}</div>
-    ${hi - lo >= 0.1 ? `<div class="sub">Could be ${f1(lo)} to ${f1(hi)}</div>` : ""}
-    ${formTxt || venueTxt ? `<ul class="plainlist">${formTxt ? `<li><b>If the run continues:</b> ${formTxt}</li>` : ""}${venueTxt ? `<li><b>Based on ${p.next.home ? "home" : "away"} games only:</b> ${venueTxt}</li>` : ""}</ul>` : `<p class="sub">Recent form and home or away records barely change it.</p>`}
-    ${hi - lo >= 0.1 ? `<p class="sub trust">The solid bar is the most reliable number. The lighter part is a rough guide.</p>` : ""}
-    <div class="tline">${trendPill(p.t)}${formStrip(p.t, 84)}</div></div>`;
-}
 
 // 2. Verdicts: Buy, Watch or Don't buy for players you don't own; Hold or Sell for yours
 let VERDICTS = null;
@@ -4466,7 +4614,7 @@ function betterOptions(p){
   const v = verdict(p); if (!v || !["Sell","Don’t buy","Watch"].includes(v.word)) return "";
   const owned = new Set(state.squad.ids), banned = new Set((RULES && RULES.ban) || []);
   const budget = owned.has(p.id) ? (sellPriceOf(p) || p.price) + Number(state.squad.bank || 0) : p.price + 0.5;
-  const alts = D.players.filter(q => q.pos === p.pos && q.id !== p.id && !owned.has(q.id) && !banned.has(q.id) && available(q) && minutesSecurity(q).level === "green" && q.price <= budget + 1e-9 && q.ep6 > p.ep6)
+  const alts = D.players.filter(q => q.pos === p.pos && q.id !== p.id && !owned.has(q.id) && !banned.has(q.id) && goodGet(q) && minutesSecurity(q).level === "green" && q.price <= budget + 1e-9 && q.ep6 > p.ep6)
     .sort((a,b) => b.ep6 - a.ep6).slice(0, 3);
   if (!alts.length) return "";
   return `<h3>Better options for ${owned.has(p.id) ? "the money" : "about the same price"}</h3><ul class="list">${alts.map(q => playerRow(q, "+" + f1(q.ep6 - p.ep6), `over ${GWS.length} GWs`)).join("")}</ul>`;
@@ -4617,7 +4765,7 @@ function pickKey(p){
 }
 
 /* ---------- v6.13: points as blocks, plain sentence, typical comparison ---------- */
-const PB_ORDER = [["app","Playing","#B4B2A9"],["goals","Goals","#D85A30"],["pens","Penalties","#993C1D"],["assists","Assists","#EF9F27"],["cs","Clean sheet","#1D9E75"],["defcon","DEFCON","#7F77DD"],["saves","Saves","#378ADD"],["bonus","Bonus","#D4537E"]];
+const PB_ORDER = [["app","Playing","#888780"],["goals","Goals","#D85A30"],["pens","Penalties","#993C1D"],["assists","Assists","#EF9F27"],["cs","Clean sheet","#1D9E75"],["defcon","DEFCON","#378ADD"],["saves","Saves","#5DCAA5"],["bonus","Bonus","#D4537E"]];
 let TYPICAL = null;
 function typicalBreakdown(pos, six){
   if (!TYPICAL) TYPICAL = {};
@@ -4641,18 +4789,16 @@ function pointBlocks(p){
   const unit = six ? 1 : 0.5, typ = typicalBreakdown(p.pos, six);
   const rows = PB_ORDER.map(([k, l, c]) => ({k, l, c, v: Math.max(0, bd[k] || 0), t: typ[k] || 0})).filter(r => r.v >= unit * 0.5 || r.t >= unit).sort((a,b) => b.v - a.v);
   const neg = (bd.gc || 0) + (bd.cards || 0);
-  const total = six ? (p.ep6 || 0) : (p.ep[0] || 0);
-  const blocks = r => { const n = Math.round(r.v / unit), tn = Math.round(r.t / unit), maxN = six ? 28 : 16;
+    const blocks = r => { const n = Math.round(r.v / unit), tn = Math.round(r.t / unit), maxN = six ? 28 : 16;
     const filled = Math.min(n, maxN), hollow = Math.max(0, Math.min(tn, maxN) - filled);
     const cells = Array.from({length: filled}, () => `<i style="background:${r.c}"></i>`);
     if (tn > 0 && tn < filled) cells.splice(tn, 0, `<span class="tmark" title="A typical nailed ${POS_LONG[p.pos]} gets ${f1(r.t)}"></span>`);
     return `${cells.join("")}${Array.from({length: hollow}, () => `<i class="ghost" style="border-color:${r.c}"></i>`).join("")}${n > maxN ? "<small>…</small>" : ""}`; };
   return `<div class="pblocks"><div class="head"><b>Where his points come from</b>${away ? "" : seg("pbview", [["week","This week"],["six","Next " + GWS.length]], six ? "six" : "week", "Period")}</div>
-    <div class="pbtop"><span class="pbtotal">${f1(total)}<small>${six ? "over " + GWS.length + " GWs" : "this week"}</small></span></div>
     <div class="pbrows">${rows.map(r => `<span class="pbl">${r.l}</span><div class="pbb">${blocks(r)}</div><b>${f1(r.v)}</b>`).join("")}
       ${neg < -0.05 ? `<span class="pbl">Deductions</span><div class="pbb"><span class="sub">goals conceded and cards</span></div><b style="color:var(--down)">−${f1(-neg)}</b>` : ""}</div>
     <p class="pbsent">${pointsSentence(p, bd, six)}</p>
-    <p class="sub">Each block is ${six ? "one point" : "half a point"}. Outlined blocks show what he’s missing compared with a typical nailed ${POS_LONG[p.pos]}; a small line marks where a typical one stops when he’s above. ${state.pbView === "six" && !p.bd6 ? "" : ""}Our model’s split; the total uses Lab points.</p></div>`;
+    <p class="sub">Each block is ${six ? "one point" : "half a point"}. Outlined blocks show what he’s missing compared with a typical nailed ${POS_LONG[p.pos]}; a small line marks where a typical one stops when he’s above.</p></div>`;
 }
 
 /* ---------- v6.15: draft transfers on the pitch ---------- */
@@ -4895,21 +5041,6 @@ function matchRole(r){
   if (pass90 >= med * 1.2 && box90 < 3) return "deep";
   if (pass90 <= med * 0.8 || box90 >= 4) return "advanced";
   return "mixed";
-}
-function roleTracker(p){
-  if (p.pos !== 3 || !p.form || !p.form.some(r => r[11] != null)) return "";
-  const games = p.form.map(r => ({r, role: matchRole(r)})).filter(x => x.role);
-  if (games.length < 3) return "";
-  const label = {deep: "Deep", mixed: "Mixed", advanced: "Advanced"};
-  const by = k => games.filter(g => g.role === k), stat = k => { const g = by(k); return {n: g.length, pts: g.reduce((s, x) => s + x.r[6], 0), goals: g.reduce((s, x) => s + x.r[8], 0), xg: g.reduce((s, x) => s + x.r[4], 0)}; };
-  const adv = stat("advanced"), deep = stat("deep"), mix = stat("mixed"), last5 = games.slice(-5), adv5 = last5.filter(g => g.role === "advanced").length;
-  const line = k => { const s_ = stat(k); return s_.n ? `<tr><td>${label[k]}</td><td class="n">${s_.n}</td><td class="n">${f1(s_.pts / s_.n)}</td><td class="n">${f2(s_.xg / s_.n)}</td><td class="n">${s_.goals}</td></tr>` : ""; };
-  const summary = adv5 >= 4 ? `He’s played advanced in ${adv5} of his last ${last5.length}, so the projection is built mostly on that role.`
-    : last5.filter(g => g.role === "deep").length >= 3 ? `He’s mostly played deep lately, which usually means fewer shots.` : `His role has been switching, so his attacking numbers are less settled.`;
-  return `<h3>Role tracker</h3><p class="lede">Where he played each game, judged from how much of the ball he had: holding players see lots of it and pass a lot, a No. 10 sees less of it, further forward. ${summary}</p>
-    <div class="rstrip">${games.map(g => `<span class="rr ${g.role}" title="GW${g.r[0]} v ${esc(g.r[1])}: ${g.r[11]} passes, ${g.r[12] || 0} box touches, ${g.r[6]} pts"><b>GW${g.r[0]}</b>${label[g.role]}${g.r[8] ? `<em>${"⚽".repeat(Math.min(3, g.r[8]))}</em>` : ""}</span>`).join("")}</div>
-    <table class="log rtab"><thead><tr><th>Role</th><th class="n">Games</th><th class="n">Pts a game</th><th class="n">xG a game</th><th class="n">Goals</th></tr></thead><tbody>${line("advanced")}${line("mixed")}${line("deep")}</tbody></table>
-    <p class="sub">Shown for information; the projection already leans on his recent games.</p>`;
 }
 
 /* ---------- v6.21: glanceable fixtures and form table ---------- */
@@ -5190,14 +5321,6 @@ const QUICK = {
   disagree: ["Disagreements", "Where our projection for this gameweek differs most from FPL’s. When we’re lower, we’ve usually been right; see “Do our disagreements pay?” on the Model page.", p => p.fpl_ep != null && p.next && Math.abs(p.ep[0] - p.fpl_ep) >= 1.5, "gapabs"],
   watch: ["Watchlist", "Players you’ve starred. Open any player and tap ☆ Watch to add him, or tap it again to remove him.", p => isWatched(p.id), "next"],
 };
-function statusChips(p){
-  const out = [], f4 = (p.form || []).slice(-4).reduce((s, r) => s + r[6], 0), S = p.season || {}, pk = (p.shots || []).filter(x => x[5]), open = !p.shots ? 0 : pk.reduce((s, x) => s + x[2], 0), g = S.goals == null ? null : S.goals - pk.filter(x => x[3] === "g").length, xg = S.xg_total == null ? null : S.xg_total - open, np = pk.length ? ", penalties aside" : "";   // penalties say little about finishing
-  if (p.own < 10 && available(p)) out.push(`<span class="schip">Differential: ${f1(p.own)}% owned</span>`);
-  if (f4 >= 24) out.push(`<span class="schip up">In form: ${f4} pts in his last 4</span>`);
-  if (xg != null && g != null && g - xg >= 2) out.push(`<span class="schip warn">Running hot this season: ${plural(g, "goal")} from ${f1(xg)} xG${np}</span>`);
-  if (xg != null && g != null && xg - g >= 1.5 && p.mins >= 45 && !cantPlay(p)) out.push(`<span class="schip info">Under his chances this season: ${plural(g, "goal")} from ${f1(xg)} xG${np}</span>`);
-  return out.length ? `<div class="schips">${out.join("")}</div>` : "";
-}
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
 const APP_VERSION = "6.73";
@@ -5695,10 +5818,10 @@ function confidence(p){
   if (["i","s","u"].includes(p.st) || cantPlay(p)) lv = "Low";
   const ep = p.ep[0] || 0, key = startKey(p, lv), w = START_WORDS[key];
   return {lv, key, c: w[2], word: w[0], short: w[1], miss: CONF_REL[lv] * ep,
-    why: p.st === "n" && cantPlay(p) ? "can’t play this week" : ms.starts == null && ms.games == null ? (p.st === "u" ? "not at the club now" : ["i","s","n"].includes(p.st) ? (cantPlay(p) ? "out for now" : "just coming back") : "no league minutes yet") : `${st >= 5 && games >= 5 ? "started all of his last five" : `started ${st} of his last ${games || 5}`}${p.hand ? `; checked by hand: ${HAND_SAY[p.hand.a]} this week` : p.st === "d" ? ", and he’s flagged as doubtful" : ""}${p.edited && MINS[p.id] ? `; you’ve set ${plural(MINS[p.id].m, "minute")}` : ""}`};
+    why: p.st === "n" && cantPlay(p) ? "can’t play this week" : ms.starts == null && ms.games == null ? (p.st === "u" ? "not at the club now" : ["i","s","n"].includes(p.st) ? (cantPlay(p) ? "out for now" : "just coming back") : "no league minutes yet") : `${st >= 5 && games >= 5 ? "started all of his last five" : `started ${st} of his last ${games || 5}`}${p.hand ? `; checked by hand: ${HAND_SAY[p.hand.a]} this week` : p.st === "d" ? ", and he’s flagged as doubtful" : ""}${p.edited && MINS[p.id] ? `; your answer: ${MCK_ANS[MINS[p.id].a]}` : ""}`};
 }
 // what the page says about it. The level only counts recent starts, so the words follow this week too: a flag, a check by hand,
-// minutes set on this device, or an even chance at best of playing an hour. [pill, short form under "Starts", colour]
+// an answer on this device, or an even chance at best of playing an hour. [pill, short form under "Starts", colour]
 const START_WORDS = {
   likely: ["Likely to start", "Likely", "up"], usual: ["Usually starts", "Usually", "warn"], unsure: ["Not certain to start", "Not certain", "warn"],
   even: ["50–50 to start", "50–50", "warn"], few: ["Few recent starts", "Few lately", "down"], doubt: ["Start in doubt", "In doubt", "down"], out: ["Not expected to play", "Unlikely", "down"], no: ["Can’t play this week", "Can’t play", "down"]};
@@ -5712,16 +5835,6 @@ function startKey(p, lv){
   return play60(p) < 0.5 ? "unsure" : lv === "High" ? "likely" : "usual";
 }
 const confPill = p => { const c = confidence(p); return `<span class="apill ${c.c}">${c.word}</span>`; };
-// the three-part header: expected, risk, starts, with an evidence line
-function triple(p){
-  const c = confidence(p), s = p.sim, bookUsed = !!(D.meta.sources || {})["Bookmaker odds for the next round"];
-  const nTest = (D.accuracy && D.accuracy.summary && D.accuracy.summary.n || 0) + 35;
-  return `<div class="triple">
-      <div><small>Expected</small><b>${f1(p.ep[0])}</b><em>GW${GWS[0]}</em></div>
-      <div><small>Risk</small><b>${s ? pct(s.blank) + " blank" : "–"}</b><em>${s ? pct(s.haul) + " chance of 10+" : ""}</em></div>
-      <div><small>Starts</small><b class="${c.c === "up" ? "upc" : c.c === "down" ? "downc" : "warnc"}">${c.short}</b><em>${esc(c.why)}</em></div></div>
-    ${cantPlay(p) || handOut(p) ? "" : `<p class="evid">${icon("flask")} <span>Evidence: ${s ? "3,000 simulations of his next match · " : ""}${plural((p.season && p.season.apps) ?? (p.form || []).length, "league game")} this season · ${bookUsed ? "bookmaker odds in the fixture forecast · " : ""}projections tested on ${nTest} gameweeks. A typical week can miss by about ${f1(c.miss)} points either way. ${term("confidence", "About starts")}</span></p>`}`;
-}
 // the captain in one row: who, against whom, and the three figures worth knowing before you tap for the rest
 function captainRow(C){
   const cap = C.best, f = (FX[cap.t][GWS[0]] || [])[0], known = cap.el && eliteCaptainsKnown(), top = D.meta.elite ? `of the top ${D.meta.elite.n}` : "";
@@ -6495,13 +6608,9 @@ function openPitchPlayer(id){
   $("#sheetBody").innerHTML = `<div class="grab" aria-hidden="true"></div>
     <div class="pshead"><span class="psshirt">${shirt(p.t)}</span><div><h2 id="sheetTitle">${esc(p.n)}</h2><div class="sub">${posLab(p.pos)} ${esc(T[p.t].name)} · ${money(p.price)} ${fx}</div></div>
       <div class="psep"><b>${f1(p.ep[i] || 0)}</b><small>GW${GWS[i]}</small></div></div>
-    <div class="pills">${MINS[p.id] ? `<span class="apill warn">Custom mins</span>` : p.hand ? `<span class="apill">Checked by hand</span>` : ""}${v ? verdictPill(p) : ""}${cf ? `<span class="apill ${cf.c}">${cf.word}</span>` : ""}${isC ? `<span class="apill up">Captain</span>` : isV ? `<span class="apill">Vice-captain</span>` : ""}${inXI ? "" : `<span class="apill">On the bench</span>`}</div>
+    <div class="pills">${p.hand ? `<span class="apill">Checked by hand</span>` : ""}${v ? verdictPill(p) : ""}${cf ? `<span class="apill ${cf.c}">${cf.word}</span>` : ""}${isC ? `<span class="apill up">Captain</span>` : isV ? `<span class="apill">Vice-captain</span>` : ""}${inXI ? "" : `<span class="apill">On the bench</span>`}</div>
     ${planSaleNote(p)}
     ${p.sim && i === 0 ? outcomeStrip(p, {plain: false}) : ""}
-    ${p.epf ? (() => { const e = MINS[p.id], model = weekMins(p), cur = e ? e.m : model;
-      return `<div class="qmins"><div class="qmh"><span><b>Expected minutes</b>${e ? ` <span class="apill warn">Custom mins</span>` : ""}</span><b id="minsv">${cur}</b></div>
-        <input type="range" id="minsr" min="0" max="90" step="5" value="${cur}" aria-label="Expected minutes">
-        <div class="qmf"><span class="sub">${p.hand ? "Checked by hand" : "Model"}: ${model}'${e ? ` · Yours: ${e.m}'` : ""}</span><span class="segc mini"><button data-minset="gw" data-pid="${id}">This GW</button><button data-minset="all" data-pid="${id}">All six</button>${e ? `<button data-minset="reset" data-pid="${id}">Reset</button>` : ""}</span></div></div>`; })() : ""}
     <div class="acts5">
       ${inXI ? `<button data-luact="cap" data-pid="${id}" class="${isC ? "on" : ""}" aria-pressed="${isC}"><i>C</i>Captain</button><button data-luact="vice" data-pid="${id}" class="${isV ? "on" : ""}" aria-pressed="${isV}"><i>V</i>Vice</button>` : ""}
       <button data-swapsopen="1" aria-expanded="false"><i>⇅</i>Swap</button>
@@ -6987,23 +7096,23 @@ function planChip(k, g, pid){
 // gestures
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 (function sheetSwipe(){
-  const d = () => $("#sheet"); let y0 = null, x0 = 0, dy = 0, t0 = 0, mode = null;
+  const d = () => $("#sheet"); let y0 = null, x0 = 0, dy = 0, t0 = 0, mode = null, top = true;   // top: pulling down closes the sheet only from its top; sideways works anywhere
   document.addEventListener("touchstart", e => {
     const dl = d(); if (!dl || !dl.open || !e.target.closest || !e.target.closest("#sheet")) return;
     const sh = dl.querySelector(".sheet"); if (e.target.closest("input,select,textarea,.wkrange,.dual,.cweeks")) return;
-    if (sh && sh.scrollTop > 2 && !e.target.closest(".grab")) return;
+    top = !(sh && sh.scrollTop > 2 && !e.target.closest(".grab")); if (!top && !dl.querySelector(".ptabs")) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); mode = null;
   }, {passive: true});
   document.addEventListener("touchmove", e => {
     if (y0 == null) return; const dl = d(), t = e.touches[0], my = t.clientY - y0, mx = t.clientX - x0;
-    if (!mode){ if (Math.abs(my) > 8 || Math.abs(mx) > 8) mode = Math.abs(my) > Math.abs(mx) && my > 0 ? "down" : Math.abs(mx) > Math.abs(my) * 1.5 ? "side" : "none"; }
+    if (!mode){ if (Math.abs(my) > 8 || Math.abs(mx) > 8) mode = Math.abs(my) > Math.abs(mx) && my > 0 ? top ? "down" : "none" : Math.abs(mx) > Math.abs(my) * 1.5 ? "side" : "none"; }
     if (mode === "down"){ dy = Math.max(0, my); dl.style.transform = `translateY(${dy}px)`; dl.style.transition = "none"; e.preventDefault(); }
   }, {passive: false});
   document.addEventListener("touchend", e => {
     if (y0 == null) return; const dl = d(), fast = dy > 50 && Date.now() - t0 < 250;
     if (mode === "down"){ dl.style.transition = ""; if (dy > 120 || fast){ dl.style.transform = ""; closeSheet(); } else dl.style.transform = ""; }
     if (mode === "side"){ const t = e.changedTouches[0], mx = t.clientX - x0; const tabs = dl.querySelector(".ptabs");
-      if (tabs && Math.abs(mx) > 60){ const order = ["overview","stats","fixtures","role"], cur = order.indexOf(state.ptab || "overview"), nx = order[Math.max(0, Math.min(3, cur + (mx < 0 ? 1 : -1)))];
+      if (tabs && Math.abs(mx) > 60){ const order = PTABS.map(x => x[0]), cur = order.indexOf(ptabNow()), nx = order[Math.max(0, Math.min(3, cur + (mx < 0 ? 1 : -1)))];
         const pid = +(tabs.querySelector("[data-pid]") || {}).dataset.pid; if (pid && nx !== order[cur]){ state.ptab = nx; SHEET_KEY = null; openPlayer(pid); } } }
     y0 = null; mode = null;
   });
@@ -7795,7 +7904,7 @@ function shotMapBlock(shots, title, who){
   return `<h3>${title}</h3><div class="shotstats"><div><small>Shots</small><b>${s.n}</b></div><div><small>Expected goals</small><b>${f1(s.xg)}</b></div><div><small>Goals</small><b>${s.npg}</b></div><div><small>On target</small><b>${pct(s.n ? s.onT / s.n : 0)}</b></div></div>
     ${shotMapSvg(shots, {label: title})}
     <div class="shotleg"><span><i class="g"></i>Goal</span><span><i class="s"></i>Saved</span><span><i class="m"></i>Missed or blocked</span><span>Bigger = better chance</span></div>
-    <p class="sub">${pct(s.closeShare)} of ${who} expected goals came from the six-yard box or the middle of the penalty area: ${s.closeShare >= 0.6 ? "good chances like these tend to keep coming" : s.closeShare >= 0.4 ? "a fair share of good chances" : "many come from harder positions, which are less reliable"}. Penalties left off${s.pens ? ` (${s.pens} taken)` : ""}.</p>`;
+    <p class="sub">${s.n < 5 ? "Only a few shots so far, so don’t read much into where they came from" : `${pct(s.closeShare)} of ${who} expected goals came from the six-yard box or the middle of the penalty area: ${s.closeShare >= 0.6 ? "good chances like these tend to keep coming" : s.closeShare >= 0.4 ? "a fair share of good chances" : "many come from harder positions, which are less reliable"}`}. Penalties left off${s.pens ? ` (${s.pens} taken)` : ""}.</p>`;
 }
 function shotMapHtml(p){ return shotMapBlock(p.shots, "Every shot this season", "his"); }
 let TEAM_SHOTS = null;
@@ -8048,7 +8157,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-tqsort],[data-tqwho],[data-tqmore],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-prview],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-minset],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
+  const el = e.target.closest("[data-tqsort],[data-tqwho],[data-tqmore],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-prview],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -8166,11 +8275,6 @@ document.addEventListener("click", e => {
   else if (d.ftvenue){ state.ft.venue = d.ftvenue; render(); }
   else if (d.ftwin){ state.ft.win = d.ftwin === "season" ? "season" : +d.ftwin; render(); }
   else if (d.ftkey){ state.ft.key = d.ftkey; render(); }
-  else if (d.minset){ const pid = +d.pid, v = +(($("#minsr") || {}).value || 0);
-    if (d.minset === "reset") delete MINS[pid]; else MINS[pid] = {m: v, all: d.minset === "all"};
-    const mini = $("#sheet").classList.contains("psheet");
-    minsChanged(pid); render(); if (mini) openPitchPlayer(pid); else openPlayer(pid);
-    toast(d.minset === "reset" ? "Back to the model’s minutes" : `Set to ${v} minutes for ${d.minset === "all" ? "all six gameweeks" : "this gameweek"}`); }
   else if (d.gwstep){ state.pitchGw = Math.max(0, Math.min(GWS.length - 1, state.pitchGw + +d.gwstep)); render(); }
   else if (d.pitch){ openPitchPlayer(+d.pitch); }
   else if (d.luact){ lineupAction(d.luact, +d.pid, d.with ? +d.with : null); if (d.luact === "swap") state.flash = [+d.pid, +d.with]; closeSheet(); render(); }
@@ -8239,7 +8343,6 @@ document.addEventListener("input", e => {
   if (e.target.id === "ruleq"){ state.ruleQ = e.target.value; const box = $("#rulefound"); if (box){ const sq = state.squad.ids.map(id => P[id]);
       box.innerHTML = rulesFound(sq.filter(Boolean)); } }
   if (e.target.id === "tmwin"){ const w = TWIN[+e.target.value] || 0, l = $("#tmwinl"); if (l) l.textContent = w ? `Last ${w} games` : "Whole season"; e.target.style.setProperty("--pct", `${100 * +e.target.value / 6}%`); }
-  if (e.target.id === "minsr"){ const v = $("#minsv"); if (v) v.textContent = e.target.value; }
   if (e.target.classList && (e.target.classList.contains("fprice") || e.target.id === "fown")){
     const a = $("#fpmin"), b = $("#fpmax"), o = $("#fown"), lo = +a.min, hi = +a.max;
     if (+a.value > +b.value - 0.5){ if (e.target === a) a.value = +b.value - 0.5; else b.value = +a.value + 0.5; }
@@ -8650,7 +8753,7 @@ function refreshMineIfStale(){
 }
 // v6.57: forgetting the team clears everything built on it: the FPL link, the squad saved on the
 // device (players, bank, free transfers, chips), planner drafts, selling prices and the free-transfer check.
-// Settings, the watchlist, custom minutes, tips and the device's forecast record stay.
+// Settings, the watchlist, tips and the device's forecast record stay.
 const TEAM_STORES = () => [MYID_STORE, MYDATA_STORE, "fpllab.league.v1", STORE, PLANS_STORE, "fpllab.rules.v1", PAID_STORE, FTOK_STORE];
 function forgetMine(){
   try { TEAM_STORES().forEach(k => localStorage.removeItem(k)); } catch(e) {}
@@ -8671,7 +8774,7 @@ function openForget(){
   const nm = D.my ? esc(D.my.team) : "your team";
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Forget ${nm}?</h2>
     <p class="lede">This removes your team from this device: your FPL ID, your squad, bank and free transfers, your planner drafts and selling prices. FPL Lab goes back to how it looks for a new visitor.${notifyUrl() && NTF.news ? " News about your players is turned off too, and their numbers are deleted from the notification service." : ""}</p>
-    <p class="sub">Your settings, watchlist and custom minutes stay. Nothing changes on FPL itself, and you can load your team again at any time.</p>
+    <p class="sub">Your settings and watchlist stay. Nothing changes on FPL itself, and you can load your team again at any time.</p>
     <div class="sheet-foot"><button class="ghost" data-close="1">Cancel</button><button class="primary danger" data-myforgetgo="1">Forget my team</button></div>`;
   SHEET_KEY = null; showSheet();
 }
@@ -8801,7 +8904,7 @@ function viewAbout(){
     `<ul class="steps">
     <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up and no advertising.${beacon ? " To see how many people visit, the site uses Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without following you to other sites." : " There are no analytics."}</li>
     <li><b>Your FPL ID stays on this device.</b> Your team and mini-leagues are fetched from FPL through a small relay, because FPL doesn’t let other websites read its data directly. The relay keeps each reply for a few minutes so FPL isn’t asked twice, and stores nothing about you.</li>
-    <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist, minutes). Clear them with “Forget my team” in Settings, or by clearing this site’s data.</li>
+    <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist). Clear them with “Forget my team” in Settings, or by clearing this site’s data.</li>
     ${notifyPrivacy()}<li>Managers’ names in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only shown on your device.</li></ul>`)}
   ${fold("ab-ai", "Use it in Claude or ChatGPT", "Ask about your team and get FPL Lab’s numbers in the answer",
     `<p class="lede">Ask things like “who should I captain?” or “look at my team, ID 123456: what transfer should I make?”</p>
@@ -9008,7 +9111,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
 
 
 /* ---------- v6.70: Minutes check: the players whose minutes are least certain and matter most, before each deadline ---------- */
-// A tap sets his minutes for the coming gameweek only, through the same MINS store as "Your minutes". An entry made here
+// Only with Owner tools on. A tap sets his minutes for the coming gameweek only, in MINS. An entry
 // carries mc (the gameweek), a (the answer) and n (his news at the time). "Leave as is" is remembered in MCK_STORE.
 const MCK_STORE = "fpllab.mincheck.v1", MCK_MAX = 8, MCK_SQUAD = 6, MCK_PLAN = 3, MCK_MOVE = 0.25;
 // minutes each answer stands for. Starts: what starters averaged at each position in this season's league games (90, 85, 78, 77).
@@ -9033,17 +9136,17 @@ const mckNews = p => [p.st, p.news || "", p.av ? p.av[0] : ""].join("|");
 let MCK = (() => { try { return JSON.parse(localStorage.getItem(MCK_STORE) || "null"); } catch(e) { return null; } })();
 function mckStore(){ if (!MCK || MCK.gw !== GWS[0]) MCK = {gw: GWS[0], left: {}, plan: []}; return MCK; }
 function saveMck(){ try { localStorage.setItem(MCK_STORE, JSON.stringify(mckStore())); } catch(e) {} }
-// corrections made here end with their gameweek. Custom minutes set anywhere else have no mc and are never touched.
+// answers end with their gameweek, and with Owner tools off there are none. Minutes people set by hand before v6.74 have no mc: they go too.
 function clearOldChecks(){
-  const old = Object.keys(MINS).filter(id => MINS[id].mc && MINS[id].mc !== GWS[0]);
+  const old = Object.keys(MINS).filter(id => !OWNER || MINS[id].mc !== GWS[0]);
   if (old.length){ old.forEach(id => delete MINS[id]); saveMins(); }
-  if (MCK && MCK.gw !== GWS[0]){ MCK = null; try { localStorage.removeItem(MCK_STORE); } catch(e) {} }
+  if (MCK && (!OWNER || MCK.gw !== GWS[0])){ MCK = null; try { localStorage.removeItem(MCK_STORE); } catch(e) {} }
 }
 // what's been said about him: {a: "start" | "half" | "bench" | "out" | "left", stale: his news has changed since}, or null
 function mckAnswer(p){
   const e = MINS[p.id], l = mckStore().left[p.id];
-  return e && e.mc ? {a: e.a, m: e.m, stale: e.n !== mckNews(p)} : l != null && !e ? {a: "left", stale: l !== mckNews(p)}
-    : OWNER && p.hand && !(mckStore().drop || {})[p.id] ? {a: p.hand.a, m: p.hand.m, stale: false, pub: true} : null;
+  return e ? {a: e.a, m: e.m, stale: e.n !== mckNews(p)} : l != null ? {a: "left", stale: l !== mckNews(p)}
+    : p.hand && !(mckStore().drop || {})[p.id] ? {a: p.hand.a, m: p.hand.m, stale: false, pub: true} : null;
 }
 // Is he worth asking about? `move` is how far his projection would move, on average, once we knew whether he starts:
 // the gap between starting and not, times how unsure we are (nothing at 0% or 100%, most at 50%). It uses the model's own
@@ -9070,31 +9173,30 @@ function minCheckRows(){
   // correcting someone drops the plan, which mustn't take his row away: remember who was in it
   const now = [...plan]; if (now.length && now.join() !== st.plan.join()){ st.plan = now; saveMck(); }
   const near = new Set([...st.plan, ...(RULES ? draftMoves().map(m => m.in) : []), ...WATCH]);
-  const all = D.players.filter(p => !MINS[p.id] || MINS[p.id].mc).map(mckDoubt).filter(Boolean), by = f => (a, b) => f(b) - f(a) || a.p.id - b.p.id, tier = (k, l) => l.map(x => ({...x, tier: k}));
+  const all = D.players.map(mckDoubt).filter(Boolean), by = f => (a, b) => f(b) - f(a) || a.p.id - b.p.id, tier = (k, l) => l.map(x => ({...x, tier: k}));
   const a = tier("squad", all.filter(x => mine.has(x.p.id)).sort(by(x => x.move)).slice(0, MCK_SQUAD)), b = tier("plan", all.filter(x => !mine.has(x.p.id) && near.has(x.p.id)).sort(by(x => x.move)).slice(0, MCK_PLAN));
   const c = tier("rest", all.filter(x => !mine.has(x.p.id) && !near.has(x.p.id) && (x.p.own >= 5 || x.start >= 4.5)).sort(by(x => x.move * (1 + x.p.own / 20))));
   const rows = [...a, ...b, ...c].slice(0, MCK_MAX), has = new Set(rows.map(x => x.p.id));
   // a correction still counting always has a row, so it can be undone
-  Object.keys(MINS).map(id => P[id]).filter(p => p && MINS[p.id].mc && !has.has(p.id)).forEach(p => rows.push({p, why: (mckDoubt(p) || {}).why || (p.news ? `${p.news.replace(/[.\s]+$/, "")}.` : ""), tier: mine.has(p.id) ? "squad" : near.has(p.id) ? "plan" : "rest"}));
-  if (OWNER){   // the owner also sees everyone already on the site, and can add anyone else
-    const got = new Set(rows.map(x => x.p.id)), extra = new Set(st.extra || []);
-    D.players.filter(p => !got.has(p.id) && (p.hand || extra.has(p.id))).forEach(p => rows.push({p, why: "", tier: mine.has(p.id) ? "squad" : p.hand ? "site" : "added"}));
-    rows.forEach(x => { if (x.p.hand && !x.why) x.why = `Our model alone had ${plural(x.p.hand.model.m, "minute")} and ${f1(x.p.hand.model.ep)} points.`; else if (!x.why) x.why = mckStarts(x.p); });
-  }
+  Object.keys(MINS).map(id => P[id]).filter(p => p && !has.has(p.id)).forEach(p => rows.push({p, why: (mckDoubt(p) || {}).why || (p.news ? `${p.news.replace(/[.\s]+$/, "")}.` : ""), tier: mine.has(p.id) ? "squad" : near.has(p.id) ? "plan" : "rest"}));
+  // and everyone already on the site, and anyone added by name
+  const got = new Set(rows.map(x => x.p.id)), extra = new Set(st.extra || []);
+  D.players.filter(p => !got.has(p.id) && (p.hand || extra.has(p.id))).forEach(p => rows.push({p, why: "", tier: mine.has(p.id) ? "squad" : p.hand ? "site" : "added"}));
+  rows.forEach(x => { if (x.p.hand && !x.why) x.why = `Our model alone had ${plural(x.p.hand.model.m, "minute")} and ${f1(x.p.hand.model.ep)} points.`; else if (!x.why) x.why = mckStarts(x.p); });
   rows.forEach(x => { x.ans = mckAnswer(x.p); x.done = !!x.ans && !x.ans.stale; });
   return rows;
 }
 const mckFixed = rows => rows.filter(x => x.ans && x.ans.a !== "left").length;
 const mckCount = rows => `${rows.filter(x => x.done).length} of ${rows.length} checked`;
 function minCheckHome(){
-  const h = hoursToDeadline(); if (h == null || h <= 0 || h > 48) return "";
+  const h = hoursToDeadline(); if (!OWNER || h == null || h <= 0 || h > 48) return "";
   const rows = minCheckRows(), todo = rows.filter(x => !x.done), fixed = mckFixed(rows), yours = todo.filter(x => x.tier === "squad").length; if (!rows.length) return "";
   const names = andList(todo.slice(0, 3).map(x => x.p.n));
   return homeCard("clock", "Minutes check", todo.length ? `<span class="hl"><b>${mckCount(rows)}</b>${yours ? ` <span class="apill warn">${yours} in your squad</span>` : ""}</span><span class="sub">${esc(names)}: start, bench or out? Tap if you’ve heard.</span>`
     : `<span class="hl"><b>All ${rows.length} checked</b> <span class="apill up">Done</span></span><span class="sub">${fixed ? `${plural(fixed, "correction")} counting in GW${GWS[0]}.` : "All left as our model has them."}</span>`, `data-mckopen="1"`);
 }
 function minCheckLink(){
-  if (gwLocked()) return "";
+  if (!OWNER || gwLocked()) return "";
   const rows = minCheckRows(), todo = rows.filter(x => !x.done), yours = todo.filter(x => x.tier === "squad").length, fixed = mckFixed(rows);
   return `<button class="optrow chlink" data-mckopen="1">${icon("clock")} <span><b>Minutes check</b><small>${!rows.length ? `Nobody to check for GW${GWS[0]}` : `${mckCount(rows)}${yours ? ` · ${yours} in your squad to look at` : ""}${fixed ? ` · ${plural(fixed, "correction")}` : ""}`}</small></span></button>`;
 }
@@ -9104,28 +9206,24 @@ function mckRow(x){
     return `<li class="mckr on" data-mckrow="${id}"><div class="mckd"><span>${who}<small>${left ? `Left as is: ${weekMins(p)} minutes` : `${MCK_ANS[a]}: ${plural(x.ans.m, "minute")}`}${pub ? ", on the site now" : ""} · ${left || f1(to) === f1(base) ? "" : `${f1(base)} → `}<b>${f1(to)}</b> pts</small></span><button class="secbtn" data-mckundo="${id}" aria-label="Undo for ${esc(p.n)}">Undo</button></div></li>`; }
   const opts = Object.keys(MCK_ANS).filter(a => a !== "bench" || p.pos !== 1);
   return `<li class="mckr" data-mckrow="${id}"><div class="mckh"><span>${who}</span><span class="mcke"><b>${f1(base)}</b> pts, ${weekMins(p)} mins</span></div>
-    ${x.ans ? `<p class="hitnote">His news has changed since you said “${x.ans.a === "left" ? "Leave as is" : MCK_ANS[x.ans.a]}”${x.ans.a === "left" ? "" : `, which still counts (${plural(x.ans.m, "minute")})`}. Please check him again.</p>` : OWNER && p.hand ? `<p class="hitnote">The site has him as “${MCK_ANS[p.hand.a]}” until you send your list again.</p>` : ""}<p class="sub">${esc(x.why)}</p>
+    ${x.ans ? `<p class="hitnote">His news has changed since you said “${x.ans.a === "left" ? "Leave as is" : MCK_ANS[x.ans.a]}”${x.ans.a === "left" ? "" : `, which still counts (${plural(x.ans.m, "minute")})`}. Please check him again.</p>` : p.hand ? `<p class="hitnote">The site has him as “${MCK_ANS[p.hand.a]}” until you send your list again.</p>` : ""}<p class="sub">${esc(x.why)}</p>
     <div class="mckb" role="group" aria-label="What have you heard about ${esc(p.n)}?" style="--n:${opts.length + 1}">${opts.map(a => `<button data-mckset="${a}" data-mckid="${id}">${MCK_ANS[a]}<small>${f1(mckPts(p, a))} pts</small></button>`).join("")}<button class="lv" data-mckset="left" data-mckid="${id}" aria-label="Leave as is">Leave<small>as is</small></button></div></li>`;
 }
 const MCK_HEAD = {squad: "Your squad", plan: "In your plan or watchlist", rest: "Popular or high-scoring players", site: "Already on the site", added: "Added by you"};
 function minCheckHtml(){
   const g = GWS[0], rows = minCheckRows(), n = rows.filter(x => x.done).length, fixed = mckFixed(rows), title = `<h2 id="sheetTitle">Minutes check</h2>`;
   if (gwLocked()) return `${title}<p class="lede">GW${g}’s deadline has passed, so there’s nothing left to change.${fixed ? ` Your ${plural(fixed, "correction")} ${fixed === 1 ? "is" : "are"} cleared when GW${GWS[1] || g + 1}’s numbers arrive.` : ""} The next list comes with them.</p><p class="sub">${esc(nextNumbers())}</p>${sheetFoot()}`;
-  const own = Object.keys(MINS).filter(id => P[id] && !MINS[id].mc).map(id => P[id].n), more = own.length > 4 ? [...own.slice(0, 4), `${own.length - 4} more`] : own;
-  const yours = own.length ? `<p class="sub">Left out because you’ve already set their minutes yourself: ${esc(andList(more))}.</p>` : "";
-  const hand = D.players.filter(p => p.hand).sort((a, b) => b.own - a.own), others = OWNER || !hand.length ? "" : `<p class="sub">Already checked by hand for everyone: ${esc(andList(hand.map(p => `${p.n} (${{start: "starts", half: "50–50", bench: "bench", out: "out"}[p.hand.a]})`)))}.</p>`;
-  const stay = OWNER ? `Your answers count on this device straight away, for GW${g} only. Send them and they count for everyone.` : `Corrections stay on this device, count for GW${g} only and clear themselves when it’s over.`;
-  if (!rows.length) return `${title}<p class="lede">Nobody to check for GW${g}: no player who matters much has uncertain minutes right now. Look again nearer the deadline, after the press conferences.</p>${others}${yours}${ownerSend()}${sheetFoot()}`;
+  if (!rows.length) return `${title}<p class="lede">Nobody to check for GW${g}: no player who matters much has uncertain minutes right now. Look again nearer the deadline, after the press conferences.</p>${ownerSend()}${sheetFoot()}`;
   const going = (D.meta.pending || []).some(f => f.gw < g) || matchOn();
   return `${title}<p class="lede">Who might not start in GW${g}, and where it matters most. If you’ve heard team news, tap it and your numbers follow.</p>
     <div class="mckp"><b>${n === rows.length ? `All ${n} checked` : mckCount(rows)}</b><i aria-hidden="true"><i style="width:${100 * n / rows.length}%"></i></i></div>
-    <p class="sub">${stay}</p>${going ? `<p class="sub">Some earlier matches aren’t in our numbers yet, so this list may change before the deadline.</p>` : ""}
+    <p class="sub">Your answers count on this device straight away, for GW${g} only. Send them and they count for everyone.</p>${going ? `<p class="sub">Some earlier matches aren’t in our numbers yet, so this list may change before the deadline.</p>` : ""}
     ${Object.keys(MCK_HEAD).map(k => { const l = rows.filter(x => x.tier === k); return l.length ? `<h3>${MCK_HEAD[k]}</h3><ul class="mckl">${l.map(mckRow).join("")}</ul>` : ""; }).join("")}
-    ${others}${yours}${ownerSend()}${fold("mincheck", "How this works", "", `<p class="lede">We rank players by how far their projection would move once we knew the team: the gap between starting and not, times how unsure we are. ${D.my || state.squad.ids.length ? "Your squad comes first, then your plan and watchlist." : "Add your team in Squad to see your own players first."}</p>
-      <p class="lede">Starts, 50–50 and Bench count halfway between your answer and our own estimate, because team news is sometimes wrong: over three seasons that beat going with the answer alone, even when nearly every answer was right. Out counts in full, so save it for players you know are out. For an exact figure, use “Your minutes” on his page.</p>
+    ${ownerSend()}${fold("mincheck", "How this works", "", `<p class="lede">We rank players by how far their projection would move once we knew the team: the gap between starting and not, times how unsure we are. ${D.my || state.squad.ids.length ? "Your squad comes first, then your plan and watchlist." : "Add your team in Squad to see your own players first."}</p>
+      <p class="lede">Starts, 50–50 and Bench count halfway between your answer and our own estimate, because team news is sometimes wrong: over three seasons that beat going with the answer alone, even when nearly every answer was right. Out counts in full, so save it for players you know are out.</p>
       <p class="lede">Your projections, captain and planner use the new minutes. His chances of a 10+ score or a blank stay as our model has them.</p>`)}${sheetFoot()}`;
 }
-function openMinCheck(){ $("#sheetBody").innerHTML = minCheckHtml(); restoreFolds(); showSheet(); }
+function openMinCheck(){ if (!OWNER) return; $("#sheetBody").innerHTML = minCheckHtml(); restoreFolds(); showSheet(); }
 // redraw the open list where it is, with the focus on the row that was tapped
 function drawMinCheck(id, q){
   const sh = $("#sheet .sheet"), y = sh.scrollTop; $("#sheetBody").innerHTML = minCheckHtml(); restoreFolds(); sh.scrollTop = y;
@@ -9134,11 +9232,10 @@ function drawMinCheck(id, q){
 function mckTap(id, a){
   const p = P[id]; if (!p) return;
   if (gwLocked()){ drawMinCheck(id, "button"); toast(`GW${GWS[0]}’s deadline has passed`); return; }
-  if (MINS[id] && !MINS[id].mc){ drawMinCheck(id, "button"); toast(`You’ve set ${p.n}’s minutes on his page`); return; }   // his own custom minutes: never touched here
-  const st = mckStore(), was = MINS[id], had = !!(state.exact || (RULES.result && resultLive())), site = OWNER && p.hand;
+  const st = mckStore(), was = MINS[id], had = !!(state.exact || (RULES.result && resultLive())), site = p.hand;
   delete MINS[id]; delete st.left[id];
   if (site){ st.drop = {...st.drop}; if (a && a !== "left") delete st.drop[id]; else st.drop[id] = 1; }   // off his list, so off the site with the next one sent
-  if (a === "left") st.left[id] = mckNews(p); else if (a) MINS[id] = {...mckHalf(p, a), all: false, mc: GWS[0], a, n: mckNews(p)};
+  if (a === "left") st.left[id] = mckNews(p); else if (a) MINS[id] = {...mckHalf(p, a), mc: GWS[0], a, n: mckNews(p)};
   saveMck();
   if (was || MINS[id]){ minsChanged(id); guardPlan(); }   // the plan was made with the old minutes
   softScroll(render); drawMinCheck(id, a ? "[data-mckundo]" : "button");
@@ -9156,11 +9253,12 @@ const OWNER_STORE = "fpllab.owner.v1", OWNER_ISSUES = "https://github.com/vantag
 var OWNER = (() => { try { return localStorage.getItem(OWNER_STORE) === "1"; } catch(e) { return false; } })();
 function setOwner(on){
   OWNER = on; try { if (on) localStorage.setItem(OWNER_STORE, "1"); else localStorage.removeItem(OWNER_STORE); } catch(e) {}
+  if (!on && D){ const ids = Object.keys(MINS).filter(id => P[id]); clearOldChecks(); ids.forEach(minsChanged); if (ids.length) guardPlan(); }   // answers belong to the owner's tools: off with them
   toast(on ? "Owner tools are on for this device" : "Owner tools are off");
 }
 function ownerPanel(){
   if (!OWNER) return "";
-  return `<h3 class="sethead">Owner tools</h3><div class="setgroup setpad"><b>On for this device</b><p class="sub">Minutes check gets a button that sends your answers to GitHub, for everyone. Only people who can change the project there are listened to.</p>
+  return `<h3 class="sethead">Owner tools</h3><div class="setgroup setpad"><b>On for this device</b><p class="sub">Adds Minutes check to Home and Squad, with a button that sends your answers to GitHub, for everyone. Only people who can change the project there are listened to.</p>
     <div class="mckpub"><button class="secbtn" data-mckopen="1">Open Minutes check</button><button class="secbtn" data-ownerset="0">Turn off</button></div></div>`;
 }
 const mckStarts = p => { const g = (p.form || []).slice(-5), st = g.filter(r => r[7] != null ? r[7] : r[3] >= 60).length; return `${p.news ? `${p.news.replace(/[.\s]+$/, "")}. ` : ""}${g.length ? `Started ${st || "none"} of his last ${g.length}. ` : ""}We give him ${anNum(pct(play60(p) * ((p.next && p.next.rot) || 1)))} chance of playing 60+ minutes.`; };
@@ -9423,7 +9521,7 @@ document.addEventListener("click", e => {
   if (d.newnums){ if ($("#sheet").open) closeSheet(); const ex = state.exact; swapData(); toast(ex ? "New numbers are in. Solve again to update your plan." : "New numbers are in"); }
   else if (d.leagueretry){ b.disabled = true; b.textContent = "Trying again…"; retryLeague(D.rivals).then(() => { b.disabled = false; softRender(); }); }
   else if (d.resetask){
-    $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Reset saved settings?</h2><p class="lede">Your drafts, custom minutes, watchlist, selling prices and look of the app go back to how they started. Your FPL ID stays, so your team loads again.</p>
+    $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Reset saved settings?</h2><p class="lede">Your drafts, watchlist, selling prices and look of the app go back to how they started. Your FPL ID stays, so your team loads again.</p>
       <div class="sheet-foot"><button class="ghost" data-close="1">Cancel</button><button class="primary danger" data-resetgo="1">Reset settings</button></div>`; SHEET_KEY = null; showSheet(); }
   else if (d.resetgo) resetStores();
   else if (d.reloadpage) location.reload();
