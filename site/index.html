@@ -41,8 +41,9 @@
   --up:#1C7C54; --up-soft:#E3F2EA; --down:#C2412D; --down-soft:#FBE9E5; --flat:#8A93A3;
   --band:#FFC629; --on-band:#0F1A2B; --me:#3D5AFE;
   --hot:#D9442B; --cool:#2A8C7E; --zone:#F1F2EE; --chalk:#B9C1CC; --turf:#E7EFE9;
-  --f1:#1C7C54; --t1:#FFFFFF; --f2:#86C29C; --t2:#0F1A2B; --f3:#E9E6D2; --t3:#0F1A2B;
-  --f4:#EFA587; --t4:#0F1A2B; --f5:#B8392B; --t5:#FFFFFF;
+  --f1:#1FB573; --t1:#04140C; --f2:#8FE388; --t2:#0F1A2B; --f3:#D3D6DD; --t3:#0F1A2B;
+  --f4:#FF9A5C; --t4:#0F1A2B; --f5:#D42F37; --t5:#FFFFFF;
+  --g1:#128052; --g2:#449436; --g3:#7A8291; --g4:#D2621C; --g5:#D42F37;   /* the same five for thin bars on a light page, where the fills above are too pale */
   --inf:#E6F1FB; --inft:#0C447C; --wrn:#FAEEDA; --wrnt:#854F0B; --hotb:#FAECE7; --hott:#712B13; --coldb:#B5D4F4; --coldt:#042C53;
   --cond:"Archivo","Arial Narrow",sans-serif; --body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   box-sizing:border-box;
@@ -57,6 +58,7 @@
     --hot:#FF6A4D; --cool:#3FB7A6; --zone:#1D2536; --chalk:#4A5670; --turf:#152230;
     --f1:#1FB573; --t1:#04140C; --f2:#8FE388; --t2:#0F1A2B; --f3:#D3D6DD; --t3:#0F1A2B;
     --f4:#FF9A5C; --t4:#0F1A2B; --f5:#D42F37; --t5:#FFFFFF;
+    --g1:var(--f1); --g2:var(--f2); --g3:var(--f3); --g4:var(--f4); --g5:var(--f5);
     --inf:#042C53; --inft:#B5D4F4; --wrn:#412402; --wrnt:#FAC775; --hotb:#4A1B0C; --hott:#F5C4B3; --coldb:#0C447C; --coldt:#E6F1FB;
   }
 }
@@ -68,6 +70,7 @@
   --hot:#FF6A4D; --cool:#3FB7A6; --zone:#1D2536; --chalk:#4A5670; --turf:#152230;
   --f1:#1FB573; --t1:#04140C; --f2:#8FE388; --t2:#0F1A2B; --f3:#D3D6DD; --t3:#0F1A2B;
   --f4:#FF9A5C; --t4:#0F1A2B; --f5:#D42F37; --t5:#FFFFFF;
+  --g1:var(--f1); --g2:var(--f2); --g3:var(--f3); --g4:var(--f4); --g5:var(--f5);
   --inf:#042C53; --inft:#B5D4F4; --wrn:#412402; --wrnt:#FAC775; --hotb:#4A1B0C; --hott:#F5C4B3; --coldb:#0C447C; --coldt:#E6F1FB;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -166,6 +169,9 @@ table.tick{border-collapse:separate;border-spacing:3px;min-width:560px;width:100
 .tick td.c span{display:block;font-weight:500;font-size:11px;opacity:.85}
 .d1{background:var(--f1);color:var(--t1)}.d2{background:var(--f2);color:var(--t2)}.d3{background:var(--f3);color:var(--t3)}
 .d4{background:var(--f4);color:var(--t4)}.d5{background:var(--f5);color:var(--t5)}.d0{background:var(--line);color:var(--muted)}
+.pitch{--g1:var(--f1); --g2:var(--f2); --g3:var(--f3); --g4:var(--f4); --g5:var(--f5)}
+/* text on a fixture colour is never faded: white on the red would drop under 4.5:1 */
+.tick td.c .onec.d5 span,.tick td.c span.gcell,.tick td.c .gcell small{opacity:1}
 .legend{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--muted);margin-top:10px}
 .legend i{width:22px;height:12px;border-radius:3px;display:inline-block}
 
@@ -848,6 +854,8 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--accent, var(--ink))}
 .decide .dec{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:var(--ink);cursor:pointer;font-size:14px}
 .decide .dec:first-of-type{border-top:0}.decide .dec .ico{width:20px;height:20px}
 .decide .dec small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.decx{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:3px 11px;font-size:13px;color:var(--muted);margin-top:-4px}.decx b{color:var(--ink);font-size:14px}.decft{display:inline-flex;align-items:center;gap:5px}.decgo{margin-left:auto;font-weight:700;color:var(--ink)}
+.decide>.achips{margin:0;padding:0 0 6px 32px}
 .triple{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 6px}
 .triple div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
 .triple small{display:block;font-size:11px;font-weight:700;color:var(--muted)}.triple b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:19px;line-height:1.15;white-space:nowrap}
@@ -941,6 +949,7 @@ i.mine{display:inline-block;font-style:normal;font-size:9.5px;font-weight:900;ba
 .caplist .caprow{list-style:none}
 .caprow .capchev{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-top:2px}
 .caprow.first{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 10px 10px;margin:4px 0 10px}
+.capmore>summary{cursor:pointer;font-size:14px;font-weight:700;min-height:40px;display:flex;align-items:center;gap:6px;list-style:none}.capmore>summary::-webkit-details-marker{display:none}.capmore>summary::after{content:"▾";color:var(--muted)}.capmore[open]>summary::after{content:"▴"}
 .capexp{padding:0 2px 6px}.capexp .reasons{margin:8px 0;padding:0;list-style:none}.capexp .reasons li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:14px;line-height:1.45}.capexp .reasons li > span:last-child{flex:1}
 .capbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}.capbox h3{margin-top:0}
 .modeline{font-size:12px;font-weight:800;color:var(--muted);margin:2px 0 8px;letter-spacing:.02em}
@@ -1040,8 +1049,9 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 .segc button{border:0;background:transparent;border-radius:7px;min-height:28px;padding:3px 11px;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer}
 .segc button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .segc.mini button{min-height:26px;padding:2px 8px;font-size:12px}
-.solvebar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
-.solvebar .sb2{display:grid;grid-template-columns:1fr auto;gap:8px}
+.solvebar{margin:4px 0 0}.solvebar[open]{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 12px 10px;margin:8px 0 0}
+.solvebar>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 2px;font-size:13px;color:var(--muted)}.solvebar>summary::-webkit-details-marker{display:none}.solvebar>summary b{margin-left:auto;color:var(--ink);font-weight:700}.solvebar>summary::after{content:"▾"}.solvebar[open]>summary::after{content:"▴"}
+.solvebar .sb2{display:flex;flex-wrap:wrap;gap:8px}.solvebar .sb2 .primary{flex:1 1 150px;width:auto;margin:0}.solvebar .sb2 .secbtn:first-child{flex:1}
 .solvebar .sub{margin:6px 0 0}.solvebar .sb2 .sub{grid-column:1/-1;margin:0}
 .plancard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
 .planhead b{display:block;font-size:17px}.planhead span{font-size:12.5px;color:var(--muted)}
@@ -1448,7 +1458,6 @@ details.w1mv{border:0;border-top:1px solid var(--line);border-radius:0;backgroun
 .plines~.prow .pp2{flex:1 1 0;width:auto;min-width:0;max-width:96px;-webkit-text-size-adjust:none;text-size-adjust:none}.plines~.prow .pn{font-size:12px}.plines~.prow .fxc{font-size:11.5px;padding:1px 5px}.pn .bno{font-size:10.5px}
 .plines~.prow .pbadge{font-size:11px}
 /* one set of fixture colours on the pitch, light or dark, so good and bad always look the same */
-.pitch,.fxkey{--f1:#1FB573; --t1:#04140C; --f2:#8FE388; --t2:#0F1A2B; --f3:#D3D6DD; --t3:#0F1A2B;--f4:#FF9A5C; --t4:#0F1A2B; --f5:#D42F37; --t5:#FFFFFF;}
 .fxkey{display:flex;gap:4px;margin:0 0 8px}.fxkey i{flex:1 1 0;min-width:0;font-style:normal;font-size:11px;font-weight:800;text-align:center;border-radius:4px;padding:3px 0;white-space:nowrap}
 .nx5{display:flex;gap:2px;align-items:flex-end;height:29px;margin-top:4px;background:#fff;border-radius:5px;padding:3px 4px 2px}.nx5 i{width:8px;border-radius:2px 2px 0 0}
 .cb3{display:flex;gap:2px;width:min(60px,92%);height:8px;margin-top:5px;background:#fff;border-radius:5px;padding:1px;box-sizing:content-box}.cb3 i{border-radius:3px}
@@ -2373,8 +2382,7 @@ function viewMine(mode = "team"){
   return `<div class="sqal">${alertsHome()}</div>
   ${D.my && !ftChecked() ? ftCheckCard("squad") : ""}
   ${teamRow1()}${plannerPage(squad, slots)}
-  ${state.exact ? planTimeline(state.exact) : state.solveError ? solveErrorHtml(planHtml) : ""}
-  ${solveBar()}
+  ${state.exact ? planTimeline(state.exact) : state.solveError && plan ? `<p class="lede">Meanwhile, here’s a rough plan from the quick planner. It checks far fewer combinations, so treat it as a guide.</p>${planHtml}` : ""}
   ${(() => { const c = CHIP_KEYS.some(hasChip) ? ensureChipPlan() : {}; if (!c) return ""; const sets = CHIP_KEYS.filter(hasChip).map(chipFixed).filter(Boolean), bits = ["tc","bb","fh","wc"].filter(hasChip).map(k => { const x = chipCall(k, c), set = chipFixed(k); return set ? `${CHIP_LONG[k]}: GW${set} in ${esc(RULES.name)}` : x && !sets.includes(x.g) ? `${CHIP_LONG[k]}: ${x.left ? "won’t fit" : x.cls === "go" ? "use now" : k === "wc" && x.nowLabel ? "hold" : "GW" + x.g}` : ""; }).filter(Boolean);
     return `<button class="optrow chlink" data-squadview="chips">${icon("flask")} <span><b>Chips</b><small>${bits.length ? bits.join(" · ") : "All played in this set"}</small></span></button>`; })()}
   ${b.cap ? `<button class="optrow chlink" data-goto="captain" data-capsrc="squad">${icon("crown")} <span><b>Captain</b><small>From your current squad: ${esc(b.cap.n)}. Compare all five options</small></span></button>` : ""}
@@ -3338,7 +3346,7 @@ function guardPlan(){
   const ex = state.exact, shut = ex && (ex.start || 0) < firstOpen(), ch = ex && !shut ? sigDiff(ex.sig, planSig(RULES, ex.start || 0)) : [];
   if (ex && (shut || ch.length || ex.stamp !== D.meta.generated)){
     const nm = ch.map(k => SIG_NAME[k]);
-    state.planNote = shut ? `GW${GWS[ex.start || 0]} is locked, so plans now start from GW${GWS[firstOpen()]}. Solve again for a new one.` : `The last plan has gone because ${nm.length ? `${nm.length > 1 ? nm.slice(0, -1).join(", ") + " and " : ""}${nm[nm.length - 1]} changed` : "new projections arrived"}. Solve again for a new one.`;
+    state.planNote = shut ? `GW${GWS[ex.start || 0]} is locked, so plans now start from GW${GWS[firstOpen()]}. Tap “Show my plans” for new ones.` : `The last plan has gone because ${nm.length ? `${nm.length > 1 ? nm.slice(0, -1).join(", ") + " and " : ""}${nm[nm.length - 1]} changed` : "new projections arrived"}. Tap “Show my plans” for new ones.`;
     Object.assign(state, {exact: null, stress: null, alts: null, sure: null, whatIf: null, profBusy: null, wantProf: null}); SURE_ID++; PROF_ID++; VERDICTS = null;
     if (state.pitchSrc !== "draft") state.pitchGw = Math.max(firstOpen(), Math.min(GWS.length - 1, ex.start || 0));   // you were looking ahead in the plan: go back to where it started
   }
@@ -4214,7 +4222,7 @@ function viewFuture(){
 /* ---------- v6.8: signal-bar grades, home/away view with xGC, trend spotter extras ---------- */
 // fixture grades as phone-signal bars: more bars = better fixture for that player
 function sig(grade, label, short){
-  const bars = 6 - grade, col = `var(--f${grade})`;
+  const bars = 6 - grade, col = `var(--g${grade})`;
   const who = label === "Att" ? "Attackers" : label === "Def" ? "Defenders" : label;
   return `<span class="sig" title="${who === "Attackers" ? "How good this fixture is for the team’s attackers" : who === "Defenders" ? "How good this fixture is for the team’s defenders and keeper" : ""}: ${bars} of 5 bars">${who ? `<small>${short ? label : who}</small>` : ""}<svg viewBox="0 0 22 14" width="22" height="14" aria-hidden="true">${[0,1,2,3,4].map(i => `<rect x="${i * 4.4}" y="${12 - (i + 1) * 2.4}" width="3.2" height="${(i + 1) * 2.4}" rx="0.8" fill="${i < bars ? col : "var(--line)"}"/>`).join("")}</svg></span>`;
 }
@@ -5741,7 +5749,7 @@ const AHEAD_STORE = "fpllab.ahead.v1";
 state.ahead = (() => { try { const v = +localStorage.getItem(AHEAD_STORE); return v >= 1 && v <= 10 ? v : 6; } catch(e){ return 6; } })();
 const aheadN = () => Math.min(state.ahead || 6, GWS.length);
 function setAhead(n){ state.ahead = n; try { localStorage.setItem(AHEAD_STORE, String(n)); } catch(e) {} }
-// the planner has its own window, kept with each draft and changed only by the slider beside Solve: transfer gains use it too
+// the planner has its own window, kept with each draft and changed only by the slider under the plans: transfer gains use it too
 const planN = () => Math.max(1, Math.min(GWS.length, (RULES && RULES.H) || 6));
 // the weeks slider: drag to choose; the label follows as you drag, the page updates when you let go
 function weeksLabel(v, max, list){ return {lab: v === 1 ? (max > GWS.length ? "One week" : "Next gameweek") : `Next ${v} weeks`, range: v === 1 ? (max > GWS.length ? "use the arrows to pick the week" : `GW${list[0]}`) : `GW${list[0]} to GW${list[Math.min(v, list.length) - 1]}`}; }
@@ -5804,27 +5812,34 @@ function triple(p){
       <div><small>Starts</small><b class="${c.c === "up" ? "upc" : c.c === "down" ? "downc" : "warnc"}">${c.short}</b><em>${esc(c.why)}</em></div></div>
     ${cantPlay(p) || handOut(p) ? "" : `<p class="evid">${icon("flask")} <span>Evidence: ${s ? "3,000 simulations of his next match · " : ""}${plural((p.season && p.season.apps) ?? (p.form || []).length, "league game")} this season · ${bookUsed ? "bookmaker odds in the fixture forecast · " : ""}projections tested on ${nTest} gameweeks. A typical week can miss by about ${f1(c.miss)} points either way. ${term("confidence", "About starts")}</span></p>`}`;
 }
-// your three decisions
+// the captain in one row: who, against whom, and the three figures worth knowing before you tap for the rest
+function captainRow(C){
+  const cap = C.best, f = (FX[cap.t][GWS[0]] || [])[0], known = cap.el && eliteCaptainsKnown(), top = D.meta.elite ? `of the top ${D.meta.elite.n}` : "";
+  const say = [f ? `${f.home ? "Home to" : "Away at"} ${esc(T[f.opp].name)}` : "", C.ifNot ? esc(C.ifNot) : C.has && C.vice ? `${esc(C.vice.n)} vice` : ""].filter(Boolean).join("; ");
+  return `<button class="dec" data-goto="captain" data-capsrc="${C.has ? "squad" : "all"}">${icon("crown")}<span><b>${C.tc ? "Triple Captain" : "Captain"} ${esc(cap.n)}</b><small>${say}</small></span>${confPill(cap)}
+    <span class="decx"><span><b>${f1(cap.ep[0])}</b> expected</span>${cap.sim ? `<span><b>${pct(cap.sim.blank)}</b> blank</span>` : ""}<span>${cap.el ? `<b>${pct(known ? cap.el.cap : cap.el.own)}</b> ${top} ${known ? "captain him" : "own him"}` : `<b>${pct((cap.own || 0) / 100)}</b> own him`}</span>${rankSafety(cap) ? `<span>${rankSafety(cap)}</span>` : ""}<span class="decgo">More ›</span></span></button>`;
+}
+// your three decisions: Home's one place for the captain, the transfer and the alerts
 function threeDecisions(){
   const squad = state.squad.ids.map(id => P[id]).filter(Boolean);
   if (squad.length !== 15) return "";
   if (gwLocked()) return lockedCard();
-  const C = captainNow(), cap = C.best, move = transferIdeas(squad)[0], ftNow = ftCount();
-  const xi = bestXI(squad, 0).xi, hurt = xi.filter(p => p.st !== "a"), edge = squad.filter(onBanEdge).sort((a,b) => b.cards.risk - a.cards.risk)[0];
-  const falling = squad.filter(p => p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] <= -100)[0];
-  const row = (ic, head, sub, pill, attrs) => `<button class="dec" ${attrs}>${icon(ic)}<span><b>${head}</b><small>${sub}</small></span>${pill}</button>`;
-  const rows = [];
-  if (cap){ const c = confidence(cap), f = (FX[cap.t][GWS[0]] || [])[0];
-    rows.push(row("crown", `${C.tc ? "Triple Captain" : "Captain"} ${esc(cap.n)}`, `${f1(cap.ep[0])} expected${f ? `, ${f.home ? "home to" : "away at"} ${esc(T[f.opp].name)}` : ""}${C.ifNot ? `, ${esc(C.ifNot)}` : C.vice ? `; ${esc(C.vice.n)} vice` : ""}`, `<span class="apill ${c.c}">${c.word}</span>`, `data-goto="captain" data-capsrc="squad"`)); }
-  const plan = planNow();
-  if (plan) rows.push(row("swap", esc(plan.title), esc(plan.sub), plan.pill, `data-goto="squad" data-squadview="mine"`));
+  const C = captainNow(), plan = planNow(), move = plan ? null : transferIdeas(squad)[0], ftNow = ftCount(), n = planN();
+  const row = (ic, head, sub, pill, attrs, more = "") => `<button class="dec" ${attrs}>${icon(ic)}<span><b>${head}</b><small>${sub}</small></span>${pill}${more}</button>`;
+  const go = `data-goto="squad" data-squadview="mine"`, ft = say => `<span class="decx"><span class="decft">${ftMeter(ftNow)} free transfers</span><span class="decgo">${say} ›</span></span>`, rows = [];
+  if (C.best) rows.push(captainRow(C));
+  if (plan) rows.push(row("swap", esc(plan.title), esc(plan.sub), plan.pill, go, ft("See the plan")));
   else if (move){ const lab = homeMove(move, ftNow);
-    rows.push(row("swap", `${esc(move.o.n)} → ${esc(move.c.n)}`, esc(lab.say), lab.pill, `data-goto="squad" data-squadview="mine"`)); }
-  else rows.push(row("swap", "Hold your transfer", ftNow >= 1 ? "No move clearly beats saving it" : "No move is worth a hit", `<span class="apill up">Save it</span>`, `data-goto="squad"`));
-  if (hurt.length) rows.push(row("alert", hurt.length === 1 ? `${esc(hurt[0].n)} is flagged` : `${hurt.length} flagged in your XI`, esc((hurt[0].news || "Check the news before the deadline").slice(0, 70)), `<span class="apill down">Check</span>`, `data-open="${hurt[0].id}"`));
-  else if (edge) rows.push(row("card", `${esc(edge.n)} on ${edge.cards.y} yellows`, `About ${anNum(pct(edge.cards.risk))} chance of a ban in the next ${GWS.length} GWs`, `<span class="apill warn">Watch</span>`, `data-open="${edge.id}"`));
-  else if (falling) rows.push(row("trend", `${esc(falling.n)}’s price may fall`, "Sell before it drops if you were planning to", `<span class="apill warn">Watch</span>`, `data-open="${falling.id}"`));
-  else rows.push(row("ok", "Nothing urgent", "No flags, bans or price falls in your squad", `<span class="apill up">All clear</span>`, `data-goto="squad"`));
+    rows.push(row("swap", `${esc(move.o.n)} → ${esc(move.c.n)}`, esc(lab.say), lab.pill, go, ft("Plan it"))); }
+  else rows.push(row("swap", "Save your transfer", `No move beats ${ftNow >= 1 ? "keeping the free transfer" : "waiting for a free one"} over the next ${plural(n, "gameweek")}`, `<span class="apill up">Hold</span>`, go, ft("Plan ahead")));
+  // the most urgent alert in full, the rest as chips you can tap
+  const all = squadAlerts(squad), pick = q => all.find(q), lead = pick(x => x.xi && x.kind === "flag" && x.t === "down") || pick(x => x.xi && x.kind === "flag") || all.filter(x => x.kind === "card").sort((a, b) => P[b.id].cards.risk - P[a.id].cards.risk)[0] || pick(x => x.kind === "fall"), rest = all.filter(x => x !== lead);
+  if (!lead) rows.push(row("ok", "Nothing urgent", rest.length ? "Nothing that touches your XI this week. Worth a look:" : "No flags, bans or price falls in your squad", `<span class="apill up">All clear</span>`, go));
+  else { const p = P[lead.id];
+    rows.push(lead.kind === "flag" ? row("alert", esc(lead.txt), esc(p.hand ? "Minutes checked by hand" : (p.news || "Check the news before the deadline").slice(0, 90)), `<span class="apill ${lead.t}">Check</span>`, `data-open="${p.id}"`)
+      : lead.kind === "card" ? row("card", `${esc(p.n)} on ${p.cards.y} yellows`, `About ${anNum(pct(p.cards.risk))} chance of a ban in the next ${GWS.length} GWs`, `<span class="apill warn">Watch</span>`, `data-open="${p.id}"`)
+      : row("trend", `${esc(p.n)}’s price may fall tonight`, "Sell before it drops if you were planning to", `<span class="apill warn">Watch</span>`, `data-open="${p.id}"`)); }
+  if (rest.length) rows.push(`<div class="achips">${alertChips(rest)}</div>`);
   return `<section class="decide"><div class="twhead"><b>Your three decisions for GW${GWS[0]}</b><span class="dlt">${deadlineText()}</span></div>${rows.join("")}</section>`;
 }
 // the draft's solved plan for the coming gameweek, if it's still current: Home shows that rather than its own quick look
@@ -5907,13 +5922,26 @@ function compassSvg(pool){
       <text x="${(L + R) / 2}" y="${H - 14}" class="alab" text-anchor="middle">Safer (less chance of a blank) →</text>
       <text x="14" y="${(Tp + B) / 2}" class="alab" text-anchor="middle" transform="rotate(-90 14 ${(Tp + B) / 2})">More chance of 10+ →</text></svg>`;
 }
+// The best three reasons for a captain, the rest behind a tap. Weights are judgement, not fitted: whether he plays first, then what
+// makes goals (penalties, his chances), then this opponent. The match-up is the least proven part of the model, a club's home and away
+// record doesn't move the projection, and the fixture is already on his row, so those count for less.
+const CAP_WHY = {"Availability": [60, 40, 100], "Minutes risk": [60, 60, 95], "Penalties": [80, 40, 60], "Shot quality": [70, 40, 55], "Clean sheet chance": [65, 50, 60], "Fixture": [60, 45, 60], "Creativity": [55, 25, 20],
+  "Set pieces": [55, 25, 25], "Matchup": [50, 20, 50], "Recent form": [48, 15, 52], "Team defence": [45, 20, 35], "Saves": [45, 20, 20], "DEFCON": [42, 5, 5], "Nailed": [35, 20, 20], "Box presence": [30, 10, 10], "Finishing": [20, 20, 20], "Home and away form": [8, 8, 8]};   // for him, neutral, against him
+function capReasons(p){
+  const fam = w => /^(Matchup|Style matchup)/.test(w.h) ? "Matchup" : w.h, val = w => (CAP_WHY[fam(w)] || [30, 15, 30])[w.t === "up" ? 0 : w.t === "down" ? 2 : 1] + (w.t === "up" && w.st && w.st.p >= 95 ? 8 : 0);
+  const all = (p.why || []).map((w, i) => ({w, i, f: fam(w), v: val(w)})).sort((a, b) => b.v - a.v || a.i - b.i), top = [], more = [];
+  all.forEach(x => (top.length < 3 && !top.some(y => y.f === x.f) ? top : more).push(x));
+  // the background to a team's figures waits with the rest
+  const cut = top.map(x => { const at = x.w.s.indexOf(" Why: "); return at < 0 ? x.w : {...x.w, s: x.w.s.slice(0, at), rest: x.w.s.slice(at + 6)}; });
+  return {top: cut, more: [...cut.filter(w => w.rest).map(w => ({t: "flat", h: `${w.h}: the background`, s: w.rest})), ...more.map(x => x.w)]};
+}
 function capRow(p, i, k, open){
   const m = CAP_MODES[k];
   let row = playerRow(p, f1(p.ep[0]), "projected", true, `<div class="sub">${pct(haul(p))} haul, ${pct(blank(p))} blank${k === "top500" ? `, ${esc(m[2](p))} ${esc(capLabel(k))}` : ""}</div><span class="capchev">${open ? "Less ▴" : "More ▾"}</span>`);
   row = row.replace(`<li><button class="row" data-open="${p.id}"`, `<li class="caprow ${open ? "open" : ""} ${i === 0 ? "first" : ""}"><button class="row" data-capx="${i}" aria-expanded="${open}"`);
-  const why = (p.why || []).slice(0, i === 0 ? 8 : 0).map(w => `<li>${toneDot(w.t)}<span><b>${esc(w.h)}.</b> ${esc(w.s)}</span></li>`).join("");
+  const why = open ? capReasons(p) : null, list = l => `<ul class="reasons">${l.map(w => `<li>${toneDot(w.t)}<span><b>${esc(w.h)}.</b> ${esc(w.s)}</span></li>`).join("")}</ul>`;
   const exp = open ? `<div class="capexp">${outcomeStrip(p, {captain: true})}${elLine(p) ? `<p class="sub">${elLine(p)} ${rankSafety(p)}</p>` : ""}
-      ${why ? `<ul class="reasons">${why}</ul>` : ""}<button class="term" data-open="${p.id}">${i === 0 ? "Full player page" : "Why him? Full player page"}</button></div>` : "";
+      ${why.top.length ? list(why.top) : ""}${why.more.length ? `<details class="capmore" data-fold="capmore${p.id}"><summary>More reasons (${why.more.length})</summary>${list(why.more)}</details>` : ""}<button class="term" data-open="${p.id}">Full player page</button></div>` : "";
   return row.replace(/<\/li>$/, `${exp}</li>`);
 }
 function tcLine(){
@@ -5956,36 +5984,34 @@ function phase(){
   return "deadline";
 }
 function homeCard(icon_, title, body, attrs = "", tone = ""){ return `<section class="hcard2 ${tone}"><button class="hc2" ${attrs}><span class="hh">${icon_ ? icon(icon_) : ""}<b>${title}</b><span class="go">›</span></span>${body}</button></section>`; }
+// without a full squad there's one decision to show: the best captain for everyone
 function captainHome(){
-  const C = captainNow(), c = C.best; if (!c) return "";
-  const cf = confidence(c), f = (FX[c.t][GWS[0]] || [])[0];
-  return homeCard("crown", C.tc ? "Your Triple Captain" : C.has ? "Your captain" : "Best captain", `<span class="hl"><b class="big">${esc(c.n)}</b> <span class="apill ${cf.c}">${cf.word}</span></span>
-    <span class="sub">${f ? `${f.home ? "Home to" : "Away at"} ${esc(T[f.opp].name)}` : ""}${C.ifNot ? ` · ${esc(C.ifNot)}` : C.vice ? ` · ${esc(C.vice.n)} vice` : ""}</span>
-    <span class="tri3"><span><small>Expected</small><b>${f1(c.ep[0])}</b></span><span><small>Risk</small><b>${c.sim ? pct(c.sim.blank) : "–"}</b><small>blank</small></span><span><small>Top 500</small><b>${c.el ? pct(eliteCaptainsKnown() ? c.el.cap : c.el.own) : "–"}</b><small>${c.el && eliteCaptainsKnown() ? "captain him" : "own him"}</small></span></span>
-    ${rankSafety(c) ? `<span class="sub">${rankSafety(c)}</span>` : ""}<span class="more2">See all 5 captain options</span>`, `data-goto="captain" data-capsrc="${C.has ? "squad" : "all"}"`);
+  if (state.squad.ids.length === 15) return "";
+  const C = captainNow(); return C.best ? `<section class="decide"><div class="twhead"><b>Best captain for GW${GWS[0]}</b><span class="dlt">${deadlineText()}</span></div>${captainRow(C)}</section>` : "";
 }
-function transferHome(){
-  const squad = state.squad.ids.map(id => P[id]).filter(Boolean); if (squad.length !== 15) return "";
-  const ft = ftCount(), plan = planNow(), move = plan ? null : transferIdeas(squad)[0];
-  if (plan) return homeCard("swap", "Transfer", `<span class="hl"><b>${esc(plan.title)}</b> ${plan.pill}</span><span class="sub">${esc(plan.sub)}.</span>${ftMeter(ft)}`, `data-goto="squad" data-squadview="mine"`);
-  if (!move) return homeCard("swap", "Transfer", `<span class="hl"><b>Save your transfer</b> <span class="apill up">Hold</span></span><span class="sub">No move beats ${ft >= 1 ? "keeping the free transfer" : "waiting for a free one"} over the next ${planN()} GW${planN() === 1 ? "" : "s"}.</span>`, `data-goto="squad" data-squadview="mine"`);
-  const lab = homeMove(move, ft);
-  return homeCard("swap", "Transfer", `<span class="hl"><b>${esc(move.o.n)} → ${esc(move.c.n)}</b> ${lab.pill}</span><span class="sub">${esc(lab.say)}.</span>${ftMeter(ft)}`, `data-goto="squad" data-squadview="mine"`);
-}
-function alertsHome(){
-  const squad = state.squad.ids.map(id => P[id]).filter(Boolean); if (squad.length !== 15) return "";
+// everything worth knowing about your squad before the deadline. kind: flag, card, fall, rise or watch
+function squadAlerts(squad){
   const xi = new Set(bestXI(squad, 0).xi.map(p => p.id)), items = [];
   squad.forEach(p => {
-    if (handAlert(p)) items.push([p.hand.a === "out" ? "down" : "warn", `${p.n} ${handAlert(p)}${xi.has(p.id) ? "" : " (bench)"}`, p.id]);
-    else if (p.st !== "a") items.push([p.st === "d" ? "warn" : "down", `${p.n} ${p.st === "d" ? "doubtful" : p.st === "s" ? "suspended" : "out"}${xi.has(p.id) ? "" : " (bench)"}`, p.id]);
-    else if (onBanEdge(p)) items.push(["warn", `${p.n} on ${p.cards.y} yellows`, p.id]);
-    if (p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] <= -100) items.push(["down", `${p.n} price falling tonight`, p.id]);
-    else if (p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] >= 100) items.push(["up", `${p.n} price rising tonight`, p.id]);
+    const x = xi.has(p.id), add = (t, txt, kind) => items.push({t, txt: `${p.n} ${txt}`, id: p.id, kind, xi: x}), bench = x ? "" : " (bench)";
+    if (handAlert(p)) add(p.hand.a === "out" ? "down" : "warn", `${handAlert(p)}${bench}`, "flag");
+    else if (p.st !== "a") add(p.st === "d" ? "warn" : "down", `${p.st === "d" ? "doubtful" : p.st === "s" ? "suspended" : "out"}${bench}`, "flag");
+    else if (onBanEdge(p)) add("warn", `on ${p.cards.y} yellows`, "card");
+    if (p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] <= -100) add("down", "price falling tonight", "fall");
+    else if (p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] >= 100) add("up", "price rising tonight", "rise");
   });
-  WATCH.map(id => P[id]).filter(p => p && !state.squad.ids.includes(p.id) && p.st !== "a").forEach(p => items.push(["warn", `${p.n} flagged (watchlist)`, p.id]));
+  WATCH.map(id => P[id]).filter(p => p && !state.squad.ids.includes(p.id) && p.st !== "a").forEach(p => items.push({t: "warn", txt: `${p.n} flagged (watchlist)`, id: p.id, kind: "watch", xi: false}));
+  const order = ["flag", "fall", "card", "rise", "watch"];   // most pressing first; players in your XI before the bench
+  return items.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.xi - a.xi);
+}
+const alertChips = items => items.slice(0, 8).map(x => `<button class="achip ${x.t}" data-open="${x.id}">${esc(x.txt)}</button>`).join("") + (items.length > 8 ? `<span class="sub">and ${items.length - 8} more</span>` : "");
+// the alerts as a card of their own: on Squad, and on Home once the gameweek is locked
+function alertsHome(){
+  const squad = state.squad.ids.map(id => P[id]).filter(Boolean); if (squad.length !== 15) return "";
+  const items = squadAlerts(squad);
   if (!items.length) return homeCard("ok", "Alerts", `<span class="sub">Nothing urgent: no flags, bans or price falls in your squad.</span>`, `data-goto="squad" data-squadview="mine"`);
   return `<section class="hcard2"><div class="hc2 static"><span class="hh">${icon("alert")}<b>Alerts</b><span class="go">${items.length}</span></span>
-    <span class="achips">${items.slice(0, 8).map(([t, txt, id]) => `<button class="achip ${t}" data-open="${id}">${esc(txt)}</button>`).join("")}</span></div></section>`;
+    <span class="achips">${alertChips(items)}</span></div></section>`;
 }
 function chipsHome(){
   const squad = state.squad.ids.map(id => P[id]).filter(Boolean), have = state.squad.chips || {};
@@ -6014,7 +6040,7 @@ function homeCommand(){
   const ph = phase(), live = liveCard(), rev = reviewCard();
   const locked = gwLocked(), label = {live: "Live mode", review: "Review mode", deadline: locked ? `GW${GWS[0]} is locked` : "Deadline mode"}[ph];
   const decide = locked ? `${lockedCard()}${xiGlance()}${alertsHome()}${leaguesHome()}`
-    : `${threeDecisions()}${minCheckHome()}${xiGlance()}${captainHome()}${transferHome()}${alertsHome()}${chipsHome()}${leaguesHome()}`;
+    : `${threeDecisions()}${captainHome()}${minCheckHome()}${xiGlance()}${chipsHome()}${leaguesHome()}`;
   const order = ph === "deadline" ? `${decide}${live}${rev}` : `${live}${rev}${decide}`;
   return `${greeting()}<p class="modeline">${label}</p>${whatsNewBanner()}${noTeamHome()}${order}${a2hsHome()}${aboutLink()}`;
 }
@@ -6216,12 +6242,18 @@ const HONEST = "in our replays of past weeks, moves delivered about half of what
 // Solve the draft on show, from the pitch's gameweek. The result belongs to the draft it started from: if you've opened
 // another one meanwhile it waits there, and if you've changed what it was made from it's dropped.
 let SOLVE_ID = 0;
-const SOLVE_CHANGED = "Something changed while the solver was running, so that plan was dropped. Solve again.";
-function drawSolving(){ [[$(".solvebar .sb2"), solveBtns], [$("#askrow"), askRow]].forEach(([b, f]) => { if (!b) return; const kb = b.contains(document.activeElement); b.innerHTML = f(); if (kb && b.querySelector("[data-solvestop]")) b.querySelector("[data-solvestop]").focus({preventScroll: true}); }); }
+const SOLVE_CHANGED = "Something changed while the solver was running, so that plan was dropped. Tap “Show my plans” to try again.";
+function drawSolving(){
+  const a = $("#askrow"), b = $(".solvebar .sb2"), at = document.activeElement, kb = !!at && at.matches("[data-solve],[data-solvestop]") && ((a && a.contains(at)) || (b && b.contains(at)));
+  if (b) b.innerHTML = solveBtns(); if (a) a.innerHTML = askRow();
+  const s = kb && $("#askrow [data-solvestop]"); if (s) s.focus({preventScroll: true});
+}
+// bring the plans into view: the one place a solve is started from, and where its progress and answer show
+function toSolve(){ const b = $("#askrow"); if (b) b.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "center"}); }
 function stopSolve(){
   if (!state.solving) return; SOLVE_ID++; state.solving = null; guardPlan();
   if (state.exact){ const s = state.exact.sure; state.sure = s && s.done ? s : null; }
-  render(); toast("Stopped"); const b = $(".solvebar [data-solve]"); if (b) b.focus({preventScroll: true}); solveOthers();   // the plan still on show gets its other two, and its How sure check
+  render(); toast("Stopped"); const b = $("#askrow [data-solve]") || $(".solvebar summary"); if (b) b.focus({preventScroll: true}); solveOthers();   // the plan still on show gets its other two, and its How sure check
 }
 // say the answer out loud, and put the keyboard on it if that's where it was
 function planReady(res, kb){
@@ -6295,7 +6327,7 @@ function notMoveAct(kind, pid){
   else if (kind === "ban"){ setRule("ban", pid); msg = `Not buying ${P[pid].n}. Solving again…`; }
   else { planSquadIds().map(id => P[id]).filter(p => p && p.pos === 1).forEach(p => { if (!RULES.lock.includes(p.id)) setRule("lock", p.id); }); msg = "Keeping your keepers. Solving again…"; }
   NM_UNDO = before; state.nmToast = msg.replace(" Solving again…", ""); closeSheet(); render(); toast(msg);
-  setTimeout(() => { const b = $(".solvebar [data-solve]"); if (b){ b.scrollIntoView({behavior: "smooth", block: "center"}); } runSolve(); }, 80);
+  setTimeout(() => { toSolve(); runSolve(); }, 80);
 }
 function undoNotMove(){
   const u = NM_UNDO; NM_UNDO = null; if (!u || u.R !== RULES) return;
@@ -6380,8 +6412,8 @@ function openRules(){
     <h4 class="rh">Limits</h4>
     <div class="rrow2"><span><b>Keeper and defenders per club</b></span><span class="rctl">${seg("defclub", [[0,"3"],[2,"2"],[1,"1"]], RULES.defClub || 0, "Defensive players from one club")}</span></div>
     <div class="rrow2"><span><b>Most for a keeper</b></span><span class="rctl">${seg("gkmax", [[0,"Any"],[4.5,"£4.5m"],[5,"£5m"],[5.5,"£5.5m"]], RULES.gkMax || 0, "Maximum goalkeeper price")}</span></div>
-    <p class="sub">The slider beside Solve sets how many weeks this draft plans. <button class="term" data-plandel="1">Delete ${esc(RULES.name)}</button></p>
-    ${sheetFoot(`<button class="primary" data-solve="1" data-solvefrom="${solveFrom()}" data-close="1">${solveFrom() ? `Solve from GW${GWS[solveFrom()]}` : `Solve ${esc(RULES.name)}`}</button>`)}`;
+    <p class="sub">The slider under your plans sets how many weeks this draft plans. <button class="term" data-plandel="1">Delete ${esc(RULES.name)}</button></p>
+    ${sheetFoot(`<button class="primary" data-solve="1" data-solvefrom="${solveFrom()}" data-close="1">${solveWord()}</button>`)}`;
   showSheet();
 }
 function refreshRules(){ const sc = $(".sheet") ? $(".sheet").scrollTop : 0; openRules(); const sh = $(".sheet"); if (sh) sh.scrollTop = sc; }
@@ -7000,7 +7032,7 @@ function planChip(k, g, pid){
     actionToast(`${CHIP_LONG[k]} saved for GW${g}. The planner reaches GW${GWS[GWS.length - 1]}, so it isn’t part of this plan yet.${also}`, "Undo", "undomove"); return; }
   RULES.H = Math.min(GWS.length, Math.max(RULES.H || 1, GWS.indexOf(+g) + 1));
   saveRules(); state.squadView = "mine"; state.pitchGw = firstOpen(); closeSheet();
-  const go = () => setTimeout(() => { const b = $(".solvebar [data-solve]"); if (b){ b.scrollIntoView({behavior: "smooth", block: "center"}); } runSolve(); }, 80);
+  const go = () => setTimeout(() => { toSolve(); runSolve(); }, 80);
   if (location.hash === "#squad"){ render(); go(); } else { location.hash = "#squad"; setTimeout(go, 200); }
   toast((k === "wc" ? `Building your wildcard team for GW${g}…` : k === "fh" ? `Building your Free Hit team for GW${g}…` : buy ? `${CHIP_LONG[k]} planned for GW${g}, buying ${P[pid].n} by then. The solver picks the captain; change it on the pitch if you want him. Solving…` : `${CHIP_LONG[k]} planned for GW${g}. Solving…`) + also);
 }
@@ -7175,8 +7207,9 @@ function planCompareLine(all){
 // what sits above the pitch: the question before a solve, progress while it runs, the plans after
 function askRow(){
   const x = state.solving && state.solving.R === RULES ? state.solving : null, H = RULES.H || 6, g = GWW(planStart());
-  if (x) return `<section class="plstart askrow"><span><b>Working out your plans for GW${g}</b><small>${esc(x.msg)}</small></span><button class="secbtn" data-solvestop="1">Stop</button></section>`;
-  if (!state.exact) return `${[state.tidyNote, state.planNote].filter(Boolean).map(n => `<p class="sub plannote" role="status">${esc(n)}</p>`).join("")}<section class="plstart askrow"><span><b>What should I do in GW${g}?</b><small>A safe, a balanced and an aggressive plan ${H === 1 ? "for this week" : `over ${H} weeks`}</small></span><button class="primary" data-solve="1">Show my plans</button></section>`;
+  if (x) return `<section class="plstart askrow"><span><b>Working out your plans for GW${g}</b><small>${esc(x.msg)}${Date.now() - x.t0 > 11000 ? " Hard plans can take a minute or two on a phone. You can keep using the app." : ""}</small></span><button class="secbtn" data-solvestop="1">Stop</button></section>`;
+  if (!state.exact) return `${[state.tidyNote, state.planNote].filter(Boolean).map(n => `<p class="sub plannote" role="status">${esc(n)}</p>`).join("")}${state.solveError ? solveErrorHtml()
+    : `<section class="plstart askrow"><span><b>What should I do in GW${g}?</b><small>A safe, a balanced and an aggressive plan ${H === 1 ? "for this week" : `over ${H} weeks`}</small></span><button class="primary" data-solve="1">Show my plans</button></section>`}${fromLine()}`;
   if (state.planView === "if") return `<div class="askrow">${whatIfView()}</div>`;
   if (state.planView === "table") return `<div class="askrow">${riskSlider()}</div>`;
   return `<div class="askrow">${planCards()}</div>`;
@@ -7223,7 +7256,7 @@ async function runWhatIf(){
 }
 function addWhatIf(id){ const w = whatIf(); if (!w) return; let k = w.paths.findIndex(x => x.id === id); if (k < 0){ w.paths.push({id}); k = w.paths.length - 1; } w.sel = k; state.pitchGw = Math.min(GWS.length - 1, (w.ex.start || 0) + 1); softScroll(render); const b = $(`[data-wipath="${k}"]`); if (b) b.focus({preventScroll: true}); runWhatIf(); }
 function whatIfView(){
-  const w = whatIf(), ex = state.exact; if (!w) return `<p class="lede">What if needs a plan of two weeks or more. Move “Plan over” further down the page and solve again.</p>`;
+  const w = whatIf(), ex = state.exact; if (!w) return `<p class="lede">What if needs a plan of two weeks or more. Tap “Change or solve again” just below and pick more weeks.</p>`;
   setTimeout(runWhatIf, 0);
   const st0 = ex.steps[0], g0 = GWW(st0.t), g1 = g0 + 1, gn = GWW(ex.steps[ex.steps.length - 1].t), later = ex.steps.slice(1), base = later.reduce((a, x) => a + x.pts - 4 * x.hits, 0), diff = p => { const d = Math.min(0, worth(p.steps) - worth(later)); return d > -0.05 ? "0.0" : sgn(d); }, nf = ex.steps[1].ft;
   const line = (st) => st.chip === "wc" ? "play your Wildcard" : st.chip === "fh" ? "play your Free Hit" : st.buys.length ? `buy ${buyNames(st.buys)}${st.hits ? ` for −${4 * st.hits}` : ""}` : "no transfer needed";
@@ -7349,7 +7382,7 @@ function plannerPage(squad, slots){
   const lock = gwLocked() ? `<p class="sub locknote">GW${GWS[0]} is locked${!state.pitchGw ? ": its deadline has passed, so changes here don’t count" : `, so plans start from GW${GWS[firstOpen()]}`}. ${nextNumbers()}</p>` : "";
   const back = `<div class="srcrow"><span>${show === "list" ? "Your squad" : "Your squad’s fixtures"}</span><button class="term" data-sqshow="pitch">Back to the pitch</button><button class="ibtn" data-pmenu="1" aria-label="Pitch options: chip, list view, colours and draft actions">⋯</button></div>`;
   const main = v === "table" ? seasonTable() : show === "list" ? `${back}<div class="slotlist">${slots}</div>` : show === "fx" ? `${back}${squadFixtureGrid(squad)}` : pitchView();
-  return `${seg3}${lock}<div id="askrow">${askRow()}</div>${weekStrip()}<div class="pbd ${v === "table" ? "one" : ""}"><div>${main}</div><aside class="psd" aria-label="This gameweek">${sidePanel()}</aside><div class="pcv">${curveBlock(weekModel(state.pitchGw || 0))}</div></div>`;
+  return `${seg3}${lock}<div id="askrow">${askRow()}</div>${solveBar()}${weekStrip()}<div class="pbd ${v === "table" ? "one" : ""}"><div>${main}</div><aside class="psd" aria-label="This gameweek">${sidePanel()}</aside><div class="pcv">${curveBlock(weekModel(state.pitchGw || 0))}</div></div>`;
 }
 // pitch options: chip, what's shown, colours, draft actions
 // after a choice: the sheet shows it, and the keyboard stays where it was
@@ -7456,15 +7489,24 @@ function planTimeline(res){
 }
 // the week a new solve starts from: the plan's own while it's on show, otherwise the one on the pitch
 const solveFrom = () => { const ex = planShown(); return ex ? ex.start || 0 : planStart(); };
-function solveBtns(){
-  const ex = planShown(), s = solveFrom(), here = planStart(), n = ruleCount(RULES), x = state.solving && state.solving.R === RULES ? state.solving : null;
-  if (x) return `<button class="primary" data-solve="1" disabled>${esc(x.msg)}</button><button class="secbtn" data-solvestop="1">Stop</button>${Date.now() - x.t0 > 11000 ? `<p class="sub">Hard plans can take a minute or two on a phone. You can keep using the app while it works.</p>` : ""}`;
-  return `<button class="primary" data-solve="1" ${ex ? `data-solvefrom="${s}"` : ""}>${ex ? "Solve again" : s ? `Solve from GW${GWS[s]}` : `Solve ${esc(RULES.name)}`}</button><button class="secbtn" data-rules="1">Rules${n ? ` · ${n}` : ""}</button>${ex && here > s ? `<button class="term" data-solvefrom="${here}">Plan from GW${GWS[here]} instead</button>` : ""}`;
+// one name for the button wherever it is: “Show my plans” until there is a plan, then “Solve again”, or the week if the pitch is on another one
+function solveWord(){
+  const s = solveFrom(), ex = state.exact; if (!ex) return s > firstOpen() ? `Show my plans from GW${GWS[s]}` : "Show my plans";
+  return (ex.start || 0) === s ? "Solve again" : `Solve from GW${GWS[s]}`;
 }
+// what a later week's plans start from, and the way back to this week
+function fromLine(){
+  const s = solveFrom(), sp = s ? startPoint(s) : null; if (!sp || (state.solving && state.solving.R === RULES)) return "";
+  return `<p class="sub startline">From ${esc(RULES.name)} as it stands before GW${GWS[s]}: ${sp.ft} free transfer${sp.ft === 1 ? "" : "s"}, ${money(sp.bank)} in the bank.${s > firstOpen() ? ` <button class="term" data-solvefrom="${firstOpen()}">Solve from GW${GWS[firstOpen()]} instead</button>` : ""}</p>`;
+}
+function solveBtns(){
+  const ex = state.exact, s = solveFrom(), here = planStart(), n = ruleCount(RULES), busy = state.solving && state.solving.R === RULES;
+  return `${ex && !busy ? `<button class="primary" data-solve="1" data-solvefrom="${s}">${solveWord()}</button>` : ""}<button class="secbtn" data-rules="1">Rules${n ? ` · ${n}` : ""}</button>${ex && !busy && here > s ? `<button class="term" data-solvefrom="${here}">Solve from GW${GWS[here]} instead</button>` : ""}`;
+}
+// the settings behind the plans, folded under them: how many weeks, the rules, and solving again
 function solveBar(){
-  const s = solveFrom(), sp = s ? startPoint(s) : null;
-  const from = sp ? `<p class="sub startline">From ${esc(RULES.name)} as it stands before GW${GWS[s]}: ${sp.ft} free transfer${sp.ft === 1 ? "" : "s"}, ${money(sp.bank)} in the bank.${s > firstOpen() ? ` <button class="term" data-solvefrom="${firstOpen()}">Solve from GW${GWS[firstOpen()]} instead</button>` : ""}</p>` : "";
-  return `<section class="solvebar">${planOverSlider()}<div class="sb2">${solveBtns()}</div>${from}<p class="sub">${esc(rulesLine(RULES))}.</p></section>`;
+  const n = ruleCount(RULES), v = planN();
+  return `<details class="solvebar" data-fold="solvebar"><summary><span>Over ${plural(v, "week")} · ${n ? plural(n, "rule") : "no rules"}</span><b>${state.exact ? "Change or solve again" : "Change"}</b></summary>${planOverSlider()}<div class="sb2">${solveBtns()}</div>${state.exact ? fromLine() : ""}<p class="sub">${esc(rulesLine(RULES))}.</p></details>`;
 }
 function putPlanOnPitch(only, at){
   const res = state.exact; if (!res) return;
@@ -8216,7 +8258,7 @@ document.addEventListener("click", e => {
     draftChange(() => { addDraftMove(+d.draftout, +d.draftin, g); }, back ? `${P[+d.draftin].n} is back in ${RULES.name} for GW${g}` : `${P[+d.draftout].n} → ${P[+d.draftin].n} added to ${RULES.name} for GW${g}`); }
   else if (d.draftundo){ closeSheet(); const m = draftMoves()[draftMoves().length - 1]; if (m) draftChange(() => { draftMoves().pop(); }, `${moveNames([m])} taken off the draft`); }
   else if (d.draftreset){ closeSheet(); draftChange(() => { RULES.moves = []; RULES.lu = {}; dropPlanChips(); }, "Draft cleared"); }
-  else if (d.draftsolve){ closeSheet(); const b = $("[data-solve]"); if (b){ b.scrollIntoView({behavior: "smooth", block: "center"}); runSolve(); toast("Keeping your moves and solving the rest…"); } }
+  else if (d.draftsolve){ closeSheet(); if ($("#askrow")){ toSolve(); runSolve(); toast("Keeping your moves and solving the rest…"); } }
   else if (d.draftapply){ closeSheet(); const now = draftMoves().filter(m => m.gw === GWS[0]); if (!now.length){ toast(`No moves in GW${GWS[0]} yet`); }
     else openMade(draftState().weeks[0].moves.map(k => ({...draftMoves()[k]})), draftState().weeks[0].left); }
   else if (d.flipdir){ state.pl.dir = state.pl.dir === "asc" ? "desc" : "asc"; state.pl.limit = 50; render(); }
@@ -9257,10 +9299,9 @@ function resetStores(){
   location.reload();
 }
 // the solver's own files didn't download, or it stopped for another reason
-function solveErrorHtml(plan){
+function solveErrorHtml(){
   const dl = state.solveError === "DOWNLOAD";
-  return `<div class="error solvefail"><p>${dl ? "<b>Couldn’t download the solver.</b> Check your connection and try again." : `<b>The solver stopped before it finished</b> (${esc(state.solveError)}). Trying again often works.`}</p><button class="primary" data-solvefrom="${planStart()}">Try again</button></div>
-    ${plan ? `<p class="lede">Meanwhile, here’s a rough plan from the quick planner. It checks far fewer combinations, so treat it as a guide.</p>${plan}` : ""}`;
+  return `<div class="error solvefail askrow"><p>${dl ? "<b>Couldn’t download the solver.</b> Check your connection and try again." : `<b>The solver stopped before it finished</b> (${esc(state.solveError)}). Trying again often works.`}</p><button class="primary" data-solvefrom="${planStart()}">Try again</button></div>`;
 }
 
 // chip timing for Home, worked out in short pieces once the page is up
