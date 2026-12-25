@@ -468,6 +468,15 @@ def matches_export(ds):
     return dict(season=ds.season, parts=MATCH_PARTS, p=out)
 
 
+def safe_matches(ds):
+    """An extra: a fault here must never stop the numbers from being published."""
+    try:
+        return matches_export(ds)
+    except Exception as e:
+        print("::warning::matches.json not made:", e)
+        return None
+
+
 def build_history(pg, pm, players, fixtures, clubs=None):
     """One row per player per finished match, FPL scoring stats plus match detail."""
     if pg.empty:
@@ -4621,7 +4630,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         referees=[dict(name=k, **v) for k, v in sorted(ref_table.items(), key=lambda kv: -kv[1]["pens"])],
         live=live_record(history, ds),
         my=import_team(team_id, gws[0]) if team_id else None,
-        matches=matches_export(ds),                     # main() saves it as its own file
+        matches=safe_matches(ds),                       # main() saves it as its own file
         season_hist=season_history(ds, (acc or {}).get("stack_rows", [])),
     )
     if data["my"] and data["my"].get("raw"):
