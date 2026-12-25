@@ -39,24 +39,31 @@ BONUS_FROM = 20   # minutes: FPL shows provisional bonus from here
 
 
 def bonus_to_add(fixtures, elements):
-    """{player: bonus FPL's totals don't have yet}, match by match, so a double is never counted twice. A match FPL has given its own
-    bonus for adds nothing. The same rules as matchBonus in worker/src/live.js."""
-    given, longest = set(), {}
+    """{player: bonus FPL's totals don't have yet}. Each match's bonus is FPL's own once it has given any (in the players' points, or in
+    the match's list), otherwise ours; what a player's points already include is then taken off, so none is lost or counted twice.
+    The same rules as build() in worker/src/live.js."""
+    given, longest, had = {}, {}, {}
     for e in elements:
-        for x in e.get("explain") or []:
+        explain, own = e.get("explain") or [], {}
+        for x in explain:
             for s in x.get("stats") or []:
                 if s["identifier"] == "bonus" and s.get("points"):
-                    given.add(x["fixture"])
+                    own[x["fixture"]] = own.get(x["fixture"], 0) + s["points"]
                 elif s["identifier"] == "minutes":
                     longest[x["fixture"]] = max(longest.get(x["fixture"], 0), s.get("value") or 0)
-    out = {}
+        split = sum(own.values())
+        had[e["id"]] = max(split, (e.get("stats") or {}).get("bonus") or 0)
+        if had[e["id"]] > split and len(explain) == 1:           # in his bonus, but not broken down by match: he has only one
+            own[explain[0]["fixture"]] = had[e["id"]]
+        for f, b in own.items():
+            given.setdefault(f, {})[e["id"]] = b
+    due = {}
     for f in fixtures:
-        listed = any(r["value"] for st in f.get("stats") or [] if st["identifier"] == "bonus" for side in ("h", "a") for r in st.get(side) or [])
-        if f["id"] in given or listed or not f.get("started") or max(f.get("minutes") or 0, longest.get(f["id"], 0)) < BONUS_FROM:
-            continue
-        for e, b in provisional_bonus(f).items():
-            out[e] = out.get(e, 0) + b
-    return out
+        listed = {r["element"]: r["value"] for st in f.get("stats") or [] if st["identifier"] == "bonus" for side in ("h", "a") for r in st.get(side) or [] if r["value"]}
+        on = f.get("started") and max(f.get("minutes") or 0, longest.get(f["id"], 0)) >= BONUS_FROM
+        for e, b in (given.get(f["id"]) or listed or (provisional_bonus(f) if on else {})).items():
+            due[e] = due.get(e, 0) + b
+    return {e: b - had.get(e, 0) for e, b in due.items() if b > had.get(e, 0)}
 
 
 def valid_xi(xi, pos_of):

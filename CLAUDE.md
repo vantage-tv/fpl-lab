@@ -1781,8 +1781,11 @@ Server side:
 
 - **Relay** (`worker/src/live.js`, GET `/live.json`): one Durable Object, `LiveGame` (binding LIVE, migration v1: never rename or delete it), keeps FPL's last good live reply and shares it. `poll` says when to ask
   again: 30 seconds during matches, 5 minutes between them, 10 when all are over, an hour once final. FPL failing: the last good copy with its own time, and waits of 30 seconds, 1, 2 and 5 minutes. `refuse()` drops replies
-  for another gameweek or with players missing. It isn't counted by the visitor limit. Each phone's check is one Worker request (the free plan allows 100,000 a day for all the Workers together).
-- **Bonus** is worked out per match (`matchBonus`; the same rules in `bonus_to_add`, `engine/live.py`): from 20 minutes, never on top of FPL's own. `pts` includes it and `b` is all of it, ours or FPL's.
+  for another gameweek or with players missing. It isn't counted by the visitor limit. Each phone's check is one Worker request. The free plan allows 100,000 a day for ALL the Workers together, and past it
+  the site goes down too, so there's a brake: the relay counts its requests (`counted`, `count`) and `BUSY` stretches `poll` to 60, 120 and 300 seconds from 30,000, 50,000 and 70,000 a day. It doesn't see the other Workers' requests.
+  With a saved copy nobody waits more than 2.5 seconds for FPL (`WAIT`), and a match still "on" four hours after kick-off no longer keeps the pace at 30 seconds.
+- **Bonus** is worked out per match (`matchBonus`; the same rules in `bonus_to_add`, `engine/live.py`): from 20 minutes. FPL's own wins once it appears in the breakdown, a player's bonus or the match's list; each player then gets
+  only what his points don't have yet (his `stats.bonus`), so none is lost or counted twice. `pts` includes it and `b` is all of it, ours or FPL's.
 - **Sample** (`engine/rank_sample.py` writes `site/ranksample.json`, not in git): about 200 overall league pages for the total at every rank before the gameweek, then about 1,900 teams, at 5 requests a second. No IDs or names, in the file or
   the log. update.yml makes it after a deadline; live.yml keeps the site's copy, or makes it if missing. Any problem means no file and a warning. Curve rows are [total, managers with more points, plus 1].
   `DEEP` = 0.9: at 0.97 two runs in five would have made no sample, because the last page read is a random one from the bottom 5%.
@@ -1798,10 +1801,12 @@ App side, all in the module "v6.75: live" in `site/index.html` (classes `.lw-`):
 - **Scoring**: `scoreTeam({p, c, v, x, h}, liveBoard(L))` is the only set of rules (you, leagues, sample). A sub whose match is still to come waits for the place and scores 0. `teamOf()` undoes FPL's own auto-subs. Your
   total before the gameweek is `my.prev`, never FPL's current total.
 - **Rank**: `rankModel(ranksample.json)` gives the same ranks as the Python version it was tested with; a refresh takes under 100 ms on a phone slowed 4 times. `RK` and `rankWidth` are the tested settings.
+  Show `calc.show`, not `calc.live`: before the first kick-off (`begun(L)`) and while you're level with your old rank (`place`, `calc.hold`) it's the old rank, because counting half a tie looked like a drop.
   Ranks are shown to three figures with "about". Error by rank is in `openLiveHelp()`: refresh those figures if the sample changes.
 - **What's left** (`liveLeft`, `leftPts`): projections from `history/gwN.json`, times the share of the match left. `winChances`: 2,000 shared runs, leagues of up to 50. The chance a benched player comes on (a quarter) is a judgement.
-- **Leagues** (`loadLiveLeague`): everyone up to 500 teams, else the top 50 and your neighbours; at most 45 requests a minute; kept in the Cache API (`fpllab-live`) for the gameweek. H2H: the relay doesn't
+- **Leagues** (`loadLiveLeague`): everyone up to 500 teams, else the top 50 and your neighbours, with the place BEFORE the gameweek (a live place needs every team); 1.5 seconds between requests; kept in the Cache API (`fpllab-live`) for the gameweek. H2H: the relay doesn't
   pass on who plays who, so it shows FPL's table with live points beside it.
+- **Afterwards**: `liveShown()` keeps the final scores and rank on `#live` until the next deadline. Without the relay, `liveMs` takes finished matches from the teams' results and minutes from the clock (`onClock`).
 - **Rank line**: worked out again from the sample at the end of each kick-off slot; between them, points seen on this device (`fpllab.live.v1`). With a double gameweek only the points seen are used.
 - A 404 for a team right after a deadline means FPL hasn't opened it yet (`readTeam`): only someone with no history has no team. Leagues wait until your own team for the gameweek is in.
 - **Checked end to end** (25 Dec): the real relay, engine sample and app against a pretend FPL playing GW16 from deadline to final. Points matched FPL's for all 1,830 sampled teams, league places matched a separate calculation, and

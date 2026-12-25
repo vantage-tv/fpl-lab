@@ -12,7 +12,7 @@
 //
 // Settings (wrangler.toml [vars]): ALLOWED_ORIGINS, a comma-separated list of sites allowed to use it ("*" for any).
 
-import { liveReply } from "./live.js";
+import { liveReply, counted } from "./live.js";
 export { LiveGame } from "./live.js";
 
 const FPL = "https://fantasy.premierleague.com/api/";
@@ -72,6 +72,7 @@ function json(body, status, cors, extra = {}) {
 
 export default {
   async fetch(request, env, ctx) {
+    counted();                       // every request here counts towards the free plan's day; the live object slows phones down when it's busy
     const origin = request.headers.get("Origin");
     const cors = corsHeaders(origin, env);
     if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });

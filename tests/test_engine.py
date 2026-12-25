@@ -1033,11 +1033,16 @@ class LiveBonus(unittest.TestCase):
         top = [(1, 30), (2, 20), (3, 20), (4, 5)]
         self.assertEqual(V.bonus_to_add([self.match(1, top)], []), {1: 3, 2: 2, 3: 2})
         self.assertEqual(V.bonus_to_add([self.match(1, top, minutes=19)], []), {})
-        self.assertEqual(V.bonus_to_add([self.match(1, top, bonus=[(1, 3)])], []), {})
+        # FPL lists its own first and adds it to the players' points later; or it's in a player's bonus but not in the breakdown
+        self.assertEqual(V.bonus_to_add([self.match(1, top, bonus=[(1, 3)])], []), {1: 3})
+        had = lambda b, *m: [dict(id=1, stats=dict(bonus=b), explain=[dict(fixture=i, stats=[]) for i in m])]
+        self.assertEqual(V.bonus_to_add([self.match(1, top, bonus=[(1, 3)])], had(3, 1)), {})
+        self.assertEqual(V.bonus_to_add([self.match(1, top)], had(3, 1)), {})
         double = [self.match(1, top), self.match(2, [(1, 40), (9, 10)])]
         self.assertEqual(V.bonus_to_add(double, []), {1: 6, 2: 2, 3: 2, 9: 2})
         given = [dict(id=1, explain=[dict(fixture=1, stats=[dict(identifier="bonus", points=3, value=3)])])]
         self.assertEqual(V.bonus_to_add(double, given), {1: 3, 9: 2})      # FPL's for match 1, ours for match 2
+        self.assertEqual(V.bonus_to_add(double, had(3, 1, 2)), {1: 3, 2: 2, 3: 2, 9: 2})
 
 
 class Game:

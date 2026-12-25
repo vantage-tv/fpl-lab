@@ -106,8 +106,16 @@ with provisional bonus, for everybody. One small Durable Object (`LiveGame` in
 FPL at most every 30 seconds while matches are on, however many people are
 watching, and keeps the last good copy if FPL goes down. Nothing to set up. Each
 phone on the live page asks twice a minute, and every ask counts towards the free
-plan's 100,000 requests a day for all the Workers together: roughly 800 hours of
-watching a day. These requests don't count towards the rate limit above.
+plan's 100,000 requests a day for all the Workers together: roughly 750 hours of
+watching a day, or about 80 people with the page open through a nine-hour match
+day. Past that Cloudflare turns away every request until midnight UTC, and the
+site itself goes down too, because `fpllab.co.uk` is also a Worker. There's a
+brake: once the relay has had 30,000 requests in a day, phones are told to ask
+once a minute, from 50,000 every two minutes and from 70,000 every five (`BUSY`
+in `worker/src/live.js`). It makes running out much less likely but can't rule it
+out. Look at Cloudflare > Workers & Pages on busy match days; the Workers Paid
+plan removes the daily limit. These requests don't count towards the rate limit
+above.
 
 The live overall rank also needs `site/ranksample.json`, an anonymous sample of
 about 2,000 managers' teams. The data run an hour after each deadline makes it

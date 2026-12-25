@@ -50,7 +50,9 @@ same("level third", L.fromBps([[1, 30], [2, 25], [3, 20], [4, 20]]), [[1, 3], [2
   const theirs = els.map((e, i) => i < 2 ? el(e.id, { ...e.stats, total_points: e.stats.total_points + 3 - i, bonus: 3 - i }, [part(1, 90, 3 - i)]) : e);
   const f = make(theirs, [match(1, 1, 2, on(90, s, { finished_provisional: true }))]); same("FPL's own bonus isn't added twice", [f.players[1], f.players[3].b, f.matches[0].bonus], [{ pts: 10, mins: 50, b: 3, g: 1, bps: 30 }, undefined, [[1, 3], [2, 2]]]);
   const list = make(els, [match(1, 1, 2, on(90, [...s, { identifier: "bonus", h: [{ element: 1, value: 3 }], a: [{ element: 2, value: 2 }] }], { finished_provisional: true }))]);
-  same("nor when only the match's list has it", [list.players[1].pts, list.matches[0].bonus], [7, [[1, 3], [2, 2]]]);
+  same("in the match's list but not in his points yet: added", [list.players[1].pts, list.players[1].b, list.players[3].b, list.matches[0].bonus], [10, 3, undefined, [[1, 3], [2, 2]]]);
+  const quiet = make(els.map((e, i) => i < 2 ? el(e.id, { ...e.stats, total_points: e.stats.total_points + 3 - i, bonus: 3 - i }, [part(1, 90)]) : e), [match(1, 1, 2, on(90, s, { finished_provisional: true }))]);
+  same("in his points and his bonus, but not broken down: not added again", [quiet.players[1].pts, quiet.players[1].b, quiet.players[3].b, quiet.matches[0].bonus], [10, 3, undefined, [[1, 3], [2, 2]]]);
   ok("over but not final", list.done && !list.final && list.poll === 600);
 }
 { // a double: the first match has FPL's bonus, the second is being played
@@ -58,13 +60,14 @@ same("level third", L.fromBps([[1, 30], [2, 25], [3, 20], [4, 20]]), [[1, 3], [2
   const fx = [match(1, 1, 2, on(90, [bps([[1, 40]], [[2, 30]])], { finished: true, finished_provisional: true, kickoff_time: "2026-12-26T12:30:00Z" })), match(2, 3, 1, on(60, [bps([[3, 33]], [[1, 30]])]))];
   const d = make([e, ...o], fx); same("a double keeps FPL's 3 and adds our 2", [d.players[1].pts, d.players[1].b], [14, 5]); same("the club isn't done until both are", [d.tdone[1], d.tdone[2]], [false, true]);
   const both = make([el(1, { minutes: 120, total_points: 4 }, [part(1, 90), part(2, 30)])], [match(1, 1, 2, on(90, [bps([[1, 40]])], { finished_provisional: true })), match(2, 3, 1, on(30, [bps([], [[1, 30]])]))]); same("two provisional ones add up", [both.players[1].pts, both.players[1].b], [10, 6]);
+  const half = make([el(1, { minutes: 120, total_points: 7, bonus: 3 }, [part(1, 90), part(2, 30)])], [match(1, 1, 2, on(90, [bps([[1, 40]])], { finished_provisional: true })), match(2, 3, 1, on(30, [bps([], [[1, 30]])]))]); same("a double with the first match's bonus in his points but not broken down", [half.players[1].pts, half.players[1].b], [10, 6]);
 }
 
 /* ---------- 2. how often to ask ---------- */
 {
   const p = (now, ...m) => L.pollFor({ done: m.every(x => x[0] === "done"), final: m.every(x => x[2]), matches: m.map(([state, ko, final]) => ({ state, ko: new Date(ko).toISOString(), final: !!final })) }, now);
   same("two hours before", p(KO - 2 * HOUR, ["to come", KO]), 300); same("11 minutes before", p(KO - 11 * MIN, ["to come", KO]), 300); same("10 minutes before", p(KO - 10 * MIN, ["to come", KO]), 30);
-  same("live", p(KO + HOUR, ["live", KO], ["to come", KO + 3 * HOUR]), 30); same("just past kick-off", p(KO + 5 * MIN, ["to come", KO]), 30); same("put off", p(KO + 40 * MIN, ["to come", KO]), 300);
+  same("live", p(KO + HOUR, ["live", KO], ["to come", KO + 3 * HOUR]), 30); same("abandoned: four hours on it stops asking twice a minute", [p(KO + 4 * HOUR, ["live", KO]), p(KO + 5 * HOUR, ["live", KO]), p(KO + 48 * HOUR, ["live", KO])], [30, 300, 300]); same("just past kick-off", p(KO + 5 * MIN, ["to come", KO]), 30); same("put off", p(KO + 40 * MIN, ["to come", KO]), 300);
   same("between matches", p(KO + 3 * HOUR, ["done", KO], ["to come", KO + 24 * HOUR]), 300); same("all over", p(KO + 3 * HOUR, ["done", KO]), 600); same("final", p(KO + 9 * HOUR, ["done", KO, true]), 3600);
 }
 
@@ -97,20 +100,26 @@ await quiet(async () => {
   w = world({ fx: [match(1, 1, 2, on(90, [], { finished: true, finished_provisional: true }))] }); let e = await w.ask(); ok("final", e.final && e.poll === 3600);
   w.now = KO + 7 * 24 * HOUR - 80 * MIN; w.fail = p => p.startsWith("boot") ? null : new Response("", { status: 503 }); e = await w.ask(); same("deadline passed, FPL closed: last week's, ask again in 5 minutes", [e.gw, e.poll], [17, 300]);
   w.fail = null; w.live = crowd([]); w.fx = [match(9, 1, 2, { event: 18, kickoff_time: new Date(KO + 7 * 24 * HOUR).toISOString() })]; w.now += MIN; e = await w.ask(); same("then the new one", [e.gw, e.poll, e.players, e.matches[0].state], [18, 300, {}, "to come"]);
+  // FPL hangs: with a good copy nobody waits for it
+  w = world(); await w.ask(); const usual = globalThis.fetch; let let_go; const held = new Promise(ok => { let_go = ok; }); globalThis.fetch = async u => { await held; return usual(u); }; w.now += 31 * SEC;
+  let t1 = Date.now(), slow = await Promise.all([w.ask(), w.ask()]); ok("FPL hangs: the saved copy after a moment", Date.now() - t1 < 3500 && slow.every(d => d.status === 200 && d.players[1].pts === 1), Date.now() - t1); let_go(); await w.g.reading; ok("and the new scores once they're in", (await w.ask()).updated === new Date(w.now).toISOString());
+  // the brake: busy days ask for less, and the next day starts again
+  w = world(); const poll = async n => (await (await w.g.fetch(new Request("https://live/?n=" + n))).json()).poll; same("a busy day slows the phones down", [await poll(29000), await poll(1000), await poll(20000), await poll(20000)], [30, 60, 120, 300]); w.wake(); same("even across a restart", await poll(0), 300);
+  w.now += 24 * HOUR; w.fx = [match(1, 1, 2, on(30, [], { kickoff_time: new Date(w.now - 30 * MIN).toISOString() }))]; same("and starts again at midnight UTC", await poll(1), 30);
   w = world(); w.now = t("2026-07-20T12:00"); e = await w.ask(); same("before the season", e, { status: 200, v: 2, gw: null, poll: 300 }); same("with no live reads", w.asked, ["bootstrap-static/"]);
 });
 
 /* ---------- 4. the relay ---------- */
 await quiet(async () => {
-  const w = world(), saved = new Map(), waits = [], ctx = { waitUntil: p => waits.push(p) }; let objects = 0, limited = 0;
+  const w = world(), saved = new Map(), waits = [], ctx = { waitUntil: p => waits.push(p) }; let objects = 0, limited = 0, told = 0;
   globalThis.caches = { default: { match: async r => { const x = saved.get(r.url); return x && x.until > w.now ? new Response(x.body) : undefined; }, put: async (r, res) => { saved.set(r.url, { body: await res.text(), until: w.now + 1000 * +res.headers.get("Cache-Control").match(/max-age=(\d+)/)[1] }); } } };
-  const env = { ALLOWED_ORIGINS: "https://fpllab.co.uk", LIMITER: { limit: async () => { limited++; return { success: false }; } }, LIVE: { idFromName: x => x, get: () => ({ fetch: () => { objects++; return w.g.fetch(); } }) } };
+  const env = { ALLOWED_ORIGINS: "https://fpllab.co.uk", LIMITER: { limit: async () => { limited++; return { success: false }; } }, LIVE: { idFromName: x => x, get: () => ({ fetch: u => { objects++; told += +new URL(u).searchParams.get("n"); return w.g.fetch(new Request(u)); } }) } };
   const get = async (path, e = env, origin = "https://fpllab.co.uk", method = "GET") => { const r = await App.default.fetch(new Request("https://api.fpllab.co.uk" + path, { method, headers: origin ? { Origin: origin } : {} }), e, ctx); await Promise.all(waits); return r; };
   let r = await get("/live.json"), d = await r.json();
   same("the site may read it", [r.status, d.gw, r.headers.get("Access-Control-Allow-Origin"), r.headers.get("Content-Type"), r.headers.get("Cache-Control")], [200, 17, "https://fpllab.co.uk", "application/json; charset=utf-8", "no-store"]);
   for (let i = 0; i < 80; i++) r = await get("/live.json?x=" + i, env, i % 2 ? "https://fpllab.co.uk" : "http://localhost:8000");
-  ok("80 more in the same 15 seconds: no more trips to the object, no limit", objects === 1 && limited === 0 && r.status === 200); same("each site gets its own header", (await get("/live.json", env, "http://localhost:8000")).headers.get("Access-Control-Allow-Origin"), "http://localhost:8000");
-  w.now += 16 * SEC; await get("/live.json"); same("after 15 seconds it asks the object", objects, 2);
+  ok("80 more in the same 15 seconds: only three short reports to the object, no limit", objects === 4 && told >= 75 && limited === 0 && r.status === 200, JSON.stringify([objects, told])); same("each site gets its own header", (await get("/live.json", env, "http://localhost:8000")).headers.get("Access-Control-Allow-Origin"), "http://localhost:8000");
+  w.now += 16 * SEC; await get("/live.json"); same("after 15 seconds it asks the object, and every request has been counted", [objects, told], [5, 83]);
   same("another site may not", (await get("/live.json", env, "https://example.com")).status, 403); same("the browser's check first", (await get("/live.json", env, "https://fpllab.co.uk", "OPTIONS")).status, 204); same("only GET", (await get("/live.json", env, "https://fpllab.co.uk", "POST")).status, 405);
   saved.clear(); const without = { ALLOWED_ORIGINS: "https://fpllab.co.uk" };
   r = await get("/live.json", without); same("no binding: 503 in JSON, readable by the app", [r.status, typeof (await r.json()).error, r.headers.get("Access-Control-Allow-Origin")], [503, "string", "https://fpllab.co.uk"]);

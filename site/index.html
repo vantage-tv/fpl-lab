@@ -1516,7 +1516,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .lw-meter{flex:none;display:block;width:clamp(56px,20vw,150px);height:9px;border-radius:5px;background:var(--line);overflow:hidden}.lw-meter i{display:block;height:100%;border-radius:5px;background:var(--g1)}.lw-meter i.dn{background:var(--g4)}.lw-meter.s{width:100%;height:6px;margin-top:6px}.lw-meter.s i{background:var(--me)}
 .lw-team{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.lw-p{display:inline-flex;align-items:center;min-height:36px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:4px 9px;font:inherit;font-size:13.5px;cursor:pointer}.lw-p b{margin-left:6px}.lw-p.w{border-style:dashed;color:var(--muted)}.lw-team.off .lw-p{background:var(--sunk)}.lw-lab{font-size:12.5px;font-weight:700;color:var(--muted);margin:10px 0 0}
 .lw-tab{margin:6px 0 10px;border-bottom:1px solid var(--line)}.lw-l{display:grid;grid-template-columns:34px minmax(0,1fr) auto 56px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.lw-l.nw{grid-template-columns:34px minmax(0,1fr) auto}.lw-l:last-child{border-bottom:0}.lw-l.hd{padding:2px 0 6px;font-size:12.5px;color:var(--muted)}.lw-l.hd span:nth-child(n+3){text-align:right}.lw-l.me{background:var(--up-soft);margin:0 -8px;padding:10px 8px;border-radius:10px}
-.lw-l .p{font-family:var(--cond);font-weight:800;font-size:21px;text-align:center}.lw-l .p small{font-family:var(--body);font-weight:700}.lw-l b{font-size:15px;overflow-wrap:anywhere}.lw-l .t{text-align:right;font-weight:800;font-size:16.5px;font-variant-numeric:tabular-nums}.lw-l .t small{font-weight:700}.lw-l small.upc,.lw-mv.upc{color:var(--up)}.lw-l small.downc{color:var(--down)}.lw-chip{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--inf);color:var(--inft);white-space:nowrap}.lw-gap{text-align:center;color:var(--muted);padding:4px 0}
+.lw-l .p{font-family:var(--cond);font-weight:800;font-size:21px;text-align:center}.lw-l .p.s{font-size:16px}.lw-l .p small{font-family:var(--body);font-weight:700}.lw-l b{font-size:15px;overflow-wrap:anywhere}.lw-l .t{text-align:right;font-weight:800;font-size:16.5px;font-variant-numeric:tabular-nums}.lw-l .t small{font-weight:700}.lw-l small.upc,.lw-mv.upc{color:var(--up)}.lw-l small.downc{color:var(--down)}.lw-chip{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--inf);color:var(--inft);white-space:nowrap}.lw-gap{text-align:center;color:var(--muted);padding:4px 0}
 .lw-m{padding:12px 14px}.lw-m .hd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:700;font-size:14.5px}.lw-m .hd .r{text-align:right}.lw-m .hd .tdot{margin:0 6px 0 0}.lw-m .hd .r .tdot{margin:0 0 0 6px}.lw-m .hd>b{font-family:var(--cond);font-variation-settings:"wdth" 75;font-size:22px;font-weight:800;white-space:nowrap}.lw-m .mn{text-align:center;font-size:12.5px;color:var(--muted);margin-top:2px}.lw-m .sub{margin:6px 0 0}
 @media (min-width:700px){.lw-ms{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}.lw-l{grid-template-columns:44px minmax(0,1fr) 80px 110px}.lw-l.nw{grid-template-columns:44px minmax(0,1fr) 80px}}
 </style>
@@ -4514,7 +4514,7 @@ function buildVerdicts(){
     if (s){
       const ahead = s.val;
       reasons.push(ahead >= 0.5 ? `${f1(ahead)} points ahead of a typical nailed ${posN} at ${money(p.price)} over the next ${GWS.length}` : ahead <= -0.5 ? `${f1(-ahead)} points behind a typical nailed ${posN} at his price` : `about level with a typical ${posN} at his price`);
-      if (s.pct_timing >= 0.7) reasons.push("fixtures best right now"); else if (s.pct_timing <= 0.25) weak.push(`fixtures improve from GW${GWS[3]}`);
+      if (s.pct_timing >= 0.7) reasons.push("fixtures best right now"); else if (s.pct_timing <= 0.25) weak.push(`harder fixtures until GW${GWS[3]}`);
       if (s.pct_rel <= 0.3) weak.push("minutes not secure"); else if (s.pct_rel >= 0.6 && ms.level === "green") reasons.push("nailed");
       if (s.pct_ceil >= 0.8) reasons.push("big share of his team’s chances");
     }
@@ -4540,7 +4540,7 @@ function buildVerdicts(){
       word = "Buy"; tone = "up"; strength = s.score >= 93 ? "Strong" : "Lean";
     } else if (s.score >= 65 || (s.score >= 85)){
       word = "Watch"; tone = "warn"; strength = "Lean";
-      trigger = s.score >= 85 ? (away ? "buy once he can play again" : rot ? "buy once he’s starting again" : ms.level !== "green" ? "buy once his minutes settle" : "") : s.pct_timing <= 0.25 ? `buy before GW${GWS[3]}, when his fixtures turn` : "";
+      trigger = s.score >= 85 ? (away ? "buy once he can play again" : rot ? "buy once he’s starting again" : ms.level !== "green" ? (p.st === "d" ? "buy once he’s fully fit" : "buy once his minutes settle") : "") : s.pct_timing <= 0.25 ? `buy before GW${GWS[3]}, when his fixtures turn` : "";
     } else { word = "Don’t buy"; tone = "down"; strength = s.score < 40 ? "Strong" : "Lean"; }
     const main = reasons.slice(0, 2).join(", "), w = weak[0];
     const why = (main ? main.charAt(0).toUpperCase() + main.slice(1) + "." : "") + (w ? ` Weak spot: ${w}.` : "") + (trigger ? ` Watch: ${trigger}.` : "");
@@ -4677,7 +4677,7 @@ function saveForecastSnapshot(){
 function actualPts(id, gw){ const p = P[id]; if (!p || !p.form) return null; const r = p.form.filter(x => x[0] === gw); return r.length ? r.reduce((s, x) => s + x[6], 0) : (D.meta.last_gw >= gw ? 0 : null); }
 function reviewCard(){
   let st = {}; try { st = JSON.parse(localStorage.getItem(REVIEW_STORE) || "{}"); } catch(e) {}
-  const done = Object.values(st.snaps || {}).filter(s => D.meta.last_gw >= s.gw).sort((a,b) => b.gw - a.gw);
+  const done = Object.values(st.snaps || {}).filter(s => covered(s.gw)).sort((a,b) => b.gw - a.gw);
   if (!done.length) return phase() === "review" && liveCard() ? "" : `<section class="review"><b>How did we do?</b><span class="sub"> Your first review appears here once GW${GWS[0]} has been played.</span></section>`;
   const s = done[0];
   const xiProj = s.xi.reduce((a, id) => a + (s.ep[id] || 0), 0) + (s.cap ? s.ep[s.cap] || 0 : 0);
@@ -5236,7 +5236,8 @@ function liveCard(){
   return `<section class="livecard done"><div class="twhead"><b>GW${L.gw} review</b><span>${L.final === false ? "Bonus being confirmed" : "Final"}</span></div>
     <div class="livebig">${m.total}<small>points${m.hits ? `, −${m.hits} hits` : ""}</small></div>
     <div class="sub">${capLine}${best ? ` Best: ${esc(P[best.id] ? P[best.id].n : "")} ${best.pts * best.mult}.` : ""}${worst ? ` Worst: ${esc(P[worst.id] ? P[worst.id].n : "")} ${worst.pts * worst.mult}.` : ""}</div>
-    <div class="liverows">${played.map(x => `<span class="lp">${esc(P[x.id] ? P[x.id].n : "")} <b>${x.pts * x.mult}</b></span>`).join("")}</div></section>`;
+    <div class="liverows">${played.map(x => `<span class="lp">${esc(P[x.id] ? P[x.id].n : "")} <b>${x.pts * x.mult}</b></span>`).join("")}</div>
+    <button class="linkrow" data-goto="live"><span><b>Your rank and leagues</b><small>How GW${L.gw} finished</small></span><i>›</i></button></section>`;
 }
 /* ---------- v6.23: bookies cards, luck bars, leagues, quick player views ---------- */
 function bookieCard(f){
@@ -9306,11 +9307,22 @@ function liveGw(){
   const L = state.live; if (!L || !D || L.gw < GWS[0] - 1 || covered(L.gw)) return null;
   return L.done || Date.now() - new Date(L.updated).getTime() < 36 * 36e5 ? L : null;
 }
+// the same, and afterwards until the next deadline: #live keeps its final scores and rank
+const liveShown = () => liveGw() || (state.live && D && state.live.gw >= GWS[0] - 1 ? state.live : null);
 const hashTab = () => (location.hash || "#week").slice(1);
 const onLive = () => !!D && (hashTab() === "live" || (onHome() && !!liveGw() && state.homePlan !== liveGw().gw));
-const liveMs = L => L.matches || (L.ms = L.ms || [...D.fixtures, ...(D.meta.pending || [])].filter((f, i, l) => f.gw === L.gw && l.findIndex(x => x.h === f.h && x.a === f.a) === i).map((f, i) => {
-  const over = !!(L.tdone || {})[f.h] && !!(L.tdone || {})[f.a], t = f.ko ? new Date(f.ko).getTime() : Infinity;
-  return {id: i, h: f.h, a: f.a, ko: f.ko, state: over ? "done" : t <= Date.now() ? "live" : "to come", min: null, hs: null, as: null, final: false, bonus: [], bps: []}; }));
+// without the relay there's no match list: the data file has the matches to come and the results so far, and the clock says how far each one is
+const clockMin = (ko, at) => { const m = (at - Date.parse(ko)) / 60000; return m > 0 ? Math.floor(m < 45 ? m : Math.max(45, Math.min(90, m - 17))) : 0; };
+function onClock(m, L){
+  if (m.state === "done") return m; const at = Date.parse(L.updated), dn = L.tdone || {};
+  return dn[m.h] && dn[m.a] ? {...m, state: "done"} : Date.parse(m.ko) <= at ? {...m, state: "live", min: Math.max(m.min || 0, clockMin(m.ko, at))} : m;
+}
+const liveMs = L => L.matches || (L.ms = L.ms || [
+  ...D.teams.flatMap(t => (t.results || []).filter(r => r[0] === L.gw && r[2]).map(r => ({h: t.id, a: (D.teams.find(x => x.short === r[1]) || {}).id, state: "done", hs: r[5], as: r[6]}))),
+  ...[...D.fixtures, ...(D.meta.pending || [])].filter(f => f.gw === L.gw)].filter((f, i, l) => l.findIndex(x => x.h === f.h && x.a === f.a) === i)
+  .map((f, i) => onClock({id: i, h: f.h, a: f.a, ko: f.ko, state: f.state || "to come", min: null, hs: f.hs ?? null, as: f.as ?? null, final: false, bonus: [], bps: []}, L)));
+// a match has kicked off (or someone has points): before that nobody's rank has moved
+const begun = L => liveMs(L).some(m => m.state !== "to come") || Object.keys(L.players).length > 0;
 
 // ---------- the feed
 let LIVE_FAIL = 0, LIVE_JOB = null, LIVE_T = null;
@@ -9342,7 +9354,7 @@ function takeLive(j){
   if (!Number.isFinite(+j.gw) || !isObj(j.players) || !Number.isFinite(at)) return;
   if (!Array.isArray(j.matches)) delete j.matches;
   if (old && (j.gw < old.gw || (j.gw === old.gw && at < Date.parse(old.updated)))) return;   // the newest one stays
-  if (old && old.gw === j.gw && old.matches && !j.matches){ j.matches = old.matches; j.msAt = old.msAt || old.updated; }   // the fallback has no scores: keep the last ones, with their time
+  if (old && old.gw === j.gw && old.matches && !j.matches){ j.matches = old.matches.map(m => onClock(m, j)); j.msAt = old.msAt || old.updated; }   // the fallback has no scores: keep the last ones, with their time
   const same = old && liveSig(old) === liveSig(j);
   if (same){ const flip = !old.msAt !== !j.msAt; old.updated = j.updated; old.poll = j.poll; old.msAt = j.msAt; liveAges(); liveNeeds(); if (flip) liveDraw(); return; }
   delete j.my; state.live = j; if (!D) return;   // start() attaches it if it came first
@@ -9484,9 +9496,13 @@ function rankModel(S){
   // g: every sampled team's gameweek points
   const whole = (T, g) => { let s = 1; for (let i = 0; i < N; i++) s += beat(i, T - Math.round(g[i])); return s; };
   const rank = (T, g) => { const a = Math.floor(T), f = T - a; return f ? whole(a, g) * (1 - f) + whole(a + 1, g) * f : whole(a, g); };
-  // the fewest points that keep the rank r: a search, because more points never means a worse rank
-  const need = (r, g, a, b) => { while (a < b){ const m = Math.floor((a + b) / 2); if (whole(m, g) <= r) b = m; else a = m + 1; } return a; };
-  return {gw: S.gw, managers: S.managers, N, teams, lr, beat, rank, need, near: {}};
+  // the best place T points could have: managers with more, not counting anyone level
+  const top = (T, g) => { let s = 1; for (let i = 0; i < N; i++){ const u = T - Math.round(g[i]), a = i * J, b = (u < lo ? 0 : u > hi ? U - 1 : u - lo) * J; for (let j = 0; j < J; j++) s += K[a + j] * (A[b + j] - at[b + j] / 2); } return Math.floor(s + 1e-3); };
+  // the fewest points that can keep the rank r: a search, because more points never means a worse rank
+  const need = (r, g, a, b) => { while (a < b){ const m = Math.floor((a + b) / 2); if (top(m, g) <= r) b = m; else a = m + 1; } return a; };
+  // the rank to show: the old one while T is level with it, because half a tie isn't a rise or a fall
+  const place = (T, g, r) => r && top(T, g) <= r && top(T - 1, g) > r ? r : rank(T, g);
+  return {gw: S.gw, managers: S.managers, N, teams, lr, beat, rank, top, need, place, near: {}};
 }
 // how many managers near this rank have him, in percent; a captain counts twice, a Triple Captain three times
 function nearYou(R, rank){
@@ -9516,6 +9532,7 @@ function liveCalc(){
   c.moves = [...new Set([...Object.keys(own), ...Object.keys(mine)])].map(Number).filter(e => X.pts[e]).map(e => { const x = X.pts[e], U = T - (mine[e] || 0) * x, l = own[e] || []; let r = all(U);
     for (let k = 0; k < l.length; k += 2){ const i = l[k], u = U - Math.round(g[i]); r += R.beat(i, u + l[k + 1] * x) - R.beat(i, u); } return {e, pts: x, d: r - live}; }).sort((a, b) => b.d - a.d);
   c.hold = was.rank ? R.need(was.rank, g, was.total - 40, was.total + 250) - was.total : null;
+  c.show = was.rank && (!begun(L) || c.hold === my.total) ? was.rank : live;   // level: the old rank stands
   const {F} = liveLeft(L); c.left = D.players.some(p => F[p.id] > 0);
   if (c.left){ const Y = expectBoard(L), h = Float32Array.from(R.teams, t => scoreTeam(t, Y).total); c.head = R.rank(was.total + scoreTeam(my.team, Y).total, h); }
   c.near = nearYou(R, was.rank || live); c.ms = performance.now() - t0; L.calc = c; saveTrail(L, c); return c;
@@ -9527,7 +9544,7 @@ function readTrail(L){ let s = null; try { s = JSON.parse(localStorage.getItem(L
 function saveTrail(L, c){
   const ms = liveMs(L), done = ms.filter(m => m.state === "done").length, on = ms.some(m => m.state === "live"); if (!done && !on) return;
   const s = readTrail(L), z = s.pts[s.pts.length - 1], t = Date.parse(L.updated); if (z && (t <= z[0] || (z[3] === done && (!on || t - z[0] < 14.5 * 60000)))) return;
-  s.pts.push([t, Math.round(c.live), L.my.total, done]); s.pts = s.pts.slice(-80); try { localStorage.setItem(LIVE_STORE, JSON.stringify(s)); } catch(e) {}
+  s.pts.push([t, Math.round(c.show), L.my.total, done]); s.pts = s.pts.slice(-80); try { localStorage.setItem(LIVE_STORE, JSON.stringify(s)); } catch(e) {}
 }
 function liveSlots(L){
   const ms = liveMs(L), seen = {}, by = {}; ms.forEach(m => { [m.h, m.a].forEach(t => { seen[t] = (seen[t] || 0) + 1; }); if (m.ko) (by[Date.parse(m.ko)] = by[Date.parse(m.ko)] || []).push(m); });
@@ -9539,7 +9556,7 @@ function slotRank(L, c, sl, k){
   const inn = new Set(sl.slice(0, k + 1).filter(s => s.over).flatMap(s => s.ms.flatMap(m => [m.h, m.a]))), key = `${L.gw}:${myId()}:${c.was.total}:${sl[k].ko}`; let h = L.my.team.p.join();
   Object.entries(L.players).forEach(([e, s]) => { if (P[e] && inn.has(P[e].t)) h += `,${e}:${s.pts}`; });
   if (TRAIL[key] && TRAIL[key].h === h) return TRAIL[key];
-  return {key, h, go(){ const X = liveBoard(L, t => inn.has(t), t => inn.has(t)); return TRAIL[key] = {h, r: c.R.rank(c.was.total + scoreTeam(L.my.team, X).total, Float32Array.from(c.R.teams, t => scoreTeam(t, X).total))}; }};
+  return {key, h, go(){ const X = liveBoard(L, t => inn.has(t), t => inn.has(t)); return TRAIL[key] = {h, r: c.R.place(c.was.total + scoreTeam(L.my.team, X).total, Float32Array.from(c.R.teams, t => scoreTeam(t, X).total), c.was.rank)}; }};
 }
 function liveLine(L, c){
   const sl = liveSlots(L), saved = readTrail(L).pts, lab = t => new Date(t).toLocaleString("en-GB", {weekday: "short", hour: "2-digit", minute: "2-digit"}).replace(",", ""), H2 = 2 * 36e5;
@@ -9554,7 +9571,7 @@ function liveLine(L, c){
   if (todo && !TRAIL_T) TRAIL_T = setTimeout(() => { TRAIL_T = null; todo.go(); const b = $("#lwline"); if (b && state.live && state.live.calc) b.innerHTML = liveLine(state.live, state.live.calc); }, 30);
   const end = pts.length ? Math.max(...pts.map(p => p.x)) : 0, shut = sl && sl.filter(s => s.over).pop(), idle = shut && !liveMs(L).some(m => m.state === "live");
   if (!liveMs(L).some(m => m.state !== "to come")) return "";
-  pts.push({x: Math.max(end + (Number.isInteger(end) ? 1 : 0.4), 1), r: c.live, l: idle ? lab(shut.ko) : "Now", now: true});
+  pts.push({x: Math.max(end + (Number.isInteger(end) ? 1 : 0.4), 1), r: c.show, l: idle ? lab(shut.ko) : "Now", now: true});
   if (pts.length < 2) return "";
   pts.sort((a, b) => a.x - b.x);
   const W = Math.max(250, Math.min(1040, ($("#view").clientWidth || 360) - 34)), Hh = 132, y0 = 26, y1 = 92, lg = pts.map(p => Math.log(Math.max(1, p.r))), a = Math.min(...lg), b = Math.max(...lg), mx = pts[pts.length - 1].x, gap = Math.max(b - a, 0.12);
@@ -9572,14 +9589,14 @@ const rkShort = n => { n = Math.max(1, n); return n < 1000 ? String(Math.round(n
 const nm = e => P[e] ? P[e].n : "a player";
 const koText = iso => { if (!iso) return "time to be set"; const d = new Date(iso), t = d.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}); return d.toDateString() === new Date().toDateString() ? t : `${d.toLocaleDateString("en-GB", {weekday: "short"})} ${t}`; };
 function liveStripText(L){
-  if (!onLive() && L.my) return `${plural(L.my.total, "point")}${L.calc ? ` · about ${rk(L.calc.live)}` : ""}`;
+  if (!onLive() && L.my) return `${plural(L.my.total, "point")}${L.calc && begun(L) ? ` · about ${rk(L.calc.show)}` : ""}`;
   const ms = liveMs(L), on = ms.filter(m => m.state === "live"), nx = ms.filter(m => m.state === "to come" && m.ko).sort((a, b) => a.ko < b.ko ? -1 : 1)[0];
   return on.length ? on.length === 1 ? `${T[on[0].h].short} v ${T[on[0].a].short} on now` : `${on.length} matches on now` : nx ? `Next: ${T[nx.h].name} v ${T[nx.a].name}, ${koText(nx.ko)}` : L.done ? L.final ? "Final" : "Bonus being confirmed" : "Scores and matches";
 }
 // what the page still has to fetch
 function liveNeeds(){
-  const L = liveGw(); if (!L || document.hidden) return;
-  if (D.my && D.my.gw < L.gw) refreshMineIfStale();
+  const L = liveShown(); if (!L || document.hidden) return;
+  if (liveGw() && D.my && D.my.gw < L.gw) refreshMineIfStale();
   if (!onLive()) return;
   if (LIVE_PROJ.gw !== L.gw && Date.now() - LIVE_PROJ.at > 10 * 60000){ LIVE_PROJ.at = Date.now(); getJson(`history/gw${L.gw}.json`, 20, "default").then(j => { if (j.gw === L.gw && isObj(j.proj)){ LIVE_PROJ = {gw: L.gw, m: j.proj, at: 0}; delete L.calc; if (onLive()) liveDraw(); } }).catch(() => {}); }
   if (!L.my) return;
@@ -9592,7 +9609,7 @@ let OWN_RANK = {at: 0, r: 0, id: ""};   // FPL's own figure for you
 
 // ---------- the page
 function viewLive(){
-  const L = liveGw() || (state.live && state.live.gw >= GWS[0] - 1 ? state.live : null);
+  const L = liveShown();
   if (!L) return `<h2>Live</h2><div class="empty-state"><p class="name" style="margin:0 0 6px">No gameweek is on just now.</p><p class="lede">GW${GWS[0]} starts ${D.meta.first_kickoff ? dayTime(D.meta.first_kickoff) : "soon"}. Your live points, rank and league tables appear here once its deadline has passed.</p><button class="primary" data-goto="week">Go to Home</button></div>`;
   const v = ["rank", "leagues", "matches"].includes(state.lwView) ? state.lwView : L.my || (D.my && myId()) ? "rank" : "matches", next = GWS.find(g => g > L.gw);
   setTimeout(liveNeeds, 0);
@@ -9610,15 +9627,15 @@ const arrow = d => `<span class="${d > 0 ? "upc" : "downc"}">${d > 0 ? "▲" : "
 function liveRankView(L){
   const my = L.my; if (!my) return liveNoTeam(L, "live points and rank");
   const c = liveCalc(), was = myBefore(L), X = liveX(L), {F, on} = liveLeft(L), t = my.team, n = my.xi.length, played = my.xi.filter(e => X.mins[e] > 0 || X.over[e]).length;
-  const own = String(OWN_RANK.id) === String(myId()) ? OWN_RANK.r : 0, moved = own && own !== was.rank, up = c && was.rank ? was.rank - c.live : 0;
-  const rank = c ? [rk(c.live), `${L.done ? "" : "live "}overall rank, about`] : moved ? [own.toLocaleString("en-GB"), "FPL’s own live rank, before auto-subs"] : null;
+  const own = String(OWN_RANK.id) === String(myId()) ? OWN_RANK.r : 0, on0 = begun(L), moved = own && on0 && own !== was.rank, up = c && was.rank ? was.rank - c.show : 0;
+  const rank = !on0 ? was.rank ? [was.rank.toLocaleString("en-GB"), `overall rank before GW${L.gw}`] : null : c ? [rk(c.show), `${L.done ? "" : "live "}overall rank, about`] : moved ? [own.toLocaleString("en-GB"), "FPL’s own live rank, before auto-subs"] : null;
   const ownLine = c && moved ? `<p class="sub">FPL shows ${own.toLocaleString("en-GB")}${L.final ? ". Ours is an estimate; theirs is the official one once it settles" : ", which leaves out auto-subs until the gameweek ends"}.</p>` : "";
   const late = c ? "" : Date.now() - (Math.min(...liveMs(L).map(m => Date.parse(m.ko)).filter(Number.isFinite)) - 90 * 60000) > 4 * 36e5;
-  const card = `<section class="lw-card"><div class="lw-top"><span>${liveDot(L)}<span>GW${L.gw} · </span><span class="lage">${liveAge(L)}</span></span><span>${was.rank ? `was ${was.rank.toLocaleString("en-GB")}` : was.first ? "your first gameweek" : ""}</span></div>
+  const card = `<section class="lw-card"><div class="lw-top"><span>${liveDot(L)}<span>GW${L.gw} · </span><span class="lage">${liveAge(L)}</span></span><span>${was.rank && !on0 ? "" : was.rank ? `was ${was.rank.toLocaleString("en-GB")}` : was.first ? "your first gameweek" : ""}</span></div>
     <div class="lw-big"><div><b>${my.total}</b><small>points${my.hits ? ` after −${my.hits}` : ""}</small></div>${rank ? `<div><b>${rank[0]}</b><small>${rank[1]}</small></div>` : ""}${up && sig3(Math.abs(up)) >= 1 && Math.abs(up) >= 1 ? `<span class="lw-mv ${up > 0 ? "" : "dn"}" aria-label="${up > 0 ? "Up" : "Down"} ${rk(Math.abs(up))} places">${up > 0 ? "▲" : "▼"} ${rk(Math.abs(up))}</span>` : ""}</div>${ownLine}
-    ${c ? `<div id="lwline">${liveLine(L, c)}</div>` : moved ? "" : `<p class="sub">${late ? "We don’t have a live rank for this gameweek just now. Your points are live as usual." : "Your live rank appears about an hour after the deadline, once we’ve read a sample of teams."}</p>`}</section>`;
-  const clear = c && c.hold != null ? my.total - c.hold : null, tile = (b, s, cls = "") => `<div class="lw-tile"><b class="${cls}">${b}</b><span>${s}</span></div>`, cap = my.captain;
-  const tiles = `<div class="lw-tiles">${clear != null ? tile(clear > 0 ? `${clear} clear` : clear < 0 ? `${-clear} short` : "Level", `${plural(c.hold, "point")} ${c.hold === 1 ? "holds" : "hold"} your rank`, clear > 0 ? "upc" : clear < 0 ? "downc" : "") : cap ? tile(my.captain_pts * my.mult, `from ${esc(nm(cap))}, captain`) : ""}
+    ${c && !on0 ? `<p class="sub">${was.rank ? "It starts to move" : "Your rank appears"} once the first match kicks off.</p>` : c ? `<div id="lwline">${liveLine(L, c)}</div>` : moved ? "" : `<p class="sub">${late ? "We don’t have a live rank for this gameweek just now. Your points are live as usual." : "Your live rank appears about an hour after the deadline, once we’ve read a sample of teams."}</p>`}</section>`;
+  const first = on0 ? null : liveMs(L).map(m => m.ko).filter(Boolean).sort((a, b) => Date.parse(a) - Date.parse(b))[0], clear = c && on0 && c.hold != null ? my.total - c.hold : null, tile = (b, s, cls = "") => `<div class="lw-tile"><b class="${cls}">${b}</b><span>${s}</span></div>`, cap = my.captain;
+  const tiles = `<div class="lw-tiles">${first ? tile(esc(koText(first)), "first kick-off") : clear != null ? tile(clear > 0 ? `${clear} clear` : clear < 0 ? `${-clear} short` : "Level", `${plural(c.hold, "point")} ${c.hold === 1 ? "holds" : "hold"} your rank`, clear > 0 ? "upc" : clear < 0 ? "downc" : "") : cap ? tile(my.captain_pts * my.mult, `from ${esc(nm(cap))}, captain`) : ""}
     ${tile(`${played} of ${n}`, "of your team have played")}${c && c.left ? tile(rk(c.head), "where you’re heading") : tile(my.bonus, `bonus points${L.final ? "" : " so far"}`)}</div>`;
   const row = (a, b, v, w) => `<button class="lw-row" ${a}><span>${b}</span>${w == null ? "" : w}<span class="v">${v}</span></button>`;
   let moves = "", next = "";
@@ -9651,7 +9668,7 @@ function openLiveHelp(){
 }
 
 // ---------- leagues: everyone's team, live
-const LEAGUE_ALL = 500, WIN_MAX = 50, WIN_RUNS = 2000, REQ_MIN = 45;   // the relay allows 60 requests a minute, for everything
+const LEAGUE_ALL = 500, WIN_MAX = 50, WIN_RUNS = 2000, REQ_MIN = 45, REQ_GAP = 1500;   // the relay allows 60 requests a minute, for everything; each is up to 16 FPL pages, so they're spread out
 let LT = {gw: 0, teams: {}, lg: {}, bad: {}}, LT_OPEN = null, LT_JOB = null, LT_SENT = [];
 const lkey = R => `${R.kind}:${R.id}`, sleep = ms => new Promise(ok => setTimeout(ok, ms));
 // teams don't change after the deadline, so each is read once and kept on the device for the gameweek
@@ -9662,7 +9679,8 @@ function leagueStore(gw){
 function saveLeagues(){ try { caches.open(LIVE_CACHE).then(c => c.put("teams.json", new Response(JSON.stringify({gw: LT.gw, teams: LT.teams, lg: LT.lg}), {headers: {"Content-Type": "application/json"}}))).catch(() => {}); } catch(e) {} }
 const leagueWanted = (R, gw) => !document.hidden && onLive() && state.lwView === "leagues" && D.rivals && lkey(D.rivals) === lkey(R) && LT.gw === gw;
 async function paced(paths, want){
-  for (;;){ LT_SENT = LT_SENT.filter(t => Date.now() - t < 60000); if (LT_SENT.length < REQ_MIN) break; if (!want()) return null; await sleep(1000); }
+  for (;;){ LT_SENT = LT_SENT.filter(t => Date.now() - t < 60000); const n = LT_SENT.length, wait = n < 3 ? 0 : n < REQ_MIN ? LT_SENT[n - 1] + REQ_GAP - Date.now() : 1000;   // the first three at once: you and your nearest rivals
+    if (wait <= 0) break; await sleep(wait); if (!want()) return null; }
   LT_SENT.push(Date.now()); return fplBatch(paths);
 }
 function readTeam(pk, hs){
@@ -9718,9 +9736,10 @@ function liveTable(L, R){
     return {row: r, t, r: s, me: String(r.e) === myId(), was, wk: s.total, tot: h2h ? r.t : was + s.total}; });
   const whole = rows.length + G.rows.filter(r => (LT.bad[r.e] || 0) >= 2).length === G.rows.length;
   if (h2h) rows.forEach(x => { x.now = x.row.r; x.mv = 0; });
-  else { const parts = G.big ? [rows.filter(x => x.row.r <= 50), rows.filter(x => x.row.r > 50)] : [rows];
-    parts.forEach((l, i) => { const now = places(l, x => x.tot), old = places(l, x => x.was), base = i ? Math.min(...l.map(x => x.row.r)) - 1 : 0; l.forEach(x => { x.now = base + now.get(x); x.mv = old.get(x) - now.get(x); }); }); }
-  rows.sort((a, b) => a.now - b.now || b.wk - a.wk);
+  // only some of the teams are read, so nobody's live place is known: the place before the gameweek instead. FPL keeps that as the last rank once its table has started to move
+  else if (G.big){ const on = rows.some(x => !x.t.none && x.row.t !== x.was); rows.forEach(x => { x.now = on ? x.row.l || x.row.r : x.row.r; x.mv = 0; x.far = x.row.r > 50; }); }
+  else { const now = places(rows, x => x.tot), old = places(rows, x => x.was); rows.forEach(x => { x.now = now.get(x); x.mv = old.get(x) - now.get(x); }); }
+  rows.sort(G.big && !h2h ? (a, b) => a.far - b.far || b.tot - a.tot : (a, b) => a.now - b.now || b.wk - a.wk);
   const chance = whole && !h2h && !G.big && rows.length > 1 && rows.length <= WIN_MAX && !L.done; if (chance){ const w = winChances(L, rows); rows.forEach((x, i) => { x.win = w[i]; }); }
   return L.table = {k: lkey(R), n: Object.keys(LT.teams).length, pj: LIVE_PROJ.m, G, rows, whole, chance, h2h, bad: G.rows.filter(r => !LT.teams[r.e] && (LT.bad[r.e] || 0) >= 2).length};
 }
@@ -9734,9 +9753,9 @@ function liveLeaguesView(L){
   const V = liveTable(L, R), err = state.lwErr && state.lwErr.k === lkey(R) ? state.lwErr.m : null; if (!err && (!V || !V.whole)) setTimeout(() => runLeague(R, L.gw), 0);
   const again = `<button class="secbtn" data-lwretry="1">Try again</button>`;
   if (!V || !V.rows.length) return `${pick}<div class="empty-state"><p class="name" style="margin:0 0 6px">${err ? `Couldn’t load ${esc(R.name)} just now.` : `Loading ${esc(R.name)}…`}</p><p class="lede">${err ? esc(err) : "Reading everyone’s team. It’s only needed once a gameweek."}</p>${err ? again : ""}</div>`;
-  const {G, rows, chance, h2h} = V, X = liveX(L), me = rows.find(x => x.me), F = liveLeft(L), n = rows.length, short = n > 60 && !state.lwAll, mi = rows.indexOf(me), show = short ? rows.filter((x, i) => i < 50 || (mi >= 0 && Math.abs(i - mi) <= 3)) : rows;
+  const {G, rows, chance, h2h} = V, old = G.big && !h2h, X = liveX(L), me = rows.find(x => x.me), F = liveLeft(L), n = rows.length, short = n > 60 && !state.lwAll, mi = rows.indexOf(me), show = short ? rows.filter((x, i) => i < 50 || (mi >= 0 && Math.abs(i - mi) <= 3)) : rows;
   const line = (x, i) => { const {t, r} = x, xi = r.xi, on = xi.filter(e => F.F[e] > 0 && F.on[e] && X.mins[e] > 0), rest = xi.filter(e => F.F[e] > 0 && !on.includes(e)), done = xi.filter(e => X.mins[e] > 0 || X.over[e]).length, gap = me && !x.me ? (h2h ? x.wk - me.wk : x.tot - me.tot) : null, cap = r.arm && (r.arm === t.c ? `${t.x === "t" ? "Triple Captain" : "captain"} ${nm(r.arm)}` : `vice-captain ${nm(r.arm)}`);
-    return `${i && show[i - 1] !== rows[rows.indexOf(x) - 1] ? `<div class="lw-gap" aria-hidden="true">⋯</div>` : ""}<div class="lw-l ${chance ? "" : "nw"} ${x.me ? "me" : ""}"><div class="p">${x.now}<small class="${x.mv > 0 ? "upc" : x.mv < 0 ? "downc" : ""}" aria-label="${x.mv ? `${x.mv > 0 ? "up" : "down"} ${Math.abs(x.mv)} this gameweek` : "no change"}">${x.mv > 0 ? `▲${x.mv}` : x.mv < 0 ? `▼${-x.mv}` : "–"}</small></div>
+    return `${i && (show[i - 1] !== rows[rows.indexOf(x) - 1] || (x.far && !show[i - 1].far)) ? `<div class="lw-gap" aria-hidden="true">⋯</div>` : ""}<div class="lw-l ${chance ? "" : "nw"} ${x.me ? "me" : ""}"><div class="p ${x.now > 99 ? "s" : ""}">${x.now > 9999 ? rkShort(x.now) : x.now}${old ? "" : `<small class="${x.mv > 0 ? "upc" : x.mv < 0 ? "downc" : ""}" aria-label="${x.mv ? `${x.mv > 0 ? "up" : "down"} ${Math.abs(x.mv)} this gameweek` : "no change"}">${x.mv > 0 ? `▲${x.mv}` : x.mv < 0 ? `▼${-x.mv}` : "–"}</small>`}</div>
       <div><b>${esc(x.row.n)}</b>${t.x && t.x !== "t" ? ` <i class="lw-chip">${esc(CHIP_FULL[LETTER_CHIP[t.x]])}</i>` : ""}<small>${esc(x.row.m || "")}</small><small>${t.none ? "No team this gameweek" : `${x.wk} this week${t.h ? ` after −${t.h}` : ""} · ${esc(cap || "no captain")} · ${done} of ${xi.length} played`}</small>${on.length ? `<small>Playing: ${esc(lwNames(on))}</small>` : ""}${rest.length && rest.length < xi.length ? `<small>To play: ${esc(lwNames(rest))}</small>` : ""}</div>
       <div class="t">${h2h ? x.row.t : x.tot.toLocaleString("en-GB")}<small class="${gap > 0 ? "downc" : gap < 0 ? "upc" : ""}">${x.me ? "you" : gap == null ? "" : gap ? `${gap > 0 ? "+" : "−"}${Math.abs(gap)}` : "level"}</small></div>${chance ? `<div class="t">${x.win >= 0.995 ? ">99%" : x.win < 0.01 ? "<1%" : pct(x.win)}<span class="lw-meter s"><i style="width:${(100 * x.win).toFixed(0)}%"></i></span></div>` : ""}</div>`; };
   const wait = G.rows.length - n - V.bad, notes = [
@@ -9744,9 +9763,9 @@ function liveLeaguesView(L){
     V.bad ? `<p class="sub">${plural(V.bad, "team")} couldn’t be read just now.</p>${again}` : "",
     h2h ? `<p class="sub">This is the head-to-head table as FPL has it. We can’t see who plays who this week, so the live scores are beside it: the small number is each team’s points against yours this gameweek.</p>` : "",
     chance ? `<p class="sub">Win chance is for this gameweek’s finish: who is top once everyone has played, from our projections for the players left.</p>` : "",
-    G.big ? `<p class="sub">This league has more than ${LEAGUE_ALL} teams, so this is the top 50${rows.some(x => x.row.r > 50) ? " and the teams closest to you. Positions near you allow only for each other" : ""}.</p>` : ""];
+    G.big ? `<p class="sub">This league has more than ${LEAGUE_ALL} teams, so we read only the top 50${rows.some(x => x.row.r > 50) ? " and the teams closest to you" : ""}. ${h2h ? "" : "The place beside each team is from before the gameweek: a live place would need every team. "}Points and gaps are live.</p>` : ""];
   return `${pick}<div class="lw-top"><span>${liveDot(L)}${esc(R.name)} · ${G.big ? `more than ${LEAGUE_ALL}` : G.rows.length} teams</span><span class="lage">${liveAge(L)}</span></div>
-    <div class="lw-tab"><div class="lw-l hd ${chance ? "" : "nw"}"><span>Now</span><span>Team</span><span>${h2h ? "Table" : "Total"}</span>${chance ? "<span>Win chance</span>" : ""}</div>${show.map(line).join("")}</div>
+    <div class="lw-tab"><div class="lw-l hd ${chance ? "" : "nw"}"><span>${old ? "Was" : "Now"}</span><span>Team</span><span>${h2h ? "Table" : "Total"}</span>${chance ? "<span>Win chance</span>" : ""}</div>${show.map(line).join("")}</div>
     ${short ? `<button class="secbtn" data-lwall="1">Show all ${n} teams</button>` : ""}${notes.join("")}
     <button class="linkrow" data-goto="squad" data-squadview="rivals"><span><b>Plan against this league</b><small>Who they own that you don’t, and your edge</small></span><i>›</i></button>`;
 }
