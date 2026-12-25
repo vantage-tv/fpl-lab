@@ -3,13 +3,17 @@
 // which fetches the page from FPL and passes it back with the header browsers need.
 //
 // Only a short list of public, read-only FPL addresses is allowed (a manager's entry, history, transfers and picks,
-// and league standings). Replies are cached at Cloudflare's edge for a few minutes so FPL isn't asked the same thing
+// and league standings). Replies are cached at Cloudflare's edge for a few minutes (picks for half an hour) so FPL isn't asked the same thing
 // twice. Nothing is logged or stored beyond that cache.
 //
 //   GET /api/entry/123/history/                -> https://fantasy.premierleague.com/api/entry/123/history/
 //   GET /batch?p=entry/123/&p=entry/123/history/  -> {"entry/123/": {...}, "entry/123/history/": {...}}  (up to 16)
+//   GET /live.json                             -> live points, provisional bonus and scores for everybody (live.js)
 //
 // Settings (wrangler.toml [vars]): ALLOWED_ORIGINS, a comma-separated list of sites allowed to use it ("*" for any).
+
+import { liveReply } from "./live.js";
+export { LiveGame } from "./live.js";
 
 const FPL = "https://fantasy.premierleague.com/api/";
 const ALLOWED = [
@@ -17,7 +21,7 @@ const ALLOWED = [
   [/^entry\/\d{1,9}\/$/, 300],
   [/^entry\/\d{1,9}\/history\/$/, 300],
   [/^entry\/\d{1,9}\/transfers\/$/, 300],
-  [/^entry\/\d{1,9}\/event\/\d{1,2}\/picks\/$/, 300],
+  [/^entry\/\d{1,9}\/event\/\d{1,2}\/picks\/$/, 1800],   // fixed at the deadline; only FPL's auto-subs at the end of the gameweek change them
   [/^leagues-classic\/\d{1,9}\/standings\/$/, 300],
   [/^leagues-h2h\/\d{1,9}\/standings\/$/, 300],
 ];
@@ -42,7 +46,7 @@ function clean(raw) {
   const rule = ALLOWED.find(([re]) => re.test(path));
   if (!rule) return null;
   const params = new URLSearchParams(q), keep = new URLSearchParams();
-  for (const [k, v] of params) if (QUERY_OK.has(k) && /^\d{1,5}$/.test(v)) keep.set(k, v);
+  for (const [k, v] of params) if (QUERY_OK.has(k) && /^\d{1,6}$/.test(v)) keep.set(k, v);
   const query = keep.toString();
   return { path, query, key: path + (query ? "?" + query : ""), ttl: rule[1] };
 }
@@ -54,7 +58,7 @@ async function fromFpl(item, ctx) {
   if (hit) return { status: hit.status, body: await hit.text() };
   const r = await fetch(url, { headers: { "User-Agent": "FPL Lab (fan-made FPL helper)", "Accept": "application/json" } });
   const body = await r.text();
-  if (r.ok) {
+  if (r.ok && body.trimStart().startsWith("{")) {      // never keep an error, or "The game is being updated."
     ctx.waitUntil(cache.put(cacheKey, new Response(body, {
       headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${item.ttl}` },
     })));
@@ -75,6 +79,13 @@ export default {
     if (origin && !cors) return new Response("This site isn't allowed to use this proxy", { status: 403 });
     const url = new URL(request.url);
     const c = cors || {};
+
+    // Live scores come before the rate limit and don't count towards it: phones ask every 30 seconds, and a household or a
+    // mobile network can share one address. It's one saved reply for everybody, so asking often costs FPL nothing.
+    if (url.pathname === "/live.json") {
+      const r = await liveReply(env, ctx);
+      return json(r.body, r.status, c, { "Cache-Control": "no-store" });
+    }
 
     // Free rate limit (Workers Rate Limiting binding "LIMITER" in wrangler.toml): per visitor's IP,
     // so one busy script can't use up the free plan. Without the binding, no limit applies.
