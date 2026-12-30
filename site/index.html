@@ -1334,7 +1334,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .bp-wks{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}.bp-wks i{font-style:normal;border-radius:7px;padding:3px 2px;text-align:center;line-height:1.2;min-width:0;overflow:hidden;white-space:nowrap}.bp-wks i small{display:block;font-size:11.5px;font-weight:600}.bp-wks i b{font-size:15px;font-weight:800}
 .bp-hd .bp-wks>small{font-size:12px;font-weight:600;color:var(--muted);text-align:center}.bp-list>.bp-hd{padding:2px 0 0}
 @container (min-width:520px){.bp-row{grid-template-columns:46px minmax(0,1fr) minmax(48px,auto) auto}.bp-row>.bp-wks{grid-column:4}.bp-wks{grid-template-columns:repeat(var(--n),42px)}.bp-hd{display:flex;justify-content:flex-end}}
-.bp-pin>.bp-row{background:color-mix(in oklab,var(--up) 9%,transparent);box-shadow:0 0 0 1px color-mix(in oklab,var(--up) 45%,transparent);border-radius:14px;padding:10px 8px;margin:4px -8px;width:calc(100% + 16px)}.bp-list>li.bp-pin,.bp-pin+li{border-top:0}
+.bp-pin>.bp-row{background:color-mix(in oklab,var(--up) 9%,transparent);box-shadow:0 0 0 1px color-mix(in oklab,var(--up) 45%,transparent);border-radius:14px;padding:10px 8px;margin:4px -8px;width:calc(100% + 16px)}.bp-list>li.bp-pin,.bp-pin+li{border-top:0}.bp-acts{margin:8px 0 12px}
 .bp-row.off>.pic-p,.bp-row.off>.bp-wks{opacity:.5}.bp-row.off .bp-nm>b,.bp-row.off .bp-pt b{color:var(--muted)}
 .bp-seg{display:grid;grid-auto-flow:column;grid-auto-columns:auto;margin:8px 0 0;max-width:640px}
 .bp-view{max-width:860px}.bp-lead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 10px}.bp-lead p{margin:0;font-size:15px;line-height:1.35;color:var(--muted)}.bp-af{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:none;border:0;padding:0;display:flex;align-items:center;gap:9px;min-height:44px;flex:none;cursor:pointer}
@@ -6100,9 +6100,9 @@ async function findAlts(){
 const planSquadIds = () => (state.exact && state.exact.sq0) || state.squad.ids;
 function openNotMove(o, c){
   const owned = planSquadIds().includes(o.id), gks = planSquadIds().map(id => P[id]).filter(p => p && p.pos === 1);
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Not this move</h2><p class="sub">${esc(o.n)} → ${esc(c.n)}. Pick what you’d rather do: it becomes a rule for ${esc(RULES.name)} and the solver runs again. Rules are under Rules, and Undo puts it back.</p>
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Not this move</h2><p class="sub">${esc(o.n)} → ${esc(c.n)}. Pick one and we’ll plan again. You can undo it.</p>
     <div class="optgrid">${owned ? `<button class="optrow nmopt" data-nmact="keep" data-pid="${o.id}"><b>Keep ${esc(o.n)}</b><small>He stays in every plan</small></button>` : ""}
-    <button class="optrow nmopt" data-nmact="ban" data-pid="${c.id}"><b>Don’t buy ${esc(c.n)}</b><small>Never bought in this draft</small></button>
+    <button class="optrow nmopt" data-nmact="ban" data-pid="${c.id}"><b>Don’t buy ${esc(c.n)}</b><small>He’s left out of every plan</small></button>
     ${o.pos === 1 && gks.length ? `<button class="optrow nmopt" data-nmact="gks" data-pid="0"><b>Leave my keepers alone</b><small>Keeps ${gks.map(p => esc(p.n)).join(" and ")}</small></button>` : ""}</div>${sheetFoot()}`;
   showSheet();
 }
@@ -7923,7 +7923,7 @@ const boxKey = (b, a) => b > a ? `<p class="bp-key">Each box is his points that 
 function pickRow(r){
   const p = r.p, inner = `${r.tag || r.line ? `<span class="bp-ln">${r.tag ? `<em class="bp-tag">${r.tag}</em> ` : ""}${r.line || ""}</span>` : ""}${photo(p, 46)}<span class="bp-nm"><b>${r.rank ? `<i class="bp-rk">${r.rank}</i>` : ""}${mineDot(p.id)}${esc(p.n)}</b><span class="bp-sb">${T[p.t].short}, ${money(p.price)}${r.chip === false ? "" : ` ${fxChips(p, GWW(r.s))}`}</span>${noteHtml(r.note)}</span>
     <span class="bp-pt"><b${r.tone ? ` class="${r.tone}"` : ""}>${r.big}</b>${r.unit ? `<small>${r.unit}</small>` : ""}${r.diff ? `<small class="bp-df ${r.diff[0]}${/[a-z]/i.test(r.diff[1]) ? " word" : ""}">${r.diff[1]}</small>` : ""}</span>${r.a == null ? "" : wkBoxes(p, r.a, r.b)}`;
-  return `<li class="${r.on ? "bp-pin" : ""}">${r.attrs ? `<button class="bp-row" ${r.attrs}${r.label ? ` aria-label="${r.label}"` : ""}>${inner}</button>` : `<div class="bp-row${r.off ? " off" : ""}">${inner}</div>`}</li>`;
+  return `<li class="${r.on ? "bp-pin" : ""}">${r.attrs ? `<button class="bp-row" ${r.attrs}${r.label ? ` aria-label="${r.label}"` : ""}>${inner}</button>` : `<div class="bp-row${r.off ? " off" : ""}">${inner}</div>`}${r.acts || ""}</li>`;
 }
 const diffOf = (x, y) => { const d = (tenths1(x) - tenths1(y)) / 10; return [d > 0 ? "up" : d < 0 ? "down" : "", d ? sgn(d) : "Same"]; };
 
@@ -8052,14 +8052,14 @@ function ourPick(ex, o, x){
   if (!(ex.yours || []).includes(x.id)) return x;
   const t = ex.set && ex.set.tiles.find(t => t.res === ex), base = t && t.base; if (!base) return null; const pr = pairsOf(base.steps[0]).find(([a]) => a === o); return pr ? pr[1] : base.steps[0].squad.includes(o) ? o : null;
 }
-function replaceRow(res, x, o, r, our, best){
+function replaceRow(res, x, o, r, our, best, acts = ""){
   const p = r.p, H = res.H, s = res.start || 0, on = p === x, win = bpWindow(H), wk = thisWk(s), w = r.error ? "" : repWord(res, r, (rowsKnown(res, x) || []).find(q => q.p === x)), f = win ? r.window : r.now, why = r.error ? upFirst(whyWords(res, x, r)) : "", pay = !r.error && !r.keep && !on ? needsSale(res, x, p) : null, fewer = r.keep && r.moves < res.steps[0].buys.length;
   const back = p === o && !!r.error;   // keeping him doesn't fit with the other moves as they are, but he can be kept and the plan worked out again
   const note = back ? ["", "Tap to keep him. We’ll plan again round him"] : r.error ? ["bad", esc(why)] : playNote(p, s) || (r.keep ? ["good", fewer ? "Yours already, so one transfer fewer" : "Yours already, so no extra transfer"] : pay ? ["", `Uses the money from selling ${esc(pay.n)}`] : otherNote(p)), mineNow = (res.yours || []).includes(p.id);
   const tag = on && mineNow ? "Your pick" : p === our ? "Our pick" : p === best ? "Best swap" : "", held = p === best ? r.gap - ((rowsKnown(res, x) || []).find(q => q.p === o) || {gap: 0}).gap : 0;
   const line = p === o ? p === our ? "We’d keep him" : "Keep him" : p === our ? r.gap < 0.005 ? "Best for your whole team" : "In our plan" : on ? "In your version" : p !== best ? "" : Math.abs(held) < LEVEL_PTS ? "About level with keeping him, for your whole team" : `${f1(Math.abs(held))} points ${held > 0 ? "behind" : "ahead of"} keeping him, for your whole team`;
   const label = `${esc(p.n)}, ${p.price.toFixed(1)} million, ${esc(fxSay(p, GWW(s)))}, ${f1(r.now)} ${wk}${H > 1 ? `, ${f1(r.window)} over ${nWord(H)} weeks` : ""}, ${w.toLowerCase()}${note ? `. ${note[1]}` : ""}`;
-  return pickRow({p, s, a: boxFrom(s, H), b: s + H, chip: !win, big: f1(f), unit: state.bpSort === "value" ? `score ${Math.round(pickScore(p))}` : "", diff: state.bpSort === "team" ? r.error || p === our ? null : [r.gap < LEVEL_PTS ? "up" : "", w] : p === o ? null : diffOf(f, win ? epSum(o, s, s + H) : EPW(o, s)), note, tag, line, on: on || p === our || p === best, off: !!r.error && !back, attrs: back ? `data-nmact="keep" data-pid="${o.id}"` : r.error || on ? "" : `data-pqpick="${x.id}:${p.id}"`, label});
+  return pickRow({p, s, a: boxFrom(s, H), b: s + H, chip: !win, big: f1(f), unit: state.bpSort === "value" ? `score ${Math.round(pickScore(p))}` : "", diff: state.bpSort === "team" ? r.error || p === our ? null : [r.gap < LEVEL_PTS ? "up" : "", w] : p === o ? null : diffOf(f, win ? epSum(o, s, s + H) : EPW(o, s)), note, tag, line, on: on || p === our || p === best, off: !!r.error && !back, attrs: back ? `data-nmact="keep" data-pid="${o.id}"` : r.error || on ? "" : `data-pqpick="${x.id}:${p.id}"`, label, acts: on ? acts : ""});
 }
 // everyone who could come in for a player: the way in from a move, from “All replacements” and from a tap on the plan's pitch
 function openReplace(id, mode = ""){
@@ -8072,13 +8072,15 @@ function openReplace(id, mode = ""){
   const cost = pr ? "" : `This would be your ${n === 1 ? "first" : ord(n)} transfer in GW${g}${hit ? ", and it costs −4" : ""}.`, note = pr ? topNote(ex, o, x, known) : "", yours = x.pos && st.squad.filter(p => p !== x && p.pos === x.pos && q && nameMatch(p, q))[0];
   const nobody = yours ? `${esc(yours.n)} is already in this team.` : !q ? "Nobody else fits with the rest of your plan as it is. Tap Any price to see why." : !state.rqAny ? "Nobody by that name can come in. Tap Any price to see why." : "Nobody by that name in this position.";
   const f = p => win ? epSum(p, s, s + H) : EPW(p, s), lead = !q && !state.rqAny && state.bpSort === "pts" ? D.players.filter(p => p.pos === x.pos && p !== x && available(p) && !st.squad.includes(p) && !known.some(r => r.p === p)).sort((a, b) => f(b) - f(a))[0] : null, firstF = Math.max(...pins.map(r => tenths1(f(r.p))), list[0] ? tenths1(f(list[0].p)) : 0), lw = lead && tenths1(f(lead)) > firstF ? swapIn(ex, x, lead) : null;
-  const v = {o, s, span: H, id: "rq"}, a = boxFrom(s, H), draw = r => replaceRow(ex, x, o, r, our, best);
+  const v = {o, s, span: H, id: "rq"}, a = boxFrom(s, H), acts = `<button class="pillbtn" data-open="${id}">About ${esc(x.n)}</button>${pr && !(ex.yours || []).includes(id) ? `<button class="pillbtn" data-notmove="${pr[0].id}:${id}">Rule out ${esc(x.n)}</button>` : ""}`;
+  // the buttons about the player coming in sit under his own row, so the top of the sheet is only about the one going out
+  const under = pr && pins.some(r => r.p === x), draw = r => replaceRow(ex, x, o, r, our, best, under ? `<div class="pillrow bp-acts">${acts}</div>` : "");
   const res = `${note && state.bpSort === "team" ? `<p class="bp-keep">${note}</p>` : ""}${lw && lw.error ? topAny(esc(whyWords(ex, x, {p: lead, error: lw.error, who: lw.who})), lead, f(lead), `data-rqany="1"`) : ""}${bpSays(v, state.bpSort)}
     <ul class="bp-list" id="rqlist">${wkHeads(a, s + H)}${pins.map(draw).join("")}${list.map(draw).join("")}${rest.length || pins.length > (our === o ? 1 : 0) + (x !== our ? 1 : 0) ? "" : `<li class="lede">${nobody}</li>`}</ul>${rest.length > list.length ? `<button class="optrow" data-rqmore="1" style="width:100%">Show more (${rest.length - list.length} left)</button>` : ""}${boxKey(s + H, a)}${bpMoreLink(x.pos, s, H)}`;
   if (mode === "typing"){ const b = $("#rqres"); if (b){ b.innerHTML = res; return; } }
   const lock = RULES.lock.includes(id), sc = $(".sheet") ? $(".sheet").scrollTop : 0;
   v.spend = `<p>You can spend up to <b>${money(spendOn(ex, x))}</b>${st.buys.length ? " with your other moves made" : ""}.${cost ? ` <b>${cost}</b>` : ""}</p>`;
-  v.pills = `<div class="pillrow"><button class="pillbtn" data-open="${id}">About ${esc(x.n)}</button>${pr && !(ex.yours || []).includes(id) ? `<button class="pillbtn" data-notmove="${pr[0].id}:${id}">Rule out ${esc(x.n)}</button>` : ""}${pr && our !== o && !ownMove(ex, st, x) ? `<button class="pillbtn" ${known.some(r => r.p === o && !r.error) ? `data-pqpick="${id}:${o.id}"` : `data-nmact="keep" data-pid="${o.id}"`}>Keep ${esc(o.n)}</button>` : ""}${!pr && x !== st.cap && st.xi.includes(x) ? `<button class="pillbtn" data-jtcapset="${id}">Make captain</button>` : ""}${ex.sq0.includes(id) ? `<button class="pillbtn" data-plankeep="${id}" aria-pressed="${lock}">${lock ? "Stop keeping him in plans" : "Always keep him"}</button>` : ""}</div>`;
+  v.pills = `<div class="pillrow">${under ? "" : acts}${pr && our !== o && !ownMove(ex, st, x) ? `<button class="pillbtn" ${known.some(r => r.p === o && !r.error) ? `data-pqpick="${id}:${o.id}"` : `data-nmact="keep" data-pid="${o.id}"`}>Keep ${esc(o.n)}</button>` : ""}${!pr && x !== st.cap && st.xi.includes(x) ? `<button class="pillbtn" data-jtcapset="${id}">Make captain</button>` : ""}${ex.sq0.includes(id) ? `<button class="pillbtn" data-plankeep="${id}" aria-pressed="${lock}">${lock ? "Stop keeping him in plans" : "Always keep him"}</button>` : ""}</div>`;
   v.who = [["", "Can buy"], ["1", "Any price"]].map(([k, l]) => `<button data-rqany="${k}" aria-pressed="${String(!!state.rqAny) === String(!!k)}">${l}</button>`).join("");
   $("#sheetBody").innerHTML = `${bpHead(v)}<div id="rqres">${res}</div><div class="sheet-foot"><button class="ghost" data-close="1">${pr ? "Close" : `Keep ${esc(x.n)}`}</button></div>`;
   if (mode === "follow"){ $(".sheet").scrollTop = sc; return; }
