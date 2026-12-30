@@ -63,7 +63,7 @@ async function openLive(stage, o = {}){
   const BIG = [...Array(100)].map((_, k) => [k < 50 ? 200 + k : k === 69 ? me : 300 + k, k < 50 ? k + 1 : k + 551]);   // the top 50, then 601st to 650th with you 620th
   const my = {v: 2, id: String(1000 + me), at: Date.parse(at), gw: 17, leagues: [{id: 77, name: "Test league", kind: o.kind || "classic", gw: 17, my_rank: o.big ? 620 : 1, size: 8, entries: null, rows: []}],
     my: {id: 1000 + me, team: "Mine", manager: "A B", ids: t[6], bank: 0, ft: 1, gw: 17, chips: {}, chips_used: [], picks: pk.picks, active_chip: pk.active_chip, hits: t[2], auto: [], prev: o.first ? null : {gw: 16, total: t[1], rank: t[0]}}};
-  const store = {"fpllab.guide.v1": "1", "fpllab.version.v1": "6.76", ...(o.none ? {} : {"fpllab.myid.v1": my.id, "fpllab.mydata.v1": JSON.stringify(my)}), ...o.store};
+  const store = {"fpllab.guide.v1": "1", "fpllab.version.v1": "6.77", ...(o.none ? {} : {"fpllab.myid.v1": my.id, "fpllab.mydata.v1": JSON.stringify(my)}), ...o.store};
   await ctx.addInitScript(x => { if (!localStorage.getItem("fpllab.guide.v1")) Object.entries(x).forEach(([k, v]) => localStorage.setItem(k, v)); }, store);
   const pg = await ctx.newPage(); pg.errs = []; pg.net = net; pg.on("pageerror", e => pg.errs.push(e.message)); await pg.goto("http://localhost:8777/" + (o.hash || "")); await pg.waitForFunction(() => window.__t && __t.D && __t.state.live, null, {timeout: 20000}); return pg;
 }
@@ -97,6 +97,17 @@ const legal = `(res, o) => { const t = __t, bad = [], P = t.P, own = new Set(res
   return bad; }`;
 
 const GROUPS = {
+  "plan card wording and pitch badges": async () => {
+    let named = 0, sums = 0, n = 0;
+    for (const [team, ft] of [[0, 2], [1, 3], [0, 5], [1, 5]]){ const pg = await open(team, {ft}); await squadTab(pg);
+      await pg.evaluate(ids => { const d = __t.P[ids[14]]; d.st = "d"; d.news = "Knock - 75% chance of playing"; d.av = d.av.slice(); d.av[0] = 0.66; d.fc = 0.75; const o = __t.P[ids[13]]; o.st = "i"; o.news = "Knee injury - Unknown return date"; o.av = o.av.slice(); o.av[0] = 0; __t.render(); }, SQUADS[team].ids);
+      const b = await pg.locator(".pbadge").allInnerTexts(); check("a doubt's badge shows FPL's own chance, not ours", b.includes("75%") && !b.includes("66%"), b.join()); check("an injured player's badge says Injured, never Out", b.includes("Injured") && !b.includes("Out"), b.join());
+      await pg.evaluate(() => { __t.R.H = 2; __t.R.ftv = 1.5; __t.saveRules(); __t.render(); __t.runSolve(); }); await solved(pg); await pg.waitForTimeout(300); const x = await pg.innerText("#view"); n++;
+      if (/Make (this|these)/.test(x)){ check("a two-week plan says how far it looks", /only looks at GW17 and GW18/.test(x));
+        if (/buying .+ in GW18/.test(x)) named++; const m = x.match(/([\d.]+) points more .*? count as ([\d.]+), so the real edge is about ([\d.]+)/s); if (m){ sums++; check("the sentence adds up", Math.abs(m[1] - m[2] - m[3]) < 0.11, m[0]); } }
+      check("no page errors", !pg.errs.length, pg.errs.join()); await pg.context().close(); }
+    console.log(`  (${n} solves: ${named} name what waiting buys, ${sums} count a saved transfer)`);
+  },
   async "free transfers"(){
     const pg = await open();
     const r = await pg.evaluate(H => { let weeks = 0, wrong = 0;

@@ -447,7 +447,7 @@ class InTheEngine(unittest.TestCase):
         self.assertEqual([a[i]["epf"][0] for i in (1, 4)], [b[i]["epf"][0] for i in (1, 4)])
         self.assertGreater(b[2]["epf"][0], a[2]["epf"][0])                                  # "if he plays 88 minutes" includes the penalties that are now his
         m = E.hand_model(a[3])
-        self.assertEqual((m["p60"], m["ep"]), (0.4, a[3]["ep"][0]))
+        self.assertEqual((m["p60"], m["ep"]), (round(0.8 * E.FLAG_CHANCE[50], 3), a[3]["ep"][0]))
 
     def test_minutes_and_points_match_the_button_he_tapped(self):
         for a in ("start", "half", "bench"):

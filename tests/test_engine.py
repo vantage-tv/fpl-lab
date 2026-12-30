@@ -425,6 +425,36 @@ class Summaries(unittest.TestCase):
         self.assertIn("one of Club 1’s forwards, taking 20%", text[104])
 
 
+class MinutesWhenHePlays(unittest.TestCase):
+    """Model of 30 Dec 2026: his own minutes, players with none yet, and what FPL's flags are worth."""
+    def test_his_own_minutes(self):
+        o = E.OWN_MINUTES
+        self.assertAlmostEqual(E.own_minutes(3, [], None), o["pos"][3])
+        full, off = E.own_minutes(3, [90] * 15), E.own_minutes(3, [70] * 15 + [20, 0])           # games under an hour don't count
+        self.assertTrue(87 < full < 90 and 70 < off < 74)
+        self.assertGreater(E.own_minutes(3, [80], dict(n60=30, m60=90.0)), E.own_minutes(3, [80]))
+        self.assertAlmostEqual(E.expected_minutes(dict(p60=0.9, p1=0.05, m60=88.0)), 0.9 * 88 + 0.05 * (o["sub"][0] + o["sub"][1] * 0.9))
+        with mock.patch.object(E, "USE_OWN_MINUTES", False):
+            self.assertAlmostEqual(E.expected_minutes(dict(p60=0.5, p1=0.3, m60=88.0)), 0.5 * E.MINS_IF_START + 0.3 * E.MINS_IF_SUB)
+
+    def test_a_doubt_who_never_played_isnt_a_regular_coming_back(self):
+        h = pd.DataFrame([dict(element=p, event=e, minutes=0, starts=0) for p in (1, 2) for e in range(1, 13)])
+        ds = NS(hist=h, snaps=pd.DataFrame([dict(id=p, gw=g, status="i") for p in (1, 2) for g in range(12)]), player_prior={2: dict(mins=2500)},
+                players=pd.DataFrame(dict(id=[1, 2], status="d", element_type=4, team=1, now_cost=5.0)))
+        m = E.minutes_model(ds, 12)
+        self.assertLess(sum(m[1]), 0.05)                          # never played, wasn't a regular last season
+        self.assertGreater(m[2][1], 5 * m[1][1])                  # a regular last season
+
+    def test_flags(self):
+        p = dict(status="d", news="Knock - 50% chance of playing", chance_of_playing_next_round=50)
+        self.assertEqual(E.availability(p, {}, [1, 2]), [0.5, 0.75])                          # FPL's own figure: the simple average uses it
+        a = E.availability(p, {}, [1, 2], flags=E.FLAG_CHANCE)
+        self.assertEqual(a[0], E.FLAG_CHANCE[50]); self.assertAlmostEqual(a[1], a[0] + 0.25)
+        self.assertEqual(E.availability(dict(p, status="a"), {}, [1], flags=E.FLAG_CHANCE), [1.0])
+        self.assertEqual([E.fpl_chance(x) for x in (p, dict(p, status="a"), dict(p, status="i", chance_of_playing_next_round=0), dict(p, chance_of_playing_next_round=None))],
+                         [0.5, None, None, None])                                             # what the app shows is FPL's own figure
+
+
 class BackFromInjury(unittest.TestCase):
     """minutes_return: a game missed through injury isn't the same as being left out."""
     def run_(self, mins, flags, next_gw=None):
@@ -454,7 +484,7 @@ class BackFromInjury(unittest.TestCase):
     def test_settings_match_the_inputs(self):
         n, back, price = len(E.MINUTES_FEATURES), len(E.MINUTES_RETURN), len(E.MINUTES_PRICE)
         for c in (E.MINUTES_COEF, E.MINUTES_COEF_NOT_LAST):
-            for k, m in dict(none=n, price=n + price, both=n + back + price, **{"return": n + back}).items():
+            for k, m in dict(none=n, price=n + price, both=n + back + price, habit=n + back + price + len(E.MINUTES_HABIT), **{"return": n + back}).items():
                 self.assertEqual([len(r) for r in c[k]], [m, m])
 
     def test_each_switch_uses_its_own_settings(self):
@@ -465,7 +495,7 @@ class BackFromInjury(unittest.TestCase):
             for price in (True, False):
                 with mock.patch.object(E, "USE_MINUTES_RETURN", ret), mock.patch.object(E, "USE_MINUTES_PRICE", price):
                     x, (p1, p60) = E.minutes_design(d, 2)[1], E.minutes_model(d, 2)[1]
-                    self.assertEqual(len(x), 15 + 3 * ret + 2 * price)
+                    self.assertEqual(len(x), 15 + 3 * ret + 2 * price + 2 * (ret and price))
                     p[ret, price] = p60
         self.assertEqual(len(set(p.values())), 4)
         with mock.patch.object(E, "USE_MINUTES_EXTRAS", True), self.assertRaises(ValueError):
@@ -1351,6 +1381,12 @@ class CalmRates(unittest.TestCase):
         self.assertEqual(seen, [[getattr(E, n + "_NOT_LAST") for n in E.SETTINGS_NOT_LAST]])
         self.assertEqual(now(), shipped)
         self.assertTrue(all(a != b for a, b in zip(seen[0], shipped)))
+
+    def test_only_the_dearest_players_are_judged_on_their_own_record(self):
+        w = E.own_record_weight
+        self.assertEqual([w(p) for p in (None, 4.5, 10.0, 11.0, 12.0, 15.5)], [0.0, 0.0, 0.0, 0.5, 1.0, 1.0])
+        with mock.patch.object(E, "OWN_RECORD_PRICE", None):
+            self.assertEqual(w(15.5), 0.0)
 
 
 class CrowdMinutes(unittest.TestCase):

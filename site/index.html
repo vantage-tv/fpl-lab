@@ -2479,9 +2479,9 @@ function viewModel(){
   const how = `<h3>How the projections work</h3><ol class="steps">
     <li><b>Team ratings.</b> Attack and defence from expected goals for and against, weighted towards recent matches and adjusted for the opponents faced. A quarter of the weight goes to real goals.</li>
     <li><b>Fixture forecast.</b> Every upcoming match gets an expected-goals figure for both teams, including home advantage. Clean sheet chances come from those numbers.</li>
-    <li><b>Player share.</b> A player’s expected goals and assists are his share of his team’s total when he’s on the pitch, pulled towards where he started (last season, or his position’s average) until there’s enough data. His shots and touches in the box count beside expected goals, so one or two big games don’t move him too far.</li>
+    <li><b>Player share.</b> A player’s expected goals and assists are his share of his team’s total when he’s on the pitch, pulled towards where he started (last season, or his position’s average) until there’s enough data. His shots and touches in the box count beside expected goals, so one or two big games don’t move him too far. The few players who started the season at £12m or more are judged on their own record.</li>
     <li><b>Style matchup.</b> Every shot is tagged by zone, body part and situation. His shot profile is crossed with what the opponent concedes in each area, moving his expected goals by up to 15%.</li>
-    <li><b>Minutes, news and rotation.</b> A model fitted on three seasons gives each player’s chance of starting, of coming off the bench and of not playing, from his recent starts and minutes, his record this season, and whether he’s been injured rather than dropped. Early in the season his starting price counts too. How many managers own him or are buying him moves it a little, because they act on team news we don’t hold. Injury flags scale everything down, and a cup or European game either side cuts his start chance in line with how often he’s been rested before. Close to a deadline a few players’ minutes may be checked by hand after team news. Their page says so and shows what the model alone had, and it ends with the gameweek.</li>
+    <li><b>Minutes, news and rotation.</b> A model fitted on three seasons gives each player’s chance of starting, of coming off the bench and of not playing, from his recent starts and minutes, his record this season, and whether he’s been injured rather than dropped. Early in the season his starting price counts too. How many managers own him or are buying him moves it a little, because they act on team news we don’t hold. His minutes when he starts are his own average, so players who are rarely taken off get more. Injury flags scale everything down (doubts have played a little less often than FPL’s percentages say, so ours are a little lower), and a cup or European game either side cuts his start chance in line with how often he’s been rested before. Close to a deadline a few players’ minutes may be checked by hand after team news. Their page says so and shows what the model alone had, and it ends with the gameweek.</li>
     <li><b>Starting points.</b> Last season’s data gives every returning player and team a starting point, and promoted sides start below average, so early weeks and new arrivals aren’t judged on a handful of matches.</li>
     <li><b>Recent form.</b> Team ratings weight recent matches more, with a half-life of about 13 gameweeks. Tested on ${D.meta.form_test ? D.meta.form_test.matches : 370} matches, leaning harder on the last four games, or adding a separate form boost, predicted goals worse, so the projections don’t. Adjusted xP shows the what-if instead.</li>
     <li><b>Penalties.</b> A player’s share of his team’s chances leaves penalties out. Each team’s expected penalties go to its first-choice taker, so a player who has lost penalty duties drops straight away. While the taker is out or off the pitch, they go to the next player on FPL’s list.</li>
@@ -2585,7 +2585,7 @@ function forAgainst(p){
   // can he play this week?
   if (hand && hand !== "start") no({half: "50–50 to start", bench: "Likely to be on the bench", out: "Not expected to play"}[hand], p.edited ? "Your Minutes check answer" : "Checked by hand after team news");
   else if (out) no(p.st === "s" ? "Suspended" : gone ? "Out for now" : "Can’t play this week", news || `Misses GW${GWS[0]}`);
-  else if (doubt) no(p.av[0] < 0.995 ? "A doubt this week" : "Just coming back", p.av[0] < 0.995 ? `${pct(p.av[0])} chance of playing` : news || "Flagged by FPL");
+  else if (doubt) no(p.av[0] < 0.995 ? "A doubt this week" : "Just coming back", p.av[0] < 0.995 ? `${pct(fplChance(p))} chance of playing` : news || "Flagged by FPL");
   if (onBanEdge(p)) no("1 yellow from a ban", `${p.cards.y} yellow cards: the ${ord(p.cards.need)} means a ${p.cards.ban}-match ban`);
   // does he play?
   const last = g5 === 5 ? "last five" : `last ${g5}`, all = g5 === 5 ? "Started all of the last five" : `Started all ${g5} so far`, some = s5 === g5 ? all : s5 ? `Started ${s5} of the ${last}` : `None in the ${last}`, hour = `${pct(s60)} likely to play an hour`,
@@ -5321,8 +5321,9 @@ const QUICK = {
 };
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.76";
+const APP_VERSION = "6.77";
 const WHATS_NEW = [
+  "Fairer numbers for the dearest players, for doubts and for players who haven’t played all season. Minutes now count who usually finishes matches. And plans say what waiting a week would mean",
   "More accurate projections: players coming back from injury are no longer treated as dropped, and one or two big games move a player’s numbers less. Closer in all three seasons we tested",
   "Live: while a gameweek is on, Home shows your points and overall rank as they change, your mini-league tables live with each team’s chance of finishing the gameweek top, and every match with your players in it",
   "New player pages: what’s for and against him, every match he’s played and where his points came from. Players > DEFCON shows who has been earning those points over any number of past gameweeks. Simpler tags: one beside a name, only when it matters. And clearer Teams maps, with shirts showing who to pick from",
@@ -5393,11 +5394,13 @@ function cardLine(p){
 // One tag beside a name, only when it could change a choice: the first of these that applies. [colour, words]; tagPill draws it.
 // Red: can’t play or rarely starts. Amber: a risk. Green: good. Grey: a fact.
 const BODY_PART = /^(ankle|knee|hamstring|calf|thigh|groin|foot|hip|back|shoulder|shin|achilles|toe|heel|head|neck|wrist|hand|arm|elbow|finger|rib|chest|quad|leg)\b/i;
+// what FPL says for a doubt (75, 50 or 25%): shown wherever we quote his chance. p.av is what we count, a little lower (FLAG_CHANCE in the engine).
+const fplChance = p => p.fc != null ? p.fc : p.av[0];
 // this week’s availability only: can’t play, or FPL’s chance of playing
 function outTag(p){
   if (p.st === "u") return ["bad", "Left the club"];
   if (cantPlay(p)){ const part = (BODY_PART.exec((p.news || "").trim()) || [])[1]; return ["bad", p.st === "s" ? "Suspended" : part ? `Out: ${/^achilles$/i.test(part) ? "Achilles" : part.toLowerCase()}` : "Out"]; }
-  return p.st !== "a" && !p.hand && p.av[0] < 1 ? ["warn", `${pct(p.av[0])} to play`] : null;
+  return p.st !== "a" && !p.hand && p.av[0] < 1 ? ["warn", `${pct(fplChance(p))} to play`] : null;
 }
 // the words about starting come from the same place as his page’s, so the two always agree
 function startTag(p){
@@ -6212,6 +6215,8 @@ function profileGain(res, st, o, c, epAt, capAt, s){
 }
 function moveRole(m, o, c, res, st){
   const N = x => esc(x.n);
+  const now = st.t === (res.start || 0) && res.sq0 ? bxi(res.sq0.map(id => P[id]), st.t).xi : [];   // the team before any move
+  if (m.starts && !m.oStarted && m.displaced && now.includes(o)) return "";
   if (m.starts && !m.oStarted && m.displaced) return c.pos === 1
     ? `${N(c)} takes over in goal from ${N(m.displaced)}, who becomes your backup. ${N(o)} was the backup, so he’s the one sold.`
     : `${N(c)} goes straight into your team in place of ${N(m.displaced)}, who drops to the bench. ${N(o)} was a sub.`;
@@ -7375,7 +7380,7 @@ const fxKey = () => LOOK.line === "fx" || LOOK.line === "next" ? `<div class="fx
 const LOOK_NOTE = {fx: "Midfielders and forwards are coloured by the goals their team should score, defenders and keepers by the chance of a clean sheet. So one match can be good for one and hard for the other.", next: "Bars are this week’s projected points and the four after. Taller is better; the colour is how good the fixture is for his position.", ch: "Grey is the chance he scores 2 or fewer, amber 3 to 9, green 10 or more. Later weeks show the chance of 10+ only.", own: "Dark: half of managers or more own him, so he protects your rank. Yellow: under one in six, so he can move it.", min: "His chance of playing 60 minutes or more this week. A short bar is a player to worry about."};
 const PITCH_LINES = `<svg class="plines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="100"/><path d="M22 0V15H78V0M37 0V6H63V0M0 100H100M36 100A14 12 0 0 1 64 100"/></svg>`;
 function playerCard(p, m, benchNo){
-  const i = m.i, show = state.pitchShow || "pts", e = EPM(p, m), gone = p.id === m.out, look = gone ? `<span class="fxw"><span class="fxc d5">Out</span></span>` : lookLine(p, i), v = m.plan ? null : verdict(p), isC = p === m.cap, av = i === 0 && !gone ? outTag(p) : null, tag = m.ins.has(p.id) ? `<span class="pbadge in">In</span>` : av ? `<span class="pbadge ${av[0]}">${av[0] === "warn" ? pct(p.av[0]) : p.st === "s" ? "Banned" : "Out"}</span>` : v && v.word === "Sell" ? `<span class="pbadge sell">Sell</span>` : "";
+  const i = m.i, show = state.pitchShow || "pts", e = EPM(p, m), gone = p.id === m.out, look = gone ? `<span class="fxw"><span class="fxc d5">Out</span></span>` : lookLine(p, i), v = m.plan ? null : verdict(p), isC = p === m.cap, av = i === 0 && !gone ? outTag(p) : null, tag = m.ins.has(p.id) ? `<span class="pbadge in">In</span>` : av ? `<span class="pbadge ${av[0]}">${av[0] === "warn" ? pct(fplChance(p)) : p.st === "s" ? "Banned" : p.st === "i" ? "Injured" : "Can’t play"}</span>` : v && v.word === "Sell" ? `<span class="pbadge sell">Sell</span>` : "";
   const val = show === "price" ? money(p.price).replace("m", "") : show === "own" ? `${Math.round(p.own)}%` : f1(e), cap = isC ? `<span class="cb">${m.chip === "tc" ? "TC" : "C"}</span>` : p === m.vice ? `<span class="cb v">V</span>` : "";
   const name = `<span class="pn">${benchNo && benchNo !== "GK" ? `<i class="bno">${benchNo}</i>` : ""}${esc(p.n)}${p.edited ? " ✎" : ""}</span>`, attr = m.plan ? `data-planp="${p.id}"` : `data-pitch="${p.id}"`;
   const lab = `aria-label="${esc(p.n)}, ${f1(e)} points${isC ? ", captain" : ""}${m.ins.has(p.id) ? ", coming in" : ""}${benchNo ? ", on the bench" : ""}${gone ? ", ruled out in this case" : `, ${av ? av[1] + ", " : ""}${lookWords(p, i)}`}"`;
@@ -7493,6 +7498,7 @@ function capLine(st, risk = "balanced"){
   const e = p => EPW(p, st.t), x = st.xi.filter(p => p !== c).sort((a, b) => e(b) - e(a))[0], gap = x ? e(c) - e(x) : 0, eo = fieldEO(st.t)[c.id] || 0;
   return `<p class="w1sub capl">${st.chip === "tc" ? "Triple Captain" : "Captain"} <b>${esc(c.n)}</b> (${f1(e(c))})${!x ? "" : gap >= 0 ? `, ${gap < 0.3 ? "just " : ""}ahead of ${esc(x.n)} (${f1(e(x))})` : risk !== "balanced" ? `, the ${risk === "safe" ? "safer" : "bolder"} pick over ${esc(x.n)} (${f1(e(x))})` : ""}. ${Math.round(c.own)}% own him.</p>`;
 }
+const planRangeOf = res => { const s = res.start || 0; return res.H === 1 ? `GW${GWW(s)}` : `GW${GWW(s)} and GW${GWW(s + 1)}`; };
 function weekOneCard(res){
   const st = res.steps[0], g = GWW(st.t), pairs = pairsOf(st), alt = res.alt, risk = res.risk || "balanced", bal = risk === "balanced", edge = edgeOf(res);
   const userPick = res.picked === "user", full = (st.ft || 0) >= FT_CAP, small = bal && res.H <= 2 && (res.ft0 || 0) >= FT_CAP, over = `over the ${res.H === 1 ? "week" : `${res.H} weeks`}`;
@@ -7505,8 +7511,12 @@ function weekOneCard(res){
     line = done ? (nb ? `Changes stay free until the deadline: ${pairs.map(([o, c]) => `${esc(o.n)} → ${esc(c.n)}`).join(", ")}.` : "No more changes needed.") : st.chip === "wc" ? `${st.buys.length} changes: ${st.buys.map(p => esc(p.n)).join(", ")}.` : `A one-week team, back to yours after: ${st.xi.map(p => esc(p.n)).join(", ")}.`;
   } else if (pairs.length){
     title = pairs.length === 1 ? "Make this transfer" : `Make these ${pairs.length} transfers`;
-    line = `${st.hits ? `Costs −${st.hits * 4}. ` : ""}${edge == null ? "Your rules or drafted moves need a transfer this week, so there’s no waiting plan to compare."
-      : `${pairs.length > 1 ? "Together, " : ""}${res.rough ? "about " : ""}${f1(Math.abs(edge))} points ${edge > -0.05 ? "better" : cnt ? "worse" : "fewer on average"} than ${full ? "making no transfer this week" : "waiting a week"}, ${over}${cnt}${!bal ? (edge > -0.05 || dp > 0 ? "" : risk === "safe" ? ": the price of a smaller swing" : ": the price of a bigger swing") : userPick && res.edge < MIN_EDGE && !res.rough && !small ? ": under the 1-point bar, so the solver would wait" : ""}.`}${full && edge != null ? " You can’t bank a sixth." : ""}${res.rough ? " We ran out of time, so this is a rough plan: small moves weren’t checked and a better one may exist." : ""}`;
+    const fd = alt ? ftLeft(alt.steps) - ftLeft(res.steps) : 0, a1 = alt && alt.steps.find(x => x.buys.length && !x.chip), wt = a1 ? `${full ? "making no transfer this week" : "waiting"} and buying ${buyNames(a1.buys)} in GW${GWW(a1.t)}` : full ? "making no transfer" : "waiting";
+    line = bal && alt && dp - fd * +RULES.ftv > 0.05 && Math.abs(dp - fd * +RULES.ftv - edge) < 0.06 && fd > 0 && +RULES.ftv && !res.rough && !userPick ? `${st.hits ? `Costs −${st.hits * 4}. ` : ""}${pairs.length > 1 ? "Together, " : ""}${f1(dp)} points more ${over} than ${wt}. But ${a1 ? "waiting" : "that"} leaves you ${plural(fd, "more free transfer", "more free transfers")} at the end, which we count as ${f1(fd * RULES.ftv)}, so the real edge is about ${f1(dp - fd * RULES.ftv)}.`
+      : `${st.hits ? `Costs −${st.hits * 4}. ` : ""}${edge == null ? "Your rules or drafted moves need a transfer this week, so there’s no waiting plan to compare."
+      : `${pairs.length > 1 ? "Together, " : ""}${res.rough ? "about " : ""}${f1(Math.abs(edge))} points ${edge > -0.05 ? "better" : cnt ? "worse" : "fewer on average"} than ${a1 && edge > -0.05 && !userPick ? wt : full ? "making no transfer this week" : "waiting a week"}, ${over}${cnt}${!bal ? (edge > -0.05 || dp > 0 ? "" : risk === "safe" ? ": the price of a smaller swing" : ": the price of a bigger swing") : userPick && res.edge < MIN_EDGE && !res.rough && !small ? ": under the 1-point bar, so the solver would wait" : ""}.`}${full && edge != null ? " You can’t bank a sixth." : ""}${res.rough ? " We ran out of time, so this is a rough plan: small moves weren’t checked and a better one may exist." : ""}`;
+    if (pairs.length > 1) line += " Each gain below is measured with the other moves already made, so they don’t add up to this.";
+    if (res.H <= 2) line += ` This only looks at ${planRangeOf(res)}: a longer plan may choose other moves.`;
     body = pairs.map(([o, c]) => moveCard(res, st, o, c, pairs.length)).join("");
   } else {
     title = full || !st.ft ? "No transfer this week" : "Save your transfer";
@@ -7520,6 +7530,7 @@ function weekOneCard(res){
       : !bal && userPick ? `This plan would make the ${ap.length === 1 ? "move" : "moves"} below; you’ve chosen to wait. ${edge > 0.05 ? `On average that gives up about ${f1(edge)} points${cnt}. ` : ""}${next}`
       : !bal ? `Making the best ${ap.length === 1 ? "move" : "moves"} now ${edge > 0.05 ? `would add about ${f1(edge)} points on average${cnt}. This plan also weighs how far you drift from the average team, and on that measure it isn’t worth it yet.` : "wouldn’t add points on average, so this plan waits."} ${next}`
       : userPick ? `Making the ${ap.length === 1 ? "move" : "moves"} below now beats ${full ? "making none" : "waiting a week"} by ${f1(edge)}, so the solver would make ${ap.length === 1 ? "it" : "them"}. ${next}`
+      : edge >= MIN_EDGE ? `The ${ap.length} moves below together beat ${full ? "making none" : "waiting a week"} by about ${f1(edge)}, but at least one adds under ${f1(MIN_MOVE)} on its own, so the solver leaves them all. It’s your call. ${next}`
       : `Making the best ${ap.length === 1 ? "move" : "moves"} now would beat ${full ? "making none" : "waiting a week"} by only ${f1(edge)}, under the 1-point bar. ${next}`;
     if (ap.length) body = `<p class="w1sub"><b>What it looked at</b></p>${ap.map(([o, c]) => moveCard(alt, a0, o, c, ap.length, !bal || userPick || title.startsWith("Your call") || edge == null ? null : edge, false)).join("")}`;
   }
@@ -8018,7 +8029,7 @@ function tcLensHtml(c){
 function playChance(p, i){
   if (epL(p, i) < 0.05) return 0;
   if (p.hand && i === 0) return p.hand.m > 0 ? 1 : 0;
-  const p60 = p.p60 != null ? p.p60 : 0.7, p1 = p.mins != null ? Math.max(0, (p.mins - p60 * 85.5) / 22.3) : 0.1;
+  const p60 = p.p60 != null ? p.p60 : 0.7, p1 = p.p1 != null ? p.p1 : p.mins != null ? Math.max(0, (p.mins - p60 * 85.5) / 22.3) : 0.1;
   const av = p.av && p.av[i] != null ? p.av[i] : 1;
   return Math.max(0, Math.min(1, p60 + p1)) * av;
 }
@@ -9152,7 +9163,7 @@ function mckDoubt(p){
   if (!doubt && !(rot < 0.85 && s >= 0.2) && !(back && s <= 0.9) && !(s >= 0.2 && s <= 0.8) && !gap) return null;
   const move = 2 * s * (1 - s) * (mckFullPts(p, "start") - mckFullPts(p, "bench")); if (move < MCK_MOVE) return null;
   const say = `${pct(s)} chance of playing 60+ minutes`, n = g.length, why = [];
-  if (doubt) why.push(p.news ? `${p.news.replace(/[.\s]+$/, "")}.` : `FPL has him down as a doubt (${pct(p.av[0])}).`);
+  if (doubt) why.push(p.news ? `${p.news.replace(/[.\s]+$/, "")}.` : `FPL has him down as a doubt (${pct(fplChance(p))}).`);
   if (back) why.push(`${back} is back from injury and competing for a place.`);
   if (rot < 0.85) why.push(`Midweek games make him ${pct(1 - rot)} less likely to start.`);
   why.splice(1);   // one headline reason, then his starts

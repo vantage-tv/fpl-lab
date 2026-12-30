@@ -1825,8 +1825,25 @@ App side, all in the module "v6.75: live" in `site/index.html` (classes `.lw-`):
   Review by 0.043 (was 0.057) and Solio by 0.030 (was 0.045). About a quarter to a third of the gap; we're still behind. GW2-16 squad points 962 -> 1007 (FPL Review 1002, Solio 1048, mostly noise).
 - **Rejected**: assists counted at FPL's rate plus harder pulls on shares and a bonus table (`level`): as good for the coming week, clearly worse for weeks 2 to 6 (-0.031 v -0.083) and forwards far too high.
 - **Settings with a twin**: `SETTINGS_NOT_LAST` lists every setting fitted on past matches; each needs NAME_NOT_LAST (fitted without last season) for last season's backtest. Refit both together. `MINUTES_COEF` is now a dict by which new inputs
-  are on ("none", "return", "price", "both"). This replaces MINUTES_COEF_THIS_SEASON.
+  are on ("none", "return", "price", "both", since v6.77 also "habit"). This replaces MINUTES_COEF_THIS_SEASON.
 - Live, the week's buying comes from FPL's transfer counts and `total_players` (`own_changes`); offline runs have neither, so it counts as no change there. `crowd_words` explains a move of 10 points or more.
 - Checked: wrecking everything after a deadline doesn't move the coming week's numbers. In re-runs, weeks 2 to 6 use cup minutes from after the deadline (the old model did too; live runs can't), so those weeks look slightly better than they are, for both.
 - Not re-run: the planner's season replay. `meta.start_games` feeds the "where team ratings come from" bar. Service worker cache fpl-lab-v30.
 - **GW17 finished**: our points matched FPL's final ones for all 402 teams compared, auto-subs included; the final live rank was typically 1-4% out.
+
+## Changes in v6.77 (model 2026.12-f, 30 Dec 2026)
+
+- **Why**: 2026.12-e, live for part of 30 Dec, put players of £12m+ too low (Haaland's GW19 fell from 6.0 to 5.5) and gave Furo 18 minutes though he hadn't played all season.
+- **Four parts** (prompted by a comparison with Solio, which was never fitted to). (1) `OWN_RECORD_PRICE` = (10.0, 12.0): from a starting price of 10m the calmer goal share and bonus fade
+  out, and from 12m a player is judged on his own record (Haaland and B.Fernandes this season). Insurance, not a proven gain: most of the measured improvement is Salah in 2024/25. (2) `USE_MINUTES_HABIT`: players with no minutes yet
+  this season; "just back from injury" no longer lifts someone who never had a place (Furo was given 18 minutes). `regular_waiting` is for outfield players only: a keeper still waiting is a reserve. (3) `OWN_MINUTES`: his own average in games of
+  60+, not 85.5 for everyone; use `expected_minutes(r)`, never 85.5 and 22.3. (4) `FLAG_CHANCE`: FPL's 75, 50 and 25% doubts count as 66, 37 and 9%. The app shows FPL's own figure: use `fplChance(p)` (exported as `fc`), not `p.av[0]`.
+- `CROWD_COEF` was refitted with part 2, so switching that part off alone doesn't give the earlier model back.
+- **Evidence** (three seasons, settings from the other two, owned by 1%+): against 2026.12-d squared error -0.079 (se 0.013), 68 of 89 weeks, all three seasons; weeks 2 to 6 -0.097 (se 0.008), 77 of 86. Against 2026.12-e only -0.014 (se 0.007 by
+  week, 0.009 by player): likely, not proven. Players of £12m+: 5.94 projected v 6.09 scored (-e 5.45, -d 5.68), but it's 6 player-seasons, Haaland and Salah; without them the premium part adds nothing. This season 2.958 RMSE: behind Solio by 0.029, FPL Review by 0.042.
+- **Slightly worse, left alone**: weeks 2 to 6 for keepers and defenders projected 2+ (both already too high there: clean sheets later on, worth its own test); regulars from last season back after months out are too high from GW6 (48 rows).
+- **Plan card**: says what waiting would mean ("...than making no transfer this week and buying Gibbs-White in GW20"), what the extra free transfer counts for, that the gains don't add up, and that a 1 or 2-week window only looks that far. The pitch
+  badge says "Injured", "Banned" or "Can't play", because "Out" beside "In" read as sold.
+- **Funding moves: a real fault, NOT changed.** MIN_MOVE blocks a move adding 0 to 2 points even when it pays for a better one, but lets one that loses points through. Exempting it gave 0.6 to 1.8 more projected points on 3 of 24 squads; replay it first.
+- **Solio's transfer gains aren't ours**: its +29.1 fits the new player's points minus the old one's, even when the old one was on the bench. Ours count what the team gains. Compare plans on one ruler, never the two figures (an inference; its method wasn't seen).
+- Service worker cache fpl-lab-v31.
