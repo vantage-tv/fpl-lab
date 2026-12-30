@@ -1,16 +1,17 @@
 # Crowd check: creators' calls against FPL Lab
 
-Updated 30 Dec 2026. 3 gameweeks scored. Small samples: treat as a watch, not a verdict.
+Updated 30 Dec 2026. 4 gameweeks scored. Small samples: treat as a watch, not a verdict.
 
 ## Captain
 
-Same captain in 1 of 3 weeks. Captain points (x2): creators 62, FPL Lab 52.
+Same captain in 2 of 4 weeks. Captain points (x2): creators 66, FPL Lab 56.
 
 | GW | Creators’ pick | Pts | Our pick | Pts |
 |---|---|---|---|---|
 | 15 | Haaland | 6 | Haaland | 6 |
 | 16 | Haaland | 13 | De Cuyper | 14 |
 | 17 | Haaland | 12 | B.Fernandes | 6 |
+| 18 | Haaland | 2 | Haaland | 2 |
 
 ## Do their calls beat our projections?
 
@@ -20,9 +21,9 @@ Their transfer, hold and avoid calls weren’t saved for GW16, so those rows lea
 
 | Group | Players | Our projection | Actual | Actual − ours |
 |---|---|---|---|---|
-| Everyone we projected 2+ (baseline) | 639 | 3.19 | 3.38 | +0.20 |
-| Captain backed | 23 | 4.77 | 5.04 | +0.27 |
-| Transfer in | 20 | 4.49 | 4.20 | -0.29 |
-| Hold | 20 | 4.32 | 3.60 | -0.72 |
-| Transfer out | 20 | 2.83 | 3.55 | +0.72 |
-| Avoid | 20 | 2.58 | 2.35 | -0.23 |
+| Everyone we projected 2+ (baseline) | 704 | 3.19 | 3.37 | +0.18 |
+| Captain backed | 24 | 4.83 | 4.92 | +0.08 |
+| Transfer in | 23 | 4.56 | 4.26 | -0.30 |
+| Hold | 24 | 4.26 | 3.54 | -0.72 |
+| Transfer out | 22 | 2.95 | 3.45 | +0.51 |
+| Avoid | 23 | 2.60 | 2.43 | -0.17 |
