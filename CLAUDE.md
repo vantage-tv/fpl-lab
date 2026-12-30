@@ -1900,3 +1900,17 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
   drawn yet aren't listed: a clear diary after `cups_to` means nothing.
 - **First odds** (`first` in odds_gwN.json, `add_first_odds`, `book.was` = {at, ph, pd, pa}): only when both came from the same source, or a change of source would look like a move.
 - Test group "badges and photos"; Calendar and OddsRecord in test_engine.py.
+
+### Replacing a player, and Squad > Picks (30 Dec 2026)
+
+- **One sheet for both ways in** (module "v6.79: the best players to have", classes `.bp-`): `openTransferOut` (a move in the draft) and `openReplace` (a plan is on show). Both use `bpHead`, `pickRow`, `wkBoxes` and `boxKey`: change the
+  look there, never in one of them. The header is always the player going out. `state.bpWk` = week | window, `state.bpSort` = pts | team | value (these replace `state.tqSort`; "To team" is now Sort > Your team).
+- **Our pick is pinned first**, above a list ordered by points. In a plan it's the plan's own (`ourPick`), with "Your pick" or "Best swap" under it. In a draft it's the plan's buy if he can be bought, or else whoever adds most to the
+  whole team after any hit, looked for among the 12 best over the window and the 8 best that week (a test checks him against everyone). If he isn't worth the transfer it says "We'd keep X". The list's order and the pick use different
+  measures on purpose: don't make them agree.
+- `swapJudge(outId, i)` is the trial replay that used to sit inside `openTransferOut` (money, hits, moves knocked out, gains, `whyNot`). Always call `done()` afterwards: it puts the replay cache back.
+- **One note a row** (`playNote` first, then cost or money, then the bench, then the player's tag). Home clubs are in capitals in the week boxes and away clubs in small letters, so colour is never the only sign.
+- **Picks** (`viewPicks`, `bpLists`, `openPick`): the ten with the most points for the weeks chosen, then "Good if they play" (`BP_FULL`): outside the ten, but a full match's points (`epf`) would put them level with the fifth best,
+  they're expected to score under 85% of that, and they have at least a 25% chance of an hour when fit. Those cut-offs are judgement, not fitted. `epf` is missing for some players. "I can afford" (`bpCan`) checks money and the club limit
+  only; the sheet checks everything.
+- A link to it from anywhere: `data-bpgo="position:gameweek"` (or `:all`), or `bpLink()`. Test groups "the same sheet either way" and "best picks".
