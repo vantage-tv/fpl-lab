@@ -1744,7 +1744,7 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
 
 ## Changes in v6.73 (Fixtures page)
 
-- `viewSplit`: each club is its shirt (`shirt`) and full name; real club badges are trademarks, so don't use them. Under the name: the total for the weeks shown, or "Easier GW20+" / "Harder GW20+" (`turnOf`, counts only weeks with a match).
+- `viewSplit`: each club is its shirt (`shirt`) and full name. Under the name: the total for the weeks shown, or "Easier GW20+" / "Harder GW20+" (`turnOf`, counts only weeks with a match).
   Gone: the Run column, the Best / Getting better / Avoid pills, the count of your players per club (`i.mine`) and the unlabelled legend.
 - `fxScale(mode)`: Great to Very hard with the figures each colour covers, also in the colour key sheet. The Squad pitch keeps the words-only `fxKey()`, because it mixes goals and clean sheets.
 - `xgClass` and `csClass` grade the rounded figure people see (`to1`, `to2`), so the same number has the same colour everywhere. Before, one 1.6 could be grey and another green.
@@ -1887,3 +1887,16 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
 - **Two top-level functions must never share a name**: the later one silently replaces the other (the planner's `rankRows` broke the Teams pages). Test group "names and the Teams pages" catches it.
 - Tests: groups "names and the Teams pages", "a better player is never passed over", "what Home and the alerts say about a draft", "the headline", "choosing between the plans", "other players for a move", "the replacements sheet", "what each extra transfer adds, and More", "every way off the Squad page", "size of the Squad page", "what the plan's page says and does once it's used", "a plan for a later week, and a Free Hit", "the rows of a move", and seven on the solver options. Service
   worker cache fpl-lab-v32.
+
+## Changes in v6.79 (pictures, calendar and odds: the foundation)
+
+- **Badges and photos** (`PICTURES`, `badge(t, size, o)`, `photo(p, size, shape, o)`, classes `.pic-b`, `.pic-p`): Charles chose real club badges and player photos on 30 Dec 2026, knowing they're used without
+  permission. One line, `PICTURES = {badges: true, photos: true}`, turns either off everywhere: the plain shirt comes back and the About page follows. They load straight from resources.premierleague.com:
+  never copy the files into this repository, recolour them, outline them or add shadows. On a fixture colour use `{on: "colour"}`, which puts a white patch behind.
+- Always go through the two functions. They choose the lightest file that stays sharp, reserve the space, and fall back to the shirt when a picture is missing or the phone is offline (one pair of listeners,
+  `PIC_BAD`, `PIC_SEEN`). A photo is about 90 KB, a badge 15 KB (some of the svg files are 180 KB: don't use them). Heads checked against every frame: 0 of 473 pictures cut. 7 of 360 players had no photo, none of the best 150.
+- **Engine**: players and teams carry `code` (their number on the Premier League's site; missing in older saved data).
+- **`calendar`** (`calendar_export`): {cups_to, matches: [{ko, c, h, a, gw}]}, every club's league, cup and European matches from 8 days ago. h and a are club numbers, or a name for a club outside the league. Rounds not
+  drawn yet aren't listed: a clear diary after `cups_to` means nothing.
+- **First odds** (`first` in odds_gwN.json, `add_first_odds`, `book.was` = {at, ph, pd, pa}): only when both came from the same source, or a change of source would look like a move.
+- Test group "badges and photos"; Calendar and OddsRecord in test_engine.py.

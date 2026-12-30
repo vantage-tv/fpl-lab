@@ -297,7 +297,7 @@ Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blo
   - club colours on cards;
   - position labels (**GK** amber, **DEF** green, **MID** blue, **FWD** red);
   - and calm everywhere else.
-- **Your data stays on your device**: your FPL ID, squad, drafts and rules are saved in your browser, with export and import to back them up. No accounts, cookies, tracking or ads; the font is served from the site itself.
+- **Your data stays on your device**: your FPL ID, squad, drafts and rules are saved in your browser, with export and import to back them up. No accounts, cookies, tracking or ads; the font is served from the site itself. Player photos and club badges load straight from the Premier League's servers, which see the request as with any picture from another site; they belong to the Premier League and the clubs, and turning them off is one line (`PICTURES` in `site/index.html`).
 
 <p align="center">
   <img src="docs/screenshots/11-home-light.png" width="200" alt="Light mode">
@@ -321,6 +321,6 @@ To run your own copy, see the **[setup guide](SETUP.md)**.
 ---
 
 <p align="center">
-  <sub>FPL Lab is an independent fan project. It isn't affiliated with or endorsed by the Premier League or Fantasy Premier League.<br>
+  <sub>FPL Lab is an independent fan project. It isn't affiliated with or endorsed by the Premier League, Fantasy Premier League or any club. Player photos and club badges belong to the Premier League and the clubs.<br>
   Match data from <a href="https://github.com/olbauday/FPL-Core-Insights">FPL Core Insights</a> and the official FPL API. Projections are estimates, not guarantees.</sub>
 </p>

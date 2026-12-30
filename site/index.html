@@ -1568,6 +1568,16 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 @media (max-width:639px){.pq-hold{min-height:36px}}
 @media (max-width:339px){.pq-tile .pq-fr{display:none}}
 @media (min-width:1000px) and (max-width:1150px){body.sheet-open .pq-body:not(.one){grid-template-columns:minmax(0,1fr)}body.sheet-open .pq-body:not(.one)>aside{position:static}}
+/* club badges and player photos (badge(), photo()): fixed boxes, so nothing moves while they load */
+.pic-b,.pic-p{position:relative;display:inline-grid;place-items:center;flex:none;vertical-align:middle;overflow:hidden;line-height:0;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.pic-b img,.pic-p img{pointer-events:none;-webkit-user-drag:none;max-width:none}
+.pic-b img{display:block;object-fit:contain}.pic-b.patch{background:#fff;border-radius:28%}
+.pic-p{border-radius:16%/14.5%;background:linear-gradient(180deg,color-mix(in oklab,var(--c) 26%,var(--sunk)),color-mix(in oklab,var(--c) 52%,var(--sunk)))}
+.pic-p img{position:absolute;left:50%;top:5%;width:112%;height:auto;transform:translateX(-50%)}
+.pic-p.round{border-radius:50%}.pic-p.round img{width:124%;top:6%}
+.pic-p.cut{border-radius:0;background:none}.pic-p.cut img{top:0;width:108%}
+.pic-p.panel{display:grid;width:100%;height:100%;border-radius:0}.pic-p.panel img{top:auto;bottom:0;width:130%;max-height:95%;object-fit:cover;object-position:top}
+.pic-p.none:not(.cut){background:var(--line)}.pic-p.none.cut{place-items:end center}
 </style>
 </head>
 <body>
@@ -3266,6 +3276,48 @@ function shirt(t, size = 44){
   return `<svg viewBox="0 0 48 44" width="${size}" height="${size * 44 / 48}" aria-hidden="true"><path d="M16 3 L4 10 L8 20 L13 18 L13 41 L35 41 L35 18 L40 20 L44 10 L32 3 C30 7 27 9 24 9 C21 9 18 7 16 3 Z" fill="${a}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
     <path d="M4 10 L8 20 L13 18 L13 12 Z M44 10 L40 20 L35 18 L35 12 Z" fill="${b}" opacity=".9"/><path d="M16 3 C18 7 21 9 24 9 C27 9 30 7 32 3" fill="none" stroke="${b}" stroke-width="2"/></svg>`;
 }
+
+/* ---------- pictures: club badges and player photos ---------- */
+// They load from the Premier League's own servers, unaltered, and belong to the Premier League and the clubs. Turn either
+// one off here and it goes everywhere: the plain shirt comes back.
+const PICTURES = {badges: true, photos: true};
+const PIC_AT = "https://resources.premierleague.com/premierleague25/", PIC_RETRY = 10 * 60000;
+const PIC_BAD = new Map(), PIC_SEEN = new Set();   // didn't load (and when), and loaded already
+const picFine = src => !(Date.now() - PIC_BAD.get(src) < PIC_RETRY);
+const darkMode = matchMedia("(prefers-color-scheme: dark)");
+const pageDark = () => (document.documentElement.dataset.theme || (darkMode.matches ? "dark" : "light")) === "dark";
+// one already loaded is drawn at once, or it would blink each time the page is redrawn. The attributes come before src on purpose
+const picImg = (src, w, h) => `<img alt="" width="${w}" height="${h}" referrerpolicy="no-referrer" draggable="false" ${PIC_SEEN.has(src) ? `decoding="sync"` : `loading="lazy" decoding="async"`} src="${src}">`;
+const picSay = (on, name) => on ? ` role="img" aria-label="${esc(name)}"` : "";
+const badgeSrc = (t, size, dark) => `${PIC_AT}badges${dark ? "-alt" : ""}/100/${T[t].code}${size > 44 ? "@x2" : ""}.png`;
+// a club's badge in a box size by size. o.on: "colour" puts it on a small white patch (fixture colours, the pitch), "light" or
+// "dark" says what's behind it when that isn't the page. o.alt: true when the club isn't named beside it
+function badge(t, size = 24, o = {}){
+  const club = T[t] || {}, patch = o.on === "colour", in_ = patch ? Math.round(size * .84) : size, src = PICTURES.badges && club.code ? badgeSrc(t, size, patch ? false : o.on ? o.on === "dark" : pageDark()) : "";
+  const img = src && picFine(src);
+  return `<span class="pic-b${img && patch ? " patch" : ""}${o.cls ? " " + o.cls : ""}" data-pic="${t}" data-size="${size}"${o.on ? "" : " data-auto"} style="width:${size}px;height:${size}px"${picSay(o.alt, club.name || "")}>${img ? picImg(src, in_, in_) : shirt(t, size)}</span>`;
+}
+// a player's photo. size is the width; shapes: "round" (lists), "card" (a rounded frame), "cut" (no frame, for the pitch) and
+// "panel" (fills the box it's in, which needs a width and a height). p is a player or his number. o.h: another height; o.alt as above
+const PIC_H = {round: 1, card: 1.09, cut: .87};
+// two files: 80 pixels wide (15 KB) and 220 (90 KB). The small one is used only where it still looks sharp, or when the phone is set to save data
+const picSmall = size => size * 1.24 * Math.min(3, window.devicePixelRatio || 1) <= 90 || !!(navigator.connection && navigator.connection.saveData && size <= 60);
+function photo(p, size = 44, shape = "round", o = {}){
+  if (typeof p !== "object") p = P[p];
+  const panel = shape === "panel", h = o.h || Math.round(size * (PIC_H[shape] || 1)), small = shape === "round" && picSmall(size);
+  const src = PICTURES.photos && p.code ? `${PIC_AT}photos/players/${small ? "40x40" : "110x140"}/${p.code}.png` : "", img = src && picFine(src), s = picShirt(size, shape);
+  return `<span class="pic-p ${shape}${img ? "" : " none"}${o.cls ? " " + o.cls : ""}" data-pic="${p.t}" data-size="${s}" style="--c:${clubCol(p.t)}${panel ? "" : `;width:${size}px;height:${h}px`}"${picSay(o.alt, p.n)}>${img ? picImg(src, ...(small ? [80, 80] : [220, 280])) : shirt(p.t, s)}</span>`;
+}
+const picShirt = (size, shape) => Math.round(size * (shape === "cut" ? .8 : .6));
+// one pair of listeners for every picture, however often the page is redrawn. A picture that doesn't load becomes the shirt
+document.addEventListener("error", e => {
+  const i = e.target, box = i && i.tagName === "IMG" && i.closest("[data-pic]"); if (!box) return;
+  PIC_BAD.set(i.getAttribute("src"), Date.now()); box.classList.add("none"); box.classList.remove("patch"); box.innerHTML = shirt(+box.dataset.pic, +box.dataset.size);
+}, true);
+document.addEventListener("load", e => { const i = e.target; if (i && i.tagName === "IMG" && i.closest("[data-pic]")) PIC_SEEN.add(i.getAttribute("src")); }, true);
+window.addEventListener("online", () => PIC_BAD.clear());
+darkMode.addEventListener("change", () => document.querySelectorAll(".pic-b[data-auto] img").forEach(i => { const b = i.closest("[data-pic]").dataset; i.src = badgeSrc(b.pic, +b.size, pageDark()); }));
+
 const dot = t => `<i class="tdot" style="background:${colours(t)[0]};box-shadow:inset 0 0 0 2px ${colours(t)[1]}" aria-hidden="true"></i>`;
 
 /* ---------- v6: glossary ---------- */
@@ -9663,6 +9715,7 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- v6.49: About, data and privacy ---------- */
+const picWords = () => [PICTURES.photos && "player photos", PICTURES.badges && "club badges"].filter(Boolean).join(" and ");
 function viewAbout(){
   const S = (D.live && D.live.summary && D.live.summary.n) ? D.live.summary : D.accuracy && D.accuracy.summary;
   const beacon = (D && D.meta && D.meta.beacon) || CF_AUTO_BEACON;
@@ -9670,7 +9723,8 @@ function viewAbout(){
   <p class="lede aboutlead">A free, fan-made helper for Fantasy Premier League. It projects every player, explains each number in plain English, and checks its own accuracy in public.</p>
   ${S && S.n ? `<a class="linkrow" href="#model"><span><b>How accurate is it?</b><small>Closer than FPL’s figure, a recent-form average, in ${S.wins} of ${S.n} gameweeks. See the full record.</small></span><i aria-hidden="true">›</i></a>` : ""}
   ${fold("ab-indep", "Independent and free", "Not made or endorsed by the Premier League",
-    `<p class="lede">FPL Lab isn’t made, endorsed or supported by the Premier League, Fantasy Premier League or any club. “Premier League” and “Fantasy Premier League” are trademarks of The Football Association Premier League Limited. Club colours are used only to tell teams apart; there are no club crests or player photos.</p>`)}
+    `<p class="lede">FPL Lab isn’t made, endorsed or supported by the Premier League, Fantasy Premier League or any club. “Premier League” and “Fantasy Premier League” are trademarks of The Football Association Premier League Limited. </p>
+    <p class="lede">${PICTURES.badges || PICTURES.photos ? `The ${picWords()} belong to the Premier League and the clubs. They’re shown only so you can tell who’s who, and don’t mean anyone there backs this site or is connected with it.` : "Club colours are used only to tell teams apart; there are no club badges or player photos."}</p>`)}
   ${fold("ab-guar", "No guarantees", "Projections are estimates, and not betting advice",
     `<p class="lede">Projections come from past data, and football is full of luck: even a perfect model misses by about two points a player each week. Use FPL Lab to inform your own decisions. Bookmakers’ odds are shown only because they help predict matches; FPL Lab has no links to, or deals with, any bookmaker.</p>`)}
   ${fold("ab-priv", "Private by design", `No accounts, no cookies, no ads${beacon ? ", cookie-free visit counts" : ""}. Your FPL ID stays on this device`,
@@ -9678,6 +9732,7 @@ function viewAbout(){
     <li><b>No accounts, no cookies, no tracking.</b> There’s no sign-up and no advertising.${beacon ? " To see how many people visit, the site uses Cloudflare Web Analytics, which counts page views without cookies, without fingerprinting and without following you to other sites." : " There are no analytics."}</li>
     <li><b>Your FPL ID stays on this device.</b> Your team and mini-leagues are fetched from FPL through a small relay, because FPL doesn’t let other websites read its data directly. The relay keeps each reply for a few minutes so FPL isn’t asked twice, and stores nothing about you.</li>
     <li><b>Your settings are saved in this browser</b> (squad, plans, watchlist). Clear them with “Forget my team” in Settings, or by clearing this site’s data.</li>
+    ${PICTURES.badges || PICTURES.photos ? `<li><b>The ${picWords()} come from the Premier League’s servers.</b> Your browser asks for them directly, so those servers see your internet address and which pictures you load, as with a picture from any other site. If you’ve used the Premier League’s own site before, your browser may also send cookies it already holds from there. We ask it not to say which site you’re on, and your FPL ID is never part of it.</li>` : ""}
     ${notifyPrivacy()}<li>Managers’ names in your mini-leagues come from FPL, which shows them to everyone in the league. They’re only shown on your device.</li></ul>`)}
   ${fold("ab-ai", "Use it in Claude or ChatGPT", "Ask about your team and get FPL Lab’s numbers in the answer",
     `<p class="lede">Ask things like “who should I captain?” or “look at my team, ID 123456: what transfer should I make?”</p>
@@ -9689,6 +9744,7 @@ function viewAbout(){
     `<ul class="steps">
     <li><b>FPL Core Insights</b> (github.com/olbauday/FPL-Core-Insights): match stats, every shot and minutes, this season and last.</li>
     <li><b>Fantasy Premier League</b>: prices, ownership, injury news, fixtures, your team and leagues.</li>
+    ${PICTURES.badges || PICTURES.photos ? `<li><b>The Premier League</b>: ${picWords()}, loaded from its own website.</li>` : ""}
     <li><b>football-data.co.uk</b>: referees, cards and past bookmakers’ odds, read at most twice a week.</li>
     <li><b>The Odds API</b>: odds for the coming round.</li>
     <li><b><a href="https://touchlinewire.com" target="_blank" rel="noopener">Touchline Wire</a></b>: predicted line-ups, saved to compare with ours. They don’t change our projections.</li>
