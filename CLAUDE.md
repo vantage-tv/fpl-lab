@@ -1987,3 +1987,13 @@ Charles asked for the solver under the pitch, photos on the team, why each playe
 - **Photos are the default on the pitch** (`LOOK.shape`; saved settings without `v: 2` are moved to photos once). Shirts: Settings > Appearance.
 - "Hold" on a player this week's plan sells now reads "Plan sells" (`verdictPill`), because "Hold 99" beside a plan selling him looked like a mistake.
 - `backTo` knows `.jt-h` and `.jt-ok`: a background redraw used to drop the keyboard's place after Save. Service worker cache fpl-lab-v34.
+
+## Changes in v6.81 (Squad > Team: a button for each tool)
+
+Charles found "More tools" (one sheet, a dozen folds) cluttered and the "What should I do" block too big. The model and the solver are unchanged. This replaces the parts of v6.79 and v6.80 about "More tools", "See other options" and the question above the pitch.
+
+- **Order, always**: `#jtbar` (only once there's an answer, or while working), the pitch, `#askrow`, `#jtways`. The question is one slim row under the pitch (`.jt-q`), and "Working it out…" is the same size, so nothing jumps. `askLow` is gone.
+- **`#jtways`**: Safer or bolder, Other plans (`plansList`, hidden when there are none), Tools (`toolsList`, one `.tlb` button each). There's no "More" button: a new tool gets its own button and sheet, or doesn't go in.
+- **Sheets** (`TOOLS`, `openTool(k)`, `[data-tool]`): weeks, why, compare, avg, check. Each entry returns [title, one line, html], or null when it needs a plan. No folds in them. `refreshOptions()` redraws the open one in place, and closes it if its plan has gone. Parts are `part(key, …)` with `data-fold="key"`.
+- Every player, week by week is now a switch inside "All six weeks" (`state.wkAs`), not a page view; `planView` is only "plans" or "if". The weeks slider and "Plan from GW20 instead" are at the top of Rules (`openRules`).
+- Tests: `optFold(pg, key)` opens the right tool by itself (`TOOL_OF`). Two tests failed only on GitHub's slower machines after v6.80: a made-up plan set needs `low: []`, and a tap must look for its button again if the page redrew it. Service worker cache fpl-lab-v35.
