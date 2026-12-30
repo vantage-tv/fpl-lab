@@ -1515,7 +1515,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .tls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tlb{font:inherit;color:var(--ink);text-align:left;display:flex;gap:12px;align-items:center;min-width:0;background:var(--surface);border:1.5px solid color-mix(in oklab,var(--ink) 20%,var(--surface));border-radius:16px;padding:11px 12px;min-height:66px;cursor:pointer;box-shadow:0 2px 0 color-mix(in oklab,var(--ink) 16%,var(--surface))}.tlb>span{min-width:0}.tlb b{display:block;font-size:16.5px;font-weight:800;line-height:1.2}.tlb small{display:block;font-size:14px;line-height:1.3;color:var(--muted);margin-top:2px}.tlb .wic{width:40px;height:40px;padding:9px;box-sizing:border-box;flex:none;border-radius:12px;background:color-mix(in oklab,var(--me) 20%,var(--surface));color:var(--me)}
 .tlb:active{transform:translateY(2px);box-shadow:none}@media(hover:hover){.tlb:hover{border-color:var(--me)}}
 @media(max-width:480px){.tls{gap:8px}.tlb{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:5px 9px;padding:11px}.tlb>span{display:contents}.tlb .wic{width:32px;height:32px;padding:7px;border-radius:10px}.tlb b{font-size:15.5px;font-variation-settings:"wdth" 92}.tlb small{font-size:13.5px;grid-column:1/-1;margin:0}}
-.tlb:last-child:nth-child(odd){grid-column:1/-1}#jtopts>.tl-s:first-child{margin-top:12px}
+@media(max-width:480px){#rulelist .rrow2,#rulefound .rrow2,.rrow2.rl-w{flex-wrap:wrap}#rulelist .rrow2>span:first-child,#rulefound .rrow2>span:first-child,.rrow2.rl-w>span:first-child{flex:1 1 100%;white-space:normal}#rulelist .rrow2 small,#rulefound .rrow2 small{display:inline}}.rl-h{font-size:21px;margin:26px 0 6px}#rulelist:not(:empty){margin-bottom:8px}.rl-more{width:100%;margin-top:14px}.tlb:last-child:nth-child(odd){grid-column:1/-1}#jtopts>.tl-s:first-child{margin-top:12px}
 @media(max-width:359px){.tlb{padding:10px}.tlb b{font-size:15px}.jt.low .jt-q>button{flex:1 1 100%}}
 /* very large text: one thing under another */
 #pqrisk{container:rkc/inline-size}@container rkc (max-width:15em){.rks{grid-template-columns:minmax(0,1fr)}.rk b{overflow-wrap:anywhere}}
@@ -1786,7 +1786,7 @@ function render(){
   restoreFolds();
   if (state.fadeTab !== name){ const v = $("#view"); v.classList.remove("vfade"); void v.offsetWidth; v.classList.add("vfade"); setTimeout(() => v.classList.remove("vfade"), 250); state.fadeTab = name; }
   if (state.flash){ state.flash.forEach(id => document.querySelectorAll(`.pp2[data-pitch="${id}"]`).forEach(b => b.classList.add("flash"))); state.flash = null; }
-  if ($("#sheet").open && !$("#sheet").classList.contains("closing") && SHEET_KEY && SHEET_KEY.startsWith("Rules for")) setTimeout(refreshRules, 0);
+  if ($("#sheet").open && !$("#sheet").classList.contains("closing") && $("#sheet #ruleq")) setTimeout(() => { if ($("#sheet").open && $("#sheet #ruleq")) refreshRules(); }, 0);
   if ($("#sheet").open && $("#tqres")) setTimeout(followTransferOut, 0);
   if ($("#sheet").open && $("#rqres")) setTimeout(followReplace, 0);
   if (optsOpen()) setTimeout(refreshOptions, 0);
@@ -3480,7 +3480,7 @@ function saveRules(){ persistPlans(); guardPlan(); }
 const PLAN_OF = new WeakMap();
 function switchPlan(i){ PROF_ID++; state.profBusy = null; state.wantProf = null; state.whatIf = null; PLAN_OF.set(RULES, state.exact); ACTIVE = i; RULES = PLANS[i]; persistPlans(); SURE_ID++;
   Object.assign(state, {exact: PLAN_OF.get(RULES) || null, stress: null, alts: null, planNote: null, solveError: null, plan: null}); state.pqUndo = null; state.pqBA = "after"; state.sure = doneSure(state.exact); VERDICTS = null; guardPlan();
-  const R = RULES; setTimeout(() => { if (RULES !== R || !state.exact) return; if (R.result && !R.result.head && !R.result.used && resultLive()) rememberResult(firstTile(ensureSet(state.exact)).res); if (!state.solving && !state.profBusy) solveOthers(); }, 0); }
+  const R = RULES; setTimeout(() => { if (RULES !== R || !state.exact) return; if (R.result && !R.result.head && !R.result.used && resultLive()) rememberResult(firstTile(ensureSet(state.exact)).res); askWithout(firstTile(ensureSet(state.exact)).base); if (!state.solving && !state.profBusy) solveOthers(); }, 0); }
 // What a plan was made from. A result is only shown while all of it still matches; moves the plan itself put on the
 // pitch (src "plan") don't count, because a new solve is free to change them.
 const SIG_NAME = {week: "the gameweek", squad: "your squad", bank: "your bank", ft: "your free transfers", chips: "your chips", rules: "your rules", weeks: "how many weeks to plan", moves: "your drafted moves", players: "a player’s minutes, your prices or the view"};
@@ -5145,7 +5145,8 @@ const QUICK = {
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
 const APP_VERSION = "6.81";
 const WHATS_NEW = [
-  "A tidier planner: your team first, then “What should I do?”, with a button for each tool instead of one long list",
+  "Squad > Picks: tap a player and we’ll build a plan around him, and say what choosing him costs or gains you",
+  "A tidier planner: your team first, then “What should I do?”, with a button for each tool. Rules are shorter, and a small gain now says it’s only if you fancy it",
   "Squad starts with your team and everyone’s photo. Under it: the transfers to make, why each one, and who else you could pick, one tap to swap",
   "Play it safer or bolder? Three big choices on the Squad page, each saying what it would change.",
   "Squad > Picks: the best players to have in each position, for one gameweek or all six, then who else is good, and who’d be good if they play. The same list opens when you replace someone",
@@ -5941,7 +5942,7 @@ document.addEventListener("toggle", e => { const d = e.target; if (d && d.matche
 function restoreFolds(){ document.querySelectorAll("details[data-fold]").forEach(d => { if (state.folds[d.dataset.fold]) d.open = true; }); }
 // the rules in one short line
 function rulesLine(r){ return ((rulesSummary(r) || "").replace(/^[,;\s]*(with your rules:)?\s*/i, "").replace(/;\s*/g, " · ") || "No rules set: the solver can sell anyone").replace(/^./, c => c.toUpperCase()); }
-function ruleCount(r){ return (r.lock.length + r.sell.length + r.buy.length + r.ban.length) + (r.hits !== "on" ? 1 : 0) + (r.defClub ? 1 : 0) + (r.gkMax ? 1 : 0) + CHIP_KEYS.filter(k => r.chips[k] && r.chips[k] !== "off" && hasChip(k)).length; }
+function ruleCount(r){ const own = new Set(state.squad.ids), n = (l, w) => l.filter(x => P[x.id || x] && own.has(x.id || x) === w).length; return n(r.lock, true) + n(r.sell, true) + n(r.buy, false) + n(r.ban, false) + (r.hits !== "on" ? 1 : 0) + (r.defClub ? 1 : 0) + (r.gkMax ? 1 : 0) + CHIP_KEYS.filter(k => r.chips[k] && r.chips[k] !== "off" && hasChip(k)).length; }
 const fplFT = () => D.my && D.my.ft != null ? D.my.ft : null, fplBank = () => D.my && D.my.bank != null ? D.my.bank : null;
 /* ---------- v6.62: the plan, this week first ---------- */
 // how often each bench role came on in the season replays (the BENCH_GK / BENCH_SLOTS measurements)
@@ -6101,14 +6102,15 @@ function runSolve(noHits = false){
       state.solveError = null; res.gain = planTotal(res) - planBaseOf(res); }
     catch(err){ const m = String(err && err.message || err);
       if (m === "CANCELLED") note = SOLVE_CHANGED;
+      else if (m === "INFEASIBLE" && NM_UNDO && NM_UNDO.around && NM_UNDO.R === R && R.buy.some(r => r.id === NM_UNDO.around)){ const u = NM_UNDO, p = P[u.around], r = R.buy.find(x => x.id === u.around); NM_UNDO = null; ["lock", "ban", "buy", "sell", "H"].forEach(k => R[k] = u[k]); persistPlans(); note = `We couldn’t fit ${p.n} in by GW${r.gw}${err.why && !/buy/i.test(err.why) ? ` with ${err.why}` : ""}, so your rules are back as they were. Try a later gameweek on Picks.`; }
       else if (m === "INFEASIBLE") note = err.why ? `No plan fits all your rules. It works without ${err.why}, so change one of those.` : "No plan fits all your rules together, even with one kind left out. Check your drafted moves, buy-by and sell-by weeks, and who you’ve set to Keep.";
       else if (m === "TIMEOUT") note = "We ran out of time before finding a plan. Try again, plan over fewer weeks, or pick a week for a chip instead of “Best week”.";
       else if (SOLVE_ID === id && RULES === R){ state.solveError = m.slice(0, 80); state.plan = planTransfers(state.squad.ids.map(x => P[x]).filter(Boolean), Number(state.squad.bank || 0), ftCount()); } }
-    if (SOLVE_ID !== id) return;
+    if (SOLVE_ID !== id) return; if (NM_UNDO && NM_UNDO.around && NM_UNDO.R === R) NM_UNDO = null;
     const at = document.activeElement, kbNow = !at || at === document.body || at.matches("[data-solvestop]"); state.solving = null;
     if (!PLANS.includes(R)){ render(); if (state.exact && !state.profBusy) solveOthers(); return; }
     if (res && sigDiff(res.sig, planSig(R, s0)).length){ res = null; note = SOLVE_CHANGED; }
-    if (res){ if (RULES === R){ ensureSet(res); notePick(res, R); } rememberResult(res, R); profSet(R)[R.risk || "balanced"] = res; } else { R.result = null; persistPlans(); }
+    if (res){ if (RULES === R){ ensureSet(res); notePick(res, R); setTimeout(() => { if (state.exact && state.exact.set === res.set && RULES === R) askWithout(res); }, 0); } rememberResult(res, R); profSet(R)[R.risk || "balanced"] = res; } else { R.result = null; persistPlans(); }
     if (RULES !== R){ PLAN_OF.set(R, res); render(); toast(res ? `${R.name}’s plan is ready` : `${R.name}: no plan found`); if (state.exact && !state.profBusy) solveOthers(); return; }
     Object.assign(state, {exact: res, alts: null, stress: null, planNote: note || null, whatIf: null, pitchSrc: "plan", pqBA: "after"}); VERDICTS = null;
     if ($("#sheet").open || typing()) softRender(); else {   // the answer is taller than what it replaces: keep the pitch where it was if you're looking at it
@@ -6189,22 +6191,26 @@ function planOnPitch(res){
   return res.steps.every(st => { const w = ws[st.t]; if (!w) return true; if (chipAt(w.gw) !== st.chip) return false; if (st.chip === "fh") return true;
     if (ids(w.ids) !== ids(st.squad.map(p => p.id))) return false; const L = lineupFor(draftSquadAt(st.t), st.t); return L.cap === st.cap && st.xi.every(p => L.xi.includes(p)); });
 }
-// the Rules sheet
+// the Rules sheet: chips first, then only the players you've set a rule for (v6.81). Anyone else is a search away
+const gwPick = (sel, label) => `<option value="">${label}</option>${GWS.map(g => `<option value="${g}" ${+sel === g ? "selected" : ""}>By GW${g}</option>`).join("")}`;
+// keep and sell-by only mean something for your own players, buy-by and never-buy for everyone else: one left over from before a transfer doesn’t count
+const ruleOn = (id, own) => { const r = ruleFor(id); return r && ["lock", "sell"].includes(r.kind) === own ? r : null; };
+function ruleRow(p, own){
+  const r = ruleOn(p.id, own), k = r ? r.kind : "can", who = `<span><b>${esc(p.n)}</b> <small>${own ? "" : `${T[p.t].short} `}${POS[p.pos]} ${money(p.price)}</small></span>`;
+  return own ? `<div class="rrow2">${who}<span class="rctl"><span class="segc mini"><button data-rulemode="can" data-pid="${p.id}" aria-pressed="${k === "can"}">Can sell</button><button data-rulemode="keep" data-pid="${p.id}" aria-pressed="${k === "lock"}">Keep</button></span>
+      <select class="mini-sel ${k === "sell" ? "on" : ""}" data-sellsel="${p.id}" aria-label="Sell ${esc(p.n)} by">${gwPick(k === "sell" ? r.gw : "", "Sell by…")}</select></span></div>`
+    : `<div class="rrow2">${who}<span class="rctl"><select class="mini-sel ${k === "buy" ? "on" : ""}" data-buysel="${p.id}" aria-label="Buy ${esc(p.n)} by">${gwPick(k === "buy" ? r.gw : "", "Buy by…")}</select>
+      <button class="mini-btn ${k === "ban" ? "on" : ""}" data-ruletoggle="ban" data-pid="${p.id}" aria-pressed="${k === "ban"}">${k === "ban" ? "Never buy ✓" : "Never buy"}</button>${r ? `<button class="mini-btn" data-rmrule="${p.id}" aria-label="Remove the rule for ${esc(p.n)}">✕</button>` : ""}</span></div>`;
+}
 function rulesFound(squad){
-  const q = norm(state.ruleQ), gwOpts = (sel, label) => `<option value="">${label}</option>${GWS.map(g => `<option value="${g}" ${+sel === g ? "selected" : ""}>GW${g}</option>`).join("")}`;
-  const found = q.length >= 2 ? D.players.filter(p => available(p) && !squad.includes(p) && nameMatch(p, q)).sort((a,b) => b.ep6 - a.ep6).slice(0, 6) : [];
-  return found.map(p => { const r = ruleFor(p.id);
-    return `<div class="rrow2"><span><b>${esc(p.n)}</b> <small>${T[p.t].short} ${POS[p.pos]} ${money(p.price)}</small></span><span class="rctl"><select class="mini-sel ${r && r.kind === "buy" ? "on" : ""}" data-buysel="${p.id}" aria-label="Buy ${esc(p.n)} by">${gwOpts(r && r.kind === "buy" ? r.gw : "", "Buy by…")}</select>
-      <button class="mini-btn ${r && r.kind === "ban" ? "on" : ""}" data-ruletoggle="ban" data-pid="${p.id}" aria-pressed="${!!(r && r.kind === "ban")}">${r && r.kind === "ban" ? "Banned" : "Ban"}</button></span></div>`; }).join("");
+  const q = norm(state.ruleQ), own = new Set(squad), l = q.length >= 2 ? D.players.filter(p => (own.has(p) || available(p)) && nameMatch(p, q)).sort((a, b) => own.has(b) - own.has(a) || b.ep6 - a.ep6) : [];
+  const left = l.filter(p => !(state.ruleAll && own.has(p)) && !ruleOn(p.id, own.has(p))).slice(0, 6);
+  return q.length < 2 ? "" : left.length ? left.map(p => ruleRow(p, own.has(p))).join("") : `<p class="sub">${l.length ? "Already in the list above." : "Nobody by that name."}</p>`;
 }
 function openRules(){
-  const squad = state.squad.ids.map(id => P[id]).filter(Boolean);
-  const gwOpts = sel => `<option value="">Sell by…</option>${GWS.map(g => `<option value="${g}" ${+sel === g ? "selected" : ""}>GW${g}</option>`).join("")}`;
-  const own = [...squad].sort((a,b) => a.pos - b.pos || b.ep6 - a.ep6).map(p => { const r = ruleFor(p.id), k = r ? r.kind : "can";
-    return `<div class="rrow2"><span><b>${esc(p.n)}</b> <small>${POS[p.pos]} ${money(p.price)}</small></span><span class="rctl"><span class="segc mini">
-      <button data-rulemode="can" data-pid="${p.id}" aria-pressed="${k === "can"}">Can sell</button><button data-rulemode="keep" data-pid="${p.id}" aria-pressed="${k === "lock"}">Keep</button></span>
-      <select class="mini-sel ${k === "sell" ? "on" : ""}" data-sellsel="${p.id}" aria-label="Sell ${esc(p.n)} by">${gwOpts(k === "sell" ? r.gw : "")}</select></span></div>`; }).join("");
-  const others = [...RULES.buy.map(r => ({id: r.id, txt: "buy by GW" + r.gw})), ...RULES.ban.map(id => ({id, txt: "banned"}))].filter(x => P[x.id]);
+  const squad = state.squad.ids.map(id => P[id]).filter(Boolean), own = new Set(squad), byPos = (a, b) => a.pos - b.pos || b.ep6 - a.ep6;
+  const ruled = squad.filter(p => ruleOn(p.id, true)), others = [...RULES.buy.map(r => r.id), ...RULES.ban].map(id => P[id]).filter(p => p && !own.has(p));
+  const mine = (state.ruleAll ? [...squad] : ruled).sort(byPos);
   const ft = Number(state.squad.ft || 0), bank = Number(state.squad.bank || 0), f0 = fplFT(), b0 = fplBank();
   const stepper = (key, val, lab) => `<span class="stepper"><button data-step="${key}" data-d="-1" aria-label="Less ${lab}">−</button><b>${val}</b><button data-step="${key}" data-d="1" aria-label="More ${lab}">+</button></span>`;
   const chipRow = k => { const v = chipAsk(k, RULES, solveFrom()) || "off";
@@ -6213,34 +6219,35 @@ function openRules(){
   const have = CHIP_KEYS.filter(hasChip), nextGws = GWS.filter(g => g > chipHalf());
   const chipRow2 = k => { const v = +(RULES.chips2 || {})[k] || 0;
     return `<div class="rrow2"><span><b>${CHIP_LONG[k]}</b></span><span class="rctl"><select class="mini-sel ${v ? "on" : ""}" data-chipnext="${k}" aria-label="New ${CHIP_LONG[k]} week"><option value="">Not yet</option>${nextGws.map(g => `<option value="${g}" ${v === g ? "selected" : ""}>GW${g}</option>`).join("")}</select></span></div>`; };
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Rules for ${esc(RULES.name)}</h2><p class="sub">What the plan must obey. Changes are for this draft only.</p>
+  const tuned = [+RULES.ftv !== 1.5, +RULES.decay !== 0.9, !!RULES.defClub, !!RULES.gkMax].filter(Boolean).length;
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${PLANS.length > 1 ? `Rules for ${esc(RULES.name)}` : "Rules and chips"}</h2><p class="sub">What the plan must obey.${PLANS.length > 1 ? " Changes are for this draft only." : ""}</p>
     ${planOverSlider()}${fromLine()}${state.exact && planStart() > solveFrom() ? `<p class="sub"><button class="term" data-solvefrom="${planStart()}" data-close="1">Plan from GW${GWS[planStart()]} instead</button></p>` : ""}
-    <h4 class="rh">Your squad <small>Can sell: the solver may sell him if it helps</small></h4>${own}
-    <h4 class="rh">Other players</h4>
-    <input type="search" id="ruleq" placeholder="Search a player to buy or ban" value="${esc(state.ruleQ || "")}" aria-label="Search a player" class="rsearch">
+    <h3 class="rl-h">Chips</h3>
+    ${have.length ? have.map(chipRow).join("") : `<p class="sub">No chips left to plan${nextGws.length ? ` before GW${chipHalf() + 1}` : ""}.</p>`}
+    ${nextGws.length ? `<p class="sub">Your new set, from GW${chipHalf() + 1}. The solver plays one early only if you pick the week.</p>${CHIP_KEYS.map(chipRow2).join("")}` : ""}
+    <p class="sub">${have.length || nextGws.length ? `What each would do: <button class="term" data-goto="squad" data-squadview="chips">see Chips</button>. ` : ""}Chips left come from FPL. <button class="term" data-chipedit="1">${state.chipEdit ? "Done" : "Correct this"}</button></p>
+    ${state.chipEdit ? `<div class="pillrow">${Object.entries(CHIP_NAMES).map(([k, l]) => `<button class="pillbtn ${state.squad.chips[k] ? "on" : ""}" data-chiptoggle="${k}" aria-pressed="${!!state.squad.chips[k]}">${l}${state.squad.chips[k] ? " · have it" : " · used"}</button>`).join("")}</div>` : ""}
+    <h3 class="rl-h">Players</h3>
+    <div id="rulelist">${mine.map(p => ruleRow(p, true)).join("")}${others.map(p => ruleRow(p, false)).join("")}</div>
+    <p class="sub">${ruled.length + others.length ? "Everyone else can be bought or sold if it helps." : "No player rules, so anyone can be bought or sold if it helps."}${squad.length ? ` <button class="term" data-ruleall="1" aria-expanded="${!!state.ruleAll}">${state.ruleAll ? "Show only players with a rule" : `Show all ${squad.length} of yours`}</button>` : ""}</p>
+    <input type="search" id="ruleq" placeholder="Search for a player" value="${esc(state.ruleQ || "")}" aria-label="Search for a player to set a rule" class="rsearch">
     <div id="rulefound">${rulesFound(squad)}</div>
-    ${others.length ? `<div class="rulechips">${others.map(x => `<span class="rulechip">${esc(P[x.id].n)} <small>${x.txt}</small><button class="term" data-rmrule="${x.id}" aria-label="Remove rule">✕</button></span>`).join("")}</div>` : ""}
-    <h4 class="rh">Transfers</h4>
-    <div class="rrow2"><span><b>Free transfers</b> ${ftMeter(ft, false)} <small>${f0 != null ? (f0 === ft ? "worked out from FPL" : `worked out: ${f0}`) : ""}</small> ${f0 != null ? `<button class="term" data-ftfix="1">Why?</button>` : ""}</span><span class="rctl">${stepper("ft", ft, "free transfers")}</span></div>
+    <h3 class="rl-h">Transfers</h3>
+    <div class="rrow2 rl-w"><span><b>Free transfers</b> ${ftMeter(ft, false)} <small>${f0 != null ? (f0 === ft ? "worked out from FPL" : `worked out: ${f0}`) : ""}</small> ${f0 != null ? `<button class="term" data-ftfix="1">Why?</button>` : ""}</span><span class="rctl">${stepper("ft", ft, "free transfers")}</span></div>
     <div class="rrow2"><span><b>Bank</b> <small>${b0 != null ? (Math.abs(b0 - bank) < 0.01 ? "from FPL" : `FPL says ${money(b0)}`) : ""}</small></span><span class="rctl">${stepper("bank", money(bank), "money in the bank")}</span></div>
     ${(f0 != null && f0 !== ft) || (b0 != null && Math.abs(b0 - bank) > 0.01) ? `<p class="sub"><button class="term" data-fplreset="1">Reset to FPL</button></p>` : ""}
-    <div class="rrow2"><span><b>Hits</b></span><span class="rctl">${seg("hitsmode", [["on","Any"],["one","Max 1"],["off","None"]], RULES.hits, "Hits")}</span></div>
-    <div class="rrow2"><span><b>A saved transfer is worth</b></span><span class="rctl">${seg("ftv", [[0,"0"],[1.5,"1.5"],[3,"3 pts"]], RULES.ftv, "Free transfer value")}</span></div>
-    <div class="rrow2"><span><b>Later weeks count</b></span><span class="rctl">${seg("decay", [[1,"Equal"],[0.9,"A bit less"],[0.8,"Less"]], RULES.decay, "Weight of later weeks")}</span></div>
-    <h4 class="rh">Chips <small>Tap one for what it would do and when</small></h4>
-    ${chipInfoPills()}
-    <p class="sub">Chips you have left come from FPL. <button class="term" data-chipedit="1">${state.chipEdit ? "Done" : "Correct this"}</button></p>
-    ${state.chipEdit ? `<div class="pillrow">${Object.entries(CHIP_NAMES).map(([k, l]) => `<button class="pillbtn ${state.squad.chips[k] ? "on" : ""}" data-chiptoggle="${k}" aria-pressed="${!!state.squad.chips[k]}">${l}${state.squad.chips[k] ? " · have it" : " · used"}</button>`).join("")}</div>` : ""}
-    ${have.map(chipRow).join("") || `<p class="sub">No chips left to plan${nextGws.length ? ` before GW${chipHalf() + 1}` : ""}.</p>`}
-    ${nextGws.length ? `<p class="sub">A new set arrives for GW${chipHalf() + 1}. The solver plays one early only if you pick the week.</p>${CHIP_KEYS.map(chipRow2).join("")}` : ""}
-    <h4 class="rh">Limits</h4>
-    <div class="rrow2"><span><b>Keeper and defenders per club</b></span><span class="rctl">${seg("defclub", [[0,"3"],[2,"2"],[1,"1"]], RULES.defClub || 0, "Defensive players from one club")}</span></div>
-    <div class="rrow2"><span><b>Most for a keeper</b></span><span class="rctl">${seg("gkmax", [[0,"Any"],[4.5,"£4.5m"],[5,"£5m"],[5.5,"£5.5m"]], RULES.gkMax || 0, "Maximum goalkeeper price")}</span></div>
-    <p class="sub"><button class="term" data-plandel="1">Delete ${esc(RULES.name)}</button></p>
+    <div class="rrow2 rl-w"><span><b>Extra transfers at 4 points each</b></span><span class="rctl">${seg("hitsmode", [["on","Any"],["one","Max 1"],["off","None"]], RULES.hits, "Transfers that cost 4 points")}</span></div>
+    <button class="optrow rl-more" data-rulemore="1" aria-expanded="${!!state.ruleMore}">${state.ruleMore ? "Hide fine-tuning" : `Fine-tuning${tuned ? `, ${tuned} changed` : ""}`}</button>
+    ${state.ruleMore ? `<div class="rrow2 rl-w"><span><b>A saved transfer is worth</b></span><span class="rctl">${seg("ftv", [[0,"0"],[1.5,"1.5"],[3,"3 pts"]], RULES.ftv, "Free transfer value")}</span></div>
+    <div class="rrow2 rl-w"><span><b>Later weeks count</b></span><span class="rctl">${seg("decay", [[1,"Equal"],[0.9,"A bit less"],[0.8,"Less"]], RULES.decay, "Weight of later weeks")}</span></div>
+    <div class="rrow2 rl-w"><span><b>Keeper and defenders per club</b></span><span class="rctl">${seg("defclub", [[0,"3"],[2,"2"],[1,"1"]], RULES.defClub || 0, "Defensive players from one club")}</span></div>
+    <div class="rrow2 rl-w"><span><b>Most for a keeper</b></span><span class="rctl">${seg("gkmax", [[0,"Any"],[4.5,"£4.5m"],[5,"£5m"],[5.5,"£5.5m"]], RULES.gkMax || 0, "Maximum goalkeeper price")}</span></div>
+    <p class="sub"><button class="term" data-plandel="1">Delete ${esc(RULES.name)}</button></p>` : ""}
     ${sheetFoot(`<button class="primary" data-solve="1" data-solvefrom="${solveFrom()}" data-close="1">${solveWord()}</button>`)}`;
   showSheet();
 }
-function refreshRules(){ const sc = $(".sheet") ? $(".sheet").scrollTop : 0; openRules(); const sh = $(".sheet"); if (sh) sh.scrollTop = sc; }
+function refreshRules(){ const sc = $(".sheet") ? $(".sheet").scrollTop : 0, a = document.activeElement, at = a && $("#sheet").contains(a) ? a.id ? "#" + a.id : [...a.attributes].filter(x => x.name.startsWith("data-")).map(x => `[${x.name}="${x.value}"]`).join("") : ""; openRules(); const sh = $(".sheet"); if (sh) sh.scrollTop = sc;
+  const t = at && ($("#sheetBody " + at) || $("#sheetTitle")); if (t && t !== document.activeElement) t.focus({preventScroll: true}); }
 // iPhone home-screen apps: after the keyboard closes, the bottom bar can stay where the keyboard's edge was.
 // Hide the bar while the keyboard is up, and nudge the page back into place when it goes.
 (function(){
@@ -6949,7 +6956,7 @@ function profRes(k, R = RULES){
 let PROF_ID = 0;
 state.profBusy = null; state.profErr = {}; state.pitchSrc = "plan"; state.planView = "plans"; state.wantProf = null;
 const doneSure = r => r && r.set && r.set.sure && r.set.sure.done ? r.set.sure : null, sureNext = () => { if (state.exact && !doneSure(state.exact)) startSure(); };
-function showProfile(k, r){ RULES.risk = k; state.sqShow = "pitch"; const set = ensureSet(r); set.sel = 0; showResult(firstTile(set).res); const a = document.activeElement, sh = $("#sheet");   // the slider itself, or a panel beside the page, is no reason to wait
+function showProfile(k, r){ RULES.risk = k; state.sqShow = "pitch"; const set = ensureSet(r); set.sel = 0; showResult(firstTile(set).res); setTimeout(() => { if (state.exact && state.exact.set === set) askWithout(firstTile(set).base); }, 0); const a = document.activeElement, sh = $("#sheet");   // the slider itself, or a panel beside the page, is no reason to wait
   if (typing() || (sh.open && !sh.classList.contains("side"))) softRender(); else softScroll(render); }
 // put a finished plan on the page. look: only looking at another choice, so what Home says stays as it was
 function showResult(r, look = false){
@@ -7240,7 +7247,7 @@ function boughtSold(){
 const NEAR_SHARE = 0.5, NEAR_PTS = 1.5, NEAR_HIT = 0, NEAR_MIN = 0.5, CLOSE_PTS = 1.0, LEVEL_PTS = 0.5, BEHIND_MAX = 3, REPL_WEEK = 40, REPL_NOW = 10, NEAR_TIME = 30;
 const tenths = x => Math.round(x * 10),
   // the rules and drafted moves these plans were solved with. Not the draft as it is now: “Save this team” adds the plan's own answer to that
-  planRules = res => withRisk((res.set && res.set.rules) || RULES, res.risk || "balanced"), idsOf = l => l.map(p => p.id).sort((a, b) => a - b).join();
+  planRules = res => withRisk(res.rules0 || (res.set && res.set.rules) || RULES, res.risk || "balanced"), idsOf = l => l.map(p => p.id).sort((a, b) => a - b).join();
 // does this plan do anything to the team this week; and the plan that makes no transfer, which everything is compared with
 const planActs = res => res.steps[0].buys.length > 0 || res.steps[0].chip === "wc" || res.steps[0].chip === "fh", baseOf = res => planActs(res) ? res.waitPlan || null : res;
 // The solver's own measure, worked out from the plan's squads: later weeks count less, subs by how often they come on, −4 a hit,
@@ -7350,7 +7357,7 @@ async function betterSwaps(res, live = () => true){
   const st = res.steps[0], went = () => { if (!live()) throw new Error("CANCELLED"); }; if (res.outOfTime || res.rough || res.limit || !st.buys.length || st.chip === "wc" || st.chip === "fh") return res;
   let best = res;
   for (const c of st.buys){
-    if (ownMove(res, st, c)) continue; await new Promise(r => setTimeout(r, 0)); went();
+    if (fixedMove(res, st, c)) continue; await new Promise(r => setTimeout(r, 0)); went();
     const rows = replaceRows(best, c), mine = rows.find(r => r.p === c);
     if (mine.gap > 0.05) best = rows[0].res; else if (best === res) (ROWS_OF.get(res) || ROWS_OF.set(res, new Map()).get(res)).set(c.id, rows);
   }
@@ -7606,13 +7613,13 @@ function rowBody(res, st, o, c, n, own, g = null){
   const m = rowImpact(res, st, o, c), stay = shortStay(res, st, c), first = st.t === (res.start || 0), role = [stay && stay.text, moveRole(m, o, c, res, st)].filter(Boolean).join(" "), risk = res.risk || "balanced", lean = risk !== "balanced" && m.gain < MIN_MOVE && (risk === "safe" ? -1 : 1) * swingChange(res, o, c) >= 0.2, adds = Math.abs(m.gain) < 0.05 ? "Adds nothing" : m.gain > 0 ? `Adds ${f1(m.gain)}` : `Takes ${f1(-m.gain)}`,
     // a move that loses points by itself: what its money, or its place, goes to
     costs = l => l.filter(([a, b]) => b !== c && (sellPriceOf(a) || a.price) < b.price - 0.05).map(x => esc(x[1].n)), pays = m.gain >= -0.05 || n < 2 || lean ? "" : g && g.together && g.why === "club" && g.room && g.room !== c ? `makes room for ${esc(g.room.n)}` : g && g.together && g.saver && g.saver[1] === c && g.frees >= 0.05 && costs(g.pairs).length ? `frees ${money(g.frees)} for ${andList(costs(g.pairs))}` : "helps pay for the others", yours = (res.yours || []).includes(c.id), tag = first && outTag(c);
-  return `<div class="pq-rb">${own ? `<p>You drafted this one yourself, so the plan is built around it.</p><div class="pillrow"><button class="pillbtn" data-pqown="${c.id}">Change this move</button></div>` : first ? `<div data-pqbox="${c.id}">${repsHtml(res, o, c)}</div>` : ""}
+  return `<div class="pq-rb">${own ? askedOne(res, c) ? `<p>You asked for him, so the plan is built around him.</p><div class="pillrow"><button class="pillbtn" data-planwithout="${c.id}">Plan without him</button></div>` : `<p>You drafted this one yourself, so the plan is built around it.</p><div class="pillrow"><button class="pillbtn" data-pqown="${c.id}">Change this move</button></div>` : first ? `<div data-pqbox="${c.id}">${repsHtml(res, o, c)}</div>` : ""}
     ${tag && c.st === "d" ? `<p class="downc">${esc(c.n)} has ${anNum(pct(fplChance(c)))} chance of playing. Check before the deadline.</p>` : ""}${role ? `<p>${role}</p>` : ""}<p>${pays ? `On its own this move costs you ${f1(-m.gain)} points${res.H > 1 ? ` over ${nWord(res.H)} weeks` : ""}. It’s here because it ${pays}` : `${adds} ${m.gain < -0.05 ? "from" : "to"} your team over the plan${n > 1 ? ", with the other moves already made" : ""}${lean ? `. It’s here because it ${risk === "safe" ? "keeps you closer to the average team" : "moves you further from the average team, up or down"}` : ""}`}.</p>${gainBars(stay ? m.weeks.slice(0, stay.n) : m.weeks, st.t)}
     ${first ? `<p data-surefor="${c.id}">${sureText(c.id)}</p>` : waitLine(c, GWW(st.t), "Check his news before you make it.")}
     <div class="pillrow"><button class="pillbtn" data-open="${c.id}">About ${esc(c.n)}</button>${yours || own ? "" : `<button class="pillbtn" data-notmove="${o.id}:${c.id}">Not this move</button>`}</div></div>`;
 }
 function moveRow(res, st, o, c, n, g = null){
-  const m = rowImpact(res, st, o, c), first = st.t === (res.start || 0), key = `pqrow${first ? "" : st.t + "-"}${o.id}`, own = first && ownMove(res, st, c), known = first && !own && (rowsKnown(res, c) || (foldOpen(key) && rowsFor(res, c))), pill = known ? pillWords(known, c) || "More" : "";
+  const m = rowImpact(res, st, o, c), first = st.t === (res.start || 0), key = `pqrow${first ? "" : st.t + "-"}${o.id}`, own = first && fixedMove(res, st, c), known = first && !own && (rowsKnown(res, c) || (foldOpen(key) && rowsFor(res, c))), pill = known ? pillWords(known, c) || "More" : "";
   return `<details class="pq-row" data-fold="${key}"><summary>${photo(c, 46)}<span class="pq-rt"><small>${esc(o.n)} out</small><b>${esc(c.n)}</b></span><small class="pq-rn">${T[c.t].short}, ${money(c.price)}. ${rowNote(res, st, o, c, m, g)}</small>${own ? `<span class="pq-pill">Yours</span>` : first ? `<span class="pq-pill" data-pqpill="${c.id}">${pill}</span>` : ""}<i class="pq-chev" aria-hidden="true">›</i></summary>${rowBody(res, st, o, c, n, own, g)}</details>`;
 }
 const listNames = l => l.map(p => esc(p.n)).join(", ");
@@ -7653,8 +7660,8 @@ function otherSay(o, b, f, than = ""){
   const wk = f.later ? `in GW${f.g}` : "this week", over = jtOver(f.H, wk), d = o.six - b.six, k = b.left - o.left;
   if (Math.abs(d) < 1) return `About the same${than && " as " + than} ${over}.`;
   if (d < 0) return `About ${jtPts(d)} less${than && " than " + than} ${over}.`;
-  if (o.score >= b.score - 0.05) return `It scores ${d < 3 ? "a little " : ""}more ${over}, but ${o.n > b.n ? "not enough to be worth using a transfer on" : "by too little to be sure of"}.`;   // ahead on the solver's own measure too: it's the 1 and 2-point bars that turned it down
-  return `It scores more ${over}, but ${o.hits > b.hits ? `costs ${4 * (o.hits - b.hits)} more points now` : k > 0 && f.ftv > 0 ? `leaves you with ${k === 1 ? "one free transfer" : `${nWord(k)} free transfers`} fewer` : o.week < b.week - 0.05 ? `less ${wk}, and later weeks are harder to predict` : o.six - o.week > b.six - b.week + 0.05 ? "most of that comes in later weeks, which are harder to predict" : "it does less for your bench"}.`;
+  if (o.score >= b.score - 0.05) return `It scores ${d < 3 ? "a little " : ""}more${than && " than " + than} ${over}, but ${o.n > b.n ? "not enough to be worth using a transfer on" : "by too little to be sure of"}.`;   // ahead on the solver's own measure too: it's the 1 and 2-point bars that turned it down
+  return `It scores more${than && " than " + than} ${over}, but ${o.hits > b.hits ? `costs ${4 * (o.hits - b.hits)} more points now` : k > 0 && f.ftv > 0 ? `leaves you with ${k === 1 ? "one free transfer" : `${nWord(k)} free transfers`} fewer` : o.week < b.week - 0.05 ? `less ${wk}, and later weeks are harder to predict` : o.six - o.week > b.six - b.week + 0.05 ? "most of that comes in later weeks, which are harder to predict" : "it does less for your bench"}.`;
 }
 // The headline and the lines under it, from plain facts (tested on made-up ones). f: {kind: pick | other | own, plan, pick, alt, base, noneLeft, late,
 // rough, wait, fragile, ft, ftv, g, H, later, hitsOff, risk, gives, own, forced, done}. plan is the one on show, pick our own, alt the best plan with a
@@ -7671,21 +7678,27 @@ function choiceWords(f){
     if (f.done) return out(n ? `Your Wildcard: ${plural(n, "more change")}` : "Your Wildcard is played", n ? "Changes stay free until the deadline." : "No more changes needed.", rough);
     return out("Play your Wildcard", f.kind === "other" ? otherSay(b, f.pick, f, "our pick") : !f.base ? `You’ve set it for ${f.later ? `GW${f.g}` : "this week"}, so there’s nothing to compare it with.` : gain(b.six, "keeping it") || `About level with keeping it, ${over}.`, rough || `${plural(n, "change")}, all free.`); }
   if (b.chip === "fh") return out("Play your Free Hit", f.kind === "other" ? otherSay(b, f.pick, f, "our pick") : (f.base && gain(b.six, "saving it")) || "This team lasts one week, then yours comes back.", rough || (f.base && f.kind !== "other" && gain(b.six, "saving it") ? "This team lasts one week, then yours comes back." : ""));
-  if (f.kind === "own" && f.capOnly) return out(make, f.own, "", cost, head);
+  // under 1.5 points it's a small gain, so it's an offer and not an order (v6.81). Only the captain changed: still our pick's moves
+  const bold = f.risk === "safe" || f.risk === "aggressive", o1 = f.kind === "own" && f.capOnly ? f.pick : b, may = n && f.base && o1.six < 1.5 && !bold ? `${plural(n, "transfer")}${b.hits ? ` for ${4 * b.hits} points` : ""}${at}, only if you fancy ${n === 1 ? "it" : "them"}` : "";
+  if (f.kind === "own" && f.capOnly) return out(may || make, f.own, "", cost, may || head);
   if (f.kind === "own") return out(n ? `Your version: ${plural(n, "transfer")}` : "Your version: no transfer", f.own, "", cost, n ? `Your version: ${plural(n, "transfer")}${at}` : "");
-  if (f.kind === "other") return out(make, otherSay(b, f.pick, f, "our pick"), n || f.forced || !b.free ? "" : full ? `You’d still have ${FT_CAP} free transfers ${jtNext(f)}: that’s the most allowed.` : `You’d have ${plural(b.free, "free transfer")} ${jtNext(f)}.`, cost, head);
+  if (f.kind === "other") return out(may || make, otherSay(b, f.pick, f, "our pick"), n || f.forced || !b.free ? "" : full ? `You’d still have ${FT_CAP} free transfers ${jtNext(f)}: that’s the most allowed.` : `You’d have ${plural(b.free, "free transfer")} ${jtNext(f)}.`, cost, may || head);
+  // built around someone you asked for: what that costs against our pick without him, never an order
+  if (f.asked){ const a = f.asked, him = a.many ? "them" : "him", late = a.late.length ? `${andList(a.late.map(([x, g]) => `${x} arrives in GW${g}`))}.` : "", has = !a.same && a.has || [], than = has.length ? "our own pick" : `our pick without ${him}`, also = has.length ? `Our own pick buys ${a.many ? andList(has.map(([x, g]) => `${x} in GW${g}`)) : `him in GW${has[0][1]}`}.` : "";
+    const say = f.asked.same ? `${a.many ? "They’re" : "He’s"} in our own pick too, so this is the plan we’d choose anyway.` : a.free ? otherSay(b, a.free, f, than) : a.wait ? `Comparing it with ${than}…` : `${n || !late ? `The best plan we found with ${him} in it, ${over}.` : late}`;
+    return out(`With ${a.names}: ${n ? plural(n, "transfer") : "no transfer yet"}`, say, rough || also || (say === late ? "" : late), cost); }
   if (n){
     // one quieter line at most, the most useful first
-    const bold = f.risk === "safe" || f.risk === "aggressive", lean = f.risk === "safe" ? "stay close to what other managers own" : "be different from other managers", small = b.six < 1.5;
+    const lean = f.risk === "safe" ? "stay close to what other managers own" : "be different from other managers", small = b.six < 1.5;
     const short = f.H <= 2 ? `This only looks at ${f.H === 1 ? `GW${f.g}` : `GW${f.g} and GW${f.g + 1}`}. A longer plan may choose other moves.` : "";
     const extra = rough || (b.hits && f.wait ? "Still checking a plan without the points cost…" : "") || built || (full && f.base ? `${small ? "But waiting" : "Waiting"} wastes a free transfer: you have ${f.ft}, the most allowed.` : "") || short || (f.fragile ? `It’s a close decision: small changes to the numbers can change ${n === 1 ? "this move" : "these moves"}.` : small && f.base && !b.hits ? `${n === 1 ? "It’s" : "They’re"} free, but waiting a week is fine too.` : "");
-    if (bold) return out(make, `Your ${f.risk} plan${f.gives >= 1 ? `. It gives up about <b>${jtPts(f.gives)}</b> ${over} to ${lean}.` : f.risk === "safe" ? ": it leans to players most managers own." : ": it leans to players fewer managers own."}`, extra, cost, head);   // no gain against waiting: its own waiting plan isn't the usual one
+    if (bold) return out(`Your ${f.risk} plan: ${plural(n, "transfer")}`, f.gives >= 1 ? `It gives up about <b>${jtPts(f.gives)}</b> ${over} to ${lean}.` : `It leans to players ${f.risk === "safe" ? "most" : "fewer"} managers own.`, extra, cost);   // neither an order nor an offer: its own waiting plan isn't the usual one
     if (!f.base) return out(make, f.forced ? f.forced : `Your rules need a transfer ${wk}, so there’s no plan without one.`, rough || first || short, cost, head);
     // level with waiting on plain points: say what the solver saw in it
     const more = b.left - (f.noneLeft ?? b.left), kept = more > 0 && f.ftv > 0, say = gain(b.six, "waiting") || (b.six <= -0.5 ? b.week >= 0.5 ? `About ${jtPts(b.week)} better ${wk}, but about ${jtPts(b.six)} less ${over}.${kept ? ` You’d keep ${moreFree(more)}.` : ""}` : `About ${jtPts(b.six)} less than waiting ${over}, but ${kept ? `you’d keep ${moreFree(more)}` : "it does more for your bench"}.`
       : more > 0 && f.ftv > 0 ? `About level with waiting on points ${over}, but you’d keep ${moreFree(more)}.`
       : b.week >= 0.5 ? `Most of the gain is ${wk}. ${f.H > 1 ? "Later weeks are harder to predict, so we trust them less." : ""}`.trim() : "Just ahead of waiting, once we count your bench and trust later weeks less.");
-    return out(make, say, extra, cost && gain(b.six, "waiting") ? `${cost} The gain above already allows for that.` : cost, head);
+    return out(may || make, say, extra, cost && `${cost} The ${gain(b.six, "waiting") ? "gain" : "comparison"} above already allows for that.`, may || head);
   }
   const left = !f.ft ? `You have none free ${wk}, and will have ${b.free || 1} ${jtNext(f)}.` : full ? `You already have ${f.ft} free, the most allowed${f.alt && f.alt.six >= 0.5 ? ", so a small move costs you nothing if you fancy one" : ""}.` : `Save your free transfer${f.ft > 1 ? "s" : ""}, and you’ll have ${b.free || Math.min(FT_CAP, f.ft + 1)} ${jtNext(f)}.`;
   const say = f.alt ? waitWhy(f.pick, f.alt, f, wk) : f.wait ? "Still checking whether one is worth 4 points…" : !f.ft ? f.hitsOff ? "Your rules don’t allow points costs." : "Nothing is worth the 4 points it would cost." : "No transfer we found does enough for your team.";
@@ -7702,7 +7715,7 @@ function choiceFacts(set, k = set.sel){
   const mine = t.res !== t.base && t.res.picked === "user", bal = ["safe", "aggressive"].includes(best.risk) ? profRes("balanced") : null, alt = best.steps[0].buys.length || best.steps[0].chip ? null : best.alt || best.tried || (set.tiles.find(x => x !== first && x.base) || {}).base, facts = r => tileFacts({res: r}, base);
   return {kind: mine ? "own" : t === first ? "pick" : "other", plan: facts(t.res), pick: facts(best), alt: alt && alt.steps[0].buys.length ? facts(alt) : null, base: !!base && base !== best || !planActs(best), noneLeft: base ? ftLeft(base.steps) : null,
     late: best.outOfTime, rough: t.res.rough || t.res.limit, wait: waiting(set), fragile: setSure(set) === false, ft: best.ft0, ftv: +R.ftv || 0, g: GWW(s), H: best.H, later: s > firstOpen(), hitsOff: R.hits === "off", risk: best.risk || "balanced", gives: bal && bal !== best && bal.H === best.H ? shownGap(bal, best) : 0,
-    own: mine ? ownWords(set, t) : "", capOnly: mine && samePlan(t.res, t.base), first: (r => r && facts(r))(firstPick(best)), forced: own.length ? `Built around your ${own.length === 1 ? "move" : "moves"}: ${moveNames(own)}.` : "", done: best.steps[0].chip === "wc" && !s && wcPlayed()};
+    own: mine ? ownWords(set, t) : "", capOnly: mine && samePlan(t.res, t.base), first: (r => r && facts(r))(firstPick(best)), asked: t === first && best.steps[0].chip !== "wc" && best.steps[0].chip !== "fh" ? askedFacts(best, facts) : null, forced: own.length ? `Built around your ${own.length === 1 ? "move" : "moves"}: ${moveNames(own)}.` : "", done: best.steps[0].chip === "wc" && !s && wcPlayed()};
 }
 // What a rule or a move of yours costs: our pick from before you added it, solved on the same numbers and settings
 const FREE_PICKS = new WeakMap();   // for each draft, the picks solved so far
@@ -7714,6 +7727,44 @@ function notePick(res, R){ if (res.outOfTime || res.rough || res.limit) return; 
 function firstPick(best){
   const a = pickAsk(planRules(best), best.start || 0); if (!a.asks.size) return null;
   const l = (FREE_PICKS.get(RULES) || []).filter(e => e.key === a.key && e.asks.size < a.asks.size && [...e.asks].every(x => a.asks.has(x))).sort((x, y) => x.asks.size - y.asks.size); return l.length ? l[0].res : null;
+}
+// v6.81: someone the plan was told to buy (Picks > Build a plan around him, or Buy by in Rules). askedFor: {names, late: the ones who come in
+// later, [name, gameweek]}; withoutPick: our pick without those rules, solved in the background (askWithout) so the page can say what they cost
+function askedFor(res){
+  const own = new Set(res.sq0), l = planRules(res).buy.filter(r => P[r.id] && !own.has(r.id)).map(r => [r, res.steps.find(st => st.buys.some(p => p.id === r.id))]).filter(x => x[1]); if (!l.length) return null;
+  return {ids: l.map(x => x[0].id), names: andList(l.map(x => esc(P[x[0].id].n))), many: l.length > 1, late: l.filter(x => x[1] !== res.steps[0]).map(([r, st]) => [esc(P[r.id].n), GWW(st.t)])};
+}
+// has: the ones our own pick buys too, and when; same: it's our own pick as it stands, with each of them in by the week you asked for
+function askedFacts(best, facts){
+  const a = askedFor(best); if (!a) return null; const w = withoutPick(best), buy = planRules(best).buy, when = id => { const st = w && w.steps.find(x => x.buys.some(p => p.id === id)); return st ? GWW(st.t) : 0; };
+  return {...a, free: w && facts(w), has: a.ids.filter(when).map(id => [esc(P[id].n), when(id)]), same: !!w && samePlan(w, best) && a.ids.every(id => when(id) && when(id) <= buy.find(r => r.id === id).gw), wait: best.free0 === "wait"};
+}
+const askedOne = (res, c) => { const a = askedFor(res); return !!a && a.ids.includes(c.id); }, fixedMove = (res, st, c) => ownMove(res, st, c) || askedOne(res, c);   // moves nobody else is offered for
+const noBuys = R => ({...R, buy: []}), sameAsks = (a, b) => a.key === b.key && a.asks.size === b.asks.size && [...a.asks].every(x => b.asks.has(x));
+function withoutPick(best){ const a = pickAsk(noBuys(planRules(best)), best.start || 0), e = (FREE_PICKS.get(RULES) || []).find(x => sameAsks(x, a)); return e ? e.res : null; }
+function askWithout(res){
+  if (!askedFor(res) || res.outOfTime || res.free0 || withoutPick(res)) return;
+  res.free0 = "wait"; const R = RULES, rules = noBuys(planRules(res)), s = res.start || 0, a = pickAsk(rules, s), sq = res.sq0.map(x => P[x]).filter(Boolean);
+  const run = async live => {
+    try { const r = await solveExact(sq, res.bank0, res.ft0, {rules, start: s, H: res.H, noWhy: true, live}); r.rules0 = rules; await betterSwaps(r, live);
+      const l = FREE_PICKS.get(R) || FREE_PICKS.set(R, []).get(R); if (!r.outOfTime && !r.rough && !r.limit){ l.push({...a, res: r}); if (l.length > 6) l.shift(); } res.free0 = "done"; drawHead(); drawWays(); }
+    catch(e){ if (!live() && state.exact && state.exact.set === res.set){ res.set.jobs.push(run); return; } res.free0 = live() ? "done" : null; drawHead(); if (e.message === "DOWNLOAD") throw e; } };
+  queueJob(run);
+}
+// from a player's sheet on Picks: buy him by that gameweek and work out the rest of the team round him
+function planAround(id){
+  const p = P[id], i = bpWeek(), g = GWS[i]; if (!p) return;
+  const u = {R: RULES, lock: [...RULES.lock], ban: [...RULES.ban], buy: RULES.buy.map(r => ({...r})), sell: RULES.sell.map(r => ({...r})), H: RULES.H}, mine = state.squad.ids.includes(id), was = RULES.ban.includes(id) || RULES.buy.some(r => r.id === id && r.ban);
+  if (mine) setRule("lock", id); else { u.around = id; setRule("buy", id, g); if (was) RULES.buy.find(r => r.id === id).ban = 1; RULES.H = Math.max(planN(), i + 1); }   // ban: he goes back to never buy if you change your mind
+  saveRules(); NM_UNDO = u;
+  Object.assign(state, {squadView: "mine", pitchGw: firstOpen(), pitchSrc: "plan", planView: "plans", nmToast: null}); SHEET_OPENER = null; closeSheet(); toast(`Working out a plan with ${p.n} in it…`);
+  const go = () => setTimeout(() => { toSolve(); runSolve(); }, 80);
+  if (location.hash === "#squad"){ render(); go(); } else { location.hash = "#squad"; setTimeout(go, 200); }
+}
+// back to a plan with nobody asked for
+function planWithout(id = 0){
+  const a = state.exact && askedFor(state.exact); if (!a) return; const names = id && P[id] ? P[id].n : plainText(a.names); (id ? [id] : a.ids).forEach(x => { const never = RULES.buy.some(r => r.id === x && r.ban); clearRule(x); if (never) RULES.ban.push(x); }); SHEET_OPENER = null; closeSheet(); NM_UNDO = null; saveRules(); render(); toast(`Working out a plan without ${names}…`);
+  setTimeout(() => { toSolve(); runSolve(); }, 80);
 }
 const choiceLine = (set, k) => choiceWords(choiceFacts(set, k));
 
@@ -7766,7 +7817,7 @@ function altsRow(res, o, c){
 }
 function settleAlts(res){
   const set = res.set; if (!set || res.settling || ALTS_ASKED.has(res)) return; const st = res.steps[0], prs = pairsOf(st), on = () => state.exact === res && !!$("[data-jtalts]");
-  const next = () => { for (const [o, c] of prs) if (!ownMove(res, st, c)){ const r = (altsFor(res, o, c) || []).find(r => r.held && !r.exact && !r.failed); if (r) return [o, c, r]; } return null; }; if (!next()) return; ALTS_ASKED.add(res);
+  const next = () => { for (const [o, c] of prs) if (!fixedMove(res, st, c)){ const r = (altsFor(res, o, c) || []).find(r => r.held && !r.exact && !r.failed); if (r) return [o, c, r]; } return null; }; if (!next()) return; ALTS_ASKED.add(res);
   const job = async live => { for (let x; live() && on() && (x = next());){ const [o, c, r] = x;
       try { await exactRow(r, () => live() && on()); } catch(e){ if (!live() || !on()) break; r.failed = true; if (e.message === "DOWNLOAD") throw e; }
       const el = on() && $(`[data-jtalts="${c.id}"]`); if (el){ const a = document.activeElement, q = el.contains(a) ? backTo(a) : null; el.innerHTML = altsRow(res, o, c) || " "; const t = q && el.querySelector(q); if (t) t.focus({preventScroll: true}); } }
@@ -7780,12 +7831,12 @@ function fillAlts(){
     rowsFor(res, c); el.innerHTML = altsRow(res, q[0], c) || " "; setTimeout(next, 16); };
   setTimeout(next, 60);
 }
-const jtChangeAt = (res, c) => ownMove(res, res.steps[0], c) ? `data-pqown="${c.id}"` : `data-pqreps="${c.id}"`;
+const jtChangeAt = (res, c) => askedOne(res, c) ? `data-open="${c.id}"` : ownMove(res, res.steps[0], c) ? `data-pqown="${c.id}"` : `data-pqreps="${c.id}"`;
 function jtMove(res, q, [o, c], g){
-  const at = jtChangeAt(res, c), own = ownMove(res, res.steps[0], c);
+  const at = jtChangeAt(res, c), ask = askedOne(res, c), own = ask || ownMove(res, res.steps[0], c);
   return `<li class="jt-row"><div class="jt-mv"><button class="jt-o" data-open="${o.id}" aria-label="Out: ${esc(o.n)}, ${money(sellPriceOf(o) || o.price)}. About him">${photo(o, 48, "card", {cls: "jt-po"})}<span><b>${esc(o.n)}</b><em>${money(sellPriceOf(o) || o.price)}</em></span></button>${jtArrow}
-    <button class="jt-n" ${at} aria-label="In: ${esc(c.n)}, ${money(c.price)}, ${esc(fxSay(c, g))}. See other players">${photo(c, 56, "card", {cls: "jt-pn"})}<span><b>${esc(c.n)}</b><em>${money(c.price)}</em>${jtMatch(c, g)}</span></button><button class="jt-chg" id="jtch${c.id}" ${at} aria-label="Change ${esc(c.n)}">Change</button></div>
-    <p class="jt-why">${jtReason(res, q, [o, c])}</p>${own ? "" : `<div class="jt-ors" data-jtalts="${c.id}">${altsRow(res, o, c)}</div>`}</li>`;
+    <button class="jt-n" ${at} aria-label="In: ${esc(c.n)}, ${money(c.price)}, ${esc(fxSay(c, g))}. ${ask ? "About him" : "See other players"}">${photo(c, 56, "card", {cls: "jt-pn"})}<span><b>${esc(c.n)}</b><em>${money(c.price)}</em>${jtMatch(c, g)}</span></button>${ask ? `<button class="jt-chg" id="jtch${c.id}" data-planwithout="${c.id}" aria-label="Remove ${esc(c.n)} from the plan">Remove</button>` : `<button class="jt-chg" id="jtch${c.id}" ${at} aria-label="Change ${esc(c.n)}">Change</button>`}</div>
+    <p class="jt-why">${ask ? "You asked for him. " : ""}${jtReason(res, q, [o, c])}</p>${own ? "" : `<div class="jt-ors" data-jtalts="${c.id}">${altsRow(res, o, c)}</div>`}</li>`;
 }
 // the whole answer in one list: a row for each move, then the captain
 function jtList(res, g){
@@ -7860,7 +7911,7 @@ function savedHtml(v, i){
 /* #askrow: the question, progress while it's worked out, then the answer */
 const jtSay = c => `<h2 class="jt-h" id="jth" tabindex="-1">${c.head}</h2><p class="jt-b">${c.say}</p>${c.extra ? `<p class="jt-c">${c.extra}</p>` : ""}${c.warn ? `<p class="jt-w">${c.warn}</p>` : ""}`;
 // someone you’ve just asked to keep, or not to buy: said once, with the way back
-const jtKept = res => { const u = NM_UNDO; if (!u || u.R !== RULES) return ""; const k = RULES.lock.filter(x => !u.lock.includes(x) && res.sq0.includes(x)), b = RULES.ban.filter(x => !u.ban.includes(x)), l = k.length ? k : b, n = andList(l.map(x => esc(P[x].n))); return l.length ? `<p class="jt-c">${k.length ? `You’re keeping ${n}.` : `You’ve ruled out ${n}.`} <button class="term" data-undonm="1">Undo</button></p>` : ""; };
+const jtKept = res => { const a = askedFor(res), ask = a ? `<p class="jt-c">You asked for ${a.names}. <button class="term" data-planwithout="0">Plan without ${a.many ? "them" : "him"}</button></p>` : "", u = NM_UNDO; if (!u || u.R !== RULES) return ask; const k = RULES.lock.filter(x => !u.lock.includes(x) && res.sq0.includes(x)), b = RULES.ban.filter(x => !u.ban.includes(x)), l = k.length ? k : b, n = andList(l.map(x => esc(P[x].n))); return l.length ? `<p class="jt-c">${k.length ? `You’re keeping ${n}.` : `You’ve ruled out ${n}.`} <button class="term" data-undonm="1">Undo</button></p>` : ask; };
 /* the page in order: the answer in a line, the pitch, the moves and why, then everything else you could do */
 function barHtml(){
   const ex = state.exact, busy = state.solving && state.solving.R === RULES, kept = ex ? null : savedWeek(planStart()), W = ex && choiceLine(ensureSet(ex)), n = kept ? kept.buys.length : 0;
@@ -7950,7 +8001,7 @@ function planRows(set){
      if (t.state === "wait") return `<p class="jt-op jt-wt" role="status"><span><b>Looking for a simpler plan…</b></span></p>`;
     const st = t.res.steps[0], n = st.buys.length, ps = pairsOf(st), at = `data-pqtile="${k}"`;
     if (t === first && t.res !== t.base && t.res.picked) return planRow(at, `Your version: ${n ? `make ${plural(n, "transfer")}` : "make no transfer"}`, n ? `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.` : "Back to what you changed.");
-    if (t === first) return planRow(at, `Our pick: ${lowFirst(choiceWords({...f, kind: "pick"}).short)}`, n && !st.chip ? `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.` : "Back to what we’d do.");
+    if (t === first) return planRow(at, f.asked ? `Back to the plan with ${f.asked.names}` : f.risk === "safe" || f.risk === "aggressive" ? `Back to your ${f.risk} plan` : `Our pick: ${lowFirst(choiceWords({...f, kind: "pick"}).short)}`, n && !st.chip ? `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.` : "Back to what we’d do.");
     const o = tileFacts({res: t.res}, setBase(set)), same = otherSay(o, f.pick, f);
     if (!n) return planRow(at, a.chip === "wc" ? "Keep your Wildcard" : a.chip === "fh" ? "Keep your Free Hit" : "Make no transfer", o.free >= FT_CAP ? `You’d ${f.ft >= FT_CAP ? "still " : ""}have ${o.free} free transfers ${jtNext(f)}${f.ft >= FT_CAP ? `, because ${FT_CAP} is the most allowed` : ""}.` : `You’d have ${plural(o.free, "free transfer")} ${jtNext(f)}.`);
     const keep = a.sells.filter(p => !st.sells.includes(p)).sort((x, y) => y.price - x.price)[0];
@@ -8176,6 +8227,7 @@ function replaceRow(res, x, o, r, our, best, acts = ""){
 function openReplace(id, mode = ""){
   const ex = planShown(), x = P[id], st = ex && ex.steps[0]; if (!x) return;
   if (!st || !st.squad.includes(x) || st.chip === "wc" || st.chip === "fh"){ if (mode) closeSheet(); return; }
+  if (!mode && st.buys.includes(x) && askedOne(ex, x)){ openPlayer(id); return; }   // you asked for him: nobody else to offer
   if (!mode) Object.assign(state, {rq: "", rqN: 20, rqAny: false}); if (mode === "pick") Object.assign(state, {rq: "", rqN: 20}); state.rqX = id;
   const s = ex.start || 0, H = ex.H, g = GWW(s), pr = pairsOf(st).find(([, c]) => c === x), o = pr ? pr[0] : x, q = norm(state.rq), rows = replaceList(ex, x, state.rqAny, q), known = rowsFor(ex, x), ok = known.filter(r => !r.error), n = st.buys.length + 1, hit = Math.max(0, n - ex.ft0) > st.hits, win = bpWindow(H);
   // pinned above the rest: our pick, yours if you've changed it, and the best swap when we'd keep him
@@ -8245,7 +8297,7 @@ function viewPicks(){
   const later = shown.filter(x => x.k > 3), none = `<p class="lede">${squad ? `None of them can be bought by selling one of your ${POS_MANY[pos]}.` : "Nobody to show."}</p>`;
   return `<div class="segc bp-seg" role="group" aria-label="Position">${[1, 2, 3, 4].map(k => `<button data-bppos="${k}" aria-pressed="${pos === k}">${upFirst(POS_MANY[k])}</button>`).join("")}</div>
     <div class="segc bp-seg" role="group" aria-label="Gameweek">${GWS.map((g, k) => k < f0 ? "" : `<button data-bpgw="${g}" aria-pressed="${!all && k === i}">GW${g}</button>`).join("")}<button data-bpgw="all" aria-pressed="${all}">${plural(n, "week")}</button></div>
-    <div class="bp-lead"><p>${afford ? `The most points ${when} you could buy without selling someone better.` : `The most points ${when}, whoever you own.`}</p>${squad ? `<button class="bp-af" data-bpafford="1" role="switch" aria-checked="${state.bpAfford}">I can afford<span class="tgl${state.bpAfford ? " on" : ""}"><i></i></span></button>` : ""}</div>
+    <div class="bp-lead"><p>${afford ? `The most points ${when} you could buy without selling someone better.` : `The most points ${when}, whoever you own.`}${squad ? " Tap anyone to build a plan around him." : ""}</p>${squad ? `<button class="bp-af" data-bpafford="1" role="switch" aria-checked="${state.bpAfford}">I can afford<span class="tgl${state.bpAfford ? " on" : ""}"><i></i></span></button>` : ""}</div>
     ${cards ? `<div class="bp-cards">${cards}</div>` : later.length ? "" : none}
     ${later.length ? `<h3>Also good</h3><ul class="bp-list">${wkHeads(ba, GWS.length)}${later.map(row).join("")}</ul>${boxKey(GWS.length, ba)}` : ""}
     ${play.length ? `<h3>Good if they play</h3><p class="bp-say">They’d be up with the best ${POS_MANY[pos]} if they played the whole match, but they might not.</p><ul class="bp-list">${play.slice(0, lim).map(maybe).join("")}</ul>${play.length > lim ? `<button class="optrow" data-bpmore="1" style="width:100%">Show ${play.length - lim} more</button>` : ""}` : ""}
@@ -8279,19 +8331,23 @@ function openPick(id){
       <ul class="bp-list">${l.map(r => pickRow({p: r.o, s: i, chip: true, big: r.no ? "–" : sgn(r.gain), tone: r.no ? "" : r.gain > 0.05 ? "up" : r.gain < -0.05 ? "down" : "", unit: r.no ? "" : "to your team", note: r.no ? ["bad", upFirst(r.no)] : does(r) || (Math.abs(r.sell - r.o.price) > 0.05 ? ["", `Sells for ${money(r.sell)}`] : null), off: !!r.no, attrs: r.no ? "" : `data-draftin="${id}" data-draftout="${r.o.id}" data-draftgw="${g}"`, label: `${esc(r.o.n)}, ${sgn(r.gain)} points to your team, sells for ${money(r.sell)}${does(r) ? `. ${does(r)[1]}` : ""}`})).join("")}</ul>
       <p class="bp-key">This saves it here, not in FPL.</p>`;
   }
+  const around = squad && !has && p.st !== "u" && (ex || w.chip !== "fh");
   $("#sheetBody").innerHTML = `<div class="bp-top">${photo(p, 92, "card")}<div><h2 id="sheetTitle">${mineDot(id)}${esc(p.n)}</h2><p>${esc(T[p.t].name)}, ${money(p.price)}</p><p>${fxChips(p, g)} <b>${f1(EPW(p, i))}</b> points in GW${g}${n > 1 ? `, <b>${f1(epSum(p, i, GWS.length))}</b> over ${nWord(n)} weeks` : ""}</p>${noteHtml(nt)}</div></div>
     <p class="bp-say">${nt && !cantPlay(p) ? esc(bpWhy(p, i)) : bpRank(p, i)}</p>
+    ${around ? `<button class="primary bp-wide" data-planaround="${id}">Build a plan around him</button><p class="bp-key">${state.squad.ids.includes(id) ? "We’ll keep him" : `We’ll buy him ${i > firstOpen() ? `by GW${g}` : `in GW${g}`}`} and work out your best team with him in it.</p>` : ""}
     <button class="secbtn bp-wide" data-open="${id}">About ${esc(p.n)}</button>${body}${sheetFoot()}`;
   showSheet();
 }
 // the way in from anywhere: data-bpgo="position:gameweek" (or all)
 document.addEventListener("click", e => {
-  const el = e.target.closest && e.target.closest("[data-bpwk],[data-bppos],[data-bpgw],[data-bpafford],[data-bpmore],[data-bpopen],[data-bpout],[data-bpswap],[data-bpgo]"); if (!el) return; const d = el.dataset;
+  const el = e.target.closest && e.target.closest("[data-bpwk],[data-bppos],[data-bpgw],[data-bpafford],[data-bpmore],[data-bpopen],[data-bpout],[data-bpswap],[data-bpgo],[data-planaround],[data-planwithout]"); if (!el) return; const d = el.dataset;
   if (d.bpwk){ state.bpWk = d.bpwk; state.tqN = 30; state.rqN = 20; bpRedraw(`[data-bpwk="${d.bpwk}"]`); }
   else if (d.bppos){ state.bpPos = +d.bppos; state.bpMore = false; softScroll(render); announce(upFirst(POS_MANY[state.bpPos])); }
   else if (d.bpgw){ state.bpGw = d.bpgw; state.bpMore = false; softScroll(render); announce(d.bpgw === "all" ? "All weeks together" : `Gameweek ${d.bpgw}`); }
   else if (d.bpafford){ state.bpAfford = !state.bpAfford; softScroll(render); }
   else if (d.bpmore){ const n = [...document.querySelectorAll(".bp-if")].length; state.bpMore = true; softScroll(render); const b = [...document.querySelectorAll(".bp-if")][n]; if (b) b.focus({preventScroll: true}); }
+  else if (d.planaround) planAround(+d.planaround);
+  else if (d.planwithout) planWithout(+d.planwithout);
   else if (d.bpopen) openPick(+d.bpopen);
   else if (d.bpout){ state.pitchGw = bpWeek(); Object.assign(state, {tq: "", tqWho: "can", tqN: 30, tqOut: +d.bpout}); openTransferOut(+d.bpout); }
   else if (d.bpswap){ const [x, y] = d.bpswap.split(":").map(Number); state.squadView = "mine"; pickReplacement(x, y); window.scrollTo(0, 0); }
@@ -8988,7 +9044,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-tqwho],[data-tqmore],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-prview],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
+  const el = e.target.closest("[data-ruleall],[data-rulemore],[data-tqwho],[data-tqmore],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-prview],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -9022,7 +9078,9 @@ document.addEventListener("click", e => {
   else if (d.swapsopen){ const box = $("#pswaps"); if (box){ box.hidden = !box.hidden; el.setAttribute("aria-expanded", String(!box.hidden)); } }
   else if (d.lgview){ state.lgView = d.lgview; render(); }
   else if (d.chiphelp){ openChipHelp(state.chipPlan); }
-  else if (d.rules){ openRules(); }
+  else if (d.rules){ Object.assign(state, {ruleQ: "", ruleAll: false}); openRules(); }
+  else if (d.ruleall){ state.ruleAll = !state.ruleAll; refreshRules(); }
+  else if (d.rulemore){ state.ruleMore = !state.ruleMore; refreshRules(); }
   else if (d.rulemode){ const id = +d.pid; if (d.rulemode === "keep") setRule("lock", id); else { clearRule(id); saveRules(); } render(); }
   else if (d.step){ if (d.step === "ft") state.squad.ft = Math.max(0, Math.min(5, Number(state.squad.ft || 0) + +d.d)); else state.squad.bank = Math.max(0, Math.round((Number(state.squad.bank || 0) + 0.1 * +d.d) * 10) / 10);
     saveSquad(); state.plan = null; state.chipPlan = null; render(); }
@@ -9078,7 +9136,7 @@ document.addEventListener("click", e => {
   else if (d.key){ openKey(); }
   else if (d.splitsort){ state.splitSort = d.splitsort; softScroll(render); }
   else if (d.ruletoggle){ const id = +d.pid, r = ruleFor(id); if (r && r.kind === d.ruletoggle){ clearRule(id); saveRules(); } else setRule(d.ruletoggle, id);
-    render(); if ($("#sheet").open){ if ($("#sheet").classList.contains("psheet")) openPitchPlayer(id); else openPlayer(id); } }
+    render(); if ($("#sheet").open && !$("#sheet #ruleq")){ if ($("#sheet").classList.contains("psheet")) openPitchPlayer(id); else openPlayer(id); } }
   else if (d.planswitch !== undefined){ if (el.closest("#sheet")) closeSheet(); switchPlan(+d.planswitch); render(); }
   else if (d.plannew){ newPlan(d.plannew === "copy"); render(); toast(`${RULES.name} created${d.plannew === "copy" ? " as a copy of your rules" : ""}. Change the rules and solve to compare.`); }
   else if (d.plandel){ deletePlan(); render(); }
