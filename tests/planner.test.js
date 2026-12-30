@@ -63,7 +63,7 @@ async function openLive(stage, o = {}){
   const BIG = [...Array(100)].map((_, k) => [k < 50 ? 200 + k : k === 69 ? me : 300 + k, k < 50 ? k + 1 : k + 551]);   // the top 50, then 601st to 650th with you 620th
   const my = {v: 2, id: String(1000 + me), at: Date.parse(at), gw: 17, leagues: [{id: 77, name: "Test league", kind: o.kind || "classic", gw: 17, my_rank: o.big ? 620 : 1, size: 8, entries: null, rows: []}],
     my: {id: 1000 + me, team: "Mine", manager: "A B", ids: t[6], bank: 0, ft: 1, gw: 17, chips: {}, chips_used: [], picks: pk.picks, active_chip: pk.active_chip, hits: t[2], auto: [], prev: o.first ? null : {gw: 16, total: t[1], rank: t[0]}}};
-  const store = {"fpllab.guide.v1": "1", "fpllab.version.v1": "6.75", ...(o.none ? {} : {"fpllab.myid.v1": my.id, "fpllab.mydata.v1": JSON.stringify(my)}), ...o.store};
+  const store = {"fpllab.guide.v1": "1", "fpllab.version.v1": "6.76", ...(o.none ? {} : {"fpllab.myid.v1": my.id, "fpllab.mydata.v1": JSON.stringify(my)}), ...o.store};
   await ctx.addInitScript(x => { if (!localStorage.getItem("fpllab.guide.v1")) Object.entries(x).forEach(([k, v]) => localStorage.setItem(k, v)); }, store);
   const pg = await ctx.newPage(); pg.errs = []; pg.net = net; pg.on("pageerror", e => pg.errs.push(e.message)); await pg.goto("http://localhost:8777/" + (o.hash || "")); await pg.waitForFunction(() => window.__t && __t.D && __t.state.live, null, {timeout: 20000}); return pg;
 }

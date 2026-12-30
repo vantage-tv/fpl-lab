@@ -1814,3 +1814,19 @@ App side, all in the module "v6.75: live" in `site/index.html` (classes `.lw-`):
 - Tests: `node tests/live.test.mjs` (relay) and RankSample in test_engine.py; in the planner suite, groups "live ..." with `tests/fixtures/live-gw17.json.gz` (made-up teams, scores and table; the answers come from the Python version). Service worker cache fpl-lab-v29.
 - **First real matches** (GW17, 26 Dec): points matched FPL's for every team compared (80 at a time, during and after five matches); live rank typically 1-4% from FPL's. FPL's own
   points, totals and ranks (entry pages, league tables) move about once a minute, bonus from 20 minutes, no auto-subs. An entry's history page doesn't move. A point or two apart for some seconds is only timing.
+
+## Changes in v6.76 (model 2026.12-e, 30 Dec 2026)
+
+- **Why**: on FPL Bench's scoring (GW2-16) we trailed FPL Review by 0.057 RMSE and Solio by 0.045. Four lines of tests over three seasons (89 gameweeks), settings always from the other two seasons.
+- **Six parts, all kept** (removing any one makes squared error worse in all three seasons): players back from injury (`minutes_return`, `USE_MINUTES_RETURN`: a game missed injured used to look like being dropped); starting price
+  in the minutes model (`price_places`, fades after about 8 games); ownership and this week's buying on the chance of an hour (`crowd_minutes`, `CROWD_COEF`); clubs' starting ratings (`TEAM_START`, `season_rating`, worth 8 games);
+  calmer goal shares (`CALM_GOALS`: shots and box touches count beside xG) and calmer bonus (`CALM_BONUS`).
+- **Result**: squared error on players owned by 1%+ -0.065 (se 0.013), 59 of 89 weeks, all three seasons; weeks 2 to 6 -0.083 (se 0.009), 75 of 86. Best £100m squad +1.7 points a week (se 0.85). This season 2.974 -> 2.960: behind FPL
+  Review by 0.043 (was 0.057) and Solio by 0.030 (was 0.045). About a quarter to a third of the gap; we're still behind. GW2-16 squad points 962 -> 1007 (FPL Review 1002, Solio 1048, mostly noise).
+- **Rejected**: assists counted at FPL's rate plus harder pulls on shares and a bonus table (`level`): as good for the coming week, clearly worse for weeks 2 to 6 (-0.031 v -0.083) and forwards far too high.
+- **Settings with a twin**: `SETTINGS_NOT_LAST` lists every setting fitted on past matches; each needs NAME_NOT_LAST (fitted without last season) for last season's backtest. Refit both together. `MINUTES_COEF` is now a dict by which new inputs
+  are on ("none", "return", "price", "both"). This replaces MINUTES_COEF_THIS_SEASON.
+- Live, the week's buying comes from FPL's transfer counts and `total_players` (`own_changes`); offline runs have neither, so it counts as no change there. `crowd_words` explains a move of 10 points or more.
+- Checked: wrecking everything after a deadline doesn't move the coming week's numbers. In re-runs, weeks 2 to 6 use cup minutes from after the deadline (the old model did too; live runs can't), so those weeks look slightly better than they are, for both.
+- Not re-run: the planner's season replay. `meta.start_games` feeds the "where team ratings come from" bar. Service worker cache fpl-lab-v30.
+- **GW17 finished**: our points matched FPL's final ones for all 402 teams compared, auto-subs included; the final live rank was typically 1-4% out.

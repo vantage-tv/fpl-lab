@@ -425,6 +425,60 @@ class Summaries(unittest.TestCase):
         self.assertIn("one of Club 1’s forwards, taking 20%", text[104])
 
 
+class BackFromInjury(unittest.TestCase):
+    """minutes_return: a game missed through injury isn't the same as being left out."""
+    def run_(self, mins, flags, next_gw=None):
+        ev = list(range(1, len(mins) + 1))
+        return E.minutes_return(ev, mins, [int(m >= 60) for m in mins], lambda g: flags.get(g, "a"), next_gw or len(mins) + 1)
+
+    def test_never_hurt(self):
+        self.assertEqual(self.run_([90, 90, 0, 0, 90], {}), (0.0, 0.0, 0.0))          # two games on the bench, never flagged
+
+    def test_games_since_he_came_back(self):
+        back, reg, long_ = self.run_([90, 90, 0, 0, 90, 20], {3: "i", 4: "i"})
+        self.assertAlmostEqual(back, 0.6 ** 2)
+        self.assertAlmostEqual(reg, 0.6 ** 2 * 3 / 4)          # started 3 of the 4 games he was fit for
+        self.assertAlmostEqual(long_, 0.6 ** 2 * 2 / 8)
+
+    def test_hurt_after_the_deadline(self):
+        self.assertEqual(self.run_([90, 0], {3: "d"})[0], 1.0)           # no flag before gameweek 2, flagged by the next deadline
+        self.assertEqual(self.run_([90, 0], {})[0], 0.0)
+
+    def test_fades_out(self):
+        self.assertGreater(self.run_([0, 90, 90, 90, 90], {1: "i"})[0], 0)
+        self.assertEqual(self.run_([0, 90, 90, 90, 90, 90], {1: "i"}), (0.0, 0.0, 0.0))
+
+    def test_flag_but_he_played(self):
+        self.assertEqual(self.run_([90, 90], {2: "d"}), (0.0, 0.0, 0.0))
+
+    def test_settings_match_the_inputs(self):
+        n, back, price = len(E.MINUTES_FEATURES), len(E.MINUTES_RETURN), len(E.MINUTES_PRICE)
+        for c in (E.MINUTES_COEF, E.MINUTES_COEF_NOT_LAST):
+            for k, m in dict(none=n, price=n + price, both=n + back + price, **{"return": n + back}).items():
+                self.assertEqual([len(r) for r in c[k]], [m, m])
+
+    def test_each_switch_uses_its_own_settings(self):
+        d = NS(hist=pd.DataFrame([dict(element=1, event=e, minutes=90, starts=1) for e in (1, 2)]), snaps=pd.DataFrame(columns=["gw", "id", "status", "now_cost"]),
+               players=pd.DataFrame(dict(id=[1], team=1, status="a", element_type=3, now_cost=5.0)))
+        p = {}
+        for ret in (True, False):
+            for price in (True, False):
+                with mock.patch.object(E, "USE_MINUTES_RETURN", ret), mock.patch.object(E, "USE_MINUTES_PRICE", price):
+                    x, (p1, p60) = E.minutes_design(d, 2)[1], E.minutes_model(d, 2)[1]
+                    self.assertEqual(len(x), 15 + 3 * ret + 2 * price)
+                    p[ret, price] = p60
+        self.assertEqual(len(set(p.values())), 4)
+        with mock.patch.object(E, "USE_MINUTES_EXTRAS", True), self.assertRaises(ValueError):
+            E.minutes_model(d, 2)
+
+    def test_returning_regular_gets_more_than_a_dropped_one(self):
+        h = [dict(element=p, event=e, minutes=m, starts=int(m >= 60)) for p in (1, 2) for e, m in enumerate([90, 90, 90, 90, 0, 0, 25], 1)]
+        snaps = pd.DataFrame([dict(id=p, gw=g, status="i" if p == 1 and g in (4, 5) else "a") for p in (1, 2) for g in range(8)])
+        ds = NS(hist=pd.DataFrame(h), snaps=snaps, players=pd.DataFrame(dict(id=[1, 2], status="a", element_type=3, team=1, now_cost=5.0)))
+        m = E.minutes_model(ds, 7)
+        self.assertGreater(m[1][1], m[2][1] + 0.05)
+
+
 class Defcon(unittest.TestCase):
     """The chance of DEFCON points, worked out from action counts."""
 
@@ -1237,6 +1291,118 @@ class ExtraAssists(unittest.TestCase):
             self.assertEqual({a: b for a, b in on.items() if a != "assists"}, {a: b for a, b in off.items() if a != "assists"})
             self.assertEqual(d1["xa"], d0["xa"])                        # the xA shown stays plain xA
             (self.assertGreater if pos == 4 else self.assertEqual)(d1["ret"], d0["ret"])
+
+
+class StartOfSeason(unittest.TestCase):
+    """Where clubs and players start the season: last season's rating, and FPL's starting price in the minutes model."""
+
+    @staticmethod
+    def squad(costs, status=None, chance=None, snaps=None):
+        n = len(costs)
+        return NS(players=pd.DataFrame(dict(id=range(1, n + 1), team=1, element_type=3, now_cost=costs, status=status or ["a"] * n,
+                                            chance_of_playing_next_round=chance or [None] * n)),
+                  snaps=pd.DataFrame(snaps or [], columns=["gw", "id", "now_cost"]))
+
+    def test_starting_price_is_the_first_one_listed(self):
+        d = self.squad([6.4, 5.0], snaps=[(3, 1, 6.2), (1, 1, 6.0)])
+        self.assertEqual(E.starting_prices(d), {1: 6.0, 2: 5.0})
+
+    def test_the_dearest_four_midfielders_have_a_place(self):
+        q = E.price_places(self.squad([9.0, 8.0, 7.0, 6.0, 5.5, 5.0]))
+        self.assertEqual(q[4], 0)
+        self.assertTrue(q[1] < q[2] < q[3] < 0 < q[5] < q[6])
+
+    def test_an_injured_player_gives_up_his_place(self):
+        q = E.price_places(self.squad([9.0, 8.0, 7.0, 6.0, 5.5], status=["i"] + ["a"] * 4, chance=[0] + [None] * 4))
+        self.assertEqual(q[5], 0)
+        self.assertGreater(q[1], 0)
+
+    def test_price_counts_for_less_as_games_are_played(self):
+        d = self.squad([9.0, 8.0, 7.0, 6.0, 5.5, 4.5])
+        d.hist = pd.DataFrame([dict(element=i, event=e, minutes=m, starts=int(m >= 60)) for i in (1, 6) for e, m in enumerate((90, 20), 1)])
+        gap = [(lambda m: m[1][1] - m[6][1])(E.minutes_model(d, gw)) for gw in (1, 5, 30)]        # the same record, only the price differs
+        self.assertTrue(gap[0] > gap[1] > gap[2] >= 0)
+        self.assertGreater(gap[0], 0.15)
+        self.assertLess(gap[2], 0.01)
+
+    def test_last_seasons_rating_leaves_the_settings_as_they_were(self):
+        d = NS(team_prior={1: (2.0, 0.5)})
+        was = E.TEAM_DECAY, E.TEAM_PRIOR_MATCHES
+        with mock.patch.object(E, "team_model", lambda ds: (E.TEAM_DECAY, E.TEAM_PRIOR_MATCHES, ds.team_prior)):
+            self.assertEqual(E.season_rating(d), (1.0, 0.01, {}))      # every match the same, and no old starting point mixed in
+        self.assertEqual((E.TEAM_DECAY, E.TEAM_PRIOR_MATCHES, d.team_prior), (*was, {1: (2.0, 0.5)}))
+
+
+class CalmRates(unittest.TestCase):
+    """Goal and bonus rates that a few big games can't swing (CALM_GOALS, CALM_BONUS)."""
+
+    def test_settings_cover_every_position(self):
+        for x in (E.XG_PER, E.XG_PER_NOT_LAST):
+            self.assertEqual({k: set(v) for k, v in x.items()}, {"shots": {2, 3, 4}, "box": {2, 3, 4}})
+        for b in (E.BONUS_FROM_SHARES, E.BONUS_FROM_SHARES_NOT_LAST):
+            self.assertEqual({k: len(v) for k, v in b.items()}, {1: 3, 2: 3, 3: 3, 4: 3})
+        self.assertLess(sum(E.GOAL_EVIDENCE.values()), 1)
+
+    def test_last_seasons_backtest_uses_and_restores_its_own_settings(self):
+        now = lambda: [getattr(E, n) for n in E.SETTINGS_NOT_LAST]
+        seen, shipped = [], now()
+        with mock.patch.object(E, "backtest", lambda ds: seen.append(now())):
+            E.backtest_last_season(NS(cups=pd.DataFrame([1])))
+        self.assertEqual(seen, [[getattr(E, n + "_NOT_LAST") for n in E.SETTINGS_NOT_LAST]])
+        self.assertEqual(now(), shipped)
+        self.assertTrue(all(a != b for a, b in zip(seen[0], shipped)))
+
+
+class CrowdMinutes(unittest.TestCase):
+    """What managers know about minutes (crowd_minutes)."""
+    def ds(self, status=("a", "a", "a"), **kw):
+        P = pd.DataFrame([dict(id=i, element_type=3, selected_by_percent="12.0", status=s, transfers_in_event=a, transfers_out_event=b)
+                          for i, s, a, b in zip((1, 2, 3), status, (900000, 0, 0), (0, 900000, 0))])
+        return NS(**{**dict(players=P, managers=10_000_000), **kw})
+
+    def rates(self):
+        return {i: dict(p60=0.5, p1=0.3, emins=0.5 * E.MINS_IF_START + 0.3 * E.MINS_IF_SUB) for i in (1, 2, 3)}
+
+    def test_ownership_change_live_and_in_a_rerun(self):
+        live = E.own_changes(self.ds())
+        self.assertAlmostEqual(live[1], math.log(12 / 3))          # 9% of managers bought him this week
+        self.assertAlmostEqual(live[2], math.log(12 / 21))
+        self.assertEqual(live[3], 0.0)
+        self.assertAlmostEqual(E.own_changes(self.ds(own_before={1: 6.0, 2: 12.0}))[1], math.log(2))
+        for n in (None, 0):
+            self.assertEqual(set(E.own_changes(self.ds(managers=n)).values()), {0.0})        # not known: no change, never an error
+
+    def test_bought_up_sold_down_and_still_a_chance(self):
+        r = self.rates()
+        E.crowd_minutes(self.ds(), r)
+        self.assertGreater(r[1]["p60"], r[3]["p60"])
+        self.assertLess(r[2]["p60"], r[3]["p60"])
+        for v in r.values():
+            self.assertTrue(0 <= v["p1"] and v["p60"] + v["p1"] <= 1 + 1e-9)
+            self.assertAlmostEqual(v["emins"], v["p60"] * E.MINS_IF_START + v["p1"] * E.MINS_IF_SUB)
+
+    def test_sold_because_he_is_out_says_nothing_about_his_place(self):
+        r = self.rates()
+        E.crowd_minutes(self.ds(status=("a", "i", "a")), r)
+        self.assertEqual(r[2]["p60"], r[3]["p60"])
+
+    def test_nothing_when_ownership_is_unknown_or_he_has_no_chance(self):
+        r, d = self.rates(), self.ds()
+        E.crowd_minutes(NS(players=d.players.drop(columns="selected_by_percent")), r)
+        d.players["selected_by_percent"] = None
+        E.crowd_minutes(d, r)
+        self.assertEqual({v["p60"] for v in r.values()}, {0.5})
+        r[1]["p60"] = 0.0
+        E.crowd_minutes(self.ds(), r)
+        self.assertEqual(r[1]["p60"], 0.0)
+
+    def test_words(self):
+        c = dict(was=0.5, now=0.64, own=12.0, buy=0.3)
+        self.assertEqual(E.crowd_words(c, 0.64), "We raised his chance of playing an hour from 50% to 64%, because managers are buying him and 12% of managers own him.")
+        self.assertEqual(E.crowd_words({**c, "now": 0.3, "buy": -0.3}, 0.3), "We lowered his chance of playing an hour from 50% to 30%, because managers are selling him.")
+        self.assertEqual(E.crowd_words({**c, "now": 0.55}, 0.55), "")
+        self.assertEqual(E.crowd_words(c, 0.6), "")             # changed again since (a returning rival)
+        self.assertEqual(E.crowd_words(None, 0.5), "")
 
 
 if __name__ == "__main__":

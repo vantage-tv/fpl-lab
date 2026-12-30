@@ -2379,8 +2379,9 @@ const oddsFit = () => { const o = D.meta.odds || {}, f = o.fit, n = f && (f.matc
 function laterCut(n = 6){ const l = D.meta.later, a = Array.isArray(l) ? l : l && Array.isArray(l.shares) ? l.shares : null, v = (a || []).slice(1, n).filter(x => typeof x === "number" && x > 0 && x < 2);
   return v.length ? 1 - v.reduce((s, x) => s + x, 0) / v.length : null; }
 function laterNote(n){ const c = laterCut(n); return c == null || c < 0.02 ? "" : `${n === 2 ? "The second week has" : "Weeks after the next one have"} delivered about ${pct(c)} less than projected, because of injuries and rotation nobody can see yet.`; }
-function seasonShare(){
-  const n = D.meta.last_gw || 0, eff = (1 - Math.pow(0.95, n)) / 0.05, prior = 4;
+// how much of a team's rating is this season's matches. meta.start_games: how many games its starting point counts as (4 before model 2026.12-e)
+function seasonShare(n = D.meta.last_gw || 0){
+  const eff = (1 - Math.pow(0.95, n)) / 0.05, prior = D.meta.start_games || 4;
   return n ? eff / (eff + prior) : 0;
 }
 function sourcesList(){
@@ -2388,7 +2389,7 @@ function sourcesList(){
   const share = seasonShare();
   return `<div class="seasonbar"><div class="head"><b>Where team ratings come from right now</b><span>${pct(share)} this season</span></div>
       <div class="sbar"><i style="width:${100 * share}%"></i></div>
-      <p class="sub">After ${D.meta.last_gw} gameweeks, ${pct(share)} of each team’s rating comes from this season’s matches and ${pct(1 - share)} from its starting point (last season, pulled a third of the way to average). The starting point fades every week: about 76% this season by GW19 and 80% by the end. Tested on this season’s matches, this weighting predicted better than relying on this season alone. Players’ roles work the same way; for the coming gameweek, FPL’s own projection (${D.meta.lab ? Math.round(100 * D.meta.lab.w_fpl) : 0}% of Lab points)${oddsShare() ? ` and bookmaker odds (${oddsShare()} of team expected goals where a match has them) are current-season too` : " is current-season too"}. Weeks further ahead are projected as if each player stays fit; injuries, bans and team news change them as the news comes in. ${laterNote()}</p></div>
+      <p class="sub">After ${D.meta.last_gw} gameweeks, ${pct(share)} of each team’s rating comes from this season’s matches and ${pct(1 - share)} from its starting point (last season’s rating, pulled towards average). The starting point fades as games are played: by the end of the season it’s down to ${pct(1 - seasonShare(38))}. ${D.meta.start_games ? "Tested on three seasons, with each one’s settings taken from the other two, this predicted goals better in all three." : "Tested on this season’s matches, this weighting predicted better than relying on this season alone."} Players’ roles work the same way; for the coming gameweek, FPL’s own projection (${D.meta.lab ? Math.round(100 * D.meta.lab.w_fpl) : 0}% of Lab points)${oddsShare() ? ` and bookmaker odds (${oddsShare()} of team expected goals where a match has them) are current-season too` : " is current-season too"}. Weeks further ahead are projected as if each player stays fit; injuries, bans and team news change them as the news comes in. ${laterNote()}</p></div>
     ${D.meta.checks ? `<div class="checks"><b>${D.meta.checks.failed && D.meta.checks.failed.length ? "Some checks failed" : "Safety checks passed"}</b><span class="sub"> Every update is checked before it goes live; if anything looks wrong, the last good numbers stay up.</span>
       <ul>${(D.meta.checks.passed || []).map(x => `<li>✓ ${esc(x)}</li>`).join("")}${(D.meta.checks.failed || []).map(x => `<li class="bad">✗ ${esc(x)}</li>`).join("")}</ul></div>` : ""}
     <ul class="health">${Object.entries(S).map(([k, v]) => `<li>${toneDot(v ? "up" : "flat")}<span>${esc(k)}${v ? "" : ": not used this run"}${!v && N[k] ? `<small class="srcwhy">Why: ${esc(N[k])}</small>` : v && N[k] ? `<small class="srcrole">Note: ${esc(N[k])}</small>` : ""}${!v && SOURCE_ROLE[k] ? `<small class="srcrole">${esc(SOURCE_ROLE[k])}</small>` : ""}</span></li>`).join("")}</ul>
@@ -2478,9 +2479,9 @@ function viewModel(){
   const how = `<h3>How the projections work</h3><ol class="steps">
     <li><b>Team ratings.</b> Attack and defence from expected goals for and against, weighted towards recent matches and adjusted for the opponents faced. A quarter of the weight goes to real goals.</li>
     <li><b>Fixture forecast.</b> Every upcoming match gets an expected-goals figure for both teams, including home advantage. Clean sheet chances come from those numbers.</li>
-    <li><b>Player share.</b> A player’s expected goals and assists are his share of his team’s total when he’s on the pitch, shrunk towards his position’s average until there’s enough data.</li>
+    <li><b>Player share.</b> A player’s expected goals and assists are his share of his team’s total when he’s on the pitch, pulled towards where he started (last season, or his position’s average) until there’s enough data. His shots and touches in the box count beside expected goals, so one or two big games don’t move him too far.</li>
     <li><b>Style matchup.</b> Every shot is tagged by zone, body part and situation. His shot profile is crossed with what the opponent concedes in each area, moving his expected goals by up to 15%.</li>
-    <li><b>Minutes, news and rotation.</b> A model fitted on two seasons gives each player’s chance of starting, of coming off the bench and of not playing, from his recent starts and minutes, his record this season, and whether he’s just back from injury rather than dropped. Injury flags scale everything down, and a cup or European game either side cuts his start chance in line with how often he’s been rested before. Close to a deadline a few players’ minutes may be checked by hand after team news. Their page says so and shows what the model alone had, and it ends with the gameweek.</li>
+    <li><b>Minutes, news and rotation.</b> A model fitted on three seasons gives each player’s chance of starting, of coming off the bench and of not playing, from his recent starts and minutes, his record this season, and whether he’s been injured rather than dropped. Early in the season his starting price counts too. How many managers own him or are buying him moves it a little, because they act on team news we don’t hold. Injury flags scale everything down, and a cup or European game either side cuts his start chance in line with how often he’s been rested before. Close to a deadline a few players’ minutes may be checked by hand after team news. Their page says so and shows what the model alone had, and it ends with the gameweek.</li>
     <li><b>Starting points.</b> Last season’s data gives every returning player and team a starting point, and promoted sides start below average, so early weeks and new arrivals aren’t judged on a handful of matches.</li>
     <li><b>Recent form.</b> Team ratings weight recent matches more, with a half-life of about 13 gameweeks. Tested on ${D.meta.form_test ? D.meta.form_test.matches : 370} matches, leaning harder on the last four games, or adding a separate form boost, predicted goals worse, so the projections don’t. Adjusted xP shows the what-if instead.</li>
     <li><b>Penalties.</b> A player’s share of his team’s chances leaves penalties out. Each team’s expected penalties go to its first-choice taker, so a player who has lost penalty duties drops straight away. While the taker is out or off the pitch, they go to the next player on FPL’s list.</li>
@@ -5320,8 +5321,9 @@ const QUICK = {
 };
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.75";
+const APP_VERSION = "6.76";
 const WHATS_NEW = [
+  "More accurate projections: players coming back from injury are no longer treated as dropped, and one or two big games move a player’s numbers less. Closer in all three seasons we tested",
   "Live: while a gameweek is on, Home shows your points and overall rank as they change, your mini-league tables live with each team’s chance of finishing the gameweek top, and every match with your players in it",
   "New player pages: what’s for and against him, every match he’s played and where his points came from. Players > DEFCON shows who has been earning those points over any number of past gameweeks. Simpler tags: one beside a name, only when it matters. And clearer Teams maps, with shirts showing who to pick from",
   "Fixtures made simpler: every club by shirt and name, a key that says what each colour means, and twice as many teams on the first screen",

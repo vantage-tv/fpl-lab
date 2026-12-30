@@ -224,23 +224,23 @@ FPL's own figure is a recent-form average: this season, a player's points a matc
 
 | | FPL Lab | FPL's own figure |
 |---|---|---|
-| **Average error per player, last season** (35 gameweeks) | **1.95 points** | 2.22 points |
+| **Average error per player, last season** (35 gameweeks) | **1.94 points** | 2.21 points |
 | Gameweeks where FPL Lab was more accurate | **35 of 35** | |
-| **Average error, this season** (GW4 to GW16) | **2.02 points** | 2.24 points |
-| Gameweeks where FPL Lab was more accurate, this season | **13 of 13** | |
-| **Captain pick, average points a week** (last season) | **7.3** | 5.2 (FPL's top pick) |
-| **Captain pick, average points a week** (this season, GW4 to GW16) | **7.6** | 5.3 (FPL's top pick) |
+| **Average error, this season** (GW4 to GW17) | **2.00 points** | 2.21 points |
+| Gameweeks where FPL Lab was more accurate, this season | **14 of 14** | |
+| **Captain pick, average points a week** (last season) | **7.5** | 5.2 (FPL's top pick) |
+| **Captain pick, average points a week** (this season, GW4 to GW17) | **8.4** | 5.1 (FPL's top pick) |
 
-Error by position, last season:
+Error by position, last season (the model before 30 December 2026):
 
 | | Goalkeepers | Defenders | Midfielders | Forwards |
 |---|---|---|---|---|
 | FPL Lab | **1.86** | **2.14** | **1.83** | **1.96** |
 | FPL | 2.17 | 2.40 | 2.10 | 2.20 |
 
-How a plain average of each player's points compares: its typical miss is slightly smaller than ours (1.93 last season, 1.98 this), because forecasting low suits that measure when most scores are 2 or less. FPL Lab does better where it matters for picking a team: putting players in the right order (0.47 against 0.39 last season, where 1 is perfect), fewer very big misses, and captains (7.3 points a week against 6.6).
+How a plain average of each player's points compares: its typical miss is slightly smaller than ours (1.93 last season, 1.97 this), because forecasting low suits that measure when most scores are 2 or less. FPL Lab does better where it matters for picking a team: putting players in the right order (0.48 against 0.38 last season, where 1 is perfect), fewer very big misses, and captains (7.5 points a week against 6.6).
 
-These are backtests: the model is re-run as it would have looked before each deadline, using only the data available then. When the minutes model was tested, it was fitted on one season and scored on the other, so the improvement isn't the model marking its own work; the live app uses a fit on both. A live log also scores the forecasts actually saved before each deadline: over the first seven (GW10 to GW16) the typical miss was 2.08 points against FPL's 2.24, closer in all seven. Seven weeks is still a small sample.
+These are backtests: the model is re-run as it would have looked before each deadline, using only the data available then. Fitted settings were tested on seasons they weren't fitted on, and last season's figures always use settings that never saw that season, so the model isn't marking its own work; the live app uses a fit on all three seasons. A live log also scores the forecasts actually saved before each deadline: over the first seven (GW10 to GW16) the typical miss was 2.08 points against FPL's 2.24, closer in all seven. Seven weeks is still a small sample.
 
 ### What was tested and rejected
 
@@ -252,6 +252,7 @@ These are backtests: the model is re-run as it would have looked before each dea
 | A results-based Elo rating (like ClubElo) | Slightly worse than the xG-based ratings |
 | A captain bonus for goals and assists | Under 0.5 points a week, too little to trust |
 | FPL's extra assists for forwards in the projections | The two seasons disagree when a planner uses it, so it only shapes the chances of a big score |
+| Counting every position's extra assists and pulling expected goals harder towards the average | As good for the coming week as what we use, clearly worse for the five weeks after |
 | Heavier costs for yellow and red cards | Smaller typical miss but bigger large misses in both seasons |
 | Boosting players rested in midweek | Worse; they simply lose the rotation flag |
 | Momentum from short hot streaks | Teams beating their forecast over two games kept it up only 38% of the time |
