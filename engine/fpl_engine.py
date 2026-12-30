@@ -360,21 +360,78 @@ def load_cups(base, cache, code2id):
                 for r, f in zip(m.itertuples(), fin):
                     code = getattr(r, side)
                     if pd.notna(code) and int(code) in code2id:
+                        home = side == "home_team"
                         rows.append(dict(match=str(r.match_id), comp=name, team=code2id[int(code)],
-                                         kickoff=pd.to_datetime(r.kickoff_time, utc=True, errors="coerce"), finished=bool(f)))
+                                         kickoff=pd.to_datetime(r.kickoff_time, utc=True, errors="coerce"), finished=bool(f),
+                                         home=home, opp=opponent(r, not home, name, code2id)))
             if fin.any():
                 pm = _read(f"{folder}/playermatchstats.csv", cache)
                 if not pm.empty:
                     pm = pm[["player_id", "match_id", "minutes_played"]].copy()
                     pm["match"] = pm["match_id"].astype(str)
                     mins.append(pm)
-    cups = pd.DataFrame(rows, columns=["match", "comp", "team", "kickoff", "finished"]).drop_duplicates(["match", "team"])
+    cups = pd.DataFrame(rows, columns=["match", "comp", "team", "kickoff", "finished", "home", "opp"]).drop_duplicates(["match", "team"])
     cm = pd.concat(mins, ignore_index=True) if mins else pd.DataFrame(columns=["player_id", "match", "minutes_played"])
     ko = cups.drop_duplicates("match").set_index("match")["kickoff"]
     cm = cm.assign(kickoff=cm["match"].map(ko), minutes=pd.to_numeric(cm["minutes_played"], errors="coerce").fillna(0),
                    player=pd.to_numeric(cm["player_id"], errors="coerce"), comp=cm["match"].map(
                        cups.drop_duplicates("match").set_index("match")["comp"]))
     return cups, cm[["player", "match", "comp", "kickoff", "minutes"]]
+
+
+# Short names for clubs outside the league, where the match file's own wording is long or loses its accents
+CLUB_NAMES = {"paris-saint-germain": "PSG", "borussia-dortmund": "Dortmund", "sporting-cp": "Sporting", "real-betis": "Betis",
+              "rb-leipzig": "Leipzig", "wolverhampton-wanderers": "Wolves", "blackburn-rovers": "Blackburn", "slavia-prague": "Slavia Prague",
+              "hapoel-beer-sheva": "Hapoel Be’er Sheva", "west-ham-united": "West Ham", "west-bromwich-albion": "West Brom",
+              "queens-park-rangers": "QPR", "sheffield-united": "Sheffield Utd", "sheffield-wednesday": "Sheffield Wed", "milton-keynes-dons": "MK Dons"}
+
+
+def club_label(slug):
+    """'fc-porto' -> 'Porto', 'bradford-city' -> 'Bradford City'."""
+    if slug in CLUB_NAMES:
+        return CLUB_NAMES[slug]
+    s = re.sub(r"-(fc|afc|fk|sk|bk)$", "", re.sub(r"^(fc|afc|fk|sk)-", "", slug))
+    return CLUB_NAMES.get(s) or " ".join(w[:1].upper() + w[1:] for w in s.split("-") if w)
+
+
+def opponent(r, home, comp, code2id):
+    """The home (or away) side of one row of a match file: our club number for a league club, otherwise a name taken
+    from the match's address, e.g. 26-27-fa-cup-bradford-city-vs-arsenal-2027-01-08. None if it can't be read."""
+    code = pd.to_numeric(getattr(r, "home_team" if home else "away_team", None), errors="coerce")
+    if pd.notna(code) and int(code) in code2id:
+        return code2id[int(code)]
+    m = re.fullmatch(r"\d\d-\d\d-" + re.escape(comp.lower().replace(" ", "-")) + r"-(.+)-vs-(.+?)(?:-\d{4}-\d\d-\d\d)?", str(r.match_id))
+    return club_label(m[1 if home else 2]) if m else None
+
+
+CALENDAR_COMPS = {"Champions League": "UCL", "Europa League": "UEL", "Conference League": "UECL", "EFL Cup": "EFL", "FA Cup": "FA"}
+CALENDAR_BACK = 8            # days before now, so the rest before each club's next match can be counted
+
+
+def calendar_export(ds, now):
+    """For the Calendar page: every league, cup and European match of the 20 clubs, from a few days ago to the end of what
+    the source lists, in order of kick-off: {ko, c, h, a} plus gw for a league match. h and a are club numbers, or a name for a
+    club outside the league; ko is UTC. `cups_to` is the last cup or European match listed: later rounds aren't drawn yet, so
+    a clear diary after it means nothing. None if it can't be made."""
+    try:
+        since, rows = now - pd.Timedelta(CALENDAR_BACK, unit="D"), {}
+        z = lambda t: t.strftime("%Y-%m-%dT%H:%MZ")
+        for r in ds.fixtures.itertuples():
+            if pd.notna(r.kickoff) and r.kickoff >= since:
+                rows[("PL", int(r.team_h), int(r.team_a), z(r.kickoff))] = dict(ko=z(r.kickoff), c="PL", h=int(r.team_h), a=int(r.team_a), gw=int(r.event))
+        last = None
+        for r in ds.cups.itertuples():
+            comp, opp = CALENDAR_COMPS.get(r.comp), getattr(r, "opp", None)
+            if comp is None or pd.isna(r.kickoff) or r.kickoff < since:
+                continue
+            opp = opp if isinstance(opp, str) else int(opp) if pd.notna(opp) else "To be decided"
+            h, a = (int(r.team), opp) if r.home else (opp, int(r.team))
+            rows[(comp, h, a, z(r.kickoff))] = dict(ko=z(r.kickoff), c=comp, h=h, a=a)       # both clubs in the league: the same match twice
+            last = max(last or r.kickoff, r.kickoff)
+        return dict(cups_to=z(last) if last is not None else None, matches=sorted(rows.values(), key=lambda m: (m["ko"], m["c"], str(m["h"]))))
+    except Exception as e:  # noqa: BLE001 - a calendar must never stop a run
+        print("Calendar not made:", e)
+        return None
 
 
 def match_clubs(pm, sh, players, fixtures, was=None):
@@ -683,6 +740,9 @@ def overlay_api(ds):
                 p[col] = p[col].astype(object)
             p.loc[p.index.intersection(live.index), col] = val
     p.loc[p.index.intersection(live.index), "now_cost"] = live["now_cost"] / 10
+    if "code" in live:                                # his number on the Premier League's site, for his photo
+        have = pd.to_numeric(p["player_code"], errors="coerce") if "player_code" in p else pd.Series(np.nan, index=p.index)
+        p["player_code"] = have.fillna(live["code"])
     ds.players = p.reset_index()
     try:   # official fixture list: catches rearranged games (new doubles) and games awaiting a date (new blanks)
         import requests
@@ -3385,7 +3445,8 @@ def save_odds_record(folder, data, now=None):
     """Our own record of the odds behind the coming gameweek's projections, in odds_gwN.json: per match, the goals and
     result chances they implied (no prices), how many bookmakers, when, and our model's own goals at that moment. The last
     save before the deadline stands. Once enough weeks are in, the bookmakers' weight can be fitted on this record instead
-    of football-data.co.uk's closing odds. A match this run has no odds for keeps the figures saved earlier, with their time."""
+    of football-data.co.uk's closing odds. A match this run has no odds for keeps the figures saved earlier, with their time.
+    `first` holds the first figures saved for each match, so the page can say which way the odds have moved."""
     m, g = data["meta"], data["meta"]["gws"][0]
     now = pd.Timestamp.now(tz="UTC") if now is None else now
     dl = next((pd.Timestamp(d["at"]) for d in m.get("deadlines") or [] if d["gw"] == g), None)
@@ -3403,8 +3464,11 @@ def save_odds_record(folder, data, now=None):
             continue
         b = f.get("book")
         if b:
-            rows.append(dict(h=f["h"], a=f["a"], ko=f.get("ko"), at=m["generated"], lh=b["lh"], la=b["la"], ph=b["ph"], pd=b["pd"], pa=b["pa"],
-                             n=b.get("n"), src=b["src"], mh=f["mh"], ma=f["ma"]))
+            row = dict(h=f["h"], a=f["a"], ko=f.get("ko"), at=m["generated"], lh=b["lh"], la=b["la"], ph=b["ph"], pd=b["pd"], pa=b["pa"],
+                       n=b.get("n"), src=b["src"], mh=f["mh"], ma=f["ma"])
+            was = old.get((f["h"], f["a"])) or row
+            row["first"] = was.get("first") or {k: was.get(k) for k in ("at", "ph", "pd", "pa", "lh", "la", "n", "src")}
+            rows.append(row)
         elif (f["h"], f["a"]) in old:
             rows.append(old[(f["h"], f["a"])])
     if not rows:
@@ -3413,6 +3477,28 @@ def save_odds_record(folder, data, now=None):
                                     weight=(m.get("odds") or {}).get("weight"), matches=rows), separators=(",", ":")))
     print(f"Odds record: {len(rows)} GW{g} matches saved")
     return rows
+
+
+def add_first_odds(folder, data):
+    """Put the first bookmaker figures we saved for each match of the coming gameweek beside today's, as book.was =
+    {at, ph, pd, pa}. Left out when today's are the first, or when they came from somewhere else (two different sets of
+    bookmakers can differ without the odds having moved). Returns how many were added; never fails a run."""
+    try:
+        g, n = data["meta"]["gws"][0], 0
+        path = Path(folder or "") / f"odds_gw{g}.json"
+        if not folder or not path.exists():
+            return 0
+        first = {(x["h"], x["a"]): x["first"] for x in json.loads(path.read_text())["matches"] if x.get("first")}
+        source = lambda s: str(s or "").split(" (")[0]          # "The Odds API (21 bookmakers)": the count can change
+        for f in data["fixtures"]:
+            w, b = first.get((f["h"], f["a"])) if f["gw"] == g else None, f.get("book")
+            if w and b and w["at"] != data["meta"]["generated"] and source(w.get("src")) == source(b.get("src")) and None not in (w["ph"], w["pd"], w["pa"]):
+                b["was"] = {k: w[k] for k in ("at", "ph", "pd", "pa")}
+                n += 1
+        return n
+    except Exception as e:  # noqa: BLE001
+        print("First odds not added:", e)
+        return 0
 
 
 def live_record(folder, ds):
@@ -4770,7 +4856,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     for i, t in enumerate(tm["ids"]):
         row = ds.teams.loc[ds.teams["id"] == t].iloc[0]
         teams[t] = dict(
-            id=int(t), name=row["name"], short=row["short_name"],
+            id=int(t), code=code_number(row.get("code")), name=row["name"], short=row["short_name"],
             att=round(tm["att"][t], 3), dfn=round(tm["dfn"][t], 3), gen=round(tm["gen"][t], 3),
             att_score=round(100 * (att[i] - att.min()) / ((att.max() - att.min()) or 1)),
             def_score=round(100 * (dfn.max() - dfn[i]) / ((dfn.max() - dfn.min()) or 1)),
@@ -4805,7 +4891,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         it["ep"] = it["ep"][:HORIZON]
         rp = rot["player"].get(pid, {})
         players.append(dict(
-            id=pid, n=_text(p.get("web_name")), fn=f"{_text(p.get('first_name'))} {_text(p.get('second_name'))}".strip(),
+            id=pid, code=code_number(p.get("player_code")), n=_text(p.get("web_name")), fn=f"{_text(p.get('first_name'))} {_text(p.get('second_name'))}".strip(),
             t=int(p["team"]), pos=r["pos"], price=round(float(p.get("now_cost") or 0), 1), own=round(own, 1),
             st=_text(p.get("status")) or "a", news=_text(p.get("news")), gs=gs.get(pid),
             cards=it.get("cards") if it.get("cards") and it["cards"]["y"] >= it["cards"]["need"] - 2 else None,
@@ -4943,6 +5029,7 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
         my=import_team(team_id, gws[0]) if team_id else None,
         matches=safe_matches(ds),                       # main() saves it as its own file
         season_hist=season_history(ds, (acc or {}).get("stack_rows", [])),
+        calendar=calendar_export(ds, now),
     )
     if data["my"] and data["my"].get("raw"):
         data["my"]["sell"] = selling_prices(data["my"]["raw"], ds, data["my"]["ids"])
@@ -4955,6 +5042,12 @@ def build(ds, with_backtest=True, history=None, team_id=None, league_id=None, od
     # Leagues and rivals are no longer fetched here: each visitor's device loads its own (v6.49). import_all_leagues
     # and import_league stay as the reference the app's JavaScript port follows (loadLeagues in site/index.html).
     return data
+
+
+def code_number(x):
+    """A club's or player's number on the Premier League's site (for badges and photos), or None if we don't have it."""
+    x = pd.to_numeric(x, errors="coerce")
+    return int(x) if pd.notna(x) and x > 0 else None
 
 
 def run_changes(folder, data):
@@ -5323,6 +5416,7 @@ def main():
     data["meta"].pop("data_check", None)
     if not failed:
         write_snapshot(args.history, data)
+        add_first_odds(args.history, data)
         data["changes"] = run_changes(args.history, data)
         deadline_reminder(data, args.history, os.environ.get("NTFY_TOPIC"), os.environ.get("PAGES_URL"))
     # v6.49: the site is public. A manager's own team, leagues and rivals are loaded on each visitor's device (through

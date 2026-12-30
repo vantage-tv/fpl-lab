@@ -965,6 +965,67 @@ class OddsRecord(unittest.TestCase):
             self.assertEqual(list(Path(d).glob("gw*.json")), [])                             # never mistaken for a projections file
 
 
+    def test_the_first_figures_are_kept_and_put_beside_todays(self):
+        with tempfile.TemporaryDirectory() as d:
+            at = lambda s: pd.Timestamp(s)
+            now = lambda s, books: self.data(s, books)
+            # a file from before the first figures were kept: its own figures become the first
+            Path(d, "odds_gw17.json").write_text(json.dumps(dict(gw=17, matches=[dict(h=1, a=2, at="2026-12-22T08:00+00:00", ko="k", lh=1.3, la=1.1, ph=.45, pd=.27, pa=.28, n=20, src="The Odds API (20 bookmakers)", mh=1, ma=1)])))
+            quiet(E.save_odds_record, d, now("2026-12-23T08:00+00:00", {1: self.BOOK, 3: self.BOOK}), at("2026-12-23T08:05Z"))
+            data = now("2026-12-25T08:00+00:00", {1: dict(self.BOOK, ph=.55, src="The Odds API (22 bookmakers)"), 3: dict(self.BOOK, src="football-data.co.uk"), 5: self.BOOK, 7: None})
+            quiet(E.save_odds_record, d, data, at("2026-12-25T08:05Z"))
+            got = {m["h"]: m for m in json.loads(Path(d, "odds_gw17.json").read_text())["matches"]}
+            self.assertEqual((got[1]["ph"], got[1]["first"]["ph"], got[1]["first"]["at"]), (.55, .45, "2026-12-22T08:00+00:00"))
+            self.assertEqual((got[3]["first"]["at"][:10], got[5]["first"]["at"][:10]), ("2026-12-23", "2026-12-25"))
+            self.assertEqual(E.add_first_odds(d, data), 1)
+            f = {x["h"]: x["book"] for x in data["fixtures"] if x["gw"] == 17}
+            self.assertEqual(f[1]["was"], dict(at="2026-12-22T08:00+00:00", ph=.45, pd=.27, pa=.28))
+            self.assertNotIn("was", f[3])                 # another source: not a move
+            self.assertNotIn("was", f[5])                 # today's are the first
+            self.assertEqual(E.add_first_odds(None, data), 0)
+            Path(d, "odds_gw17.json").write_text("{")
+            self.assertEqual(quiet(E.add_first_odds, d, data), 0)
+
+
+class Calendar(unittest.TestCase):
+    CODES = {3: 1, 7: 2, 8: 6, 94: 4}
+
+    def cups(self, *files):
+        base = {("FA%20Cup", 21): "match_id,home_team,away_team,kickoff_time,finished\n"
+                "26-27-fa-cup-bradford-city-vs-arsenal-2027-01-08,,3,2027-01-08T19:45:00,False\n"
+                "26-27-fa-cup-chelsea-vs-brentford-2027-01-09,8,94,2027-01-09T15:00:00,False\n",
+                ("Champions%20League", 22): "match_id,home_team,away_team,kickoff_time,finished\n"
+                "26-27-champions-league-aston-villa-vs-fc-porto-2026-09-08,7,503,2027-01-19T20:00:00,False\n"
+                "26-27-champions-league-odd-name,3,,2027-01-20T20:00:00,False\n"}
+        read = lambda url, cache, *a: next((pd.read_csv(io.StringIO(t)) for (c, g), t in base.items() if url.endswith(f"/{c}/GW{g}/matches.csv")), pd.DataFrame())
+        with mock.patch.object(E, "_read", read):
+            return E.load_cups("x", None, self.CODES)[0]
+
+    def test_every_match_once_with_clubs_or_names(self):
+        t = lambda s: pd.Timestamp(s, tz="UTC")
+        ds = NS(cups=self.cups(), fixtures=pd.DataFrame([dict(event=18, team_h=1, team_a=2, kickoff=t("2026-12-29T20:00")), dict(event=17, team_h=1, team_a=4, kickoff=t("2026-12-10T20:00")),
+                                                         dict(event=30, team_h=2, team_a=1, kickoff=pd.NaT)]))
+        c = E.calendar_export(ds, t("2026-12-30T12:00"))
+        self.assertEqual(c["cups_to"], "2027-01-20T20:00Z")
+        self.assertEqual(c["matches"], [
+            dict(ko="2026-12-29T20:00Z", c="PL", h=1, a=2, gw=18), dict(ko="2027-01-08T19:45Z", c="FA", h="Bradford City", a=1),
+            dict(ko="2027-01-09T15:00Z", c="FA", h=6, a=4), dict(ko="2027-01-19T20:00Z", c="UCL", h=2, a="Porto"),
+            dict(ko="2027-01-20T20:00Z", c="UCL", h=1, a="To be decided")])
+
+    def test_no_cup_matches_or_broken_data_never_stop_a_run(self):
+        t = pd.Timestamp("2026-12-30T12:00", tz="UTC")
+        empty = NS(cups=pd.DataFrame(columns=["match", "comp", "team", "kickoff", "finished"]), fixtures=pd.DataFrame(columns=["event", "team_h", "team_a", "kickoff"]))
+        self.assertEqual(E.calendar_export(empty, t), dict(cups_to=None, matches=[]))
+        self.assertIsNone(quiet(E.calendar_export, NS(), t))
+
+    def test_club_names(self):
+        for slug, name in (("fc-porto", "Porto"), ("paris-saint-germain", "PSG"), ("sabah-fk", "Sabah"), ("lillestrøm", "Lillestrøm"), ("exeter-city", "Exeter City")):
+            self.assertEqual(E.club_label(slug), name)
+
+    def test_numbers_for_badges_and_photos(self):
+        self.assertEqual([E.code_number(x) for x in (223094, 14.0, "94", None, float("nan"), "", 0)], [223094, 14, 94, None, None, None, None])
+
+
 class WhoStarts(unittest.TestCase):
     """engine/flag_watch.py: flags, predicted line-ups, and scoring both."""
     DL = dt.datetime(2026, 12, 26, 11, tzinfo=dt.timezone.utc)
