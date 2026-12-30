@@ -1861,7 +1861,10 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
 - **Figures on the tiles** are plain points against `baseOf(res)`, the no-transfer plan that buys later. Never use `res.alt` for that. They can rank plans differently from the solver's own measure (`planScore`), which counts
   later weeks less and a saved transfer as 1.5 points.
 - **Words**: `choiceWords(facts)` holds every headline and is tested case by case; add a case with any new wording. Within `CLOSE_PTS` (1.0) it says "Close call"; "Make 3 transfers" only when it isn't close and every sale and buy came up in
-  `SURE_SAY` (6) of 8 re-runs; otherwise "looks best". Never "Clear call". Home shows the same headline (`rememberResult`).
+  `SURE_SAY` (6) of 8 re-runs; otherwise "looks best". Never "Clear call". Home shows the same headline (`rememberResult`). The line under it must agree with the tiles (`bestWords`): it says who leads this week and over the plan, and if ours leads on
+  neither, what the solver counts that the tiles don't. Safe and Aggressive say how many points they give up (1+) instead of "Close call". A later start week reads "in GW20", never "this week" (`thisWk`).
+- **Rules of a set**: `set.rules` is a copy of the draft's rules taken when the plans were solved. Anything solved for those plans must use `planRules(res)`, not RULES: "Use this team" adds the plan's own moves to the draft, and they would come back as rules.
+- **In the draft?** `usedNow()` checks that the draft still holds the plan (`holdsPlan`), not just that the button was tapped. Rows of a move keep their pairs when you change a player (`keepPairs`), and each benched player is named by one signing (`dropsFor`).
 - **Home** follows our pick after a solve, or a replacement you pick, then whatever you last used. Tapping a tile is only looking and changes nothing saved.
 - **Moves** that pay for each other are grouped (`moveGroups`). A group's gain shows only when the groups add up to the tile within 0.15 (`groupGains`; they don't in about a third of plans).
 - **Other players** (`replaceRows`, `gapWord`, `openReplace`): judged by the whole plan with him in it. "Level" is within `LEVEL_PTS` (0.5). A search must pass `find`, or players outside the best 40 or so aren't there. "Best" can sit on
@@ -1876,5 +1879,5 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
   score higher than "the plan".
 - **Known limits**: the moves end about 1,750 to 1,800 px down on a phone, not the two screens aimed for (the pitch alone is 634). After "Use this team" a player you picked shows "Yours", and is changed from the draft. "About half
   arrived" is from the older replays. Not tried on a real phone or in Safari.
-- Tests: groups "the headline", "choosing between the plans", "other players for a move", "the replacements sheet", "what each extra transfer adds, and More", "every way off the Squad page", "size of the Squad page", and seven on the solver options. Service
+- Tests: groups "the headline", "choosing between the plans", "other players for a move", "the replacements sheet", "what each extra transfer adds, and More", "every way off the Squad page", "size of the Squad page", "what the plan's page says and does once it's used", "a plan for a later week, and a Free Hit", "the rows of a move", and seven on the solver options. Service
   worker cache fpl-lab-v32.
