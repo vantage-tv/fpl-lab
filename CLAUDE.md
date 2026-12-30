@@ -1900,3 +1900,8 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
   drawn yet aren't listed: a clear diary after `cups_to` means nothing.
 - **First odds** (`first` in odds_gwN.json, `add_first_odds`, `book.was` = {at, ph, pd, pa}): only when both came from the same source, or a change of source would look like a move.
 - Test group "badges and photos"; Calendar and OddsRecord in test_engine.py.
+- **Badges and photos on the pages** (module "v6.79: club badges and player photos", classes `.ph-`): every list of players is built with `phWho(p, more, extra)` inside a button with the class `ph-row`: badge, then name and
+  verdict, then position, price, next match and tag. The tag moved to the second line so nothing wraps at 390. The club's letters (`.ph-cl` in `rowSub`) are hidden only while a badge is there. Faces only where the club is
+  already known or one player is the subject: a club's Players tab (`phMate`), the player page (`phPlayerHead`), the talisman, the captain cards, Compare. The live page keeps its colour dots: it redraws every 30 seconds.
+- **Photos on the pitch**: `LOOK.shape` = "photo" (Settings > Appearance, or the pitch's ⋯ menu); shirts are the default. `phKit(p)` draws either. Nothing may cover a face: test group "photos on the pitch" measures it.
+- Maps on Teams: badges are laid over the svg (`.ph-map > i`), not inside it, and don't take taps; the club's box underneath does.
