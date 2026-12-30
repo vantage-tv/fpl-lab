@@ -1396,7 +1396,7 @@ that deadline, week-one moves made, ACTUAL points scored (auto-subs, vice rule);
   blocking small moves (−5.0: it wastes free transfers). All together v the old planner: +4.9 ± 2.9 this season
   (11 GWs; few teams piled up transfers) and +29.2 ± 7.2 last season (about ± 16 with gameweeks
   resampled, see v6.64). Solves take about 2-12 s on a desktop.
-- **Display** (module "v6.62: the plan, this week first", `planTimeline`): `weekOneCard` leads (Make this
+- **Display** (replaced by the page in v6.78; `moveRole`, `benchLine` and `SUB_RATE` are still used) (module "v6.62: the plan, this week first", `planTimeline`): `weekOneCard` leads (Make this
   transfer / Make these N transfers / Save your transfer / Play your Wildcard or Free Hit) with the edge against
   waiting a week; one `moveCard` per move with its real gain to the team ("to your team"), weekly gain bars, a
   label from `moveLabel` (Worth doing 2+, Small, Pays for another move), `moveRole` text (keepers: "X takes over
@@ -1633,8 +1633,8 @@ Corrections to the v6.62 figures: +29.2 ±7.2 counts squads only, about ±16 wit
 Charles asked for plan styles that really differ, a redesigned transfer page (Solio's layout, public pages only), and his
 points against the average team. Squad > Team is now the planner. Mock-ups came first; he picked the layout.
 
-- **Three plans** (`PROFILES`, `withRisk`, `profSet`, `profRes`): Safe / Balanced / Aggressive cards. Solving works out the
-  chosen one, then the other two in the background (`solveOthers`), then How sure (`sureNext`). Safe and Aggressive use
+- **Three plans** (`PROFILES`, `withRisk`, `profSet`, `profRes`): Safe / Balanced / Aggressive cards, under More > Safer or bolder
+  since v6.78. Solving works out the chosen one; the other two are solved only when that fold is opened (`solveOthers`). Safe and Aggressive use
   adjusted points ep ± w × variance × (1 − 2 × EO), captain ± w × variance × (3 − 2 × EO), w = `SWING_W` = 0.03; Balanced is
   plain points. Replays: they change the spread, not the average, so Balanced stays the default; 0.06 lost 150 points last season
   for Aggressive. This replaced `riskEp`'s blank and haul bonuses, which barely changed any plan.
@@ -1842,8 +1842,39 @@ App side, all in the module "v6.75: live" in `site/index.html` (classes `.lw-`):
 - **Evidence** (three seasons, settings from the other two, owned by 1%+): against 2026.12-d squared error -0.079 (se 0.013), 68 of 89 weeks, all three seasons; weeks 2 to 6 -0.097 (se 0.008), 77 of 86. Against 2026.12-e only -0.014 (se 0.007 by
   week, 0.009 by player): likely, not proven. Players of £12m+: 5.94 projected v 6.09 scored (-e 5.45, -d 5.68), but it's 6 player-seasons, Haaland and Salah; without them the premium part adds nothing. This season 2.958 RMSE: behind Solio by 0.029, FPL Review by 0.042.
 - **Slightly worse, left alone**: weeks 2 to 6 for keepers and defenders projected 2+ (both already too high there: clean sheets later on, worth its own test); regulars from last season back after months out are too high from GW6 (48 rows).
-- **Plan card**: says what waiting would mean ("...than making no transfer this week and buying Gibbs-White in GW20"), what the extra free transfer counts for, that the gains don't add up, and that a 1 or 2-week window only looks that far. The pitch
+- **Plan card** (replaced in v6.78): says what waiting would mean ("...than making no transfer this week and buying Gibbs-White in GW20"), what the extra free transfer counts for, that the gains don't add up, and that a 1 or 2-week window only looks that far. The pitch
   badge says "Injured", "Banned" or "Can't play", because "Out" beside "In" read as sold.
-- **Funding moves: a real fault, NOT changed.** MIN_MOVE blocks a move adding 0 to 2 points even when it pays for a better one, but lets one that loses points through. Exempting it gave 0.6 to 1.8 more projected points on 3 of 24 squads; replay it first.
+- **Funding moves: a real fault, NOT changed.** MIN_MOVE blocks a move adding 0 to 2 points even when it pays for a better one, but lets one that loses points through. Exempting it gave 0.6 to 1.8 more projected points on 3 of 24 squads. Replayed since: no gain (v6.78).
 - **Solio's transfer gains aren't ours**: its +29.1 fits the new player's points minus the old one's, even when the old one was on the bench. Ours count what the team gains. Compare plans on one ruler, never the two figures (an inference; its method wasn't seen).
 - Service worker cache fpl-lab-v31.
+
+## Changes in v6.78 (the planner page again)
+
+Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,685 px on a phone, now about 2,100), and it changed its mind with the slider. He picked
+"a mixture" of four mock-ups. This replaces the page described in v6.62, v6.64, v6.68 and v6.77; the solver, its bars and the drafts are as they were.
+
+- **The page** (`plannerPage`, classes `.pq-`): one status line, a headline, up to three choices as tiles, the pitch with Before / After, the moves, the captain, one button, next week in a line,
+  then three folds: What each extra transfer adds, All six weeks, More. Everything older lives in More (`moreFold`, `openMore(key)`): alerts, `solveBar` (weeks and rules), Safer or bolder, What if, Season table,
+  Other plans, Compare drafts, chips, captain, the average team, health check.
+- **Choices**: `ensureSet(res)` makes the set `{tiles: [{res, base, kind, state}], sel, sure, ladder, jobs}` that every plan on the page shares through `res.set`. Always go through it. `state.exact` is always the
+  chosen tile's `res`; `base` is the plan as solved. The second tile (`secondPlan`) is usually one transfer fewer, or different moves, and isn't shown when nothing comes close.
+- **Figures on the tiles** are plain points against `baseOf(res)`, the no-transfer plan that buys later. Never use `res.alt` for that. They can rank plans differently from the solver's own measure (`planScore`), which counts
+  later weeks less and a saved transfer as 1.5 points.
+- **Words**: `choiceWords(facts)` holds every headline and is tested case by case; add a case with any new wording. Within `CLOSE_PTS` (1.0) it says "Close call"; "Make 3 transfers" only when it isn't close and every sale and buy came up in
+  `SURE_SAY` (6) of 8 re-runs; otherwise "looks best". Never "Clear call". Home shows the same headline (`rememberResult`).
+- **Home** follows our pick after a solve, or a replacement you pick, then whatever you last used. Tapping a tile is only looking and changes nothing saved.
+- **Moves** that pay for each other are grouped (`moveGroups`). A group's gain shows only when the groups add up to the tile within 0.15 (`groupGains`; they don't in about a third of plans).
+- **Other players** (`replaceRows`, `gapWord`, `openReplace`): judged by the whole plan with him in it. "Level" is within `LEVEL_PTS` (0.5). A search must pass `find`, or players outside the best 40 or so aren't there. "Best" can sit on
+  someone other than our own pick, because the 2-point rule turned that set of moves down; `topNote` says so.
+- **Picking one** (`pickReplacement`) changes this week at once, then `settleLater` solves the later weeks round him. "Use this team" saves him as the user's own move, the rest as the plan's.
+- **Solver options** (`solveExact`): `limit0, keepAt0, squadAt0, chip0, exclude, roll, keepBest, noWhy, total`. With none of them the problem sent to the solver is the same as before (52 solves compared). Any option about this week fixes this week's chip too, so a Wildcard can't
+  get round a limit. `buildLP`, `branchBound`, `planSolve` and `solveData` must stay self-contained. The planner record's solver fingerprint changes with this release.
+- **One queue** for background solves (`queueJob`, `settleDue`): what you asked for, then the second tile, then How sure. A job must stop when `live()` is false and put itself back. Nothing under the ladder is solved until its button is tapped.
+- **Weeks**: every saved draft goes back to six weeks once (`own_weeks: 2`), because a short window left behind changed the advice without saying so.
+- **Rules replayed, unchanged**: letting a small move through when it pays for a better one gained nothing (-26 +/- 39 points). `NEAR_*`, `CLOSE_PTS`, `LEVEL_PTS` and `SURE_SAY` are judgement, not fitted.
+- **Traps**: a new `data-` button needs adding to its listener and to `backTo`, or the keyboard loses its place. Before / After and the tiles must not move the pitch. A plan makes at most three moves a week, so the ladder's fourth and fifth can
+  score higher than "the plan".
+- **Known limits**: the moves end about 1,750 to 1,800 px down on a phone, not the two screens aimed for (the pitch alone is 634). After "Use this team" a player you picked shows "Yours", and is changed from the draft. "About half
+  arrived" is from the older replays. Not tried on a real phone or in Safari.
+- Tests: groups "the headline", "choosing between the plans", "other players for a move", "the replacements sheet", "what each extra transfer adds, and More", "every way off the Squad page", "size of the Squad page", and seven on the solver options. Service
+  worker cache fpl-lab-v32.
