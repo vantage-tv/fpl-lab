@@ -199,6 +199,31 @@ Shipped planner settings, 48 squads, same starting squads for every model, this 
 | 2026.12-c (defenders’ DEFCON data fixed, penalties passed down FPL’s order) against 2026.12-b | −0.2 ± 5.6 | +48.9 ± 20.3 (39 better, 8 worse) | Yes |
 | … plus FPL assists per expected assist by position (forwards about 1.4 to 1.5x, fitted on the other season) | −6.5 ± 4.5 | +9.9 ± 9.8 | No: the seasons disagree |
 
+## Which plan should lead when two are close? (30 Dec 2026)
+
+712 saved weekly decisions (three seasons, eight squads each, chips off). Each rule picked one of the
+plans saved for that week, the squad was left alone, and six weeks of real points were counted, hits
+taken off. Points a decision against the solver's own pick, ± with squads and gameweeks resampled:
+
+| Rule | Different answer | Six weeks | First week only |
+|---|---|---|---|
+| The solver's own pick | | 0 | 0 |
+| Biggest six-week total | 38% | −0.2 ± 0.6 | 0.0 ± 0.2 |
+| Fewer transfers when within 0.5 points | 14% | −1.2 ± 0.5 | −0.1 ± 0.2 |
+| … within 1 point | 24% | −1.5 ± 0.6 | −0.1 ± 0.2 |
+| … within 2 points | 48% | −2.7 ± 0.8 | −0.5 ± 0.3 |
+| Best single move every week | 68% | −1.1 ± 1.1 | 0.0 ± 0.3 |
+| Biggest gain this week | 46% | +0.1 ± 0.8 | +0.6 ± 0.2 |
+
+Nothing beat the solver's pick over six weeks, so since v6.79 the page gives that one answer and one
+figure. The biggest gain this week and the biggest over six weeks pick different plans in 21% of weeks,
+and neither wins when they do. Leading with a plan that has one fewer transfer, as the page does in a few cases,
+changed 6% of weeks for −0.3 ± 0.3 (an approximation of the page's rule).
+
+Limits: leaving squads alone for six weeks flatters plans with more transfers; no replayed week had
+five free transfers; about 20 rules were tried on the same three seasons, so a result just outside its
+range isn't a finding.
+
 ## Outside research (for context)
 
 - open-fpl-solver (open source) counts the backup keeper at 3% and the subs at 21% / 6% /

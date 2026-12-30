@@ -1744,7 +1744,7 @@ points against the average team. Squad > Team is now the planner. Mock-ups came 
 
 ## Changes in v6.73 (Fixtures page)
 
-- `viewSplit`: each club is its shirt (`shirt`) and full name. Under the name: the total for the weeks shown, or "Easier GW20+" / "Harder GW20+" (`turnOf`, counts only weeks with a match).
+- `viewSplit`: each club is its shirt (`shirt`) and full name (its real badge since v6.79, the owner’s decision: see there). Under the name: the total for the weeks shown, or "Easier GW20+" / "Harder GW20+" (`turnOf`, counts only weeks with a match).
   Gone: the Run column, the Best / Getting better / Avoid pills, the count of your players per club (`i.mine`) and the unlabelled legend.
 - `fxScale(mode)`: Great to Very hard with the figures each colour covers, also in the colour key sheet. The Squad pitch keeps the words-only `fxKey()`, because it mixes goals and clean sheets.
 - `xgClass` and `csClass` grade the rounded figure people see (`to1`, `to2`), so the same number has the same colour everywhere. Before, one 1.6 could be grey and another green.
@@ -1850,6 +1850,8 @@ App side, all in the module "v6.75: live" in `site/index.html` (classes `.lw-`):
 
 ## Changes in v6.78 (the planner page again)
 
+**The page itself was replaced in v6.79** (tiles, folds, “Close call”, “Use this team” and `plannerPage`'s layout). The solver, `ensureSet`, the queue, picking another player and the evidence below still hold.
+
 Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,685 px on a phone, now about 2,100), and it changed its mind with the slider. He picked
 "a mixture" of four mock-ups. This replaces the page described in v6.62, v6.64, v6.68 and v6.77; the solver, its bars and the drafts are as they were.
 
@@ -1888,7 +1890,11 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
 - Tests: groups "names and the Teams pages", "a better player is never passed over", "what Home and the alerts say about a draft", "the headline", "choosing between the plans", "other players for a move", "the replacements sheet", "what each extra transfer adds, and More", "every way off the Squad page", "size of the Squad page", "what the plan's page says and does once it's used", "a plan for a later week, and a Free Hit", "the rows of a move", and seven on the solver options. Service
   worker cache fpl-lab-v32.
 
-## Changes in v6.79 (pictures, calendar and odds: the foundation)
+## Changes in v6.79 (pictures, a simpler Squad page, best picks, calendar)
+
+Charles chose the pictures and the four pages from mock-ups. The model (2026.12-f) and the solver's maths are unchanged.
+
+### Pictures and data
 
 - **Badges and photos** (`PICTURES`, `badge(t, size, o)`, `photo(p, size, shape, o)`, classes `.pic-b`, `.pic-p`): Charles chose real club badges and player photos on 30 Dec 2026, knowing they're used without
   permission. One line, `PICTURES = {badges: true, photos: true}`, turns either off everywhere: the plain shirt comes back and the About page follows. They load straight from resources.premierleague.com:
@@ -1900,13 +1906,16 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
   drawn yet aren't listed: a clear diary after `cups_to` means nothing.
 - **First odds** (`first` in odds_gwN.json, `add_first_odds`, `book.was` = {at, ph, pd, pa}): only when both came from the same source, or a change of source would look like a move.
 - Test group "badges and photos"; Calendar and OddsRecord in test_engine.py.
+
+### Badges and photos on the pages
+
 - **Badges and photos on the pages** (module "v6.79: club badges and player photos", classes `.ph-`): every list of players is built with `phWho(p, more, extra)` inside a button with the class `ph-row`: badge, then name and
   verdict, then position, price, next match and tag. The tag moved to the second line so nothing wraps at 390. The club's letters (`.ph-cl` in `rowSub`) are hidden only while a badge is there. Faces only where the club is
   already known or one player is the subject: a club's Players tab (`phMate`), the player page (`phPlayerHead`), the talisman, the captain cards, Compare. The live page keeps its colour dots: it redraws every 30 seconds.
 - **Photos on the pitch**: `LOOK.shape` = "photo" (Settings > Appearance, or the pitch's ⋯ menu); shirts are the default. `phKit(p)` draws either. Nothing may cover a face: test group "photos on the pitch" measures it.
 - Maps on Teams: badges are laid over the svg (`.ph-map > i`), not inside it, and don't take taps; the club's box underneath does.
 
-### Replacing a player, and Squad > Picks (30 Dec 2026)
+### Replacing a player, and Squad > Picks
 
 - **One sheet for both ways in** (module "v6.79: the best players to have", classes `.bp-`): `openTransferOut` (a move in the draft) and `openReplace` (a plan is on show). Both use `bpHead`, `pickRow`, `wkBoxes` and `boxKey`: change the
   look there, never in one of them. The header is always the player going out. `state.bpWk` = week | window, `state.bpSort` = pts | team | value (these replace `state.tqSort`; "To team" is now Sort > Your team).
@@ -1914,8 +1923,42 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
   whole team after any hit, looked for among the 12 best over the window and the 8 best that week (a test checks him against everyone). If he isn't worth the transfer it says "We'd keep X". The list's order and the pick use different
   measures on purpose: don't make them agree.
 - `swapJudge(outId, i)` is the trial replay that used to sit inside `openTransferOut` (money, hits, moves knocked out, gains, `whyNot`). Always call `done()` afterwards: it puts the replay cache back.
-- **One note a row** (`playNote` first, then cost or money, then the bench, then the player's tag). Home clubs are in capitals in the week boxes and away clubs in small letters, so colour is never the only sign.
+- **One note a row** (`playNote` first, then cost or money, then the bench, then the player's tag). Notes about the player himself carry a 1 in third place and are drawn as a tag (`.ptag`), as in every other list; notes about the move are plain text. Home clubs are in capitals in the week boxes and away clubs in small letters, so colour is never the only sign.
 - **Picks** (`viewPicks`, `bpLists`, `openPick`): the ten with the most points for the weeks chosen, then "Good if they play" (`BP_FULL`): outside the ten, but a full match's points (`epf`) would put them level with the fifth best,
   they're expected to score under 85% of that, and they have at least a 25% chance of an hour when fit. Those cut-offs are judgement, not fitted. `epf` is missing for some players. "I can afford" (`bpCan`) checks money and the club limit
   only; the sheet checks everything.
 - A link to it from anywhere: `data-bpgo="position:gameweek"` (or `:all`), or `bpLink()`. Test groups "the same sheet either way" and "best picks".
+
+### Squad > Team tells you what to do
+
+- **One answer** (module "v6.79: Squad > Team tells you what to do", classes `.jt-`): a headline ("Make these 3 transfers", "Make no transfer"), one figure against waiting, the moves with photos and one reason each, the captain, "Save this team",
+  then the pitch. Everything else is one tap away in the sheet "See other options" (`openOptions`, `optionsHtml`, `openMore(key)`). A new planner feature goes in that sheet, not on the page.
+- **Words**: `choiceWords(facts)` still holds every headline and is tested on made-up facts; add a case with any new wording. It returns {head, short, say, extra, warn}: one quieter line at most. Under 1.5 points is "a small gain", under 0.5
+  no figure is given. "It's a close decision" when a sale or buy came up in fewer than `SURE_SAY` (6) of 8 re-runs. These cut-offs are judgement, not fitted. Points here are always whole.
+- **"No transfer" beside a plan that scores more**: `waitWhy` says why (a saved transfer's value, the 2-point and 1-point bars, or later weeks counting less) and `otherSay` does the same for the other plans. Never print the other plan's bigger
+  figure without that reason: "+2.6" beside "make no transfer" looked like a fault.
+- **Home** repeats the headline: `homeHead(res)` returns {head, say}. `RULES.result` without `say` is from an older version and isn't shown.
+- **Why the solver's own pick leads** (712 saved decisions, three seasons, research/planner/README.md): no rule for choosing between close plans beat it over six weeks, and taking fewer transfers because it's close did worse. So no second tile and no
+  "Close call". The one exception, `first` in `secondPlan` (a plan with fewer points costs that gains more this week and is about level), also gained nothing measurable: it stays, but can go.
+- Gone: the tiles, the "More" folds, the status line, `edgeOf`, `choiceTiles`, `movesPanel`, `actHtml`, `moreFold`, `bestWords`. `.pq-` classes left are used inside the sheet.
+
+### Fixtures, Calendar and Matches
+
+- Module "v6.79: Fixtures, Calendar and Matches with club badges", classes `.fj-`. `fjOpp(id, size, on)` is the only way to draw an opponent there: badge or letters, never both; the box carries the full name in its aria-label.
+- **Calendar** (`calData`, Fixtures > Calendar): rest is the full days between two UK dates, and 2 or fewer is short. Gaps after `cups_to` are dotted, because cup rounds aren't drawn yet.
+- **Odds that moved** (`oddsMove`): compares `book.was` with today's in whole points: 3 or more on a card, 1 or more on the match page.
+- **One line about the data** on every page (`pendNote`, `freshness`): which matches aren't in the numbers yet, and how old they are.
+- All 20 clubs fit on one screen at 604 x 1300, with about 1 px to spare in Both: check it after any change to the header or the rows. The "Best for" sort in Both is gone.
+
+### Tested and rejected: past odds for weeks 2 to 6
+
+- Club strengths worked out from earlier matches' odds, mixed into weeks 2 to 6: 24 combinations, three seasons (89 deadlines), settings always from the other two seasons. Squared error on players owned by 1%+ +0.015 (se 0.008), worse: 2024/25
+  +0.056, 2025/26 -0.012, 2026/27 -0.020. Best squad -1.2 points a week (se 0.6). No setting was better in all three seasons. A second, separate rebuild agreed.
+- The most it could ever give is small: with each later match's own pre-match odds, which nobody has in time, squared error improves by only 0.011 (se 0.011). It's the club strengths that are wrong, not the goals level; Manchester City were about
+  half of 2024/25's loss. Real early odds for later weeks are still used when a bookmaker has them. Low priority to try again.
+
+### Clearing up
+
+- About 40 unused functions from v6.0 to v6.78 and about 180 unused styles were removed, including every "Old" copy. If an earlier note names a function you can't find, that's why.
+- Test groups: "badges and photos", "photos on the pitch", "the same sheet either way", "best picks", "the headline", "every way off the Squad page", "size of the Squad page", "calendar".
+- Pictures were checked in a desktop browser at phone sizes only, not on a real phone or in Safari. README screenshots are still old ones. Service worker cache fpl-lab-v33.

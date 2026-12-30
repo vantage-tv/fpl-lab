@@ -114,7 +114,8 @@ Swipeable cards answer one question: *what do you want from your captain this we
 
 - **Every club's next 1 to 10 gameweeks**: for **attackers** (goals the team is expected to score), for **defenders** (clean-sheet chance) or both, in five colours from great to very hard, with a key that gives the figures behind each colour.
 - **When it turns**: *Easier GW20+* or *Harder GW20+* under a club's name.
-- **Matches**: a card for each match with goals expected, clean-sheet chances, one win bar and your players. Tap it for the bookmakers, likely scores and the referee.
+- **Calendar**: every league, cup and European match for the next six weeks, club by club, with how many days’ rest each one gets.
+- **Matches**: a card for each match with goals expected, clean-sheet chances, one win bar and your players, and a note when the bookmakers’ odds have moved. Tap it for the bookmakers, likely scores and the referee.
 - **Swings**: who's getting easier or harder.
 - **Referees** (penalty and card records) and **rotation** around cup and European games.
 
@@ -133,7 +134,7 @@ Swipeable cards answer one question: *what do you want from your captain this we
 <img src="docs/screenshots/07-form-table.png" width="220" align="right" alt="Form table">
 
 - **Team tiles**: attack and defence ratings, trend, next three fixtures and one plain FPL call (*Buy attackers, Buy defenders, Buy both, Wait, Avoid*).
-- **Quality map**: club shirts on attack against defence, in four zones (*Pick from both, Defenders only, Attackers only, Mostly avoid*), and the same clubs as a list.
+- **Quality map**: club badges on attack against defence, in four zones (*Pick from both, Defenders only, Attackers only, Mostly avoid*), and the same clubs as a list.
 - **Form map**: attack quality against recent trend, in the same style.
 - **Expected table**: the points each team’s chances deserved against the points it has.
 - **Form table**: real points as a bar, deserved points as a line, with **▲ Over / ▼ Under / Strong / Poor** tags, and *Best form, Due a rise, Due a fall* chips.
@@ -154,9 +155,10 @@ Team profiles with tabs and shot maps, each team's talisman, Triple Captain opti
 
 <img src="docs/screenshots/09-squad-pitch.png" width="220" align="right" alt="Squad pitch">
 
-- **Your team on a pitch**, in club-coloured shirts, with captain, vice-captain and swaps, for any gameweek.
+- **Your team on a pitch**, in club-coloured shirts or with player photos, with captain, vice-captain and swaps, for any gameweek.
 - **Draft transfers on the pitch**: tap a player, choose *Transfer out*, and pick from affordable replacements ranked by the points they'd add to your team. Free transfers, bank, hits and the points change update as you go. Plan several weeks ahead in separate drafts (A, B, C…).
-- **The planner**: lock players, sell-by and buy-by rules, bans, chips and settings. An **exact optimiser** (the HiGHS solver, running in your browser) finds the best six-week plan around your rules and shows it beside a second choice and no transfer, each with its points this week and over six weeks. It says when it’s a close call, and only says “Make” when the moves survive at least six of eight re-runs with the numbers nudged. The pitch shows your team before and after, and tapping a move shows the next best players, judged on your whole team. It counts the bench by how often each sub really plays and skips moves worth under 2 points; both rules were tested by replaying two seasons (about +25 points over last season, give or take 16, and about +5 over 11 weeks of this one). It works in the background while you carry on, and proves its plan is within 0.05 projected points of the best available from the players it considers, unless it says it ran out of time.
+- **The planner**: lock players, sell-by and buy-by rules, bans, chips and settings. An **exact optimiser** (the HiGHS solver, running in your browser) finds the best six-week plan around your rules and tells you what to do this week in one line: which transfers to make, who to captain, and how many points better that is than waiting. It says when a decision is close. Tap **Change** on any move for the other players, judged on your whole team; everything else (other plans, all six weeks, rules, chips, what-ifs) is behind **See other options**. It counts the bench by how often each sub really plays and skips moves worth under 2 points; both rules were tested by replaying two seasons (about +25 points over last season, give or take 16, and about +5 over 11 weeks of this one). It works in the background while you carry on, and proves its plan is within 0.05 projected points of the best available from the players it considers, unless it says it ran out of time.
+- **Picks**: the best players to have in each position for one gameweek or all six, with photos and points week by week, then who else is good, and who would be good if they play.
 - **Chips page**: the best week for each chip you have left, chosen together because you can only play one a gameweek. Weeks are compared as if the player stays fit, with a **risk-of-waiting** note alongside.
 - **Health check, best XI, squad fixture grid and season review** (transfers, captains, bench points, rank).
 - **Mini leagues**: every classic league you're in, in a dropdown. For each one: your rank, the points to catch the manager above, the leader's weak spot, threats (their players you don't have), your edge, and **"to get ahead"** picks few of them own.
