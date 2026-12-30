@@ -80,8 +80,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--me);outline-offset:2px;border-radius:6px}
 .wrap{max-width:780px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
-.cond{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;letter-spacing:-.005em}
-
 /* masthead */
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
 .brand{margin:0;font-family:var(--cond);font-variation-settings:"wdth" 62;font-weight:900;font-size:40px;line-height:.85}
@@ -89,29 +87,22 @@ button,input,select{font:inherit;color:inherit}
 .deadline b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:24px;color:var(--ink)}
 .note{color:var(--muted);font-size:13px;margin:8px 0 4px}
 .pending{font-size:13px;background:var(--sunk);border-radius:10px;padding:8px 10px;margin:8px 0 0}
-
 h2{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:32px;line-height:1;margin:22px 0 6px}
 h3{font-family:var(--cond);font-variation-settings:"wdth" 75;font-weight:800;font-size:22px;line-height:1.1;margin:24px 0 8px}
 .lede{color:var(--muted);font-size:14px;margin:0 0 12px;max-width:62ch}
-
 .seg{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-
 /* captain hero: the loud part */
 .hero{background:var(--surface);border:2px solid var(--ink);border-radius:16px;padding:16px;margin:10px 0 6px;cursor:pointer}
-.hero .row1{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
 .hero .pn{font-size:24px;font-weight:800;line-height:1.1}
 .hero .ep{font-family:var(--cond);font-variation-settings:"wdth" 62;font-weight:900;font-size:88px;line-height:.78;text-align:right}
 .hero .ep small{display:block;font-family:var(--body);font-variation-settings:"wdth" 100;font-size:12px;font-weight:600;color:var(--muted);margin-top:8px;line-height:1.2}
 .hero .reasons{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}
 .hero .reasons li{display:grid;grid-template-columns:16px 1fr;gap:8px;font-size:14px;line-height:1.35}
-.hero .more-link{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--me)}
-.band{display:inline-grid;place-items:center;background:var(--band);color:var(--on-band);font-family:var(--cond);font-variation-settings:"wdth" 75;font-weight:900;font-size:14px;width:24px;height:19px;border-radius:4px;margin-right:8px;vertical-align:3px}
 .tone{width:16px;height:16px;display:inline-grid;place-items:center;font-size:10px;line-height:1;border-radius:50%;margin-top:2px}
 .tone.up{background:var(--up-soft);color:var(--up)} .tone.down{background:var(--down-soft);color:var(--down)} .tone.flat{background:var(--sunk);color:var(--flat)}
-
 /* rows */
 .list{list-style:none;margin:0;padding:0}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 2px;border:0;border-bottom:1px solid var(--line);cursor:pointer;background:none;width:100%;text-align:left}
@@ -125,12 +116,10 @@ h3{font-family:var(--cond);font-variation-settings:"wdth" 75;font-weight:800;fon
 .metric{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:32px;line-height:1;text-align:right}
 .metric small{display:block;font-family:var(--body);font-variation-settings:"wdth" 100;font-weight:500;font-size:11px;color:var(--muted);margin-top:3px}
 .pen{display:inline-block;font-size:11px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px}
-
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}
 .filters input,.filters select{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px}
 .filters input{grid-column:1 / -1}
 .more{display:block;margin:16px auto 0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 20px;font-weight:600;cursor:pointer}
-
 /* percentile scale */
 .pbar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin:6px 0 2px}
 .pbar .lab{font-size:13px;color:var(--muted)}
@@ -139,13 +128,11 @@ h3{font-family:var(--cond);font-variation-settings:"wdth" 75;font-weight:800;fon
 .scale::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--chalk)}
 .scale i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--me);opacity:.9}
 .scale.up i{background:var(--up)} .scale.down i{background:var(--down)}
-
 /* why list */
 .why{list-style:none;margin:0;padding:0}
 .why li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .why h4{margin:0 0 2px;font-size:15px;font-weight:800}
 .why p{margin:0;font-size:14px;line-height:1.45}
-
 /* pitch maps */
 .maps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
 .map figcaption{font-size:13px;font-weight:700;margin-bottom:4px}
@@ -157,7 +144,6 @@ h3{font-family:var(--cond);font-variation-settings:"wdth" 75;font-weight:800;fon
 .trio b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:20px;color:var(--ink)}
 .keyline{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
 .keyline i{display:inline-block;width:40px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--cool),var(--zone),var(--hot))}
-
 /* fixture ticker */
 .scroller{overflow-x:auto;margin:8px -16px 0;padding:0 16px}
 table.tick{border-collapse:separate;border-spacing:3px;min-width:560px;width:100%}
@@ -171,7 +157,6 @@ table.tick{border-collapse:separate;border-spacing:3px;min-width:560px;width:100
 .pitch{--g1:var(--f1); --g2:var(--f2); --g3:var(--f3); --g4:var(--f4); --g5:var(--f5)}
 /* text on a fixture colour is never faded: white on the red would drop under 4.5:1 */
 .tick td.c span.gcell,.tick td.c .gcell small{opacity:1}
-
 /* teams */
 .team{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px;cursor:pointer}
 .team .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -179,7 +164,6 @@ table.tick{border-collapse:separate;border-spacing:3px;min-width:560px;width:100
 .track{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden}
 .fill{height:100%;background:var(--ink);border-radius:4px}
 .bars b{color:var(--ink);font-weight:700;text-align:right}
-
 /* numbers grid */
 .kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:14px;margin:0}
 .kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:700;text-align:right}
@@ -191,15 +175,12 @@ table.tick{border-collapse:separate;border-spacing:3px;min-width:560px;width:100
 .bd{display:grid;grid-template-columns:110px 1fr 44px;gap:6px 10px;align-items:center;font-size:13px}
 .bd .bar{height:10px;border-radius:3px;background:var(--me)} .bd .bar.neg{background:var(--down)}
 .bd b{text-align:right}
-
 /* squad */
 .slot{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
 .slot.full{grid-template-columns:1fr auto}
 .slot .p{font-size:12px;font-weight:700;color:var(--muted)}
 .slot.empty button{justify-self:start;border:1px dashed var(--muted);background:none;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;color:var(--muted)}
 .icon-btn{border:0;background:none;cursor:pointer;padding:6px 8px;border-radius:8px;color:var(--muted);font-size:14px;font-weight:600}
-.bankrow{display:flex;align-items:center;gap:10px;margin:12px 0}
-.bankrow input{width:96px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px}
 .xi{list-style:none;padding:0;margin:0}
 .xi li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);align-items:center}
 .xi li.bench{color:var(--muted)}
@@ -207,7 +188,6 @@ table.tick{border-collapse:separate;border-spacing:3px;min-width:560px;width:100
 .swap .gain{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:26px;color:var(--up);text-align:right;line-height:1}
 .empty-state{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:12px}
 .primary{border:0;background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:11px 18px;cursor:pointer}
-
 /* model page */
 .verdict{font-size:18px;line-height:1.4;margin:6px 0 12px;max-width:60ch}
 .verdict b{font-weight:800}
@@ -221,7 +201,6 @@ table.log{width:100%;border-collapse:collapse;font-size:13px}
 .log td{padding:7px 4px;border-bottom:1px solid var(--line)}
 .log td.n{text-align:right;font-weight:700}
 ol.steps{padding-left:20px;margin:0} ol.steps li{margin:0 0 10px;font-size:14px;max-width:62ch}
-
 /* dialog */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(620px,100%);max-height:92vh;border-radius:20px 20px 0 0;margin:auto auto 0;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
 @media (min-width:660px){dialog{border-radius:20px;margin:auto}}
@@ -234,7 +213,6 @@ dialog::backdrop{background:rgba(6,10,18,.6)}
 .gwgrid b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:22px;line-height:1.1}
 .callout{background:var(--down-soft);color:var(--down);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:10px}
 .actions{display:flex;gap:8px;margin-top:20px}
-
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs .in{max-width:780px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav.tabs a{display:block;text-align:center;padding:12px 0 13px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;border-top:3px solid transparent;margin-top:-1px}
@@ -243,7 +221,6 @@ nav.tabs a[aria-current="page"]{color:var(--ink);border-top-color:var(--ink)}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .error{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-top:20px}
-
 /* v3: distributions, form, compare, planner */
 .hist{width:100%;height:auto;display:block}
 .hist rect.b{fill:var(--me)} .hist rect.b.hi{fill:var(--up)} .hist rect.b.lo{fill:var(--chalk)}
@@ -263,7 +240,6 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .cmp th:first-child,.cmp td:first-child{text-align:left;color:var(--muted);font-weight:500;width:34%}
 .cmp td{text-align:right;padding:7px 4px;border-top:1px solid var(--line);font-weight:600}
 .cmp td.lead{color:var(--up);font-weight:800}
-.cmpmaps{display:grid;gap:8px;margin-top:8px}
 .plan{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
 .plan li{position:relative;padding:0 0 16px 16px}
 .plan li::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
@@ -292,12 +268,10 @@ table.cmp{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 .footlinks{margin:26px 0 8px;text-align:center;font-size:13px;color:var(--muted)}
 .footlinks a{color:inherit}
 a.optrow{display:flex;align-items:center;color:var(--ink);text-decoration:none}
-.cardrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .chipcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 .chipcard b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:24px}
 .chipcard.off{opacity:.55}
 .cong{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-left:3px;vertical-align:2px;opacity:.8}
-
 /* v5.2: thumb reach and tap targets */
 .seg{flex-wrap:wrap;overflow:visible;gap:8px}
 .seg button{min-height:40px;padding:8px 14px;font-size:14.5px}
@@ -317,7 +291,6 @@ button,select,input{min-height:40px}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;min-height:56px;font-size:11.5px}
 nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cmpbar{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
-
 /* v6 */
 .term{border:0;background:none;padding:0;min-height:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:help}
 h3 .term{font-weight:inherit}
@@ -337,18 +310,12 @@ h3 .term{font-weight:inherit}
   background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 46px,transparent 46px 92px),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.04));
   box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .prow{display:flex;justify-content:center;gap:4px;margin:4px 0}
-.benchrow{background:var(--sunk);border-radius:14px;padding:6px 4px;margin-top:8px}
 .pp{position:relative;display:flex;flex-direction:column;align-items:center;width:20%;max-width:84px;min-width:62px;border:0;background:none;padding:2px 0;cursor:pointer;min-height:0}
 .pp .pn{font-size:11px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
 .pp .pf{font-size:10px;color:var(--ink);opacity:.8;white-space:nowrap}
-.pp .pe{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:17px;line-height:1}
 .pp.bench .pn{background:var(--muted)}
 .pp .cb{position:absolute;top:0;right:8px;background:var(--band);color:var(--on-band);font-weight:900;font-size:11px;border-radius:4px;padding:0 4px}
 .pp .cb.v{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-.pp .eb{position:absolute;top:0;left:8px;font-size:12px}
-.ftable td,.ftable th{padding:8px 5px}
-.ftable tbody tr:hover{background:var(--sunk)}
-
 /* v6.3 planner rules and drafts */
 .rules{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
 .rules .head,.draft .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -356,7 +323,6 @@ h3 .term{font-weight:inherit}
 .rulechip{display:inline-flex;align-items:center;gap:6px;background:var(--sunk);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px;font-weight:700}
 .rulechip .term{text-decoration:none;font-size:14px;padding:0 6px;min-height:28px}
 .draft{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
-
 /* v6.4 planner */
 .plantabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .plantabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:10px 10px 4px 4px;padding:8px 14px;font-weight:800;font-size:14px;min-height:44px;cursor:pointer}
@@ -377,26 +343,18 @@ h3 .term{font-weight:inherit}
 .dbars span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:30px}
 .dbars i{display:block;width:16px;border-radius:3px}.dbars .zb{position:relative;display:block;width:calc(100% + 6px);height:38px;background:linear-gradient(var(--muted),var(--muted)) center/100% 1px no-repeat}.dbars .zb i{position:absolute;left:50%;margin-left:-8px}
 .dbars small{font-size:10px;color:var(--muted)}
-
 /* variance */
 .sp{display:grid;grid-template-rows:auto auto;border-radius:7px;overflow:hidden;margin:1px 0}
 .sp span{display:block;font-size:12px;font-weight:700;padding:4px 2px;line-height:1.1;text-align:center}
-.sp .spd{font-size:10.5px;font-weight:700;padding:2px}
 .row.due{box-shadow:inset 3px 0 0 var(--up)}
-
 /* v6.6 slice and pie, plain-number difficulty */
-.spd2{display:grid;grid-template-columns:1fr 1fr}
-.spd2 em{font-style:normal;font-size:11px;font-weight:800;padding:3px 1px}
-
 /* v6.7 at-a-glance */
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px}
 .formswitch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 12px 0 6px;min-height:40px;font-weight:700;font-size:13px;cursor:pointer}
 .formswitch .knob{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;transition:background .15s}
 .formswitch .knob::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);transition:left .15s}
 .formswitch[aria-pressed="true"]{border-color:var(--up)}
 .formswitch[aria-pressed="true"] .knob{background:var(--up)}
 .formswitch[aria-pressed="true"] .knob::after{left:14px}
-.keybtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;min-height:40px;padding:0 14px;font-weight:800;font-size:13px;cursor:pointer}
 .tpill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:1px}
 .fstrip{vertical-align:middle;margin:0 4px}
 .tline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -404,47 +362,30 @@ h3 .term{font-weight:inherit}
 .pbar2 i{display:block;height:100%}
 .pbkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
 .pbkey i,.ksw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.fbars{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
-.fbars .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fbrow{display:grid;grid-template-columns:100px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin:5px 0;color:var(--muted)}
 .fbrow i{display:block;height:12px;border-radius:6px}
 .fbrow b{text-align:right;color:var(--ink)}
 .fmark{font-size:11px;font-weight:800;margin-left:6px;border-radius:5px;padding:0 5px}
 .fmark.up{color:var(--up);background:var(--up-soft)}.fmark.down{color:var(--down);background:var(--down-soft)}
-.fmap,.dumb{width:100%;height:auto;display:block}
-.fmap .mlab,.dumb .mlab{font-size:10px;font-weight:800;fill:var(--ink);text-anchor:middle}
+.fmap{width:100%;height:auto;display:block}
+.fmap .mlab{font-size:10px;font-weight:800;fill:var(--ink);text-anchor:middle}
 .fmap .qlab{font-size:11px;font-weight:700}
-.fmap .alab,.dumb .alab{font-size:10px;fill:var(--muted)}
+.fmap .alab{font-size:10px;fill:var(--muted)}
 .evidence{background:var(--up-soft);border-radius:12px;padding:12px 14px;font-size:14px;margin:8px 0}
 .evidence ul{margin:6px 0 0;padding-left:18px}.evidence li{margin:4px 0}
-
 nav.tabs a{font-size:10.5px}
-
 /* v6.8 home/away */
-.xgcl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px}
-.xgcl b{color:var(--ink)}
 .switches{display:flex;gap:6px;flex-wrap:wrap}
 .switches .formswitch{padding:0 10px 0 5px;font-size:12.5px}
-.whatif{background:var(--up-soft);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 8px}
-
 /* v6.9 This week strip, quieter rows */
-.thisweek{background:var(--sunk);border-radius:16px;padding:12px;margin:4px 0 14px}
 .twhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 10px}
 .twhead b{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:28px;line-height:1}
 .twhead span{font-size:13px;font-weight:700;color:var(--muted)}
-.twgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.twc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:84px;cursor:pointer}
-.twc .twl{font-size:12px;font-weight:700;color:var(--muted)}
-.twc b{font-size:15px;line-height:1.25}
-.twc .tws{font-size:12px;color:var(--muted)}
-.twc .tws.up{color:var(--up)}.twc .tws.down{color:var(--down)}
 .infobtn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;min-height:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:italic 800 14px/1 Georgia,serif;vertical-align:middle;margin-left:8px;cursor:pointer}
 .quietline{font-size:13px;color:var(--muted);margin:-4px 0 10px}
-.topbar{display:none}
 /* quieter rows: name, tag, next match and the number lead; detail recedes */
 .row .chips .chip{font-size:11.5px;font-weight:700;padding:2px 7px;opacity:.82}
 .row .sub{font-size:13px}
-
 /* v6.10 plain card, verdicts, team tiles */
 .plainlist{list-style:none;padding:0;margin:8px 0 4px;display:grid;gap:6px;font-size:14px}
 .plainlist b{font-weight:700}
@@ -453,38 +394,19 @@ nav.tabs a{font-size:10.5px}
 .vpill.big small{font-weight:700;opacity:.75}
 .vpill.up{background:var(--up-soft);color:var(--up)}.vpill.down{background:var(--down-soft);color:var(--down)}
 .vpill.flat{background:var(--inf);color:var(--inft)}.vpill.warn{background:var(--wrn);color:var(--wrnt)}
-.vline{display:flex;align-items:center;gap:10px;margin:6px 0 10px;font-size:14px}
-.pp .vb{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);background:var(--down);color:#fff;font-size:9px;font-weight:800;border-radius:4px;padding:0 4px}
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .ttile{display:flex;flex-direction:column;gap:5px;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:5px solid;border-radius:12px;padding:10px 10px 10px 11px;cursor:pointer}
 .ttop{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .ttop b{font-size:14px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ttop .tpill{font-size:10.5px;padding:1px 6px}
-.tbar{display:grid;grid-template-columns:48px 1fr 22px;gap:5px;align-items:center;font-size:11px;color:var(--muted)}
-.tbar div{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}.tbar i{display:block;height:6px;border-radius:3px}
-.tbar em{font-style:normal;font-weight:800;color:var(--ink);text-align:right}
-.tsqs{display:grid;grid-template-columns:12px repeat(3,1fr);gap:3px;align-items:center;font-size:10px;font-weight:800;color:var(--muted)}
-.tsq{display:block;height:13px;border-radius:3px}
 .tcall{font-size:12.5px;font-weight:800}
 .tcall.up{color:var(--up)}.tcall.down{color:var(--down)}.tcall.warn{color:#B7860B}
 .sortsel{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--muted);margin:4px 0}
 .sortsel select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;min-height:42px;font-size:14px;font-weight:700;color:var(--ink);min-width:0;max-width:100%;text-overflow:ellipsis}
-
 /* v6.11 */
-.twc.wide{grid-column:1 / -1;min-height:0}
-.conf{display:inline-flex;align-items:center;gap:3px;margin-top:4px}
-.conf i{display:block;width:14px;height:6px;border-radius:3px;background:var(--line)}
-.conf i.on.l3{background:var(--up)}.conf i.on.l2{background:#E8B10C}.conf i.on.l1{background:var(--down)}
-.conf em{font-style:normal;font-size:11px;font-weight:800;color:var(--muted);margin-left:4px}
 .sgrid td:first-child{white-space:nowrap;font-weight:700;font-size:13px}
 .gcell{display:block;border-radius:5px;padding:4px 2px;font-size:11px;font-weight:800;text-align:center;line-height:1.1}
 .gcell small{display:block;font-size:9px;font-weight:700;opacity:.8}
-.ccal{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
-.cday{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;min-height:56px;display:flex;flex-direction:column;gap:3px}
-.cday b{font-size:12px}.cday small{font-size:10px;font-weight:800;color:var(--down)}
-.cday.dgw{border-color:var(--up);background:var(--up-soft)}.cday.dgw small{color:var(--up)}
-.cmark{font-size:10px;font-weight:800;border-radius:4px;padding:1px 4px;color:#fff;line-height:1.3}
-.cmark.tc{background:#D4537E}.cmark.bb{background:#7F77DD}.cmark.fh{background:#378ADD}
 .review,.livecard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:-4px 0 14px}
 .livecard{border:2px solid var(--up)}
 .livebig{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:44px;line-height:1}
@@ -492,7 +414,6 @@ nav.tabs a{font-size:10.5px}
 .liverows{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:13px}
 .lp.wait{color:var(--muted)}
 .rvbars{margin:6px 0}
-
 /* v6.12 pick score */
 .vbox{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0 10px}
 .vbox p{margin:6px 0 4px;font-size:14px}
@@ -502,7 +423,6 @@ nav.tabs a{font-size:10.5px}
 .pkey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:0}
 .pkey i.good{background:#1D9E75}.pkey i.okay{background:#E8B10C}.pkey i.weak{background:#E24B4A}
 .vpill em{font-style:normal;opacity:.75;margin-left:2px}
-
 /* v6.13 points blocks */
 .pblocks{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
 .pblocks .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -515,12 +435,10 @@ nav.tabs a{font-size:10.5px}
 .pbrows b{text-align:right}
 .pbsent{font-size:15px;margin:10px 0 4px}
 .tmark{display:block;width:2px;height:17px;background:var(--ink);opacity:.55;border-radius:1px;margin:0 1px}
-
 /* v6.14 pick sort */
 .sumwrap{display:flex;gap:8px;align-items:stretch;margin:4px 0 10px}
 .sumwrap .summary-row{margin:0;flex:1}
 .flipbtn{flex:0 0 52px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-size:22px;font-weight:800;cursor:pointer}
-.dirtag{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:2px}
 .vgroup{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 6px;border-bottom:2px solid var(--line);list-style:none}
 .vgroup b{font-size:14px}.vgroup span{font-size:12px;font-weight:800;color:var(--muted)}
 .vgroup.up b{color:var(--up)}.vgroup.down b{color:var(--down)}.vgroup.warn b{color:#B7860B}.vgroup.flat b{color:#0C447C}
@@ -528,16 +446,12 @@ nav.tabs a{font-size:10.5px}
 .seasonbar .head{display:flex;justify-content:space-between;gap:8px}.seasonbar .head span{font-weight:800;color:var(--up)}
 .sbar{height:12px;border-radius:6px;background:var(--chalk);overflow:hidden;margin:8px 0 4px}.sbar i{display:block;height:100%;background:var(--up)}
 .srcwhy,.srcrole{display:block;font-size:12px;color:var(--muted);margin-top:2px}.srcwhy{color:var(--down)}
-
 /* v6.15 draft on the pitch */
 .shirtwrap{position:relative;display:inline-block}
 .pbadge{position:absolute;top:-6px;left:-14px;font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 6px;color:#fff;line-height:1.4;box-shadow:0 0 0 1.5px var(--surface)}
 .pbadge.sell{background:var(--down)}.pbadge.in{background:var(--up)}
-.pp .vb{display:none}
 .pp .pf{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .upc{color:var(--up)}.downc{color:var(--down)}
-.draftacts{margin:0 0 6px}.draftacts .optrow{min-height:40px;font-size:13px}
-
 /* v6.19 layout fixes */
 dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .sheet{max-height:inherit}
@@ -545,17 +459,10 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .sheet-foot:has(> :only-child){grid-template-columns:1fr}
 .sheet-foot:has(> :nth-child(2):last-child){grid-template-columns:1.3fr 1fr}
 .sheet-foot > button{min-height:48px;height:48px;padding:0 10px;font-size:15px;font-weight:700;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
-.ftable2{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-.ftable2 th{font-size:12px;color:var(--muted);font-weight:700;text-align:right;padding:6px 4px;border-bottom:2px solid var(--line)}
-.ftable2 td{padding:9px 3px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
-.ftable2 .tl{text-align:left}.ftable2 .rk{color:var(--muted);font-weight:700;width:22px;text-align:left}
-.ftable2 td.tl b{display:block;white-space:nowrap}.ftable2 td.tl small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap}
-.ftable2 tbody tr{cursor:pointer}
 .fsq{display:inline-flex;gap:1px}
 .fsq i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:15px;height:16px;border-radius:4px;font-size:10px;font-weight:800;color:#fff}
 .fsq i.W{background:#1D9E75}.fsq i.D{background:#888780}.fsq i.L{background:#D6453A}
-.fmap .mlab,.dumb .mlab{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
-
+.fmap .mlab{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 /* v6.21 glanceable fixtures and form table */
 .hchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .hchip{font-size:12.5px;border-radius:999px;padding:4px 11px}
@@ -563,7 +470,7 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .hchip.up{background:var(--up-soft);color:var(--up)}.hchip.down{background:var(--down-soft);color:var(--down)}
 .hchip.info{background:var(--inf);color:var(--inft)}.hchip.warn{background:var(--wrn);color:var(--wrnt)}
 .rtag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap}
-.rtag.up{background:var(--up-soft);color:var(--up)}.rtag.up2{background:var(--up-soft);color:var(--up);opacity:.8}
+.rtag.up{background:var(--up-soft);color:var(--up)}
 .rtag.down{background:var(--down-soft);color:var(--down)}.rtag.info{background:var(--inf);color:var(--inft)}
 .rtag.warn{background:var(--wrn);color:var(--wrnt)}.rtag.flat{background:var(--sunk);color:var(--muted)}
 .ft3{display:grid;margin-top:6px}
@@ -577,7 +484,6 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .ptsbar b{position:absolute;left:7px;top:0;line-height:18px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.4)}
 .ptsbar small{position:absolute;right:0;top:20px;font-size:10px;color:var(--muted);white-space:nowrap}
 .ftrow .rtag{justify-self:end}
-
 /* v6.22 captain swipe, compass, outcome tags, checks */
 .capswipe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none;margin:0 -2px}
 .capswipe::-webkit-scrollbar{display:none}
@@ -595,21 +501,12 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .ghost.small{min-height:38px;font-size:13px;padding:0 12px}
 .checks{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
 .checks ul{margin:6px 0 0;padding-left:4px;list-style:none;font-size:13px}.checks li{margin:2px 0;color:var(--up)}.checks li.bad{color:var(--down)}
-
 /* v6.23 home, bookies, luck, leagues */
 .greet{font-size:15px;line-height:1.45;margin:4px 0 12px;color:var(--muted)}.greet b{color:var(--ink);font-size:17px;margin-right:4px}
-.hswipe{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}.hswipe::-webkit-scrollbar{display:none}
-.hcard{flex:0 0 42%;min-width:150px;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink);cursor:pointer}
-.hcard b{font-size:15px;line-height:1.25}.hcard .tws{font-size:12px;color:var(--muted);line-height:1.35}.hcard .tws.up{color:var(--up)}.hcard .tws.down{color:var(--down)}
 .livecard.done{border-color:var(--line)}
 .bk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
-.bkh{display:flex;justify-content:space-between;align-items:center;gap:8px}.bkh b{font-size:16px}
 .vtag{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .vtag.warn{background:#FAEEDA;color:#854F0B}.vtag.up{background:var(--up-soft);color:var(--up)}.vtag.flat{background:var(--chalk);color:var(--muted)}.vtag.info{background:#E6F1FB;color:#0C447C}
-.wdl{display:flex;height:20px;border-radius:10px;overflow:hidden;margin:10px 0 8px}.wdl i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden}
-.bkgrid{display:grid;grid-template-columns:72px 1fr 74px;gap:6px 8px;align-items:center;font-size:12.5px}.bkgrid span{color:var(--muted);font-weight:700}.bkgrid b{text-align:right;font-size:14px}.bkgrid b small{font-size:11px;color:var(--muted);font-weight:700}
-.bkb{position:relative;height:14px}.bkb i{position:absolute;left:0;border-radius:4px}.bkb i.o{top:0;height:8px;background:var(--ink)}.bkb i.m{top:9px;height:5px;background:var(--chalk)}
-.bkw{font-size:14px;margin:10px 0 4px}
 .lkey{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:0 0 8px}.lkey i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px}
 .lkey i.luck,.lb i.luck{background:#EF9F27}.lkey i.unluck,.lb i.unluck{background:#378ADD}
 .lrow{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;color:var(--ink);cursor:pointer}
@@ -626,8 +523,6 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
   :root:not([data-theme="light"]) .vtag.info{background:#042C53;color:#B5D4F4} }
 :root[data-theme="dark"] .vtag.warn,:root[data-theme="dark"] .note-box{background:#412402;color:#FAC775}
 :root[data-theme="dark"] .vtag.info{background:#042C53;color:#B5D4F4}
-.hswipe{align-items:stretch}.hswipe .hcard{height:auto;min-height:0;max-height:none;justify-content:flex-start}.hcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hcard .twl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hcard .tws{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hcard .twl{font-size:12px;font-weight:800;color:var(--muted)}
-
 /* v6.24 row bar removed, form tags, club accents, position colours */
 .row.due{box-shadow:none}
 .rtagw{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:72px}
@@ -636,14 +531,11 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .poslab.p1{background:#FAEEDA;color:#854F0B}.poslab.p2{background:#E1F5EE;color:#085041}.poslab.p3{background:#E6F1FB;color:#0C447C}.poslab.p4{background:#FCEBEB;color:#A32D2D}
 .club{border-top:4px solid var(--club) !important}
 .capcard.club.on{border-top:4px solid var(--club) !important}
-.club2{border-top:4px solid transparent;border-image:linear-gradient(90deg,var(--c1) 0 50%,var(--c2) 50% 100%) 1;border-image-slice:1 0 0 0}
-.bk.club2{border-radius:14px;overflow:hidden}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .poslab.p1{background:#412402;color:#FAC775} :root:not([data-theme="light"]) .poslab.p2{background:#04342C;color:#9FE1CB}
   :root:not([data-theme="light"]) .poslab.p3{background:#042C53;color:#B5D4F4} :root:not([data-theme="light"]) .poslab.p4{background:#501313;color:#F7C1C1} }
 :root[data-theme="dark"] .poslab.p1{background:#412402;color:#FAC775}:root[data-theme="dark"] .poslab.p2{background:#04342C;color:#9FE1CB}:root[data-theme="dark"] .poslab.p3{background:#042C53;color:#B5D4F4}:root[data-theme="dark"] .poslab.p4{background:#501313;color:#F7C1C1}
 .name .chip,.name .vpill,.name .pen,.name .tag{white-space:nowrap}
 .waitrisk{display:block;font-size:12px;color:var(--muted);margin-top:5px;padding-left:8px;border-left:2px solid var(--line)}
-
 /* v6.28 */
 nav.tabs .in{grid-template-columns:repeat(6,1fr)}
 .top{position:relative}
@@ -694,14 +586,13 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--accent, var(--ink))}
 @media (min-width: 1000px){
   .wrap{max-width:1080px}
   nav.tabs .in{max-width:1080px}
-  .hcard{flex:0 0 230px}.capcard{flex:0 0 380px}
+  .capcard{flex:0 0 380px}
   dialog.side{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,42vw);height:100dvh;max-height:100dvh;border-radius:0;border-left:1px solid var(--line);box-shadow:-10px 0 40px rgba(0,0,0,.18);z-index:30}
   dialog.side .sheet{max-height:100dvh;height:100dvh}
   body.sheet-open .wrap{max-width:none;margin:0 min(480px,42vw) 0 0;padding-left:28px;padding-right:28px}
   body.sheet-open nav.tabs{right:min(480px,42vw)}
 }
 .oline{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:14px;line-height:1.45}
-
 /* v6.30 */
 .lkbars{display:grid;gap:6px;margin:10px 0}
 .lkrow{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;font-size:12.5px}.lkrow span{color:var(--muted);font-weight:700}.lkrow b{text-align:right}
@@ -709,15 +600,10 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--accent, var(--ink))}
 .tagchk td small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 .tagchk tr.base td{border-top:2px solid var(--line)}
 .tsort{display:flex;align-items:baseline;gap:6px;margin:6px 0 2px;font-size:12.5px}.tsort span{color:var(--muted);flex:1}.tsort b{font-size:14px}.tsort em{font-style:normal;font-size:11px;color:var(--muted)}
-
 /* v6.33 planner pitch and trend rows */
-.phdr{display:grid;grid-template-columns:auto auto minmax(76px,1fr) auto auto;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
-.phdr small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}.phdr b{font-size:14px;white-space:nowrap}.phdr b em{font-style:normal;color:var(--down);font-size:12px}
-.phdr select{width:100%;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);color:var(--ink)}
 .gwmini{display:flex;align-items:center;justify-content:center;gap:2px}.gwmini b{font-size:15px;min-width:42px;text-align:center}
 .gwmini .ghost{min-height:34px;min-width:30px;padding:0;border-radius:8px;font-size:18px}
 .pmenu{min-height:34px;min-width:34px;padding:0;border-radius:8px;font-size:18px;font-weight:900}
-.pshow{display:flex;align-items:center;gap:8px;margin:2px 0 6px;flex-wrap:nowrap}.pshow .dn{margin-left:auto;white-space:nowrap}.pshow .seg{margin:0}.pshow .seg button{min-height:32px;padding:3px 10px;font-size:12.5px}
 .pp2{position:relative;display:flex;flex-direction:column;align-items:center;width:20%;max-width:86px;min-width:62px;border:0;background:none;padding:2px 0 4px;cursor:pointer;color:var(--ink)}
 .pp2 .shirtwrap{position:relative;display:inline-block}
 .pp2 .sc{position:absolute;right:-18px;bottom:-4px;background:#fff;color:#101522;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:16px;line-height:1;border-radius:7px;padding:3px 5px 2px;box-shadow:0 1px 3px rgba(0,0,0,.35);min-width:24px;text-align:center}
@@ -726,36 +612,24 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--accent, var(--ink))}
 .pp2 .pn{font-size:11px;font-weight:800;background:#fff;color:#101522;border-radius:4px;padding:1px 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
 .pp2 .fxw{display:flex;gap:2px;margin-top:3px;flex-wrap:wrap;justify-content:center}
 .fxc{font-size:9.5px;font-weight:800;border-radius:3px;padding:1px 4px;white-space:nowrap}
-.benchrow2{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 4px;margin-top:8px}
-.benchrow2 .pp2{opacity:.72}.benchrow2 .pp2 .pn{background:var(--muted);color:var(--bg)}
 .pn .bno{font-style:normal;font-size:9.5px;font-weight:900;background:var(--bg);color:var(--ink);border-radius:3px;padding:0 3px;margin-right:3px}
 .moves{margin:8px 0}.mvrow{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:4px 0;font-size:13.5px}
 .mvrow span{flex:1}.mvrow em{font-style:normal;font-weight:800}.mvrow em small{font-weight:600;color:var(--muted);font-size:11px}
-.tsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 6px;margin:8px 0 4px}
-.tsum small{display:block;font-size:11px;color:var(--muted);font-weight:700}.tsum b{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:22px}
 .trows{display:grid;gap:0;margin:6px 0 12px}
 .trow{display:grid;grid-template-columns:62px 98px 1fr 50px;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px;font-size:13px;color:var(--ink);cursor:pointer}
 .trow.head{font-size:11px;color:var(--muted);font-weight:700;border-top:0;cursor:default}
 .trow .tn{font-weight:800;white-space:nowrap}.trow b{text-align:right}
 .trbar{position:relative;height:12px;overflow:hidden}.trbar .mid{position:absolute;left:50%;top:0;width:1.5px;height:12px;background:var(--muted);opacity:.6}.trbar i{position:absolute;top:0;height:12px;border-radius:6px}
-
 /* v6.34 */
 .apill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap;vertical-align:1px}
 .apill.up{background:var(--up-soft);color:var(--up)}.apill.warn{background:#FAEEDA;color:#854F0B}.apill.down{background:#FCEBEB;color:#A32D2D}
-.hitcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
-.hitcard.up{border-left-color:#1D9E75}.hitcard.warn{border-left-color:#E8B10C}.hitcard.down{border-left-color:#E24B4A}
-.hitcard .hh{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin:8px 0 4px}
-.hgrid small{display:block;font-size:11px;color:var(--muted);font-weight:700}.hgrid b{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:22px;display:block}.hgrid em{font-style:normal;font-size:11px;color:var(--muted)}
 .hitnote{background:#FAEEDA;color:#633806;border-radius:10px;padding:8px 12px;font-size:13.5px;margin:6px 0}
 .capdots{align-items:center}.capn{font-size:11px;font-weight:800;color:var(--muted);margin-left:6px}
 .plsticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 2px;margin:0 -2px;box-shadow:0 8px 12px -12px rgba(0,0,0,.4)}
 @supports (backdrop-filter: blur(8px)){ .plsticky{background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(8px)} }
-.fxstep{margin:6px 0}
 .rollacc{width:100%;max-width:420px;display:block}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .apill.warn,:root:not([data-theme="light"]) .hitnote{background:#412402;color:#FAC775} :root:not([data-theme="light"]) .apill.down{background:#501313;color:#F7C1C1} }
 :root[data-theme="dark"] .apill.warn,:root[data-theme="dark"] .hitnote{background:#412402;color:#FAC775}:root[data-theme="dark"] .apill.down{background:#501313;color:#F7C1C1}
-
 /* v6.35 */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skel{display:grid;gap:12px;margin-top:14px}.skel i{display:block;border-radius:14px;background:linear-gradient(90deg,var(--surface) 25%,var(--line) 50%,var(--surface) 75%);background-size:200% 100%;animation:skel 1.3s ease-in-out infinite}
@@ -783,7 +657,6 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--accent, var(--ink))}
 .ahead button[aria-pressed="true"]{background:var(--accent, var(--ink));color:var(--accent-ink, var(--bg));border-color:var(--accent, var(--ink))}
 .cl .ico{width:14px;height:14px}
 table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-top:10px}
-
 /* v6.36 team tiles: two big ratings and named fixtures */
 .tnums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0}
 .tnum{background:var(--sunk);border-radius:8px;padding:5px 7px 6px;min-width:0}
@@ -797,7 +670,6 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 .tfx{display:block;text-align:center;font-size:10px;font-weight:800;border-radius:4px;padding:2px 0;white-space:nowrap;overflow:hidden;min-width:0}
 .tfx.d0{background:var(--sunk);color:var(--muted)}
 .ttile{overflow:hidden}
-
 /* v6.37: weeks slider, merged fixtures grid */
 .wks{margin:4px 0 8px}
 .wkhead{display:flex;align-items:baseline;gap:8px}.wkhead b{font-size:14px}.wkhead small{font-size:12px;color:var(--muted)}
@@ -824,7 +696,6 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 .slimwk{display:grid;grid-template-columns:112px 1fr;column-gap:12px;margin:4px 0 2px}.slimwk .wkhead{grid-row:1 / 3;flex-direction:column;justify-content:center;gap:0}.slimwk .wknote{grid-column:1 / -1}
 .plsticky .seg{padding:0 0 4px}.plsticky .sumwrap{margin:2px 0 6px}
 .summary-row.oneline{gap:6px;padding:7px 8px 7px 10px;min-width:0}.summary-row.oneline+.flipbtn{flex-basis:44px}.summary-row.oneline b{flex:0 1 auto;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.summary-row.oneline .sub{flex:1 1 0;min-width:64px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
 /* v6.38 sort and filter */
 #sheetTitle:focus,#sheetTitle:focus-visible{outline:none}
 .sfhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -850,7 +721,6 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 .sfsort .seg{margin:0}
 @media (prefers-reduced-motion: reduce){.tgl i{transition:none}}
 .sheet-foot:has(#fcount){grid-template-columns:2fr 1fr}.sheet-foot #fcount{padding:0 12px}
-
 /* v6.40 */
 .ostrip{display:flex;height:36px;border-radius:9px;overflow:hidden;margin:8px 0 4px}
 .ostrip span{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-size:11.5px;line-height:1.15;min-width:0;overflow:hidden;white-space:nowrap}
@@ -870,9 +740,6 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 .hc2 .hh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:4px}.hc2 .hh b{color:var(--muted)}.hc2 .hh .go{margin-left:auto;font-weight:800}
 .hc2 .hl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}.hc2 .hl b{font-size:16px}.hc2 .big{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:24px}
 .hc2 .sub{margin-top:2px}
-.tri3{display:grid !important;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 4px}
-.tri3 > span{background:var(--sunk);border-radius:9px;padding:5px 4px;text-align:center}.tri3 small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}.tri3 b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:19px}
-.more2{color:var(--accent, var(--ink));font-weight:800;font-size:13px;margin-top:4px}
 .xig{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;margin-top:6px}
 .xig > span{display:flex;justify-content:space-between;gap:4px;background:var(--sunk);border-radius:7px;padding:3px 7px;font-size:12px;white-space:nowrap;overflow:hidden}
 .xig > span.fl{background:#FCEBEB;color:#A32D2D}
@@ -886,7 +753,6 @@ details.fold > summary b{font-size:15px}details.fold > summary span{font-size:12
 details.fold > summary::after{content:"▾";position:absolute;right:24px;color:var(--muted)}
 details.fold{position:relative}details.fold[open] > summary::after{content:"▴"}
 details.fold[open]{padding-bottom:12px}
-.sqlinks .optrow{display:flex;align-items:center;gap:8px;text-align:left}
 .vsban{border-radius:10px;padding:8px 12px;font-size:13.5px;margin:6px 0}.vsban.up{background:var(--up-soft);color:var(--ink)}.vsban.warn{background:#FAEEDA;color:#633806}
 .vsb{display:grid;grid-template-columns:52px 1fr 30px;gap:6px;align-items:center;font-size:11.5px;color:var(--muted);margin-top:4px}
 .vsb > i{display:block;height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}.vsb > i > i{display:block;height:100%;border-radius:4px}
@@ -894,11 +760,9 @@ details.fold[open]{padding-bottom:12px}
 .vsrow > div:not(.metric){flex:1;min-width:0}
 .pbar2{height:7px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-top:5px;max-width:240px}.pbar2 i{display:block;height:100%}
 .prow2 > div:not(.metric){flex:1;min-width:0}
-i.mine2{font-style:normal;font-size:10px;font-weight:900;background:var(--accent, var(--ink));color:var(--accent-ink, var(--bg));border-radius:999px;padding:0 6px;margin-left:4px;vertical-align:1px}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .achip.down,:root:not([data-theme="light"]) .xig > span.fl{background:#501313;color:#F7C1C1} :root:not([data-theme="light"]) .achip.warn,:root:not([data-theme="light"]) .vsban.warn{background:#412402;color:#FAC775} }
 :root[data-theme="dark"] .achip.down,:root[data-theme="dark"] .xig > span.fl{background:#501313;color:#F7C1C1}:root[data-theme="dark"] .achip.warn,:root[data-theme="dark"] .vsban.warn{background:#412402;color:#FAC775}
 nav.tabs a span{font-size:11px}
-
 /* ===== v6.41 button system: smaller, consistent, one primary action per screen ===== */
 #view:focus,#view:focus-visible{outline:none}
 /* segmented controls: one connected track, the chosen option raised */
@@ -930,7 +794,6 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 /* draft and solver */
 .segc{display:inline-flex;gap:2px;background:var(--sunk);border-radius:10px;padding:3px}
 .ftpick{display:flex;gap:6px;margin:8px 0 4px}.ftpick button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer}.ftpick button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.ftnote{margin-top:-4px}
 .ctip{display:flex;align-items:flex-start;gap:10px;margin:6px 0 12px;padding:10px 12px;border-radius:12px;background:var(--sunk);font-size:14px;line-height:1.4}.ctip b{color:var(--ink);white-space:nowrap}.ctip span{flex:1;color:var(--muted)}.ctip button{border:0;background:var(--surface);color:var(--ink);font-weight:800;font-size:13px;border-radius:8px;min-height:32px;padding:4px 10px;cursor:pointer;white-space:nowrap}
 .whatsnew.one span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sethead{margin:22px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -958,17 +821,11 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 .segc.mini button{min-height:26px;padding:2px 8px;font-size:12px}
 .solvebar .sb2{display:flex;flex-wrap:wrap;gap:8px}.solvebar .sb2 .primary{flex:1 1 150px;width:auto;margin:0}.solvebar .sb2 .secbtn:first-child{flex:1}
 .solvebar .sub{margin:6px 0 0}.solvebar .sb2 .sub{grid-column:1/-1;margin:0}
-.plancard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
-.planhead b{display:block;font-size:17px}.planhead span{font-size:12.5px;color:var(--muted)}
-.wklist{display:grid;gap:6px;margin:10px 0}
-.wkrow{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;background:var(--sunk);border-radius:10px;padding:7px 10px;font-size:13.5px}
-.wkrow small{display:block;color:var(--muted);font-size:11.5px}.wkrow em{font-style:normal;font-weight:800;text-align:right}.wkrow em small{display:block}
-.wkrow.roll{opacity:.8}.wkmv{display:block}.wkmv small{display:inline}
-.wkrow .primary,.wkrow .secbtn{min-height:40px;padding:0 14px;white-space:nowrap}.askrow{margin:8px 0;grid-template-columns:auto 1fr auto}.askrow b{font-weight:800}
-.apill.flat{background:var(--sunk);color:var(--muted)}.dbars .gwl{font-size:9.5px}.w1lab{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.wkmv{display:block}.wkmv small{display:inline}
+.askrow{margin:8px 0;grid-template-columns:auto 1fr auto}.askrow b{font-weight:800}
+.apill.flat{background:var(--sunk);color:var(--muted)}.dbars .gwl{font-size:9.5px}
 .w1sub{font-size:13px;color:var(--ink);margin:4px 0;line-height:1.4}.w1sub .sub{font-size:12.5px}
-.w1head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:14px}.w1head small{color:var(--muted);font-size:11.5px}
-.w1head em{font-style:normal;font-weight:800;font-size:18px;text-align:right;white-space:nowrap}.w1head em small{display:block;font-size:10.5px;font-weight:600}.benchline{color:var(--muted);font-size:12.5px}
+.benchline{color:var(--muted);font-size:12.5px}
 .nmopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.nmopt small{font-weight:500;color:var(--muted);font-size:12px}
 .rh{margin:16px 0 4px;font-size:13px;color:var(--muted);font-weight:800}.rh small{font-weight:500;margin-left:6px}
 .rrow2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}
@@ -991,12 +848,9 @@ body.kb nav.tabs{display:none}
 .segc.mini button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .mini-sel{max-width:92px}
 @media (max-width:440px){ .rrow2 > span:first-child small{display:none} .segc.mini button{padding:2px 7px;font-size:11.5px} .mini-sel{max-width:84px;font-size:11.5px;padding:3px 4px} .rctl{gap:4px} }
-
 /* ===== v6.42 ===== */
 .ibtn{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:900;cursor:pointer;padding:0 6px}
 .ibtn:disabled{opacity:.35}
-.row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.row2 .seg{margin:0}
-.row2 .gwmini{margin-left:auto;display:flex;align-items:center;gap:4px}.row2 .gwmini b{min-width:44px;text-align:center;font-size:15px}
 .planover{margin:0 0 8px}.planover .wkhead b{font-size:14px}
 /* league table */
 .ltable{display:grid;gap:0;margin:6px 0}
@@ -1032,7 +886,6 @@ dialog.psheet{margin:auto auto 0;width:min(560px,100vw);max-height:80dvh;border-
 dialog.psheet .sheet{padding-top:6px}
 .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 10px}
 .pshead{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
-.psshirt svg{width:42px;height:38px}
 .pshead h2{margin:0;font-size:22px}
 .pshead .sub{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .psep{text-align:right}.psep b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:30px;line-height:1}.psep small{font-size:11px;color:var(--muted)}
@@ -1060,7 +913,6 @@ dialog.psheet .sheet{padding-top:6px}
 .a2steps{padding-left:22px;margin:8px 0}.a2steps li{margin:6px 0;line-height:1.45}.a2steps .ico{width:16px;height:16px;vertical-align:-3px}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .cst.close,:root:not([data-theme="light"]) .cbadges i.live{background:#412402;color:#FAC775} :root:not([data-theme="light"]) .optrow.danger{color:#F09595} }
 :root[data-theme="dark"] .cst.close,:root[data-theme="dark"] .cbadges i.live{background:#412402;color:#FAC775}
-
 /* ===== v6.43 ===== */
 .ftmeter{display:inline-flex;align-items:center;gap:3px;vertical-align:-1px}.ftmeter i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}.ftmeter i.on{background:var(--ink)}.ftmeter b{margin-left:4px;font-size:12.5px}
 .dcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
@@ -1074,16 +926,11 @@ dialog.psheet .sheet{padding-top:6px}
 .oleg{font-size:12px;color:var(--muted);margin:2px 0 4px}.oleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 8px;vertical-align:0}.oleg i:first-child{margin-left:0}
 .oleg .r{background:#A32D2D}.oleg .m{background:#5F5E5A}.oleg .g{background:#0F6E56}
 .ostrip span,.ostrip b{font-variant-numeric:tabular-nums}
-.riskrow{display:flex;align-items:center;gap:8px;margin:8px 0 0}.riskrow .seg{margin:0}
-.wkrow em .ftmeter i{width:7px;height:7px}
 .cpills{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
 .cpill{position:relative;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);padding:7px 26px 7px 10px;cursor:pointer}
 .cpill b{display:block;font-size:13.5px}.cpill small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpill .ci{position:absolute;right:8px;top:8px;width:15px;height:15px;border-radius:50%;border:1px solid var(--muted);font-size:9.5px;font-weight:900;font-style:italic;display:flex;align-items:center;justify-content:center;opacity:.65;font-family:Georgia,serif}
 .cpill.used{opacity:.5}
-.cweeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(30px,1fr));gap:4px;align-items:end;margin:8px 0}
-.cwk{display:flex;flex-direction:column;align-items:center;gap:2px}.cwk small{font-size:9.5px;color:var(--muted)}.cwk i{display:block;width:70%;border-radius:4px;background:#9FE1CB}.cwk b{font-size:10.5px}
-.cwk.best i{background:#0F6E56}.cwk.best b{color:#0F6E56}
 .optrow.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 /* transitions: short, and off when the phone asks for less motion */
 @media (prefers-reduced-motion: no-preference){
@@ -1102,7 +949,6 @@ dialog.psheet .sheet{padding-top:6px}
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(93,202,165,.8);border-radius:8px}100%{box-shadow:0 0 0 14px rgba(93,202,165,0);border-radius:8px}}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .plannote{background:#412402;color:#FAC775} }
 :root[data-theme="dark"] .plannote{background:#412402;color:#FAC775}
-
 /* v6.44 set pieces */
 .spcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c, var(--line));border-radius:14px;padding:10px 12px;margin:10px 0}
 .sphd{display:flex;justify-content:space-between;align-items:center;gap:8px}.sphd b{font-size:16px}.sphd .term{text-decoration:none;border:0;padding:0}
@@ -1120,7 +966,6 @@ dialog.psheet .sheet{padding-top:6px}
 .sproles{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .spwarn{background:#412402;color:#FAC775} }
 :root[data-theme="dark"] .spwarn{background:#412402;color:#FAC775}
-
 /* v6.45 matches and swings */
 .mclab{font-size:11px;font-weight:700;color:var(--muted);margin:8px 0 3px}
 .wdl2{display:flex;height:22px;border-radius:7px;overflow:hidden;font-size:11px;font-weight:800;color:#fff}
@@ -1139,7 +984,6 @@ dialog.psheet .sheet{padding-top:6px}
 .swfx .ar{color:var(--muted);font-size:12px;margin:0 2px}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mwhy,:root:not([data-theme="light"]) .swban{background:#412402;color:#FAC775} }
 :root[data-theme="dark"] .mwhy,:root[data-theme="dark"] .swban{background:#412402;color:#FAC775}
-
 /* v6.46 form and trend */
 .frows{display:grid;margin:6px 0}
 .frow{display:grid;grid-template-columns:52px 86px 1fr;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:8px 2px;color:var(--ink);cursor:pointer}
@@ -1156,9 +1000,7 @@ dialog.psheet .sheet{padding-top:6px}
 .tcard.up{border-left-color:#1D9E75}.tcard.down{border-left-color:#E24B4A}
 .tcard b{display:block;font-size:13.5px}.tcard .tnum{display:block;font-size:12px;color:var(--muted);margin-top:2px}.tcard small{display:block;font-size:10.5px;color:var(--muted)}
 .tcard em{font-style:normal;font-weight:800;font-size:15px}.tcard.up em{color:var(--up)}.tcard.down em{color:var(--down)}
-
 /* v6.47 */
-.tlink{border:0;background:none;padding:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .tphead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:4px solid var(--c, var(--line));padding-top:8px;margin:-4px 0 4px}.tphead h2{margin:0}
 .tprt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .tprt > div{background:var(--sunk);border-radius:10px;padding:6px 10px}.tprt small{display:block;font-size:11px;font-weight:700;color:var(--muted)}.tprt b{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:26px}.tprt em{font-style:normal;font-size:12px;color:var(--muted);margin-left:6px}
@@ -1193,14 +1035,11 @@ dialog.psheet .sheet{padding-top:6px}
 .srcards{display:grid;gap:8px;margin:6px 0}
 .srcard{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px 12px;cursor:pointer}
 .srcard > b{margin-right:6px}.srbar{display:block;height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin:7px 0 3px}.srbar i{display:block;height:100%}.srcard small{color:var(--muted);font-size:12px}
-.tcany .name .apill{margin-left:4px}
 .ttile .ttop{flex-wrap:wrap;row-gap:3px}.ttile .ttop b{min-width:0}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mgrnote{background:#412402;color:#FAC775} :root:not([data-theme="light"]) .mres.l{background:#501313;color:#F7C1C1} }
 :root[data-theme="dark"] .mgrnote{background:#412402;color:#FAC775}:root[data-theme="dark"] .mres.l{background:#501313;color:#F7C1C1}
-
 /* v6.59: chips view, connector group, quiet "yours" markers */
 i.ydot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent, var(--me));margin-right:6px;vertical-align:2px;font-style:normal}
-
 .chban{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--up-soft);border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:14.5px;line-height:1.3}
 .chban b{color:var(--up)}.chban.quiet{background:var(--sunk)}.chban.quiet b{color:var(--ink)}
 .chgo{flex:none;background:var(--up);color:#fff;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
@@ -1239,7 +1078,6 @@ button.chopt{cursor:pointer}
 .conng .caddr{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
 .conng code{flex:1;min-width:0;background:var(--sunk);border-radius:8px;padding:9px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conng .caddr .primary{flex:none;width:auto;padding:0 16px;margin:0}
-
 /* v6.60 chip lenses */
 .tclens{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 8px}
 .tclc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;cursor:pointer;min-width:0;min-height:0}
@@ -1282,7 +1120,6 @@ details.tcwk[open] .ch{transform:rotate(180deg)}
 .hbar span{font-weight:800;font-size:12px;width:28px;text-align:right}
 .tcnote{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.35}
 .tcplan{display:block;box-sizing:border-box;width:100%;min-height:0;margin-top:8px;font:inherit;font-weight:700;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--ink);cursor:pointer}
-
 /* app shell: new numbers waiting, notes after a deadline, bigger tap areas, narrow phones, large text */
 .newnums{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:19;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;min-height:42px;padding:0 18px;width:max-content;max-width:92vw;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .newnums[hidden]{display:none}
@@ -1291,16 +1128,14 @@ details.tcwk[open] .ch{transform:rotate(180deg)}
 .solvefail{padding:14px;margin:12px 0}.solvefail p{margin:0 0 10px}
 .footlinks a{padding:9px 0}
 .term{padding:6px 0;margin:-6px 0}
-.tlink{padding:7px 0;margin:-7px 0}
 g[data-team]:focus-visible,g[data-open]:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 nav.tabs{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pp2{-webkit-text-size-adjust:120%;text-size-adjust:120%}.pp2 .pn{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .hc2 .hl b,.steps b{overflow-wrap:anywhere}
-@media (max-width:359px){.sheet .ptabs{gap:0}.sheet .ptabs button{padding:6px 7px;font-size:13px}.sheet .ptabs.five button{padding:5px 1px;font-size:12px;letter-spacing:-.02em}.sheet .foot button,.sheet footer button{padding-left:8px;padding-right:8px;font-size:13px}.pp2{min-width:0}.wdl2 span.thin i{display:none}}
+@media (max-width:359px){.sheet .ptabs{gap:0}.sheet .ptabs button{padding:6px 7px;font-size:13px}.sheet .ptabs.five button{padding:5px 1px;font-size:12px;letter-spacing:-.02em}.sheet .foot button,.sheet footer button{padding-left:8px;padding-right:8px;font-size:13px}.pp2{min-width:0}}
 /* v6.68: the planner page */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.pvseg{display:flex;margin:10px 0}.pvseg button{flex:1}
 .plcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
 .plc{font:inherit;color:var(--ink);text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 11px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;cursor:pointer;min-width:0}
 .plc[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -1316,12 +1151,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .chp{font-style:normal;font-weight:800;font-size:11px;background:var(--band);color:var(--on-band);border-radius:4px;padding:0 4px}
 .wkkey{font-size:12.5px;color:var(--muted);margin:6px 2px 0;line-height:1.35}.wkkey .rng{display:inline-block;width:40px;color:var(--ink);vertical-align:1px;margin:0 4px 0 0}
 .psd{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}.psd h3{margin:0 0 2px;font-size:19px;line-height:1.2}.psd h4{margin:0 0 2px;font-size:15px}.psd .primary{width:auto;margin:0;flex:1 1 150px}.psd .pillrow{align-items:center}
-.psd .fold{margin:10px 0 0}.w1print p{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.psd .fold{margin:10px 0 0}
 .mvt small{display:block;color:var(--muted);font-size:13px}.mvt b{display:block;font-size:16px;overflow-wrap:anywhere}.flatmv{border-top:1px solid var(--line);padding:9px 0}
 .solvebar .sb2 .term{font-size:14px;flex-basis:100%}
 .srcrow{display:flex;align-items:center;gap:10px;font-size:14px;margin:0 0 6px;min-height:36px}.srcrow>span{flex:1;min-width:0}
 .lookrow{display:flex;margin:0 0 8px}.lookrow button{flex:1 1 auto;padding-left:4px;padding-right:4px;font-size:13px;min-width:0}
-.looknote{margin:8px 2px 0}
 .pitch.night,.pitch.grass,.pitch.white{position:relative;padding:14px 6px 8px;background-image:none}
 .pitch.night{background:#0C1B17;box-shadow:inset 0 0 0 1px #21483B}.pitch.grass{background:repeating-linear-gradient(#B6CDBF 0 58px,#AEC7B8 58px 116px);box-shadow:none}.pitch.white{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pitch.grass{background:repeating-linear-gradient(#1C3529 0 58px,#193026 58px 116px)}}
@@ -1351,15 +1185,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ssn .h0,.ssnkey .h0{background:#EDF4F0;color:#0F1A2B}.ssn .h1,.ssnkey .h1{background:#D2E7DB;color:#0F1A2B}.ssn .h2,.ssnkey .h2{background:#A9D1BA;color:#0F1A2B}.ssn .h3,.ssnkey .h3{background:#76B793;color:#0F1A2B}.ssn .h4,.ssnkey .h4{background:#1C7C54;color:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.ssn,.ssnkey){--h:0}:root:not([data-theme="light"]) .ssn .h0{background:#1B2B2B;color:#E8ECF3}:root:not([data-theme="light"]) .ssn .h1{background:#1C3D34;color:#E8ECF3}:root:not([data-theme="light"]) .ssn .h2{background:#1D553F;color:#fff}:root:not([data-theme="light"]) .ssn .h3{background:#1F7050;color:#fff}:root:not([data-theme="light"]) .ssn .h4{background:#2FB67C;color:#0F1A2B}}
 .ssnkey{font-size:13px;color:var(--muted);padding:8px 10px 10px;margin:0;display:flex;gap:4px 14px;flex-wrap:wrap}.ssnkey i{display:inline-block;vertical-align:-2px;width:14px;height:14px;border-radius:4px;margin-right:5px}
-
 @media (min-width:1000px){body.wideplan:not(.sheet-open) .wrap{max-width:1120px}body.wideplan .plines~.prow .pp2{max-width:112px}body.wideplan .plines~.prow .pn{font-size:13px}}
 @media (max-width:639px){.plcards,.wkstrip{gap:5px}.plc{padding:9px 8px}.plc>small:not(.cp){display:none}.plc>b{font-size:15px}.plc .do{font-size:13px}.plc .cp{font-size:12.5px}.plc .nums em{font-size:19px}.plc .nums>span{flex:1 1 100%}.wkb{padding:7px 3px 6px;text-align:center}.wkb b{font-size:19px}.wkb .wm{margin:3px 0 1px;font-weight:700}.wkb .wm .w{display:none}.wkb .wm .n{display:inline}.wkb small{font-size:12px}.wkb .rng{margin:3px 4px 2px}.ssn th .w{display:none}.ssn tbody th button{font-size:13px}.ssn td{font-size:14px}}
-@media (max-width:359px){.plc{padding:9px 6px}.plc>b{font-size:13.5px;letter-spacing:-.01em}.ssn tfoot td{font-size:12.5px}.pvseg button{font-size:13px;padding-left:4px;padding-right:4px}.lookrow button{font-size:12px;padding-left:2px;padding-right:2px}.plines~.prow .pp2 .sc{right:-12px;font-size:14px}.wkb small{font-size:11px}.wkb .ft{letter-spacing:-.02em}.owt,.chx,.plines~.prow .fxc{font-size:11px;padding:1px 3px}}
+@media (max-width:359px){.plc{padding:9px 6px}.plc>b{font-size:13.5px;letter-spacing:-.01em}.ssn tfoot td{font-size:12.5px}.lookrow button{font-size:12px;padding-left:2px;padding-right:2px}.plines~.prow .pp2 .sc{right:-12px;font-size:14px}.wkb small{font-size:11px}.wkb .ft{letter-spacing:-.02em}.owt,.chx,.plines~.prow .fxc{font-size:11px;padding:1px 3px}}
 .pbadge.in{background:#1C7C54}.pbadge.sell,.pbadge.bad{background:#B8392B}.pbadge.warn{background:#8A4B00}
 .plines~.prow .pn{font-family:var(--cond);font-variation-settings:"wdth" 66;font-size:12.5px}body.wideplan .plines~.prow .pn{font-size:13px}
 .plines~.prow .ptile .shirtwrap{margin-top:9px}.pp2.ptile .pbadge,.pp2.ptile .cb{top:1px}
-.pvseg button,.lookrow button{min-height:38px}#sheet .segc.mini [data-look]{min-height:34px}
-
+.lookrow button{min-height:38px}#sheet .segc.mini [data-look]{min-height:34px}
 @media (min-width:1000px){dialog.side.psheet{width:min(480px,42vw);margin:0;height:100dvh;max-height:100dvh;border-radius:0}}
 @media (max-width:639px){.wkb{position:relative}.wkb .chp{position:absolute;top:-7px;right:4px}.ssn th .chp{display:block;width:max-content;margin:1px auto 0}.ssn td.c{vertical-align:bottom;line-height:1.1;padding-bottom:4px}}
 /* the player page */
@@ -1417,7 +1249,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:379px){.plhead~.plsticky .summary-row.oneline{gap:5px;padding-left:8px}.plhead~.plsticky .summary-row.oneline b{font-size:13px;font-variation-settings:"wdth" 86}.plhead~.plsticky .summary-row.oneline .sub{min-width:60px;font-size:11.5px}.plhead~.plsticky .summary-row.oneline .chev{font-size:13px}.plhead~.plsticky .sumwrap{gap:6px}}
 /* nothing on Players, Fixtures or Teams under 11.5px */
 .vpill,.apill,.rtag,.vtag,.poslab,.metric small,.wkticks span{font-size:11.5px}.vpill.big{font-size:14px}.vpill,.rtag,.apill{padding-left:7px;padding-right:7px}.wkticks span{width:15px}
-
 .swc{font-size:11.5px;font-variation-settings:"wdth" 84;padding:1px 4px}.swrow2 em small{font-size:11.5px}
 .ttop .tpill,.ttop .apill{font-size:11.5px;padding:1px 6px}.tnum small,.tfl{font-size:11.5px}.tfxs{grid-template-columns:13px repeat(3,minmax(0,1fr))}.tfxs .tfx{font-size:11.5px}.tfxs .tfxw:has(.tfx+.tfx){flex-direction:column}.ttile .ttal{white-space:normal}
 .ftrow{grid-template-columns:18px 82px minmax(0,1fr) auto}.ftrow .tm b{display:flex;align-items:baseline}.ftrow .tm em{margin-left:auto;font-style:normal;font-weight:600;font-size:11.5px;color:var(--muted)}.ftrow .tm small{font-size:11.5px}
@@ -1469,7 +1300,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .pq-pitchcard .pp2:not(.ptile) .cb{background:#101522;color:#fff;border:0;border-radius:999px;left:-13px;right:auto;min-width:20px;padding:2px 5px}.pq-pitchcard .pp2:not(.ptile) .cb.v{background:#fff;color:#101522;box-shadow:0 0 0 1.5px #101522}.pq-pitchcard .pp2:not(.ptile):is(.pq-in,.pq-go) .cb{left:-4px;top:2px}.pq-pitchcard .pp2:not(.ptile):not(.pq-in,.pq-go) .pbadge{left:50%;transform:translateX(-50%);top:-7px;box-shadow:none;white-space:nowrap}.pq-pitchcard .pn{margin-top:3px}
 .pq-pitchcard .plines~.pbench{padding-top:12px;margin:0}.pq-pitchcard .fxkey{margin:8px 0 0;flex-wrap:wrap}.pq-pitchcard .fxkey i{flex:1 0 auto;padding:3px 2px}.pq-pitchcard .fxw{max-width:100%}.pq-pitchcard .fxc{max-width:100%;overflow:hidden}.pq-hint{text-align:center}.pq-wt{color:var(--phc);text-align:center;padding:40px 0;margin:0}
 .pq-moves,.jt-team .psd{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px}.pq-gh{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:14px;font-weight:700;color:var(--muted)}.pq-g+.pq-g{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
-.pq-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:38px minmax(0,1fr) auto 12px;gap:0 10px;align-items:center;min-height:44px;padding:8px 0}.pq-row>summary>svg{grid-area:1/1/3/2}.pq-rt{grid-area:1/2}.pq-rn{grid-area:2/2/3/-1}.pq-pill{grid-area:1/3}.pq-chev{grid-area:1/4}.pq-row>summary::-webkit-details-marker{display:none}.pq-rt b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}.pq-rt small,.pq-rn{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}.pq-rn .downc{font-weight:700}
+.pq-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:46px minmax(0,1fr) auto 12px;gap:0 10px;align-items:center;min-height:44px;padding:8px 0}.pq-row>summary>.pic-p{grid-area:1/1/3/2}.pq-rt{grid-area:1/2}.pq-rn{grid-area:2/2/3/-1}.pq-pill{grid-area:1/3}.pq-chev{grid-area:1/4}.pq-row>summary::-webkit-details-marker{display:none}.pq-rt b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}.pq-rt small,.pq-rn{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}.pq-rn .downc{font-weight:700}
 .pq-pill{font-size:13px;font-weight:700;background:var(--sunk);border-radius:999px;padding:7px 12px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}.pq-pill:empty{visibility:hidden}.pq-chev{font-style:normal;color:var(--muted);font-size:20px;line-height:1;transition:transform .15s}.pq-row[open] .pq-chev{transform:rotate(90deg)}
 .pq-rb{padding:0 0 10px;font-size:14px;color:var(--muted)}.pq-rb p{margin:0 0 6px}.pq-rb .dbars{gap:4px;justify-content:space-between;max-width:270px}.pq-rb .dbars small,.pq-rb .dbars .gwl{font-size:11.5px}.pq-rb .dbars span{min-width:0}.pq-rb .pillrow{margin:8px 0 0}.pq-rb [data-surefor]{margin-top:10px}
 .pq-plain{font-size:15px;margin:6px 0}.pq-wc{margin:8px 0;font-size:15px;line-height:1.35}.pq-wc small{display:block;font-size:13.5px;color:var(--muted)}.pq-cap{border-top:1px solid var(--line);margin:8px 0 0;padding-top:11px;font-size:15px}
@@ -1497,7 +1328,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .bp-list{list-style:none;margin:6px 0 0;padding:0;container-type:inline-size}.bp-list>li{border-top:1px solid var(--line)}.bp-list>li:first-child,.bp-hd+li{border-top:0}
 .bp-row{font:inherit;color:var(--ink);background:none;border:0;width:100%;box-sizing:border-box;text-align:left;display:grid;grid-template-columns:46px minmax(0,1fr) minmax(48px,auto);gap:7px 12px;align-items:center;padding:10px 0}button.bp-row{cursor:pointer}
 .bp-nm{min-width:0}.bp-nm>b{display:block;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}.bp-nm .ydot{margin-right:6px;vertical-align:middle}.bp-sb{display:block;font-size:13.5px;line-height:1.6;color:var(--muted)}.bp-sb .fxc,.bp-fx .fxc{font-size:12px;padding:1px 6px;border-radius:5px;white-space:nowrap}
-.bp-ln{grid-column:1/-1;font-size:14px;line-height:1.45;color:var(--ink)}.bp-ln .bp-tag{margin-right:4px}.bp-sb .fxc{margin-left:3px}.bp-nt{display:block;width:fit-content;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--muted)}.bp-nt:not([class*=" "]),.bp-nt[class$=" "]{font-weight:500}.bp-nt.bad{color:var(--down)}.bp-nt.warn{color:var(--wrnt)}.bp-nt.good{color:var(--up)}
+.bp-ln{grid-column:1/-1;font-size:14px;line-height:1.45;color:var(--ink)}.bp-ln .bp-tag{margin-right:4px}.bp-sb .fxc{margin-left:3px}.bp-nt{display:block;width:fit-content;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--muted)}.bp-nt:not([class*=" "]),.bp-nt[class$=" "]{font-weight:500}.bp-nt.ptag{margin-top:4px;font-size:12.5px}.bp-nt.bad{color:var(--down)}.bp-nt.warn{color:var(--wrnt)}.bp-nt.good{color:var(--up)}
 .bp-tag{font-style:normal;font-size:12.5px;font-weight:800;line-height:1.3;border-radius:6px;padding:2px 8px;background:var(--up-soft);color:var(--up);white-space:nowrap;display:inline-block}.bp-rk{font-style:normal;font-size:13.5px;font-weight:800;color:var(--muted);margin-right:7px}
 .bp-pt{text-align:right}.bp-pt b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:29px;line-height:1}.bp-pt small{display:block;font-size:12.5px;line-height:1.25;color:var(--muted);margin-top:2px;white-space:nowrap}.bp-pt small.bp-df{font-size:14px;font-weight:800}.bp-pt small.word{white-space:normal;max-width:76px;margin-left:auto}.bp-pt :is(b,.bp-df).up{color:var(--up)}.bp-pt :is(b,.bp-df).down{color:var(--down)}
 .bp-wks{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}.bp-wks i{font-style:normal;border-radius:7px;padding:3px 2px;text-align:center;line-height:1.2;min-width:0;overflow:hidden;white-space:nowrap}.bp-wks i small{display:block;font-size:11.5px;font-weight:600}.bp-wks i b{font-size:15px;font-weight:800}
@@ -1511,7 +1342,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .bp-card .bp-rk{position:absolute;z-index:1;left:12px;top:9px;margin:0;font-family:var(--cond);font-variation-settings:"wdth" 70;font-size:22px;color:var(--ink)}.bp-n{font-size:16.5px;line-height:1.2;margin-top:5px;max-width:100%;overflow-wrap:anywhere}.bp-n .ydot{margin-right:5px;vertical-align:middle}.bp-big{font-size:13px;color:var(--muted);padding-top:3px}.bp-big b{font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:31px;line-height:1;color:var(--ink)}
 .bp-if{grid-template-columns:46px minmax(0,1fr) auto auto;gap:4px 14px}.bp-exp b{color:var(--muted)}.bp-why{grid-column:2/-1;font-size:14px;line-height:1.4;color:var(--muted)}.bp-wide{width:100%;min-height:46px;margin:4px 0 0}
 @media (max-width:480px){.bp-ph{width:82px!important;height:89px!important}.bp-cards{gap:7px}.bp-card{padding:12px 5px;border-radius:15px}.bp-card .bp-rk{left:6px;top:6px;font-size:18px;line-height:1.15;background:var(--surface);border-radius:7px;padding:0 5px}.bp-n{font-size:14.5px}.bp-card .bp-sb{font-size:12.5px}.bp-card .bp-nt{font-size:12.5px}.bp-if{column-gap:10px}.bp-pt b{font-size:26px}.bp-seg button{font-size:12.5px;padding:3px 2px;letter-spacing:-.01em}.bp-bar .segc button{font-size:13.5px}.bp-sort>span{position:absolute;clip-path:inset(50%)}}
-@container ((max-width:301px) or (max-width:17em)){.pq-row>summary{grid-template-columns:30px minmax(0,1fr) 12px}.pq-row>summary svg{width:30px;height:auto}.pq-row>summary>svg{grid-area:1/1/4/2;align-self:start;margin-top:6px}.pq-chev{grid-area:1/3}.pq-pill{grid-area:3/2;justify-self:start;margin-top:6px}}
+@container ((max-width:301px) or (max-width:17em)){.pq-row>summary{grid-template-columns:36px minmax(0,1fr) 12px}.pq-row>summary>.pic-p{width:36px!important;height:36px!important;grid-area:1/1/4/2;align-self:start;margin-top:6px}.pq-chev{grid-area:1/3}.pq-pill{grid-area:3/2;justify-self:start;margin-top:6px}}
 @media (max-width:399px){.pq-row>summary{column-gap:8px}.pq-pitchcard .plines~.prow .pp2 .sc{right:-13px}.pq-ph{gap:4px;font-size:14px}.pq-arr{width:30px}.pq-dots{width:32px}.pq-ba button{padding:0 8px}.pq-pitchcard .plines~.prow .pp2:is(.pq-in,.pq-go) .pn{font-size:12px;padding:1px 0;letter-spacing:-.01em}}
 @media (max-width:379px){.pq-pitchcard .plines~.prow .pp2:not(.ptile) .pn{font-size:11.5px;letter-spacing:-.025em}.pq-pitchcard .plines~.prow{gap:2px}}
 /* Before and After drop under the gameweek where one line can't hold them: always on the narrowest phones, and when the points carry a note (a chip or a hit) on any phone */
@@ -1642,7 +1473,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .jt-wc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.jt-wc button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;min-height:52px;text-align:left;display:flex;gap:10px;align-items:center;min-width:0;cursor:pointer}.jt-wc button>span:last-child{min-width:0}.jt-wc b,.jt-wc small{display:block;overflow-wrap:anywhere;line-height:1.2}.jt-wc b{font-size:16px;font-weight:800}.jt-wc small{font-size:13px;color:var(--muted)}
 .jt-go{margin:16px 0 0}.jt-go .primary{width:100%;min-height:56px;border-radius:16px;font-size:18px;font-weight:800}.jt-go:has(.jt-ok){display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.jt-ok{display:flex;gap:8px;align-items:center;font-size:18px;font-weight:800;color:var(--up);margin:0;min-height:44px}.jt-ok svg{width:22px;height:22px;flex:none}.jt-ok:focus{outline:none}
 .jt-nb{font-size:14.5px;line-height:1.4;color:var(--muted);text-align:center;text-wrap:balance;margin:10px auto 0;max-width:520px}
-.jt-lnk{font:inherit;font-size:16px;font-weight:600;color:var(--muted);background:none;border:0;text-decoration:underline;text-underline-offset:4px;display:block;margin:6px auto 0;min-height:44px;padding:0 10px;cursor:pointer}.jt-bk{margin:0 0 2px;padding:0;color:var(--ink)}
+.jt-lnk{font:inherit;font-size:16px;font-weight:600;color:var(--muted);background:none;border:0;text-decoration:underline;text-underline-offset:4px;display:block;margin:6px auto 0;min-height:44px;padding:0 10px;cursor:pointer}.jt-lnk+.jt-lnk{margin-top:0}.jt-bk{margin:0 0 2px;padding:0;color:var(--ink)}
 .jt-busy .jt-stop{display:block;margin:16px auto 0;min-height:44px;min-width:120px}.jt-sk{display:flex;gap:12px;align-items:center}.jt-sk i{display:block;height:64px;border-radius:12px;background:var(--sunk);flex:1;animation:jtp 1.4s ease-in-out infinite}.jt-sk i:first-child{flex:none;width:58px}@keyframes jtp{50%{opacity:.45}}@media(prefers-reduced-motion:reduce){.jt-sk i{animation:none}}
 .jt-t:focus{outline:none}.jt-t,.jt-h,.pq-back{scroll-margin-top:14px}.jt-t{font-size:22px;line-height:1.2;margin:26px 0 8px}.jt-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.jt-bar button{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:40px;padding:4px 12px;cursor:pointer}.jt-bar small{font-size:13px;color:var(--muted);font-weight:500}.jt-bar i{font-style:normal;color:var(--muted)}.jt-bar button:last-child{margin-left:auto}
 .jt-team aside{margin-top:12px}.jt-team .mvrow small{font-size:12px}.jt-hurt{font-size:15px;color:var(--muted);margin:0 0 10px}
@@ -1688,7 +1519,6 @@ const POS_LONG = {1:"goalkeeper",2:"defender",3:"midfielder",4:"forward"};
 const LIMIT = {1:2,2:5,3:5,4:3};
 const STORE = "fpllab.squad.v1";
 const CHIP_NAMES = {wildcard:"Wildcard", freehit:"Free Hit", bboost:"Bench Boost", "3xc":"Triple Captain"};
-const DIST_LABELS = ["≤0","1","2","3","4","5","6","7","8","9","10","11–12","13–14","15–17","18+"];
 let D, T = {}, P = {}, FX = {}, GWS = [], LONG = [];
 // Saved settings are checked once, before anything reads them. Each entry returns the value as it is, a repaired copy
 // when part of it is damaged, or undefined when it can't be used (it goes back to the default). Import uses the same list.
@@ -1729,7 +1559,7 @@ try { Object.entries(STORE_SHAPES).forEach(([k, shape]) => {
   let was, v; try { was = JSON.parse(raw); v = shape(was); } catch(e) {}
   if (v !== undefined && v === was) return;
   STORE_FIXED++; if (v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }); } catch(e) {}
-const state = {gwView:"captains", capMode:"lab", pl:{q:"",pos:0,max:0,sort:"next",dir:"desc",limit:50}, fxMode:"split", fxWin:6, fxSort:"total", teamView:"strength", teamSort:"att",
+const state = {gwView:"captains", capMode:"lab", pl:{q:"",pos:0,max:0,sort:"next",dir:"desc",limit:50}, fxMode:"split",  teamView:"strength", teamSort:"att",
   squad:loadSquad(), compare:[], plan:null, squadView:"mine", chipPlan:null};
 
 const $ = s => document.querySelector(s);
@@ -1824,12 +1654,6 @@ const playerMap = p => { const f = {}, l = {}, max = Math.max(...ZONES.map(z => 
   ZONES.forEach(z => { f[z] = shade(p.prof[z], max); l[z] = pct(p.prof[z]); }); return pitch(f, l, `Where ${p.n}’s non-penalty xG comes from`); };
 
 /* ---------- charts ---------- */
-function histogram(sim){
-  const d = sim.dist, max = Math.max(...d), w = 300 / d.length;
-  return `<svg class="hist" viewBox="0 0 310 96" role="img" aria-label="Chance of each points total">${d.map((v,i) => {
-    const h = 70 * v / max, cls = i >= 10 ? "hi" : i <= 2 ? "lo" : "";
-    return `<rect class="b ${cls}" x="${5 + i*w + 1}" y="${76 - h}" width="${w - 2}" height="${Math.max(h, .5)}" rx="1.5"/>${v >= 0.01 ? `<text x="${5 + i*w + w/2}" y="${72 - h}">${Math.round(v*100)}</text>` : ""}<text x="${5 + i*w + w/2}" y="88">${DIST_LABELS[i]}</text>`; }).join("")}</svg>`;
-}
 function formChart(form){
   if (!form || !form.length) return `<p class="lede">No league minutes yet.</p>`;
   const n = form.length, w = 300 / n, max = Math.max(0.6, ...form.map(r => r[4] + r[5]));
@@ -2430,8 +2254,7 @@ function viewMine(mode = "team"){
     <p class="lede">You’ll get a health check, your best XI, captain options, a six-week transfer plan and chip timing. Saved on this device.</p><button class="primary" data-pick="1">Add a goalkeeper</button></div>${slots}`;
   if (squad.length < 15) return `${my}${inputs}<p class="lede">${squad.length} of 15 players added. Fill every slot to unlock the plan.</p>${slots}`;
 
-  const b = bestXI(squad, 0), value = squad.reduce((s,p) => s + p.price, 0);
-  const diffCap = [...b.xi].filter(p => p.own < 15 && p.sim).sort((a,c) => haul(c) - haul(a))[0];
+  const b = bestXI(squad, 0);
   const health = squad.flatMap(p => {
     const out = [];
     if (p.st !== "a") out.push(["down", `<b>${esc(p.n)}</b>: ${esc(p.news || "flagged")}`]);
@@ -2456,7 +2279,6 @@ function viewMine(mode = "team"){
       : `<li class="roll"><div class="gwh">GW${st.gw}: roll</div><div class="sub">${st.ft} free transfer${st.ft === 1 ? "" : "s"}; nothing worth more than the transfer saved. Carries ${Math.min(5, st.ft + 1)} into the next week.</div></li>`).join("")}</ol>
     <p class="sub">Gains are projected points over the rest of the six weeks from each move. Uses current prices; your selling prices may be a little lower.</p>`;
   })() : `<p class="lede">Searches roll, one-transfer and two-transfer options each week, including −4 hits, and keeps the paths that score best over all six gameweeks. Takes a second or two.</p><button class="primary" data-plan="1">Plan the next ${GWS.length} gameweeks</button>`;
-  const chipSection = state.chipPlan ? chipHtml(state.chipPlan) : `<p class="lede">Checks every gameweek up to the GW${GWS[0] <= D.meta.rules.chip_half_end ? D.meta.rules.chip_half_end : 38} deadline for your best Triple Captain, Bench Boost and Free Hit weeks, and whether a Wildcard pays. Tick the chips you still have above.</p><button class="primary" data-chips="1">Plan my chips</button>`;
   if (mode === "plan"){
     const top = ideas[0];
     let chipsum = ""; try { const c = state.chipPlan; if (c){ const bits = []; if (hasChip("tc") && c.tcBest && c.tcBest.p) bits.push(`TC: GW${c.tcBest.g}`); if (hasChip("bb") && c.bbBest) bits.push(`BB: GW${c.bbBest.g}`); if (hasChip("fh") && c.fhBest) bits.push(`FH: GW${c.fhBest.g}`); chipsum = bits.join(" · "); } } catch(e) {}
@@ -2958,30 +2780,6 @@ function opinions(p){
   const gap = p.us && s.npxg90 ? p.us.npxg90 - s.npxg90 : 0;
   return `<h3>Second opinions</h3><dl class="kv">${rows.join("")}</dl>${p.us ? `<p class="sub">${Math.abs(gap) < 0.06 ? "Understat’s independent xG model agrees with ours." : gap > 0 ? "Understat rates his chances higher than our data does, so there may be a little upside in the projection." : "Understat rates his chances lower than our data does, so treat the projection with a little caution."} xG chain counts every move he’s involved in that ends in a shot.</p>` : ""}`;
 }
-function openTeamOld(id){
-  const t = T[id], d = t.prof.def, a = t.prof.att, cats = D.meta.cats;
-  const catRows = (side, verb) => Object.keys(cats).map(c => { const [pm, idx, most] = side[c];
-    return `<div class="pbar"><span class="lab">${cats[c]}: ${pm.toFixed(2)} per match</span><span class="val">${idx.toFixed(1)}× <span class="sub">${rankWord(most)}</span></span>
-      <div class="scale ${verb === "concede" ? (idx >= 1.2 ? "down" : idx <= 0.85 ? "up" : "") : (idx >= 1.2 ? "up" : idx <= 0.85 ? "down" : "")}"><i style="width:${Math.max(3, Math.min(100, idx * 50))}%"></i></div></div>`; }).join("");
-  const players = D.players.filter(p => p.t === id && available(p)).sort((x,y) => y.ep6 - x.ep6).slice(0, 5);
-  const cong = t.cong ? Object.entries(t.cong).map(([g,c]) => `<dt>GW${g}</dt><dd>${esc(c.comp)}, ${new Date(c.ko).toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"})}</dd>`).join("") : "";
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${dot(t.id)}${esc(t.name)}</h2><div class="tline">${trendPill(t.id)}${formStrip(t.id, 120)}<span class="tcall ${teamCall(t).tone}">${esc(teamCall(t).txt)}</span></div><p class="lede">${teamTrendText(t.id)}.</p>${xgcLine(t.id)}
-  <div class="bars" style="margin:8px 0"><span>Attack</span><div class="track"><div class="fill" style="width:${t.att_score}%"></div></div><b>${t.att_score}</b><span>Defence</span><div class="track"><div class="fill" style="width:${t.def_score}%"></div></div><b>${t.def_score}</b></div>
-  <div class="chips">${weakTags(t).slice(0, 4).map(([k, l]) => `<span class="chip ${k}">${esc(l)}</span>`).join("")}</div>${teamOutlook(t)}${t.summary ? `<p class="lede">${esc(t.summary)}</p>` : ""}
-  <div class="stats"><div class="stat"><b>${t.xgf ?? "–"}</b><span>xG for per match</span><em>${rankWord(t.r_xgf)}</em></div><div class="stat"><b>${t.xga ?? "–"}</b><span>xG against</span><em>${rankWord(21 - t.r_xga)}</em></div><div class="stat"><b>${pct(t.cs)}</b><span>Clean sheets</span><em>${t.n} matches</em></div></div>
-  <dl class="kv"><dt>xG for, home and away</dt><dd>${f2(t.xgf_h)}, ${f2(t.xgf_a)}</dd><dt>xG against, home and away</dt><dd>${f2(t.xga_h)}, ${f2(t.xga_a)}</dd><dt>Goals vs xG</dt><dd>${t.luck.gf} vs ${f1(t.luck.xgf)}</dd><dt>Conceded vs xGA</dt><dd>${t.luck.ga} vs ${f1(t.luck.xga)}</dd><dt>Opponents’ DEFCON vs average</dt><dd>×${t.gen.toFixed(2)}</dd></dl>
-  ${teamCtx(t)}
-  ${venueTable(t)}
-  <h3>Form, match by match</h3>${teamFormChart(t.form)}
-  ${d.six ? `<h3>Where they’re vulnerable</h3><p class="lede">Non-penalty xG conceded per match from each area, as a multiple of the league average. The bar’s centre line is average.</p>
-  <div class="maps"><figure class="map" style="margin:0"><figcaption>Concede</figcaption>${teamMap(t, "def")}</figure><figure class="map" style="margin:0"><figcaption>Create</figcaption>${teamMap(t, "att")}</figure></div>
-  <div class="keyline"><i></i> Less than league average, average, more</div>${catRows(d, "concede")}<h3>Where they create</h3>${catRows(a, "create")}` : ""}
-  <h3>Set pieces</h3>${setPieceLines(t)}${t.notes && t.notes.length ? `<p class="lede" style="margin-top:8px"><b>FPL’s note:</b> ${t.notes.map(esc).join(" ")}</p>` : ""}
-  ${t.elo ? `<h3>ClubElo rating</h3><p class="lede">${Math.round(t.elo)}, ${ord([...D.teams].filter(x => x.elo).sort((a,b) => b.elo - a.elo).findIndex(x => x.id === t.id) + 1)} of the Premier League sides. Elo counts every result, including Europe, and helps set the team’s starting point before this season’s matches take over.</p>` : ""}
-  ${cong ? `<h3>Cup and European games near league fixtures</h3><dl class="kv">${cong}</dl>` : ""}
-  <h3>Best picks from ${esc(t.short)}</h3><ul class="list">${players.map(p => playerRow(p, f1(p.ep6), `${GWS.length} GWs`)).join("")}</ul>${sheetFoot()}`;
-  showSheet();
-}
 function openCompare(){
   const ps = state.compare.map(id => P[id]); if (ps.length < 2){ toast("Add at least two players to compare."); return; }
   const rows = [
@@ -3425,8 +3223,8 @@ const GLOSSARY = {
   cards:["Yellow-card bans", "Five league yellow cards within a club’s first 19 league matches means a one-match ban; ten up to and including their 32nd match means a two-match ban. The ban is served in the next league match or matches. Cup and European bookings don’t count towards these.", "FPL Lab works out each player’s chance of reaching the next threshold from how often he’s booked and how many minutes he’s expected to play, and lowers his projection for the matches he might miss. Players close to a ban get booked about half as often as their usual rate suggests (tested on last season: 57% of players on four yellows were banned by the cut-off, against 77% at their full rate), so the chance is scaled down accordingly. Players one booking away get a yellow-card warning."],
   pick:["Pick score", "0 to 100 within his position. Mostly how many more points he projects over the next six gameweeks than a typical nailed player at his price (75%), then whether his fixtures are best now or later (15%), how secure his minutes are (6%) and his share of his team’s chances (4%). Buy is 85 and up with secure minutes, Watch 65 to 84, Don’t buy below 65. For your own players, Sell means an affordable replacement adds at least 3 points more than a free transfer is worth.", "The score compares him with regular starters at his position (3+ starts in the last 5). The weights were fitted on last season and checked on weeks held back from the fit: regular starters scoring 85+ beat others at their price by 4.6 points over the next six weeks on average (59% of the time), 65 to 84 by 2.3, while those under 40 fell 1.2 short. Underlying form and price momentum were tested too and added nothing, so they aren’t in it."],
   liverank:["Live rank", "An estimate of your overall rank while matches are on, from about 2,000 teams read after the deadline and scored with the latest points.", "It’s usually within about 3%, or about 6% inside the top 30,000, and it already allows for auto-subs."],
-  solver:["Exact solver", "A mathematical optimiser that searches combinations of transfers, captains and line-ups over the weeks you choose for the plan with the most projected points after hits. It looks at up to three transfers a week, or more when you’ve drafted or forced them. Squad shows its best plan; the others are under See other options.", "Two checks keep it sensible: this week’s moves must beat waiting a week by a point, and each one must add 2 points to your team on its own, unless it gives up points to pay for a better one. The gain it shows is the plan’s points over those weeks against making no transfer this week and buying later. When the best transfer gains points on paper but we still say wait, it’s because a free transfer you save is worth about 1.5 points, and later weeks count a little less. We also re-run it 8 times with the projections nudged, and say so when that often changes the moves. Other players for a move are judged on your whole team: “Level” means within half a point. Subs count by how often they come on (first 27%, second 8%, third 1%, backup keeper 3%). All three were tested by replaying two seasons. Treat the gains as optimistic: in our replays of three seasons, the plan’s moves beat making no transfer about two times in three, and delivered about three quarters of the points we projected. The coming week was closest. It starts from the gameweek on your pitch, so you can plan one week at a time."],
-  robust:["How sure", "The solver run eight more times with the projections nudged up and down, counting how often it still buys the same player this week.", "A low count means other moves score about the same, not that this one is bad. We only say “Make” when every sale and buy came up at least six times."],
+  solver:["Exact solver", "A mathematical optimiser that searches combinations of transfers, captains and line-ups over the weeks you choose for the plan with the most projected points after hits. It looks at up to three transfers a week, or more when you’ve drafted or forced them. Squad shows its best plan, and the rest is under “See other options”.", "Two checks keep it sensible: this week’s moves must beat waiting a week by a point, and each one must add 2 points to your team on its own, unless it gives up points to pay for a better one. The gain it shows is the plan’s points over those weeks against making no transfer this week and buying later. When the best transfer gains points on paper but we still say wait, it’s because a free transfer you save is worth about 1.5 points, and later weeks count a little less. We also re-run it 8 times with the projections nudged, and say so when that often changes the moves. Other players for a move are judged on your whole team: “Level” means within half a point. Subs count by how often they come on (first 27%, second 8%, third 1%, backup keeper 3%). All three were tested by replaying two seasons. Treat the gains as optimistic: in our replays of three seasons, the plan’s moves beat making no transfer about two times in three, and delivered about three quarters of the points we projected. The coming week was closest. It starts from the gameweek on your pitch, so you can plan one week at a time."],
+  robust:["How sure", "The solver run eight more times with the projections nudged up and down, counting how often it still buys the same player this week.", "A low count means other moves score about the same, not that this one is bad. When any sale or buy comes up fewer than six times out of eight, we say it’s a close decision."],
 };
 const term = (key, label) => `<button class="term" data-term="${key}">${label || GLOSSARY[key][0]}</button>`;
 function refreshGlossary(){
@@ -4197,105 +3995,11 @@ function playerWeek(p){
   return `<p class="verdict" style="font-size:16px">${lines.join(" ")}</p>`;
 }
 state.pf = state.pf || {n: 5, metric: "xgi", pos: 0};
-function viewPlayerForm(){
-  const f = state.pf, val = r => f.metric === "xg" ? r[4] : f.metric === "xa" ? r[5] : f.metric === "pts" ? r[6] : r[4] + r[5];
-  const rows = D.players.filter(p => available(p) && p.form && p.form.length && (!f.pos || p.pos === f.pos)).map(p => {
-    const g = p.form.slice(-f.n), mins = g.reduce((s, r) => s + r[3], 0), tot = g.reduce((s, r) => s + val(r), 0);
-    const season = p.season && p.season.mins ? (f.metric === "xg" ? p.season.xg90 : f.metric === "xa" ? p.season.xa90 : f.metric === "pts" ? p.season.pts / p.season.mins * 90 : p.season.xg90 + p.season.xa90) : 0;
-    return {p, tot, mins, per90: mins ? tot / mins * 90 : 0, season};
-  }).filter(r => r.mins >= 45 * Math.min(f.n, 3)).sort((a,b) => b.tot - a.tot).slice(0, 25);
-  const label = {xg:"xG", xa:"xA", xgi:"xG + xA", pts:"points"}[f.metric];
-  return `<h2>In form</h2><p class="lede">Who’s producing right now: totals over each player’s last ${f.n} league games, with his rate per 90 against his season rate. A big jump can mean a new role or position, so it’s worth reading his explanations.</p>
-    ${seg("pfn", [[4,"Last 4"],[5,"Last 5"],[8,"Last 8"]], f.n, "Games")}${seg("pfm", [["xgi","xG + xA"],["xg","xG"],["xa","xA"],["pts","Points"]], f.metric, "Measure")}${seg("pfpos", [[0,"All"],[2,"DEF"],[3,"MID"],[4,"FWD"]], f.pos, "Position")}
-    <ul class="list">${rows.map(r => playerRow(r.p, f.metric === "pts" ? Math.round(r.tot) : f1(r.tot), label, false,
-      `<div class="sub">${f2(r.per90)} per 90 lately, ${f2(r.season)} over the season${r.season > 0.05 && r.per90 / r.season >= 1.3 ? ` <span class="chip up">▲ ${pct(r.per90 / r.season - 1)} up</span>` : r.season > 0.05 && r.per90 / r.season <= 0.7 ? ` <span class="chip down">▼ ${pct(1 - r.per90 / r.season)} down</span>` : ""}</div>`)).join("")}</ul>`;
-}
 state.h2h = state.h2h || {a: null, b: null};
-function viewTeamH2HOld(){
-  const ids = D.teams.map(t => t.id);
-  if (!state.h2h.a){ const f0 = D.fixtures.find(f => f.gw === GWS[0]); state.h2h.a = f0 ? f0.h : ids[0]; state.h2h.b = f0 ? f0.a : ids[1]; }
-  const A = T[state.h2h.a], B = T[state.h2h.b];
-  const sel = (key, cur) => `<select id="h2h${key}" aria-label="Team">${[...D.teams].sort((x,y) => x.name.localeCompare(y.name)).map(t => `<option value="${t.id}" ${t.id === cur ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>`;
-  const league = leaguePositions(), five = tableRows(5, "all");
-  const fr = t => five.find(r => r.t.id === t.id);
-  const rows = [
-    ["League position", t => league[t.id], v => ord(v), -1], ["Attack rating (0–100)", t => t.att_score, v => v, 1], ["Defence rating (0–100)", t => t.def_score, v => v, 1],
-    ["xG for per game", t => t.xgf, f2, 1], ["xG against per game", t => t.xga, f2, -1], ["Clean sheets", t => t.cs, pct, 1],
-    ["Points, last 5", t => fr(t).pts, v => v, 1], ["Expected points, last 5", t => fr(t).xpts, f1, 1],
-    ["Home xG for, against", t => t.home ? t.home.xgf - t.home.xga : 0, (v, t) => t.home ? `${f2(t.home.xgf)}, ${f2(t.home.xga)}` : "–", 1],
-    ["Away xG for, against", t => t.away ? t.away.xgf - t.away.xga : 0, (v, t) => t.away ? `${f2(t.away.xgf)}, ${f2(t.away.xga)}` : "–", 1],
-    ["Concede from set pieces", t => t.prof.def.setpiece ? t.prof.def.setpiece[1] : 1, v => f1(v) + "×", -1],
-    ["Concede from headers", t => t.prof.def.head ? t.prof.def.head[1] : 1, v => f1(v) + "×", -1],
-    ["Concede on fast breaks", t => t.prof.def.fast ? t.prof.def.fast[1] : 1, v => f1(v) + "×", -1],
-    ["Create from set pieces", t => t.prof.att.setpiece ? t.prof.att.setpiece[1] : 1, v => f1(v) + "×", 1],
-  ];
-  const body = rows.map(([l, fn, fmt, dir]) => { const a = fn(A), b = fn(B), lead = a === b ? 0 : (dir > 0 ? (a > b ? 1 : 2) : (a < b ? 1 : 2));
-    return `<tr><td>${l}</td><td class="${lead === 1 ? "lead" : ""}">${fmt(a, A)}</td><td class="${lead === 2 ? "lead" : ""}">${fmt(b, B)}</td></tr>`; }).join("");
-  const meet = D.fixtures.find(f => (f.h === A.id && f.a === B.id) || (f.h === B.id && f.a === A.id));
-  let meetTxt = "";
-  if (meet){
-    const H = T[meet.h], Aw = T[meet.a], o = outcome(meet.lh, meet.la);
-    meetTxt = `<h3>When they meet in GW${meet.gw}</h3><p class="verdict" style="font-size:16px">${esc(H.name)} host ${esc(Aw.name)}. The model expects ${f2(meet.lh)}–${f2(meet.la)}: ${esc(H.short)} win ${pct(o.w)}, draw ${pct(o.d)}, ${esc(Aw.short)} win ${pct(o.l)}${meet.book ? ` (bookmakers: ${pct(meet.book.ph)}, ${pct(meet.book.pd)}, ${pct(meet.book.pa)})` : ""}. Most likely scores: ${scoreText(meet.lh, meet.la)}. Clean sheet chances: ${esc(H.short)} ${pct(Math.exp(-meet.la))}, ${esc(Aw.short)} ${pct(Math.exp(-meet.lh))}.</p>`;
-  } else {
-    const lh = D.meta.mu_h * A.att * B.dfn, la = D.meta.mu_a * B.att * A.dfn;
-    meetTxt = `<h3>If ${esc(A.short)} hosted ${esc(B.short)} today</h3><p class="lede">They don’t meet in the next ${LONG.length} gameweeks, but on current ratings the model would expect ${f2(lh)}–${f2(la)}. Most likely scores: ${scoreText(lh, la)}.</p>`;
-  }
-  const verdict = (() => { const better = (x, y, dir) => dir > 0 ? x > y : x < y;
-    const wA = rows.filter(([l, fn, fmt, dir]) => better(fn(A), fn(B), dir)).length, wB = rows.filter(([l, fn, fmt, dir]) => better(fn(B), fn(A), dir)).length;
-    return `${esc(A.name)} come out ahead on ${wA} of ${rows.length} measures, ${esc(B.name)} on ${wB}. ${A.att_score - B.att_score >= 20 ? `${esc(A.name)} have the much stronger attack.` : B.att_score - A.att_score >= 20 ? `${esc(B.name)} have the much stronger attack.` : "Their attacks are fairly close."} ${A.def_score - B.def_score >= 20 ? `${esc(A.name)} are far harder to score against.` : B.def_score - A.def_score >= 20 ? `${esc(B.name)} are far harder to score against.` : "Defensively there’s not much in it."}`; })();
-  return `<p class="lede">Pick any two teams to compare their attack, defence, form and where they create and concede.</p>
-    <div class="filters">${sel("a", A.id)}${sel("b", B.id)}</div>
-    <p class="verdict" style="font-size:16px">${verdict}</p>
-    <div class="scroller"><table class="cmp"><thead><tr><th></th><th>${dot(A.id)}${esc(A.short)}</th><th>${dot(B.id)}${esc(B.short)}</th></tr></thead><tbody>${body}</tbody></table></div>
-    <div class="maps" style="margin-top:12px"><figure class="map" style="margin:0"><figcaption>${esc(A.short)} concede</figcaption>${teamMap(A, "def")}</figure><figure class="map" style="margin:0"><figcaption>${esc(B.short)} concede</figcaption>${teamMap(B, "def")}</figure></div>
-    ${meetTxt}`;
-}
-function viewScores(){
-  const g = GWS[0], fx = D.fixtures.filter(f => f.gw === g);
-  return `<p class="lede">The three most likely scores in each GW${g} match, from the model’s expected goals${D.meta.odds && D.meta.odds.n ? " blended with bookmaker odds where available" : ""}. Even the most likely score usually happens less than one time in seven, so read these as a guide to how open or tight a game should be.</p>
-    ${fx.map(f => { const H = T[f.h], A = T[f.a], o = outcome(f.lh, f.la), sc = scorelines(f.lh, f.la);
-      return `<div class="team" style="cursor:default"><div class="head"><span class="name">${dot(H.id)}${esc(H.short)} v ${dot(A.id)}${esc(A.short)}</span><span class="sub">${f2(f.lh)}–${f2(f.la)} xG</span></div>
-        <div class="chips" style="margin-top:6px">${sc.map(([i, j, p], k) => `<span class="chip ${k === 0 ? "up" : ""}">${i}–${j}: ${pct(p)}</span>`).join("")}</div>
-        <div class="sub" style="margin-top:6px">${esc(H.short)} win ${pct(o.w)}, draw ${pct(o.d)}, ${esc(A.short)} win ${pct(o.l)}. Clean sheets: ${esc(H.short)} ${pct(Math.exp(-f.la))}, ${esc(A.short)} ${pct(Math.exp(-f.lh))}. ${f.lh + f.la >= 3.2 ? "Expect an open game." : f.lh + f.la <= 2.2 ? "Expect a tight game." : ""}</div></div>`; }).join("")}`;
-}
-function fixtureSwings(){
-  const mu = D.meta, past = t => (t.results || []).slice(-3).map(r => { const O = D.teams.find(x => x.short === r[1]); if (!O) return null;
-      return r[2] ? {lf: mu.mu_h * t.att * O.dfn, la: mu.mu_a * O.att * t.dfn} : {lf: mu.mu_a * t.att * O.dfn, la: mu.mu_h * O.att * t.dfn}; }).filter(Boolean);
-  const next = t => GWS.slice(0, 3).flatMap(g => FX[t.id][g] || []);
-  const later = t => GWS.slice(3, 6).flatMap(g => FX[t.id][g] || []);
-  const avg = (l, k) => l.length ? l.reduce((s, f) => s + (k === "cs" ? Math.exp(-f.la) : f.lf), 0) / l.length : null;
-  return D.teams.map(t => {
-    const p3 = past(t), n3 = next(t), l3 = later(t);
-    return {t, atkNow: avg(n3, "lf") - avg(p3, "lf"), csNow: avg(n3, "cs") - avg(p3, "cs"), atkLater: avg(l3, "lf") - avg(n3, "lf"), csLater: avg(l3, "cs") - avg(n3, "cs"),
-      n3: n3.map(f => T[f.opp].short + (f.home ? " H" : " A")).join(", "), l3: l3.map(f => T[f.opp].short + (f.home ? " H" : " A")).join(", ")};
-  });
-}
 /* ---------- v6.5: team form multiplier, split FDR, variance spotter, minutes security ---------- */
 // 1. Team attacking form multiplier: a team's xG over its last N games against the league average over the same window
 const FORM_N = 4;
-let TEAM_FORM = null;
-function teamFormTable(n = FORM_N){
-  if (TEAM_FORM && TEAM_FORM.n === n) return TEAM_FORM;
-  const rows = {};
-  D.teams.forEach(t => { const g = (t.results || []).slice(-n); rows[t.id] = {games: g.length, xg: g.reduce((s, r) => s + r[3], 0)}; });
-  const per = Object.values(rows).filter(r => r.games).map(r => r.xg / r.games);
-  const league = per.reduce((a, b) => a + b, 0) / Math.max(1, per.length);
-  Object.values(rows).forEach(r => { r.perGame = r.games ? r.xg / r.games : league; r.mult = league ? r.perGame / league : 1; });
-  TEAM_FORM = {n, league, rows};
-  return TEAM_FORM;
-}
-const formMult = t => teamFormTable().rows[t] ? teamFormTable().rows[t].mult : 1;
 
-// 2. Split FDR: how hard the opponent is to score against (their xGA) and to keep out (their xG), 1 = easiest, 5 = hardest
-function splitRanks(){
-  if (splitRanks.c) return splitRanks.c;
-  const byXga = [...D.teams].sort((a,b) => b.xga - a.xga), byXg = [...D.teams].sort((a,b) => a.xgf - b.xgf), out = {};
-  const band = i => 1 + Math.min(4, Math.floor(i / (D.teams.length / 5)));
-  D.teams.forEach(t => { out[t.id] = {att: band(byXga.indexOf(t)), def: band(byXg.indexOf(t))}; });
-  return (splitRanks.c = out);
-}
-// attack FDR for a team facing opp: based on opp xGA (concede lots = 1). defence FDR: based on opp xG (create little = 1)
-const fdrAtt = opp => splitRanks()[opp].att, fdrDef = opp => splitRanks()[opp].def;
 
 // 3. Variance spotter: xG and xA over the last 4 games well ahead of the goals and assists actually scored
 const GOAL_PTS = {1: 10, 2: 6, 3: 5, 4: 4};
@@ -4347,11 +4051,6 @@ function attPts(p){ const b = p.next && p.next.breakdown; return b ? (b.goals ||
 const recentForm = t => (T[t].rform && T[t].rform.att) || 1;
 const baseEp = p => p.ep_noform ? p.ep_noform : p.ep;
 const adjXP = (p) => (baseEp(p)[0] || 0) + attPts(p) * (recentForm(p.t) - 1);
-const adjXP6 = p => { const b = p.bd6 || {}; const a = (b.goals || 0) + (b.pens || 0) + (b.assists || 0) + (b.bonus || 0) * 0.5; return baseEp(p).reduce((x, y) => x + y, 0) + a * (recentForm(p.t) - 1); };
-function adjLine(p){
-  const m = recentForm(p.t), r = T[p.t].rform || {};
-  return `${term("adjxp", "Adjusted xP")} <b>${f1(adjXP(p))}</b> this week, <b>${f1(adjXP6(p))}</b> over six. ${esc(T[p.t].short)} have created ${m >= 1 ? pct(m - 1) + " more" : pct(1 - m) + " less"} than their rating predicted over their last ${r.n || FORM_N}; this applies that to his goals, assists and bonus only, as a what-if`;
-}
 // Simpler difficulty: plain numbers, expected team goals and clean sheet chance
 function binsOf(vals){ const s = [...vals].sort((a,b) => a-b); return [0.2,0.4,0.6,0.8].map(k => s[Math.min(s.length - 1, Math.floor(k * s.length))]); }
 let XG_BINS = null, CS_BINS = null;
@@ -4383,17 +4082,6 @@ function formStrip(t, w = 96){
   const col = x0.trend === "hot" || x0.trend === "warming up" ? "#D85A30" : x0.trend === "steady" ? "#888780" : "#378ADD", bw = (w - 8) / FORM_N;
   const yAvg = 24 - 22 * avg / max;
   return `<svg class="fstrip" viewBox="0 0 ${w} 26" width="${w}" height="26" role="img" aria-label="${esc(teamTrendText(t))}">${r.map((x, i) => { const h = Math.max(2, 22 * x[3] / max); return `<rect x="${4 + i * bw + 2}" y="${24 - h}" width="${bw - 5}" height="${h}" rx="2" fill="${col}"><title>GW${x[0]} v ${esc(x[1])}: ${f2(x[3])} xG</title></rect>`; }).join("")}<line x1="0" y1="${yAvg}" x2="${w}" y2="${yAvg}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="3 3"/></svg>`;
-}
-// "If form continues": two bars
-function formBars(p){
-  if (!p.ep) return "";
-  const base = p.ep_noform ? p.ep_noform[0] : p.ep[0], fc = formEp(p, 0, base), d = fc - base, x = teamTrend(p.t), m = recentForm(p.t);
-  const max = Math.max(base, fc, 1) * 1.15;
-  const why = m >= 1 ? `${esc(T[p.t].name)} are creating ${pct(m - 1)} more than expected lately` : `${esc(T[p.t].name)} are creating ${pct(1 - m)} less than expected lately`;
-  return `<div class="fbars"><div class="head"><b>${term("adjxp", "If form continues")}</b><span class="chip ${d >= 0.05 ? "up" : d <= -0.05 ? "down" : ""}">${d >= 0 ? "+" : "−"}${f1(Math.abs(d))} this week</span></div>
-    <div class="fbrow"><span>Normal</span><i style="width:${100 * base / max}%;background:var(--chalk)"></i><b>${f1(base)}</b></div>
-    <div class="fbrow"><span>Form continues</span><i style="width:${100 * fc / max}%;background:${d >= 0 ? "var(--up)" : "var(--down)"}"></i><b>${f1(fc)}</b></div>
-    <div class="sub">${why}. ${trendPill(p.t)} ${formStrip(p.t, 84)}</div></div>`;
 }
 // the share of a player's points that comes from attacking returns, used to apply team form
 function attShare(p){ const b = p.bd6 || (p.next && p.next.breakdown); if (!b) return 0;
@@ -4518,15 +4206,6 @@ function forecastReason(t, f){
   const body = parts.length ? parts.join("; ") : "mostly about the fixtures";
   return `Next ${f.fx.length}: ${opp}. ${body.charAt(0).toUpperCase() + body.slice(1)}.`;
 }
-function dumbbell(list){
-  const max = Math.max(3, ...list.flatMap(x => [x.f.last, x.f.next || 0])) * 1.05, W = 340, L = 44, Rr = 330, xs = v => L + (Rr - L) * v / max, row = 26;
-  return `<svg class="dumb" viewBox="0 0 ${W} ${list.length * row + 26}" role="img" aria-label="Last ${FORM_N} games against the next ${FORM_N} forecast, expected goals per game">
-    ${[0, 1, 2, 3].filter(v => v <= max).map(v => `<line x1="${xs(v)}" y1="4" x2="${xs(v)}" y2="${list.length * row + 4}" stroke="var(--line)"/><text x="${xs(v)}" y="${list.length * row + 18}" class="alab" text-anchor="middle">${v}</text>`).join("")}
-    ${list.map((x, i) => { const y = 16 + i * row, a = xs(x.f.last), b = xs(x.f.next), up = x.f.change >= 0, col = up ? "#1D9E75" : "#E24B4A";
-      return `<g data-team="${x.t.id}" style="cursor:pointer"><text x="4" y="${y + 4}" class="mlab" text-anchor="start">${esc(x.t.short)}</text><line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${col}" stroke-width="3"/>
-        <circle cx="${a}" cy="${y}" r="4.5" fill="var(--chalk)"/><circle cx="${b}" cy="${y}" r="6" fill="${col}"/></g>`; }).join("")}</svg>
-    <div class="keyline"><span class="lk"><i style="background:var(--chalk)"></i>Last ${FORM_N}, xG a game</span><span class="lk"><i style="background:#1D9E75"></i>Forecast next ${FORM_N}: up</span><span class="lk"><i style="background:#E24B4A"></i>down</span></div>`;
-}
 function viewFuture(){
   const ft = D.meta.future_test || {};
   const all = D.teams.map(t => ({t, f: teamForecast(t.id)})).filter(x => x.f.next != null).sort((a,b) => b.f.change - a.f.change);
@@ -4589,30 +4268,6 @@ const whatIfOn = () => state.formMode || state.venueMode;
 formMark = p => { if (!whatIfOn()) return ""; const d = formDelta(p); return Math.abs(d) < 0.1 ? "" : `<span class="fmark ${d > 0 ? "up" : "down"}" title="Change in this what-if view">${d > 0 ? "▲" : "▼"}${f1(Math.abs(d))}</span>`; };
 formSwitch = () => `<button class="formswitch" data-formtoggle="1" aria-pressed="${state.formMode}"><span class="knob"></span>Form</button>
   <button class="formswitch" data-venuetoggle="1" aria-pressed="${state.venueMode}"><span class="knob"></span>Home/away</button>`;
-function venueDelta(p){ if (!p.epv || !p.ep_raw || (p.ep_raw[0] || 0) < 0.05) return null; return (p.epv[0] - p.ep_raw[0]); }
-const vRank = (t, side, key) => T[t][side] ? T[t][side]["r_" + key] : null;
-function xgcLine(t){
-  const h = T[t].home, a = T[t].away; if (!h && !a) return "";
-  const best = (side, key) => { const r = vRank(t, side, key); return r === 1 ? ` <span class="chip up">best ${side}</span>` : r === 20 ? ` <span class="chip down">worst ${side}</span>` : ""; };
-  return `<div class="xgcl">${h ? `<span><b>Home</b> ${f2(h.xgf)} xG, ${f2(h.xga)} xGC${best("home", "xga")}</span>` : ""}${a ? `<span><b>Away</b> ${f2(a.xgf)} xG, ${f2(a.xga)} xGC${best("away", "xga")}</span>` : ""}</div>`;
-}
-function venueSentence(p){
-  const n = p.next; if (!n) return "";
-  const O = T[n.opp], me = T[p.t], oSide = n.home ? "away" : "home", mSide = n.home ? "home" : "away", ov = O[oSide], mv = me[mSide];
-  if (!ov || !mv) return "";
-  const rk = (r, many) => r === 1 ? `the ${many ? "most" : "fewest"} of any ${oSide} side` : r === 20 ? `the ${many ? "fewest" : "most"} of any ${oSide} side` : r <= 10 ? `${ord(r)} ${many ? "most" : "fewest"} of any ${oSide} side` : `${ord(21 - r)} ${many ? "fewest" : "most"} of any ${oSide} side`;
-  const d = venueDelta(p), dtxt = d == null || Math.abs(d) < 0.1 ? "" : ` With home and away splits switched on, he moves ${d > 0 ? "up" : "down"} ${f1(Math.abs(d))} to ${f1(p.epv[0])}.`;
-  if (p.pos >= 3 || p.share_g >= 0.08)
-    return `<p class="lede">${n.home ? "At home" : "Away"}, ${esc(me.short)} average ${f2(mv.xgf)} xG. ${esc(O.name)} ${oSide === "away" ? "away from home" : "at home"} concede ${f2(ov.xga)} xGC a game, ${rk(ov.r_xga, false)}.${dtxt}</p>`;
-  return `<p class="lede">${n.home ? "At home" : "Away"}, ${esc(me.short)} concede ${f2(mv.xga)} xGC a game. ${esc(O.name)} ${oSide === "away" ? "away from home" : "at home"} create ${f2(ov.xgf)} xG a game, ${rk(ov.r_xgf, true)}.${dtxt}</p>`;
-}
-// trend spotter extras
-function surpriseHtmlOld(){
-  const bt = D.meta.breakout_test || {n: 123, beat_again: 0.38, threshold: 0.4};
-  const list = D.teams.filter(t => t.surprise != null && Math.abs(t.surprise) >= 0.4).sort((a,b) => b.surprise - a.surprise);
-  return `<h3>Surprise runs</h3><p class="lede">Teams whose last two games were far above (or below) what the model expected before each one. This is where a run like Bournemouth’s shows up first, but treat it with care: of ${bt.n} teams that beat the forecast by ${bt.threshold} xG a game over two games, only <b>${pct(bt.beat_again)}</b> kept beating it over the next four. Stats can’t see these runs coming, and chasing them after two games hasn’t paid on average. Watch for a reason that sticks, like a new striker, a tactical change or a run of injuries returning.</p>
-    ${list.length ? `<ul class="why">${list.map(t => `<li>${toneDot(t.surprise > 0 ? "up" : "down")}<div><h4><button class="term" data-team="${t.id}">${esc(t.name)}</button>: ${t.surprise > 0 ? "+" : "−"}${f2(Math.abs(t.surprise))} xG a game against forecast ${trendPill(t.id)}</h4><p>${t.surprise > 0 ? "Creating far more than expected lately. Probably a mix of real improvement and luck; the forecast already includes the part that tends to last." : "Creating far less than expected lately. Usually a dip that recovers; check for injuries before selling."}</p></div></li>`).join("")}</ul>` : `<p class="lede">No team is far off its forecast right now.</p>`}`;
-}
 // the one tag that makes a prediction, checked against what happened. Saved forecasts from before v6.74 also hold the old outcome tags: ignored here
 function tagChecksHtml(){
   let st = {}; try { st = JSON.parse(localStorage.getItem(REVIEW_STORE) || "{}"); } catch(e) {}
@@ -4627,15 +4282,6 @@ function tagChecksHtml(){
     ${row("Due points", "should score more than most", due)}${row("Everyone projected 2.5+", "the comparison", all, "base")}</tbody></table></div>
     <p class="sub">“Said” is what the simulations expected for that group before the deadline.${snaps.length < 4 ? ` Only ${plural(snaps.length, "gameweek")} so far: too few to judge, so treat this as a first look.` : ""}</p>`;
 }
-function trackRecordHtmlOld(){
-  const c = D.meta.trend_calls || []; if (!c.length) return "";
-  const rows = c.map(r => { const rose = r.actual > r.last4 + 0.05, big = r.actual - r.last4;
-    return `<tr><td>GW${r.made}</td><td>${dot(r.t)}${esc(T[r.t] ? T[r.t].short : "")}</td><td class="n">${f2(r.last4)} → ${f2(r.pred)}</td><td class="n">${f2(r.actual)}</td><td class="n" style="color:var(--${rose ? "up" : "down"})">${rose ? "✓" : "✗"} ${big >= 0 ? "+" : "−"}${f2(Math.abs(big))}</td></tr>`; }).join("");
-  const hits = c.filter(r => r.actual > r.last4 + 0.05).length;
-  return `<h3>Track record this season</h3><p class="lede">The teams this tab would have flagged as heating up a few weeks ago, and what they actually did: ${hits} of ${c.length} rose.</p>
-    <div class="scroller"><table class="log"><thead><tr><th>Called</th><th>Team</th><th class="n">Last 4 → forecast</th><th class="n">Actual</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="sub">xG a game. A ✓ means they created more than in the four games before the call.</p>`;
-}
 
 /* ---------- v6.9: This week strip, inline what-ifs, quieter chrome ---------- */
 function deadlineText(){
@@ -4644,20 +4290,6 @@ function deadlineText(){
   if (ms <= 0) return "Deadline passed";
   const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
   return `Deadline in ${d ? d + "d " : ""}${h}h${d ? "" : " " + m + "m"}`;
-}
-function squadRisk(squad){
-  const r = [], xi = new Set(squad.length === 15 ? bestXI(squad, 0).xi.map(p => p.id) : []);
-  const cut = t => { if (!t || t.length <= 34) return t; const k = t.slice(0, 34).lastIndexOf(" "); return t.slice(0, k > 15 ? k : 34) + "…"; };
-  squad.forEach(p => {
-    if (handAlert(p)) r.push({p, w: p.hand.a === "start" ? 1.5 : 4.5, head: `${p.n}: ${p.hand.a === "start" ? "should start" : MCK_ANS[p.hand.a].toLowerCase()}`, sub: "Minutes checked by hand", tone: p.hand.a === "start" ? "flat" : "down"});
-    else if (p.st === "i" || p.st === "s") r.push({p, w: 5, head: `${p.n} ${p.st === "s" ? "suspended" : "injured"}`, sub: cut(p.news) || "Flagged by FPL", tone: "down"});
-    else if (p.st === "d") r.push({p, w: 4, head: `${p.n} doubtful`, sub: cut(p.news) || "Flagged by FPL", tone: "down"});
-    if (rotCut(p)) r.push({p, w: 3 + (1 - p.next.rot), head: `${p.n} rotation`, sub: `Start chance −${pct(1 - p.next.rot)}`, tone: "down"});
-    if (p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] <= -100) r.push({p, w: 2.5, head: `${p.n} price falling`, sub: "Predicted tonight", tone: "down"});
-    if (minutesSecurity(p).level === "red" && p.st === "a" && !p.hand) r.push({p, w: 2, head: `${p.n} minutes`, sub: cut(minutesSecurity(p).text), tone: "down"});
-  });
-  r.forEach(x => { if (!xi.has(x.p.id)) x.w *= 0.5; });   // a problem in the starting XI matters more than one on the bench
-  return r.sort((a,b) => b.w - a.w);
 }
 // what-ifs shown only when they move a player meaningfully
 function whatIfs(p){
@@ -4815,13 +4447,6 @@ function squadFixtureGrid(squad){
     <div class="scroller"><table class="tick sgrid"><thead><tr><th scope="col">Player</th>${gws.map(g => `<th scope="col">GW${g}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(p => `<tr data-open="${p.id}" style="cursor:pointer"><td><span role="button" tabindex="0">${esc(p.n)}</span> ${verdictPill(p)}${outTag(p) ? `<div>${tagPill(outTag(p))}</div>` : ""}</td>${gws.map(g => cell(p, g)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
-// captain confidence: how clear the gap is between the top two
-function capConfidence(caps){
-  if (!caps[0] || !caps[1]) return {level: 3, word: "Clear"};
-  const gap = caps[0].cap - caps[1].cap;
-  return gap >= 1.0 ? {level: 3, word: "Clear pick", gap} : gap >= 0.4 ? {level: 2, word: "Fair lead", gap} : {level: 1, word: "Close call", gap};
-}
-const confMeter = c => `<span class="conf" title="${c.gap != null ? f1(c.gap) + " Lab captain score ahead of the next option" : ""}">${[1,2,3].map(i => `<i class="${i <= c.level ? "on l" + c.level : ""}"></i>`).join("")}<em>${c.word}</em></span>`;
 // better options at the same position and price
 function betterOptions(p){
   const v = verdict(p); if (!v || !["Sell","Don’t buy","Watch"].includes(v.word)) return "";
@@ -4845,21 +4470,6 @@ function rivalThreat(){
   }
   const el = D.players.filter(p => p.el && p.el.own != null && !mine.has(p.id)).sort((a,b) => b.el.own * (b.ep[0] || 0) - a.el.own * (a.ep[0] || 0))[0];
   return el ? {head: `${el.n}: ${pct(el.el.own > 1 ? el.el.own / 100 : el.el.own)} of top 500`, sub: "Owned by the best managers, not by you", id: el.id} : null;
-}
-// chip calendar up to the end of the first half
-function chipCalendar(squad){
-  if (squad.length !== 15) return "";
-  if (!state.chipPlan) { try { state.chipPlan = chipPlan(squad, state.plan); } catch(e) { return ""; } }
-  const c = state.chipPlan, have = state.squad.chips || {}, win = c.win || [];
-  const mark = {};
-  const add = (g, k, txt) => { (mark[g] = mark[g] || []).push([k, txt]); };
-  if (have["3xc"] && c.tcBest) add(c.tcBest.g, "tc", `TC ${c.tcBest.p ? c.tcBest.p.n : ""}`);
-  if (have.bboost && c.bbBest) add(c.bbBest.g, "bb", `BB +${f1(c.bbBest.gain)}`);
-  if (have.freehit && c.fhBest && c.fhBest.gain > 4) add(c.fhBest.g, "fh", `FH +${f1(c.fhBest.gain)}`);
-  const sp = g => specialFor(g);
-  return `<h3>Chip calendar</h3><p class="lede">The best week for each chip you still have, up to the GW${c.half} deadline, when your first set expires.${have.wildcard && c.wc ? ` A Wildcard now would add about ${f1(c.wc.gain)} points over ${GWS.length} weeks.` : ""}</p>
-    <div class="ccal">${win.map(g => `<div class="cday ${sp(g) && sp(g).doubles.length ? "dgw" : sp(g) && sp(g).blanks.length ? "bgw" : ""}"><b>GW${g}</b>${sp(g) && sp(g).doubles.length ? "<small>Double</small>" : sp(g) && sp(g).blanks.length ? "<small>Blank</small>" : ""}${(mark[g] || []).map(([k, t]) => `<span class="cmark ${k}">${esc(t)}</span>`).join("")}</div>`).join("")}</div>
-    <p class="sub">Full reasoning under Chip strategy below.</p>`;
 }
 // how did we do: a snapshot before each deadline, scored once the gameweek is in
 const REVIEW_STORE = "fpllab.review.v1";
@@ -5403,58 +5013,6 @@ function captainPair(){
   const xi = bestXI(squad, 0).xi.filter(p => p.cap != null || p.ep).sort((a,b) => (b.cap ?? b.ep[0]) - (a.cap ?? a.ep[0]));
   return {has, best: xi[0], vice: xi[1], overall: all[0]};
 }
-function homeCards(){
-  const squad = state.squad.ids.map(id => P[id]).filter(Boolean), has = squad.length === 15, g = GWS[0];
-  const C = captainPair(), out = [];
-  const card = (pri, icon, label, head, sub, attrs, tone) => out.push({pri, html: `<button class="hcard" ${attrs}><span class="twl">${icon} ${label}</span><b>${esc(head)}</b><span class="tws ${tone || ""}">${sub}</span></button>`});
-  // captain: one source of truth
-  if (C.best) card(10, "♛", has ? "Your captain" : "Best captain", C.best.n,
-    has && C.overall && C.overall.id !== C.best.id ? `Best overall: ${esc(C.overall.n)} (not in your squad)` : `${C.vice ? esc(C.vice.n) + " vice" : ""}`, `data-goto="week" data-capsrc="${has ? "squad" : "all"}"`);
-  const move = has ? transferIdeas(squad)[0] : null;
-  if (move){ const hitNow = ftCount() < 1 ? 1 : 0, lab = actionLabel(move.gain, hitNow); lab.say += ` over ${planN()} GW${planN() === 1 ? "" : "s"}`;
-    card(20, "⇄", "Best move", `${move.o.n} → ${move.c.n}`, `<span class="apill ${lab.c}">${lab.w}</span> ${esc(lab.say)}`, `data-open="${move.c.id}"`, lab.c === "up" ? "up" : ""); }
-  else card(60, "⇄", "Best move", has ? "Hold" : "Add your squad", has ? "No transfer clearly helps" : "In the Squad tab", `data-goto="squad"`);
-  // urgent: injury or doubt in the XI
-  if (has){
-    const xi = bestXI(squad, 0).xi, hurt = xi.filter(p => p.st !== "a");
-    if (hurt.length) card(1, "!", "Deadline check", hurt.length === 1 ? `${hurt[0].n} is flagged` : `${hurt.length} flagged in your XI`, esc(hurt[0].news || "Check the news before the deadline"), `data-open="${hurt[0].id}"`, "down");
-    const edge = squad.filter(onBanEdge).sort((a,b) => b.cards.risk - a.cards.risk)[0];
-    if (edge) card(8, icon("card", "ycard"), "Booking watch", `${edge.n} on ${edge.cards.y} yellows`, `One more means a ${edge.cards.ban}-match ban; about ${pct(edge.cards.risk)} chance in the next ${GWS.length} GWs`, `data-open="${edge.id}"`, "down");
-    const risk = squadRisk(squad)[0];
-    if (risk) card(5, "!", "Watch out", risk.head, esc(risk.sub), `data-open="${risk.p.id}"`, "down");
-    const falling = squad.filter(p => p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] <= -100);
-    const rising = squad.filter(p => p.pc && p.pc.src === "fpl" && p.pc.steps && p.pc.steps[0] >= 100);
-    if (falling.length) card(3, "£", "Price watch", `${falling[0].n} falling`, falling.length > 1 ? `And ${falling.length - 1} more of yours tonight` : "Likely to drop tonight", `data-open="${falling[0].id}"`, "down");
-    else if (rising.length) card(40, "£", "Price watch", `${rising[0].n} rising`, "Your team value goes up tonight", `data-open="${rising[0].id}"`, "up");
-  }
-  const watched = WATCH.map(id => P[id]).filter(Boolean);
-  if (watched.length){
-    const flagged = watched.filter(p => p.st !== "a"), moving = watched.filter(p => p.pc && p.pc.src === "fpl" && p.pc.steps && Math.abs(p.pc.steps[0]) >= 100);
-    const lead = flagged[0] || moving[0] || [...watched].sort((a,b) => b.ep[0] - a.ep[0])[0];
-    const sub = flagged.length ? `${esc(flagged[0].n)} is flagged` : moving.length ? `${esc(moving[0].n)}’s price is ${moving[0].pc.steps[0] > 0 ? "rising" : "falling"}` : `Best this week: ${esc(lead.n)}, ${f1(lead.ep[0])}`;
-    card(flagged.length ? 4 : 35, "★", "Watchlist", `${watched.length} player${watched.length === 1 ? "" : "s"}`, sub, `data-goto="players" data-quickset="watch"`, flagged.length ? "down" : "");
-  }
-  const rv = rivalThreat();
-  if (rv) card(30, "⚔", D.rivals && D.rivals.entries ? "League edge" : "Top managers", rv.head, `${D.rivals && D.rivals.name ? esc(D.rivals.name) + ": " : ""}${esc(rv.sub)}`, `data-open="${rv.id}"`);
-  const fxs = D.fixtures.filter(f => f.gw === g), atk = [], def = [];
-  fxs.forEach(f => { [[f.h, f.a, f.lh, f.la, "H"], [f.a, f.h, f.la, f.lh, "A"]].forEach(([t, o, lf, la]) => { atk.push({t, o, v: lf}); def.push({t, o, v: Math.exp(-la)}); }); });
-  atk.sort((a,b) => b.v - a.v); def.sort((a,b) => b.v - a.v);
-  if (atk[0] && def[0]) card(50, "★", "Best fixtures", `${T[atk[0].t].short} attack, ${T[def[0].t].short} defence`, `${f1(atk[0].v)} goals v ${esc(T[atk[0].o].short)}; ${pct(def[0].v)} clean sheet v ${esc(T[def[0].o].short)}`, `data-goto="fixtures"`);
-  const mine = new Set(state.squad.ids);
-  const diff = D.players.filter(p => available(p) && p.own < 10 && !mine.has(p.id) && minutesSecurity(p).level === "green").sort((a,b) => b.ep[0] - a.ep[0])[0];
-  if (diff) card(55, "◆", "Differential", diff.n, `${f1(diff.ep[0])} projected, ${f1(diff.own)}% owned`, `data-open="${diff.id}"`);
-  if (has){ try { if (!state.chipPlan) state.chipPlan = chipPlan(squad, state.plan); const c = state.chipPlan, have = state.squad.chips || {};
-      const opts = [have.freehit && c.fhBest && c.fhBest.gain > 4 ? ["Free Hit", c.fhBest.g, c.fhBest.gain] : null, have.bboost && c.bbBest ? ["Bench Boost", c.bbBest.g, c.bbBest.gain] : null, have["3xc"] && c.tcBest ? ["Triple Captain", c.tcBest.g, c.tcBest.gain || 0] : null].filter(Boolean).sort((a,b) => b[2] - a[2]);
-      if (opts[0]) card(opts[0][1] === g ? 15 : 65, "▣", "Chip tip", `${opts[0][0]} GW${opts[0][1]}`, opts[0][2] ? `About +${f1(opts[0][2])} points` : "Best week for it", `data-goto="squad" data-squadview="chips"`, opts[0][1] === g ? "up" : "");
-    } catch(e) {} }
-  const heat = D.teams.map(t => ({t, f: teamForecast(t.id)})).filter(x => x.f.next != null && x.f.change >= 0.2).sort((a,b) => b.f.change - a.f.change);
-  if (heat[0]) card(70, "▲", "Heating up", heat.slice(0, 2).map(x => x.t.name).join(", "), `${esc(heat[0].t.short)} ${f2(heat[0].f.last)} → ${f2(heat[0].f.next)} xG`, `data-goto="fixtures" data-fxset="swings" data-swset="trend"`, "up");
-  return out.sort((a,b) => a.pri - b.pri).map(x => x.html).join("");
-}
-function thisWeekStrip(){
-  return `${greeting()}${whatsNewBanner()}${threeDecisions()}${liveCard()}<section class="thisweek"><div class="twhead"><b>This week</b><span>${deadlineText()}</span></div>
-    <div class="hswipe">${homeCards()}</div></section>${reviewCard()}`;
-}
 // the live card becomes a review once every match is finished
 function liveCard(){
   const L = state.live; if (!L) return "";
@@ -5539,25 +5097,25 @@ const QUICK = {
 };
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.78";
+const APP_VERSION = "6.79";
 const WHATS_NEW = [
-  "A simpler planner in Squad: your best plan, a second choice and no transfer side by side, for this week and for six. See your team before and after, tap any move for the next best players, and it says when it’s a close call. Plans look six weeks ahead again unless you change that under More",
+  "Squad now just tells you what to do: which transfers to make and who to captain, with player photos and one button to save it. Everything else is behind “See other options”",
+  "Squad > Picks: the best players to have in each position, for one gameweek or all six, then who else is good, and who’d be good if they play. The same list opens when you replace someone",
+  "Club badges and player photos across the app. You can have photos on your pitch too, in Settings > Appearance",
+  "Fixtures > Calendar: every league, cup and European match for the next six weeks, and how many days’ rest each club gets. Matches now shows when the bookmakers’ odds have moved",
   "Fairer numbers for the dearest players, for doubts and for players who haven’t played all season. Minutes now count who usually finishes matches. And plans say what waiting a week would mean",
   "More accurate projections: players coming back from injury are no longer treated as dropped, and one or two big games move a player’s numbers less. Closer in all three seasons we tested",
   "Live: while a gameweek is on, Home shows your points and overall rank as they change, your mini-league tables live with each team’s chance of finishing the gameweek top, and every match with your players in it",
-  "New player pages: what’s for and against him, every match he’s played and where his points came from. Players > DEFCON shows who has been earning those points over any number of past gameweeks. Simpler tags: one beside a name, only when it matters. And clearer Teams maps, with shirts showing who to pick from",
-  "Fixtures made simpler: every club by shirt and name, a key that says what each colour means, and twice as many teams on the first screen",
+  "New player pages: what’s for and against him, every match he’s played and where his points came from. Players > DEFCON shows who has been earning those points over any number of past gameweeks. Simpler tags: one beside a name, only when it matters. And clearer Teams maps that show who to pick from",
   "Quicker to read: more players on the first screen, Home says everything once, captains lead with their best three reasons, clearer fixture colours everywhere, bigger small text, and one button for your plans",
   "DEFCON chances now count every tackle, block, interception and clearance a player makes, so near misses count too",
   "Clearer fixture colours: bright green is great, red is very hard, with a key above your pitch. Dark mode now matches",
-  "A new planner in Squad: safe, balanced and aggressive plans side by side, all six weeks at a glance, and every week on the pitch. What if shows your next move if a key player is out, and Season table lays the whole plan out",
   "Your points against the average team’s: a chart of what you could score this week, your chance of beating the average, and who helps or costs you",
   "Pick what’s under each player on the pitch: fixture, next five weeks, chances, how many own him or his minutes. Pitch options has colours and a big-number view",
   "Players > Prices now shows who everyone is buying and selling, beside our own verdict",
   "Transfer out: changing your mind about a drafted move no longer looks like it costs −4, you can put back a player you’ve just sold, and the points allow for the rest of your draft",
   "Transfer out: everyone you can afford, most projected points that gameweek first. Tap Any price to see the best in his position whatever they cost, and how much you’re short",
   "Fixtures > Matches: clearer cards, with goals expected and clean-sheet chances in the same colours as Fixtures, and your players’ points under their team. Tap a match for the bookmakers, likely scores and referee",
-  "This week’s transfers and captain, right above your pitch. The planner now works in the background while you carry on",
   "Free transfers are now right after a Wildcard or Free Hit. If you’ve played either, please check your number. Already made this week’s transfers? Tell FPL Lab in Squad and your plan starts from the right team",
   "Opens in about a second when you come back, and stays up to date while it’s open. After a deadline, Home and the planner move on to the next gameweek, and the back button closes whatever you have open",
   "Better numbers: when a penalty taker is out, the next in line gets the penalties. Chances of a 10+ score and of a blank are closer to what really happens, so expect both to look higher. Last season’s defender stats had an error, now fixed",
@@ -5565,8 +5123,6 @@ const WHATS_NEW = [
   "Search finds names like Ødegaard however you type them",
   "Player pages start with the news when someone is injured, suspended or a doubt, and suspended players are projected 0 until their ban ends",
   "The accuracy page now compares us with a simple average as well as FPL, including where the average does slightly better",
-  "The planner solves from the gameweek on your pitch: save this week’s team, step to next week and tap “Work it out again” for that week’s decision, with your free transfers and bank carried over",
-  "The planner now starts with this week’s decision: make these transfers or save your transfer, what each move really adds to your team, how sure it is, and a “Not this move” button. Small moves (under 2 points) and bench spots that almost never play no longer use up your transfers",
   "Triple Captain now has five ways to choose, like the Captain tab: FPL Lab pick, Ceiling, Safest, Get ahead and Top 500. Tap any week for its top five, with each one’s chance of 30+. Bench Boost and Free Hit get a safer and a get-ahead view too",
   "Chips have their own page in Squad: each chip’s status and best week at a glance, a season planner, and one tap to plan it or build your Wildcard or Free Hit team. The AI connector is now at the top of Settings",
   "A new app icon, and how to add FPL Lab to your home screen so it opens like an app (Settings, or the card on Home)",
@@ -5817,12 +5373,6 @@ function viewSettings(){
   </div>
   ${fold("set-version", "Version", `App ${esc(APP_VERSION)} · data ${dayTime(D.meta.generated)}`, versionHtml())}`;
 }
-function settingsHtml(){
-  let t = 0; try { t = +localStorage.getItem(ACCENT_STORE) || 0; } catch(e) {}
-  return `${myTeamPanel()}<h3>About</h3><p class="lede">What FPL Lab is, where the data comes from, and your privacy.</p><div class="optgrid"><a class="optrow" href="#about">About FPL Lab, data and privacy</a></div><h3>App colour</h3><p class="lede">Pick a club and the app’s buttons and highlights take its colour. Everything else stays the same.</p>
-    <label class="sortsel">Colour <select id="accentsel" aria-label="App colour"><option value="0">Standard</option>${[...D.teams].sort((a,b) => a.name.localeCompare(b.name)).map(x => `<option value="${x.id}" ${t === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
-    <h3>Quick guide</h3><p class="lede">A short introduction to the fixture colours, verdicts and where things are.</p><div class="optgrid"><button class="optrow" data-guide="0">Show the quick guide</button><button class="optrow" data-whatsnew="1">What’s new in this version</button></div>`;
-}
 // verdict track record, kept on this device
 const TRACK_STORE = "fpllab.track.v1";
 function updateTrack(){
@@ -5853,20 +5403,6 @@ const WIDE = window.matchMedia ? window.matchMedia("(min-width: 1000px)") : {mat
 
 /* ---------- v6.33: planner pitch with scores on shirts, compact header, team score summary; trend rows ---------- */
 state.pitchShow = "pts";
-// spread of each player's points this gameweek, from his simulations (or a rough rule when he has none)
-const SIM_BINS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11.5, 13.5, 16, 19];
-let VAR_RATIO = null;
-function simVar(p){
-  if (p.sim && p.sim.dist && p.sim.dist.length === SIM_BINS.length){
-    const m = p.sim.dist.reduce((s, q, k) => s + q * SIM_BINS[k], 0);
-    return p.sim.dist.reduce((s, q, k) => s + q * (SIM_BINS[k] - m) ** 2, 0);
-  }
-  if (VAR_RATIO == null){
-    const r = D.players.filter(q => q.sim && q.sim.dist && q.ep[0] >= 2).map(q => simVar(q) / q.ep[0]).sort((a,b) => a - b);
-    VAR_RATIO = r.length ? r[Math.floor(r.length / 2)] : 1.8;
-  }
-  return VAR_RATIO * Math.max(0, p.ep[0] || 0);
-}
 const normCdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
   const pr = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - pr : pr; };
 function chipAt(g, R = RULES){ if (+g === GWS[0] && wcPlayed()) return "wc"; const next = g > chipHalf(), c = (next ? R.chips2 : R.chips) || {}; return ["tc","bb","fh","wc"].find(k => String(c[k]) === String(g) && (next || hasChip(k))) || null; }
@@ -5903,20 +5439,6 @@ function trendRows(){
 }
 
 /* ---------- v6.34: action labels, hit tracker, week-by-week fixtures, rolling accuracy, version stamps ---------- */
-// what a transfer is worth, in plain words. A free transfer kept for later is worth about RULES.ftv points
-// (1.5 by default, the planner's setting); a hit costs 4.
-function actionLabel(gain, hits = 0){
-  const ft = RULES && RULES.ftv != null ? RULES.ftv : 1.5, net = gain - 4 * hits;
-  if (hits > 0){
-    if (net >= 2) return {w: "Worth the hit", c: "up", say: `+${f1(gain)} before the −${4 * hits}, so +${f1(net)} after it`};
-    if (net >= 0) return {w: "Marginal hit", c: "warn", say: `only +${f1(net)} after the −${4 * hits}: wait for team news`};
-    return {w: "Not worth the hit", c: "down", say: `−${f1(-net)} after the −${4 * hits}`};
-  }
-  if (gain >= ft + 2.5) return {w: "Worth doing", c: "up", say: `+${f1(gain)}, no hit`};
-  if (gain >= ft) return {w: "Marginal", c: "warn", say: `+${f1(gain)}, about what saving the transfer is worth`};
-  return {w: "Not worth it", c: "down", say: `+${f1(gain)}: saving the transfer is worth more`};
-}
-const actionPill = l => `<span class="apill ${l.c}">${l.w}</span>`;
 // the hit tracker: for a gameweek where the draft takes a hit, does it pay?
 function hitDecisions(i){
   const st = draftState(), w = st.weeks[i], g = GWS[i];
@@ -5924,28 +5446,6 @@ function hitDecisions(i){
   const all = w.moves.map(k => draftMoves()[k]).map(m => ({o: P[m.out], c: P[m.in], src: m.src}));
   // a plan that takes a hit has already weighed it up: only the moves you've added yourself are judged while its answer still holds
   return all.slice(Math.max(0, all.length - w.hits)).filter(x => !(x.src === "plan" && (state.exact || (usedNow() && resultLive())))).map(x => decisionCard(x.o, x.c, i, true, draftSquadAt)).join("");
-}
-function hitCard(i){
-  const st = draftState(), w = st.weeks[i], g = GWS[i];
-  if (!w || !w.hits) return "";
-  // the moves beyond your free transfers are the ones the hit pays for: the last ones added this gameweek
-  const all = draftMoves().filter(m => m.gw === g).map(m => ({o: P[m.out], c: P[m.in]})).filter(x => x.o && x.c);
-  const moves = all.slice(Math.max(0, all.length - w.hits));
-  if (!moves.length) return "";
-  let gain = 0, v = 0, cum = 0, pay = null;
-  const cost = 4 * w.hits;
-  const end = Math.min(GWS.length, i + aheadN());
-  for (let j = i; j < end; j++){ const d = moves.reduce((s, x) => s + (x.c.ep[j] || 0) - (x.o.ep[j] || 0), 0); gain += d; cum += d; if (pay == null && cum >= cost) pay = GWS[j]; }
-  moves.forEach(x => [x.c, x.o].forEach(p => { for (let j = i; j < end; j++){ const sc = (p.ep[0] || 0) > 0.3 ? (p.ep[j] || 0) / p.ep[0] : 1; v += simVar(p) * Math.max(0.2, sc); } }));
-  const sd = Math.sqrt(Math.max(1, v)), net = gain - cost, chance = 1 - normCdf((cost - gain) / sd);
-  if (net < 0) pay = null;
-  const lab = actionLabel(gain, w.hits), weeks = end - i, names = moves.map(x => `${esc(x.o.n)} → ${esc(x.c.n)}`).join(" and ");
-  return `<div class="hitcard ${lab.c}"><div class="hh"><b>Hit check: GW${g}</b>${actionPill(lab)}</div>
-    <p class="sub" style="margin:4px 0 0">The −${cost} pays for ${moves.length === 1 ? "the extra transfer" : "the extra transfers"}: <b>${names}</b>.</p>
-    <div class="hgrid"><div><small>What ${moves.length === 1 ? "it gains" : "they gain"}</small><b class="${gain >= 0 ? "" : "downc"}">${gain >= 0 ? "+" : "−"}${f1(Math.abs(gain))}</b><em>over ${weeks} GW${weeks === 1 ? "" : "s"}</em></div>
-      <div><small>Cost</small><b>−${cost}</b><em>${w.hits} hit${w.hits === 1 ? "" : "s"}</em></div>
-      <div><small>After the hit</small><b class="${net >= 0 ? "upc" : "downc"}">${net >= 0 ? "+" : "−"}${f1(Math.abs(net))}</b><em>${pay ? `pays back by GW${pay}` : "doesn’t pay back"}</em></div></div>
-    <p class="sub">${pay ? `On the projections, it earns back the −${cost} by <b>GW${pay}</b>.` : `On the projections, it won’t earn back the −${cost} in the next ${weeks} gameweeks.`} Points swing a lot week to week, so there’s about a <b>${pct(chance)}</b> chance it actually comes out ahead. ${net < 0 ? "Usually better to wait a week and make it free." : net < 2 ? "A close call: worth waiting for team news before you commit." : "A hit that’s likely to pay."}</p></div>`;
 }
 // week-by-week fixtures
 state.fxOne = 0;
@@ -6017,9 +5517,6 @@ function weeksSlider(ctx){
   return `<div class="wks ${onPl ? "slimwk" : ""}"><div class="wkhead"><b id="wkl-${ctx}">${L.lab}</b><small id="wkr-${ctx}">${L.range}</small></div>
     <input type="range" class="wkrange" id="wk-${ctx}" data-ctx="${ctx}" min="1" max="${max}" step="1" value="${v}" aria-label="How many weeks to look ahead" aria-valuetext="${L.lab}" style="--pct:${max > 1 ? 100 * (v - 1) / (max - 1) : 0}%">
     <div class="wkticks" aria-hidden="true">${list.map((g, k) => `<span class="${k < v ? "on" : ""}">${k + 1}</span>`).join("")}</div>${capNote}</div>`;
-}
-function aheadSeg(){
-  return `<div class="ahead" role="group" aria-label="Weeks to look ahead"><span>Looking ahead</span>${[1,2,3,4,5,6].map(n => `<button data-ahead="${n}" aria-pressed="${aheadN() === n}">${n}</button>`).join("")}<span>week${aheadN() === 1 ? "" : "s"}</span></div>`;
 }
 const epN = (p, from = 0) => { let s = 0; for (let j = from; j < Math.min(GWS.length, from + aheadN()); j++) s += p.ep[j] || 0; return s; };
 const horizonN = (pl, from = 0) => { let s = 0; for (let i = from; i < Math.min(GWS.length, from + planN()); i++) s += bestXI(pl, i).total; return s; };
@@ -6110,7 +5607,7 @@ function captainNow(){
 function homeMove(move, ft){
   const m = moveDecision(move.o, move.c, 0, ft < 1), firm = m.best === "now" && (m.w === "Worth doing" || m.w === "Take the hit");
   if (!firm) return {pill: decisionPill(m), say: m.say[0].toUpperCase() + m.say.slice(1)};
-  return {pill: `<span class="apill up">Best single move</span>`, say: `${sgn(m.now)}${m.hit ? " after the −4" : ""}${m.weeks > 1 ? `, if kept ${m.weeks} weeks` : ""}. Check it with the solver`};
+  return {pill: `<span class="apill up">Best single move</span>`, say: `${sgn(m.now)}${m.hit ? " after the −4" : ""}${m.weeks > 1 ? `, if kept ${m.weeks} weeks` : ""}. Check it in Squad first`};
 }
 // disagreements with FPL's projection
 function disagreeLine(p){
@@ -7040,8 +6537,6 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "madeq"){ MK.q = e.target.value; const b = $("#madefound"); if (b) b.innerHTML = madeFound(); } });
 document.addEventListener("change", e => { if (e.target.id === "madeout"){ MK.out = +e.target.value || null; MK.q = ""; drawMade(); const q = $("#madeq"); if (q) q.focus(); } });
-// one line for places that show the worked-out number
-const ftNote = () => fplFT() != null ? `<p class="sub ftnote">Free transfers are worked out from your FPL history. Made transfers for GW${GWS[0]} already? FPL hides them until the deadline. <button class="term" data-ftfix="1">Check or correct</button></p>` : "";
 function openTransfersHelp(){
   const ft = Number(state.squad.ft || 0);
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How transfers and hits work</h2>
@@ -7078,8 +6573,6 @@ function fieldEO(i, gone){   // gone: a player ruled out in a what-if, so nobody
 }
 function riskEp(p, t, risk, e = EPW(p, t)){ const w = swingOf(risk); return !w || e <= 0 ? e : e + w * ptsVar(p, e) * (1 - 2 * (fieldEO(t)[p.id] || 0)); }
 function riskCap(p, t, risk, e, c = e){ const w = swingOf(risk); return !w || e <= 0 ? c : c + w * ptsVar(p, e) * (3 - 2 * (fieldEO(t)[p.id] || 0)); }
-// chip sheets: what the chip does, its value each week, and a button to plan it
-const CHIP_FPLKEY = {tc: "3xc", bb: "bboost", fh: "freehit", wc: "wildcard"};
 const CHIP_WHAT = {tc: "Your captain scores three times his points instead of twice, for one gameweek.", bb: "Your four substitutes score as well, for one gameweek.", fh: "Make unlimited transfers for one gameweek; your squad goes back to normal the week after.", wc: "Make unlimited permanent transfers in one gameweek."};
 function chipRows(k){ const c = state.chipPlan; if (!c) return []; return k === "tc" ? c.tc || [] : k === "bb" ? c.bb || [] : k === "fh" ? c.fh || [] : []; }
 function chipBest(k){ const c = state.chipPlan; if (!c) return null; return k === "tc" ? c.tcBest : k === "bb" ? c.bbBest : k === "fh" ? c.fhBest : null; }
@@ -7233,7 +6726,6 @@ function openChipSheet(k){
     $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${CHIP_LONG[k]}</h2><p class="lede">${CHIP_WHAT[k]}</p><p class="lede">${u ? `You played it in GW${u}.` : "You’ve already played it in this half of the season."} ${now <= 19 ? "A new one arrives for GW20." : ""}</p>${foot()}`; showSheet(); return; }
   const og = chipOrder(c).pick[k], mv = chipMoved(k, c);   // its week once the other chips have theirs
   const rows = chipRows(k), best = (k === "bb" || k === "fh") && rows.find(r => r.g === og) || chipBest(k), mx = Math.max(...rows.map(r => r.gain || 0), 0.01), set = chipSetting(k);
-  const bars = rows.length ? `<h3>Gain each week</h3><div class="cweeks" style="grid-template-columns:repeat(${rows.length},1fr)">${rows.map(r => `<div class="cwk ${best && r.g === best.g ? "best" : ""}"><small>${rows.length > 7 ? "" : "GW"}${r.g}</small><i style="height:${Math.max(4, 44 * Math.max(0, r.gain || 0) / mx)}px"></i><b>${f1(r.gain || 0)}</b></div>`).join("")}</div>` : "";
   const hero = (big, line, sub) => `<div class="chhero"><span class="chbig2">${big}</span><span><b>${line}</b>${sub ? `<br><span class="sub">${sub}</span>` : ""}</span></div>`;
   const opt = (attrs, name, sub, val) => { const tag = attrs ? "button" : "div"; return `<${tag} class="chopt" ${attrs}><span><b>${name}</b><small>${sub}</small></span><em>${val}</em></${tag}>`; };
   const pills = list => `<div class="chpills">${list.filter(Boolean).map(x => `<span>${x}</span>`).join("")}</div>`;
@@ -7304,7 +6796,7 @@ const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion:
   const d = () => $("#sheet"); let y0 = null, x0 = 0, dy = 0, t0 = 0, mode = null, top = true;   // top: pulling down closes the sheet only from its top; sideways works anywhere
   document.addEventListener("touchstart", e => {
     const dl = d(); if (!dl || !dl.open || !e.target.closest || !e.target.closest("#sheet")) return;
-    const sh = dl.querySelector(".sheet"); if (e.target.closest("input,select,textarea,.wkrange,.dual,.cweeks")) return;
+    const sh = dl.querySelector(".sheet"); if (e.target.closest("input,select,textarea,.wkrange,.dual")) return;
     top = !(sh && sh.scrollTop > 2 && !e.target.closest(".grab")); if (!top && !dl.querySelector(".ptabs")) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); mode = null;
   }, {passive: true});
@@ -7590,9 +7082,9 @@ function sidePanel(){
 function openPlanPlayer(id){
   const p = P[id], i = state.pitchGw || 0, m = weekModel(i), ex = state.exact; if (!p || !m.plan) return;
   if (!tipSeen("pqtap")) tipDone("pqtap");
-  const first = i === (ex.start || 0), pr = m.st && pairsOf(m.st).find(([, c]) => c === p), bs = ex.steps.find(x => x.t === i) || ex.steps[ex.steps.length - 1], can = m.chip !== "fh" && bs.squad.includes(p), own = ex.sq0.includes(id), locked = RULES.lock.includes(id), v = verdict(p), cf = p.next ? confidence(p) : null;
+  const pr = m.st && pairsOf(m.st).find(([, c]) => c === p), bs = ex.steps.find(x => x.t === i) || ex.steps[ex.steps.length - 1], can = m.chip !== "fh" && bs.squad.includes(p), own = ex.sq0.includes(id), locked = RULES.lock.includes(id), v = verdict(p), cf = p.next ? confidence(p) : null;
   SHEET_MINI = true;
-  $("#sheetBody").innerHTML = `<div class="grab" aria-hidden="true"></div><div class="pshead"><span class="psshirt">${shirt(p.t)}</span><div><h2 id="sheetTitle">${esc(p.n)}</h2><div class="sub">${posLab(p.pos)} ${esc(T[p.t].name)} · ${money(p.price)} ${GWS[i] ? fxChips(p, GWS[i]) : ""}</div></div><div class="psep"><b>${f1(EPM(p, m))}</b><small>GW${m.g}</small></div></div>
+  $("#sheetBody").innerHTML = `<div class="grab" aria-hidden="true"></div><div class="pshead">${photo(p, 52)}<div><h2 id="sheetTitle">${esc(p.n)}</h2><div class="sub">${posLab(p.pos)} ${esc(T[p.t].name)} · ${money(p.price)} ${GWS[i] ? fxChips(p, GWS[i]) : ""}</div></div><div class="psep"><b>${f1(EPM(p, m))}</b><small>GW${m.g}</small></div></div>
     <div class="pills">${id === m.out ? `<span class="apill down">Out in this what-if</span>` : ""}${v ? verdictPill(p) : ""}${cf ? `<span class="apill ${cf.c}">${cf.word}</span>` : ""}${p === m.cap ? `<span class="apill up">Captain in this plan</span>` : ""}${m.ins.has(id) ? `<span class="apill up">Bought in GW${m.g}</span>` : ""}</div>
     ${p.sim && i === 0 ? outcomeStrip(p, {plain: false}) : ""}
     <div class="acts5">${pr ? `<button data-notmove="${pr[0].id}:${id}"><i>✕</i>Not him</button>` : ""}${can ? `<button class="pri" data-planswap="${id}"><i>→</i>Transfer</button>` : ""}<button data-open="${id}"><i>i</i>Details</button></div>
@@ -7649,11 +7141,6 @@ document.addEventListener("click", e => {
     if (t && t.getBoundingClientRect().top > window.innerHeight * 0.6) t.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "start"}); }   // on a phone the pitch is below the cases
 });
 
-// what making the moves is worth against waiting: the solver's own measure for Balanced; Safe and Aggressive also weigh up
-// risk, so for them it's the plain points between the two plans
-const edgeOf = res => {
-  if (!res.alt) return res.edge; const mv = res.steps[0].buys.length > 0, w = worth((mv ? res : res.alt).steps) - worth((mv ? res.alt : res).steps);
-  return (res.risk || "balanced") === "balanced" && (w < 0.05 || res.edge < MIN_EDGE) ? res.edge : w; };
 // whether a move really takes the plan's swing against the average team the way the plan wants: down for Safe, up for Aggressive
 function swingChange(res, o, c){
   const without = Math.sqrt(res.steps.reduce((a, st) => { let m = stepModel(st); if (st.chip !== "fh" && st.squad.includes(c) && !st.squad.includes(o)){ const sq = st.squad.map(p => p === c ? o : p), L = bxi(sq, st.t); m = {...m, xi: L.xi, bench: L.bench, cap: L.xi.includes(st.cap) ? st.cap : L.cap}; } return a + weekStats(m).dsd ** 2; }, 0));
@@ -7683,7 +7170,7 @@ function solveBtns(){
 }
 // the settings behind the plans, folded under them: how many weeks, the rules, and solving again
 function solveBar(){
-  const n = ruleCount(RULES), v = planN();
+  const n = ruleCount(RULES);
   return `<details class="fold solvebar" data-fold="solvebar"><summary><b>Your rules</b><span>Players to keep or avoid, chips, how far ahead to plan${n ? `. ${plural(n, "rule")} now` : ""}</span></summary>${planOverSlider()}<div class="sb2">${solveBtns()}</div>${state.exact ? fromLine() : ""}<p class="sub">${esc(rulesLine(RULES))}.</p></details>`;
 }
 function putPlanOnPitch(only, at){
@@ -8085,7 +7572,7 @@ function rowBody(res, st, o, c, n, own, g = null){
 }
 function moveRow(res, st, o, c, n, g = null){
   const m = rowImpact(res, st, o, c), first = st.t === (res.start || 0), key = `pqrow${first ? "" : st.t + "-"}${o.id}`, own = first && ownMove(res, st, c), known = first && !own && (rowsKnown(res, c) || (foldOpen(key) && rowsFor(res, c))), pill = known ? pillWords(known, c) || "More" : "";
-  return `<details class="pq-row" data-fold="${key}"><summary>${shirt(c.t, 38)}<span class="pq-rt"><small>${esc(o.n)} out</small><b>${esc(c.n)}</b></span><small class="pq-rn">${T[c.t].short}, ${money(c.price)}. ${rowNote(res, st, o, c, m, g)}</small>${own ? `<span class="pq-pill">Yours</span>` : first ? `<span class="pq-pill" data-pqpill="${c.id}">${pill}</span>` : ""}<i class="pq-chev" aria-hidden="true">›</i></summary>${rowBody(res, st, o, c, n, own, g)}</details>`;
+  return `<details class="pq-row" data-fold="${key}"><summary>${photo(c, 46)}<span class="pq-rt"><small>${esc(o.n)} out</small><b>${esc(c.n)}</b></span><small class="pq-rn">${T[c.t].short}, ${money(c.price)}. ${rowNote(res, st, o, c, m, g)}</small>${own ? `<span class="pq-pill">Yours</span>` : first ? `<span class="pq-pill" data-pqpill="${c.id}">${pill}</span>` : ""}<i class="pq-chev" aria-hidden="true">›</i></summary>${rowBody(res, st, o, c, n, own, g)}</details>`;
 }
 const listNames = l => l.map(p => esc(p.n)).join(", ");
 function bigChipMoves(st){
@@ -8103,7 +7590,8 @@ function laterPanel(res, st){
     <div class="pq-act"><button class="secbtn" data-wkgo="${s}">Back to GW${GWW(s)}</button><p class="pq-key">This changes as news comes in. <button class="term" data-solvefrom="${st.t}">Plan from GW${g} instead</button></p></div>`;
 }
 /* ---------- v6.79: Squad > Team tells you what to do. One headline, the moves with photos, the captain and one button; everything
-   else is behind “See other options”. The answer is always the solver's own pick (research: nothing we tried beat it) ---------- */
+   else is behind “See other options”. The answer is the solver's own pick (research/planner/README.md: no rule we tried beat it). The one
+   exception is `first` in secondPlan: a plan with fewer points costs that gains more this week and is about level over the plan ---------- */
 // what a plan is worth in words: whole points, and never less than one
 const jtPts = x => plural(Math.max(1, Math.round(Math.abs(x))), "point"), jtOver = (H, wk) => H > 1 ? `over ${nWord(H)} weeks` : wk;
 const jtNext = f => f.later ? `in GW${f.g + 1}` : "next week", moreFree = d => d === 1 ? "one more free transfer" : `${nWord(d)} more free transfers`;
@@ -8131,7 +7619,7 @@ function otherSay(o, b, f, than = ""){
 // transfer when the pick has none; each as tileFacts gives them. gives: points a Safe or Aggressive plan gives up against Balanced.
 // {head, short, say, extra, warn}: short is the headline for Home; extra a quieter line, warn an amber one, both only when they matter
 function choiceWords(f){
-  f = {ftv: 1.5, kind: "pick", ...f}; const b = f.plan, wk = f.later ? `in GW${f.g}` : "this week", at = f.later ? ` in GW${f.g}` : "", over = jtOver(f.H, wk), n = b.n, out = (short, say, extra = "", warn = "", head = "") => ({head: head || short + at, short, say, extra, warn}), them = n === 1 ? "it" : "them", full = f.ft >= FT_CAP;
+  f = {ftv: 1.5, kind: "pick", ...f}; const b = f.plan, wk = f.later ? `in GW${f.g}` : "this week", at = f.later ? ` in GW${f.g}` : "", over = jtOver(f.H, wk), n = b.n, out = (short, say, extra = "", warn = "", head = "") => ({head: head || short + at, short, say, extra, warn}), full = f.ft >= FT_CAP;
   if (f.late) return out("We ran out of time", "This isn’t advice to wait. Try again, or plan fewer weeks.", "", "", "We ran out of time");
   const make = n ? `Make ${plural(n, "transfer")}` : "Make no transfer", head = (n === 1 ? "Make this transfer" : n ? `Make these ${n} transfers` : make) + at, rough = f.rough ? "We ran out of time, so a better plan may exist." : "";
   const gain = (x, than) => x >= 1.5 ? `About <b>${jtPts(x)} better</b> than ${than}, ${over}.` : x >= 0.5 ? `A small gain: about <b>${jtPts(x)} better</b> than ${than}, ${over}.` : "";
@@ -8229,7 +7717,7 @@ function answerHtml(set){
   return `<section class="jt-ans">${back}<div id="jtsay">${jtSay(choiceLine(set))}</div>${s > firstOpen() ? `<p class="jt-c">Worked out from ${esc(RULES.name)}. Check team news nearer the time. <button class="term" data-solvefrom="${firstOpen()}">Plan GW${GWS[firstOpen()]} instead</button></p>` : ""}
     ${res.outOfTime ? "" : `${big ? st.buys.length ? jtWild(st, g) : "" : st.chip === "fh" ? "" : jtCards(res).map(q => jtCard(res, q, g)).join("")}${jtRisk(st)}
     ${c ? `<button class="jt-cap" data-open="${c.id}" aria-label="${st.chip === "tc" ? "Triple Captain" : "Captain"}: ${esc(c.n)}, ${esc(fxSay(c, g))}. About him">${photo(c, 56)}<span><small>${st.chip === "tc" ? "Triple Captain" : "Captain"}</small><b>${esc(c.n)}</b></span><span class="jt-fxs">${jtMatch(c, g)}</span></button>` : ""}${st.chip === "tc" || st.chip === "bb" ? `<p class="jt-c jt-chip">${icon(st.chip === "tc" ? "crown" : "users")}<span>Play your <b>${CHIP_LONG[st.chip]}</b> ${thisWk(s)}${st.chip === "bb" ? ", so your bench counts too" : ""}.</span></p>` : ""}`}
-    ${jtAct(res, pick)}${jtMore("Not sure? See other options")}</section>`;
+    ${jtAct(res, pick)}${jtMore("Not sure? See other options")}${bpLink()}</section>`;
 }
 function askRow(){
   const x = state.solving && state.solving.R === RULES ? state.solving : null, g = GWW(planStart()), H = RULES.H || 6;
@@ -8237,7 +7725,7 @@ function askRow(){
   const notes = [state.tidyNote, state.planNote].filter(Boolean).map(n => `<p class="sub plannote" role="status">${esc(n)}</p>`).join("");
   const r = [RULES.result, RULES.result0].find(x => x && (x.s || 0) === planStart()), last = !state.exact && r && resultLive(RULES, r) && r.say ? r.head : null;
   if (!state.exact) return `${notes}${state.solveError ? `${solveErrorHtml()}${jtMore("See other options")}` : `<section class="jt-ans jt-ask"><h2 class="jt-h" id="jth" tabindex="-1">What should you do in GW${g}?</h2>${last ? `<p class="jt-b jt-last">Last time we said: <b>${last}</b>.</p><p class="jt-c">Plans aren’t kept when the page closes, so tap to see it again.</p>` : `<p class="jt-b">We’ll check every transfer and captain${H > 1 ? ` over ${nWord(H)} weeks` : ""} and tell you the best.</p>`}
-    <div class="jt-go"><button class="primary" data-solve="1">${solveWord()}</button></div>${jtMore("Rules, chips and other options")}</section>`}${fromLine()}`;
+    <div class="jt-go"><button class="primary" data-solve="1">${solveWord()}</button></div>${jtMore("Rules, chips and other options")}${bpLink()}</section>`}${fromLine()}`;
   const back = `<button class="term pq-back" data-planv="plans">‹ Back to your plan</button>`;
   if (state.planView === "if") return `<div class="askrow pq-alt">${back}${whatIfView()}</div>${jtMore("See other options")}`;
   if (state.planView === "table") return `<div class="askrow pq-alt">${back}${riskSlider()}</div>${jtMore("See other options")}`;
@@ -8351,16 +7839,16 @@ const POS_MANY = {1: "keepers", 2: "defenders", 3: "midfielders", 4: "forwards"}
 const epSum = (p, a, b) => { let v = 0; for (let j = a; j < b; j++) v += EPW(p, j); return v; }, tenths1 = x => Math.round(x * 10);
 const partOf = p => { const m = (BODY_PART.exec((p.news || "").trim()) || [])[1]; return m ? upFirst(m.toLowerCase()) : ""; };
 const flagAt = (p, i) => p.st !== "a" && !p.hand && !!p.av && p.av[Math.min(i, p.av.length - 1)] < 1;
-// the one thing to know about whether he’ll play, from week i on: [colour, words]
+// the one thing to know about whether he’ll play, from week i on: [colour, words, 1 for a tag, drawn like the tags in every other list]
 function playNote(p, i){
   const part = partOf(p), g = GWS[0], fpl = pct(fplChance(p));
-  if (cantPlay(p) && (i === 0 || flagAt(p, i))) return ["bad", p.st === "s" ? i ? `Suspended in GW${g}` : "Suspended" : `${i ? `Out in GW${g}` : "Out"}${part ? `: ${part.toLowerCase()}` : ""}`];
-  if (flagAt(p, i)) return ["warn", `${part ? `${part}, ` : ""}${fpl} to play${i ? ` GW${g}` : ""}`];
-  const h = i === 0 ? play60(p) : p.p60 || 0; return h < PLAY_LOW ? ["warn", `${h < .5 ? "Only " : ""}${pct(h)} to play an hour`] : null;
+  if (cantPlay(p) && (i === 0 || flagAt(p, i))) return ["bad", p.st === "s" ? i ? `Suspended in GW${g}` : "Suspended" : `${i ? `Out in GW${g}` : "Out"}${part ? `: ${part.toLowerCase()}` : ""}`, 1];
+  if (flagAt(p, i)) return ["warn", `${part ? `${part}, ` : ""}${fpl} to play${i ? ` GW${g}` : ""}`, 1];
+  const h = i === 0 ? play60(p) : p.p60 || 0; return h < PLAY_LOW ? ["warn", `${h < .5 ? "Only " : ""}${pct(h)} to play an hour`, 1] : null;
 }
 // everything else worth a word, when there’s nothing wrong
-const otherNote = p => { const t = playerTag(p); return t && !outTag(p) && !startTag(p) ? t : null; };
-const noteHtml = t => t ? `<span class="bp-nt ${t[0]}">${t[1]}</span>` : "";
+const otherNote = p => { const t = playerTag(p); return t && !outTag(p) && !startTag(p) ? [...t.slice(0, 2), 1] : null; };
+const noteHtml = t => t ? `<span class="bp-nt${t[2] ? " ptag" : ""} ${t[0]}">${t[1]}</span>` : "";
 /* the boxes: his points in weeks a to b, in the colour of his match. Home clubs in capitals */
 const wkBoxes = (p, a, b) => { let h = ""; for (let j = a; j < b; j++){ const fs = FX[p.t][GWW(j)] || []; h += `<i class="d${fxGrade(p, GWW(j))}"><small>${!fs.length ? "–" : fs.length > 1 ? `${fs.length} games` : fs[0].home ? T[fs[0].opp].short : T[fs[0].opp].short.toLowerCase()}</small><b>${f1(EPW(p, j))}</b></i>`; } return h ? `<span class="bp-wks" style="--n:${b - a}" aria-hidden="true">${h}</span>` : ""; };
 const wkHeads = (a, b) => b > a ? `<li class="bp-hd" aria-hidden="true"><span class="bp-wks" style="--n:${b - a}">${Array.from({length: b - a}, (_, k) => `<small>GW${GWW(a + k)}</small>`).join("")}</span></li>` : "";
@@ -8508,7 +7996,7 @@ function replaceRow(res, x, o, r, our, best){
 }
 // everyone who could come in for a player: the way in from a move, from “All replacements” and from a tap on the plan's pitch
 function openReplace(id, mode = ""){
-  const ex = planShown(), x = P[id], st = ex && ex.steps[0], sh = $("#sheet"); if (!x) return;
+  const ex = planShown(), x = P[id], st = ex && ex.steps[0]; if (!x) return;
   if (!st || !st.squad.includes(x) || st.chip === "wc" || st.chip === "fh"){ if (mode) closeSheet(); return; }
   if (!mode) Object.assign(state, {rq: "", rqN: 20, rqAny: false}); if (mode === "pick") Object.assign(state, {rq: "", rqN: 20}); state.rqX = id;
   const s = ex.start || 0, H = ex.H, g = GWW(s), pr = pairsOf(st).find(([, c]) => c === x), o = pr ? pr[0] : x, q = norm(state.rq), rows = replaceList(ex, x, state.rqAny, q), known = rowsFor(ex, x), ok = known.filter(r => !r.error), n = st.buys.length + 1, hit = Math.max(0, n - ex.ft0) > st.hits, win = bpWindow(H);
@@ -8523,7 +8011,7 @@ function openReplace(id, mode = ""){
   if (mode === "typing"){ const b = $("#rqres"); if (b){ b.innerHTML = res; return; } }
   const lock = RULES.lock.includes(id), sc = $(".sheet") ? $(".sheet").scrollTop : 0;
   v.spend = `<p>You can spend up to <b>${money(spendOn(ex, x))}</b>${st.buys.length ? " with your other moves made" : ""}.${cost ? ` <b>${cost}</b>` : ""}</p>`;
-  v.pills = `<div class="pillrow"><button class="pillbtn" data-open="${id}">About ${esc(x.n)}</button>${pr && !(ex.yours || []).includes(id) ? `<button class="pillbtn" data-notmove="${pr[0].id}:${id}">Not ${esc(x.n)}</button>` : ""}${ex.sq0.includes(id) ? `<button class="pillbtn" data-plankeep="${id}" aria-pressed="${lock}">${lock ? "Stop keeping him in plans" : "Always keep him"}</button>` : ""}</div>`;
+  v.pills = `<div class="pillrow"><button class="pillbtn" data-open="${id}">About ${esc(x.n)}</button>${pr && !(ex.yours || []).includes(id) ? `<button class="pillbtn" data-notmove="${pr[0].id}:${id}">Rule out ${esc(x.n)}</button>` : ""}${ex.sq0.includes(id) ? `<button class="pillbtn" data-plankeep="${id}" aria-pressed="${lock}">${lock ? "Stop keeping him in plans" : "Always keep him"}</button>` : ""}</div>`;
   v.who = [["", "Can buy"], ["1", "Any price"]].map(([k, l]) => `<button data-rqany="${k}" aria-pressed="${String(!!state.rqAny) === String(!!k)}">${l}</button>`).join("");
   $("#sheetBody").innerHTML = `${bpHead(v)}<div id="rqres">${res}</div><div class="sheet-foot"><button class="ghost" data-close="1">${pr ? "Close" : `Keep ${esc(x.n)}`}</button></div>`;
   if (mode === "follow"){ $(".sheet").scrollTop = sc; return; }
@@ -8574,7 +8062,7 @@ function viewPicks(){
 }
 // a player tapped on Picks: bring him in for one of yours, or read about him
 function openPick(id){
-  const p = P[id], i = bpWeek(), g = GWS[i], all = bpAll(); if (!p) return; const n = GWS.length - i, squad = state.squad.ids.length === 15, w = squad ? draftState().weeks[i] : null, has = w && w.ids.includes(id), nt = playNote(p, i);
+  const p = P[id], i = bpWeek(), g = GWS[i]; if (!p) return; const n = GWS.length - i, squad = state.squad.ids.length === 15, w = squad ? draftState().weeks[i] : null, has = w && w.ids.includes(id), nt = playNote(p, i);
   let body = "";
   if (!squad) body = proxyUrl() ? `<p class="bp-say">Load your team to see who he could replace.</p><button class="secbtn bp-wide" data-connect="1">Load my FPL team</button>` : "";
   else if (has) body = `<p class="bp-say">He’s ${state.squad.ids.includes(id) ? "already in your team" : `in ${esc(RULES.name)} for GW${g}`}.</p><button class="secbtn bp-wide" data-bpout="${id}">See who could replace him</button>`;
@@ -8591,7 +8079,7 @@ function openPick(id){
   showSheet();
 }
 // the way in from anywhere: data-bpgo="position:gameweek" (or all). bpLink() is the button for the planner's page
-const bpLink = () => `<button class="bp-link" data-bpgo="${state.bpPos}:${GWS[planStart()]}">See the best picks for GW${GWS[planStart()]} ›</button>`;
+const bpLink = () => `<button class="jt-lnk" data-bpgo="${state.bpPos}:${GWS[planStart()]}">See the best picks for GW${GWS[planStart()]}</button>`;
 document.addEventListener("click", e => {
   const el = e.target.closest && e.target.closest("[data-bpwk],[data-bppos],[data-bpgw],[data-bpafford],[data-bpmore],[data-bpopen],[data-bpout],[data-bpgo]"); if (!el) return; const d = el.dataset;
   if (d.bpwk){ state.bpWk = d.bpwk; state.tqN = 30; state.rqN = 20; bpRedraw(`[data-bpwk="${d.bpwk}"]`); }
@@ -8825,7 +8313,6 @@ function openSpHelp(){
 
 /* ---------- v6.45: Matches (our forecast and the bookmakers on one card), Swings with Fixtures and Form ---------- */
 state.mGw = state.mGw || 0; state.mSort = state.mSort || "ko"; state.mMine = state.mMine || false;
-const pc1 = v => (100 * v).toFixed(1) + "%";
 function matchTag(f, o){
   const tot = f.lh + f.la, fav = Math.max(o.w, o.l);
   return fav >= 0.6 ? ["One-sided", "info"] : tot >= 3.0 ? ["Open game", "warn"] : tot <= 2.3 ? ["Tight game", ""] : null;
@@ -9075,17 +8562,6 @@ function tcAnyone(win){
   const pool = D.players.filter(p => available(p) && p.pos >= 2);
   return win.map(g => { const best = pool.map(p => ({p, v: epAt(p, g)})).sort((a,b) => b.v - a.v).slice(0, 3); return {g, best}; });
 }
-function tcAnyoneHtml(c){
-  const win = (c && c.win) || GWS, rows = tcAnyone(win), mine = new Set(state.squad.ids);
-  const ownBest = g => { const r = c && (c.tc || []).find(x => x.g === g); return r ? r.gain : null; };
-  const top = [...rows].sort((a,b) => b.best[0].v - a.best[0].v)[0], mx = Math.max(...rows.map(r => r.best[0].v), 0.01);
-  return `<div class="cweeks">${rows.map(r => `<div class="cwk ${r === top ? "best" : ""}"><small>GW${r.g}</small><i style="height:${Math.max(4, 44 * r.best[0].v / mx)}px"></i><b>${f1(r.best[0].v)}</b></div>`).join("")}</div>
-    <p class="lede">Best: <b>${esc(top.best[0].p.n)}</b> in <b>GW${top.g}</b> (${esc(fxText(top.best[0].p.t, top.g))}), about <b>+${f1(top.best[0].v)}</b>${mine.has(top.best[0].p.id) ? ", and he’s in your squad" : ", but he’d need a transfer"}.</p>
-    <ul class="list tcany">${rows.map(r => { const b = r.best[0], own = ownBest(r.g), have = mine.has(b.p.id);
-      return `<li><button class="row" data-open="${b.p.id}"><div><div class="name">GW${r.g}: ${mineDot(b.p.id)}${esc(b.p.n)} ${have ? "" : `<span class="apill warn">needs a transfer</span>`}</div>
-        <div class="sub">${esc(fxText(b.p.t, r.g))}${!have && own != null ? ` · ${sgn(b.v - own)} on your best own option` : ""}${r.best[1] ? ` · next: ${esc(r.best[1].p.n)} ${f1(r.best[1].v)}` : ""}</div></div><div class="metric">+${f1(b.v)}<small>extra</small></div></button></li>`; }).join("")}</ul>
-    <p class="sub">Extra points from tripling instead of doubling. Bringing a player in just for Triple Captain uses a transfer (or a −4), so it’s only worth it if the gain over your own best option covers that.</p>`;
-}
 // ---------- v6.60: chip lenses (Triple Captain, Bench Boost, Free Hit)
 state.tcLens = state.tcLens || "lab"; state.bbLens = state.bbLens || "pts"; state.fhLens = state.fhLens || "pts"; state.chipOpen = state.chipOpen || {};
 const haulAt = (p, g) => { const k = GWS.indexOf(g); if (k >= 0 && p.haul) return p.haul[k] || 0; const j = (D.meta.long_gws || []).indexOf(g); return j >= 0 && p.haul_long ? p.haul_long[j] || 0 : 0; };
@@ -9215,7 +8691,7 @@ function viewTeamH2H(){
     <p class="h2hsum"><b>${esc(A.short)}</b> ahead on <b>${wA}</b> of ${rows.length} · <b>${esc(B.short)}</b> on <b>${wB}</b></p>
     <div class="h2hbars">${bars}</div>
     ${past ? `<h3>This season’s meeting${past.split("mres").length > 2 ? "s" : ""}</h3><div class="mresw">${past}</div>` : ""}
-    ${meet && typeof matchCard === "function" ? `<h3>Next meeting: GW${meet.gw}</h3>${matchCard(meet)}` : ""}
+    ${meet && typeof matchCard === "function" ? `<h3>Next meeting: GW${meet.gw}</h3>${matchCard(meet, true)}` : ""}
     <h3>Where they create and concede</h3><div class="maps"><figure class="map" style="margin:0"><figcaption>${esc(A.short)} concede</figcaption>${teamMap(A, "def")}</figure><figure class="map" style="margin:0"><figcaption>${esc(B.short)} concede</figcaption>${teamMap(B, "def")}</figure></div>`;
 }
 // ---------- visual track record and surprise runs
@@ -9306,7 +8782,7 @@ function teamWinSlider(){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-tqwho],[data-tqmore],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-prview],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-bothsort],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-fxwin],[data-fxsort],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
+  const el = e.target.closest("[data-tqwho],[data-tqmore],[data-solvefrom],[data-tclens],[data-bblens],[data-fhlens],[data-chipplan],[data-chipwhy],[data-prview],[data-a2hs],[data-a2hide],[data-a2install],[data-tipsreset],[data-tipok],[data-ftfix],[data-ftset],[data-ftok],[data-welcomeplan],[data-ttab],[data-tcsrc],[data-lbm],[data-lbmin],[data-mgw],[data-mmine],[data-mhelp],[data-swmode],[data-swside],[data-spview],[data-spfilter],[data-sphelp],[data-xferhelp],[data-chipinfo],[data-chipuse],[data-risk],[data-chipedit],[data-draftmenu],[data-draftrename],[data-draftdelete],[data-undodraft],[data-undoswap],[data-swapsopen],[data-lgview],[data-chiphelp],[data-rules],[data-rulemode],[data-step],[data-fplreset],[data-chipmode],[data-chiptoggle],[data-planapply],[data-plancmp],[data-capx],[data-plview],[data-vsside],[data-sqfx],[data-sqshow],[data-fswitch],[data-freset],[data-fdir],[data-match],[data-fxhelp],[data-ahead],[data-fxone],[data-pitchshow],[data-pmenu],[data-draftrm],[data-trendmode],[data-moretoggle],[data-ptab],[data-watch],[data-search],[data-guide],[data-whatsnew],[data-open],[data-team],[data-gwview],[data-capmode],[data-pos],[data-more],[data-fxmode],[data-teamview],[data-teamsort],[data-pick],[data-remove],[data-add],[data-pickadd],[data-close],[data-cmp],[data-cmpopen],[data-cmpclear],[data-plan],[data-chips],[data-loadmy],[data-squadview],[data-filters],[data-sortpick],[data-maxpick],[data-term],[data-gwstep],[data-pitch],[data-luact],[data-luclear],[data-solve],[data-stress],[data-ftvenue],[data-ftwin],[data-ftkey],[data-pfn],[data-pfm],[data-pfpos],[data-setrule],[data-rmrule],[data-clearrules],[data-hitsmode],[data-horizon],[data-draftoutsheet],[data-draftin],[data-draftundo],[data-draftreset],[data-draftsolve],[data-draftapply],[data-flipdir],[data-quick],[data-capsrc],[data-backup],[data-compass],[data-pbview],[data-plverdict],[data-goto],[data-formtoggle],[data-venuetoggle],[data-key],[data-splitsort],[data-ruletoggle],[data-planswitch],[data-plannew],[data-plandel],[data-decay],[data-ftv],[data-defclub],[data-gkmax],[data-alts],[data-paidsave],[data-notmove],[data-nmact],[data-undonm],[data-planother]");
   if (!el){ if (e.target === $("#sheet")) closeSheet(); return; }
   const d = el.dataset;
   if (d.ttab){ state.ttab = d.ttab; SHEET_KEY = null; openTeam(+d.tid); }
@@ -11000,7 +10476,7 @@ function setData(data){
   const oldGws = GWS, pitchGw = GWS[state.pitchGw];
   attachMine(data);
   MATCHES = MATCHES_JOB = null;
-  FIELD_EO = {}; TEAM_FORM = XG_BINS = CS_BINS = ROLE_NORM = VAR_RATIO = TEAM_SHOTS = null;
+  FIELD_EO = {}; XG_BINS = CS_BINS = ROLE_NORM = TEAM_SHOTS = null;
   state.exact = state.plan = state.alts = state.stress = state.sure = state.chipPlan = state.profBusy = state.wantProf = state.whatIf = state.pqUndo = null; SURE_ID++; PROF_ID++;
   state.altsFor = null; if (state.solving){ state.solving = null; SOLVE_ID++; }
   prep(data);
