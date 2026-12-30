@@ -170,7 +170,7 @@ table.tick{border-collapse:separate;border-spacing:3px;min-width:560px;width:100
 .d4{background:var(--f4);color:var(--t4)}.d5{background:var(--f5);color:var(--t5)}.d0{background:var(--line);color:var(--muted)}
 .pitch{--g1:var(--f1); --g2:var(--f2); --g3:var(--f3); --g4:var(--f4); --g5:var(--f5)}
 /* text on a fixture colour is never faded: white on the red would drop under 4.5:1 */
-.tick td.c .onec.d5 span,.tick td.c span.gcell,.tick td.c .gcell small{opacity:1}
+.tick td.c span.gcell,.tick td.c .gcell small{opacity:1}
 
 /* teams */
 .team{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px;cursor:pointer}
@@ -378,10 +378,7 @@ h3 .term{font-weight:inherit}
 .dbars i{display:block;width:16px;border-radius:3px}.dbars .zb{position:relative;display:block;width:calc(100% + 6px);height:38px;background:linear-gradient(var(--muted),var(--muted)) center/100% 1px no-repeat}.dbars .zb i{position:absolute;left:50%;margin-left:-8px}
 .dbars small{font-size:10px;color:var(--muted)}
 
-/* split difficulty, variance */
-.fdr2{display:inline-flex;gap:2px;margin-left:4px;vertical-align:1px}
-.fdr2 i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:4px;padding:0 4px;line-height:16px}
-.tick td.split{padding:2px;min-width:66px}
+/* variance */
 .sp{display:grid;grid-template-rows:auto auto;border-radius:7px;overflow:hidden;margin:1px 0}
 .sp span{display:block;font-size:12px;font-weight:700;padding:4px 2px;line-height:1.1;text-align:center}
 .sp .spd{font-size:10.5px;font-weight:700;padding:2px}
@@ -560,17 +557,7 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .fsq{display:inline-flex;gap:1px}
 .fsq i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:15px;height:16px;border-radius:4px;font-size:10px;font-weight:800;color:#fff}
 .fsq i.W{background:#1D9E75}.fsq i.D{background:#888780}.fsq i.L{background:#D6453A}
-.splitt td.split{padding:3px 3px;min-width:80px}
-.splitt td:first-child,.splitt th:first-child{position:sticky;left:0;background:var(--bg);z-index:2;font-weight:800;padding-right:8px;box-shadow:6px 0 6px -4px rgba(0,0,0,.35)}
-.sp2{border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:1px 0;background:var(--surface)}
-.sp2 .opp{display:block;font-size:12px;font-weight:800;padding:3px 2px;text-align:center}
-.sp2 .opp small{font-size:10px;font-weight:700;opacity:.7;margin-left:2px}
-.sp2 .two{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 2px 2px}
-.sp2 .two em{font-style:normal;font-size:12px;font-weight:800;text-align:center;padding:4px 0;border-radius:5px}
 .fmap .mlab,.dumb .mlab{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
-.tick td.c .sp2 .two{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 2px 2px;font-size:12px;opacity:1;font-weight:800}
-.tick td.c .sp2 .two em{display:block}
-.tick td.c .sp2 .opp{opacity:1;font-weight:800;font-size:12px}
 
 /* v6.21 glanceable fixtures and form table */
 .hchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -582,11 +569,6 @@ dialog{max-height:calc(100dvh - 10px);max-height:min(92vh, calc(100dvh - 10px))}
 .rtag.up{background:var(--up-soft);color:var(--up)}.rtag.up2{background:var(--up-soft);color:var(--up);opacity:.8}
 .rtag.down{background:var(--down-soft);color:var(--down)}.rtag.info{background:var(--inf);color:var(--inft)}
 .rtag.warn{background:var(--wrn);color:var(--wrnt)}.rtag.flat{background:var(--sunk);color:var(--muted)}
-.onet td.one{padding:3px;min-width:64px}
-.onec{border-radius:8px;padding:4px 2px;margin:1px 0;text-align:center}
-.onec span{display:block;font-size:11px;font-weight:700;opacity:.9}.onec span small{font-size:9.5px}
-.onec b{display:block;font-size:15px;font-weight:800;line-height:1.15}
-.tick td.c .onec span{display:block;opacity:.9}
 .ft3{display:grid;margin-top:6px}
 .ftrow{display:grid;grid-template-columns:22px 92px 1fr 62px;gap:8px;align-items:center;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;cursor:pointer;font:inherit}
 .ftrow .rk{color:var(--muted);font-weight:800;font-size:13px}
@@ -845,17 +827,6 @@ table.log tr.grp td{font-weight:800;color:var(--muted);font-size:12px;padding-to
 .slimwk{display:grid;grid-template-columns:112px 1fr;column-gap:12px;margin:4px 0 2px}.slimwk .wkhead{grid-row:1 / 3;flex-direction:column;justify-content:center;gap:0}.slimwk .wknote{grid-column:1 / -1}
 .plsticky .seg{padding:0 0 4px}.plsticky .sumwrap{margin:2px 0 6px}
 .summary-row.oneline{gap:6px;padding:7px 8px 7px 10px;min-width:0}.summary-row.oneline+.flipbtn{flex-basis:44px}.summary-row.oneline b{flex:0 1 auto;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.summary-row.oneline .sub{flex:1 1 0;min-width:64px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fxgrid{max-height:72vh;overflow:auto;border-radius:12px}
-.fxgrid thead th{position:sticky;top:0;z-index:3;background:var(--bg);box-shadow:0 1px 0 var(--line)}
-.fxgrid thead th:first-child{z-index:4;left:0}
-.onec[data-match]{cursor:pointer}.onec[data-match]:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.onec.both{padding:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr 1fr;background:var(--surface)}
-.onec.both span{padding:2px 2px 1px}.onec.both b{display:block;font-size:13px;padding:1px 2px}
-/* one week: team, match, verdict, all inside a phone's width */
-.tick.wk1{min-width:0}.tick.wk1 td:first-child,.tick.wk1 th:first-child{box-shadow:none}
-.wk1 .onec{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px}.wk1 .onec span,.tick.wk1 td.c .onec span{font-size:14px}.wk1 .onec span small{font-size:11px}
-.wk1 .onec.both{display:grid;grid-template:auto/1.1fr 1fr 1fr;gap:0;padding:0}.wk1 .onec.both span{padding:7px 4px}.wk1 .onec.both b{font-size:14.5px;padding:8px 2px}
-.fxsort{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:2px 0 6px}.fxsort button{position:relative;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:32px;padding:0 13px;font-size:13px;font-weight:700;cursor:pointer}.fxsort button::after{content:"";position:absolute;inset:-4px 0}.fxsort button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* v6.38 sort and filter */
 #sheetTitle:focus,#sheetTitle:focus-visible{outline:none}
@@ -1154,20 +1125,6 @@ dialog.psheet .sheet{padding-top:6px}
 :root[data-theme="dark"] .spwarn{background:#412402;color:#FAC775}
 
 /* v6.45 matches and swings */
-/* v6.65: a match card you can read at a glance; tapping it opens the match */
-.mxc{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0;cursor:pointer}
-@media (min-width:900px){.mxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;align-items:start}.mxgrid .mday{grid-column:1/-1}.mxgrid .mxc{margin:0}}
-.mxc:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.mxt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-weight:800;font-size:15px;line-height:1.15}.mxt small{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
-.mxn{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px 10px;margin-top:9px}.mxn small{font-size:12px;color:var(--muted);text-align:center}
-.mxn b{width:82px;border-radius:8px;text-align:center;font-size:15px;font-weight:800;padding:4px 0}.mxn b.mxg{font-family:var(--cond);font-variation-settings:"wdth" 70;font-size:28px;line-height:1;padding:5px 0 4px}
-.mxc .r{text-align:right;justify-self:end}.mxn b.r{text-align:center}
-.mxw{display:flex;gap:2px;height:6px;border-radius:4px;overflow:hidden;margin-top:11px}.mxw i{display:block;box-shadow:inset 0 0 0 1px rgba(128,138,155,.4)}.mxw i.d{background:var(--line)}
-.mxl{display:grid;grid-template-columns:1fr auto 1fr;font-size:12px;color:var(--muted);margin-top:4px}.mxl b{color:var(--ink)}
-.mxo{font-size:12.5px;color:var(--muted);margin:8px 0 0}.mxo b{color:var(--ink)}
-.mxy{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:8px;border-top:1px solid var(--line);margin-top:9px;padding-top:9px}.mxy div{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.mxy.one{grid-template-columns:1fr}.mxy .r{justify-content:flex-end;justify-self:stretch}
-.mxy span{display:inline-flex;gap:5px;max-width:100%;font-size:12.5px;font-weight:600;background:var(--sunk);border-radius:999px;padding:3px 9px}.mxy i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mxtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 6px}.mxtools .gwmini{margin-right:auto}.mxtools select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 8px;height:36px;font-size:13px;font-weight:700;color:var(--ink);min-width:112px;max-width:118px}
 .mclab{font-size:11px;font-weight:700;color:var(--muted);margin:8px 0 3px}
 .wdl2{display:flex;height:22px;border-radius:7px;overflow:hidden;font-size:11px;font-weight:800;color:#fff}
 .wdl2 span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-shadow:0 1px 1px rgba(0,0,0,.35)}
@@ -1376,12 +1333,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .plines~.prow .pp2{flex:1 1 0;width:auto;min-width:0;max-width:96px;-webkit-text-size-adjust:none;text-size-adjust:none}.plines~.prow .pn{font-size:12px}.plines~.prow .fxc{font-size:11.5px;padding:1px 5px}.pn .bno{font-size:10.5px}
 .plines~.prow .pbadge{font-size:11px}
 /* one set of fixture colours on the pitch, light or dark, so good and bad always look the same */
-.fxbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.fxbar .seg{margin:0}.fxbar .plwk{min-height:40px;padding:0 14px}.fxwks{display:none;flex:1 1 100%}.fxbar.open .fxwks{display:block}
 .fxcap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;margin:12px 0 6px}.fxcap .term{font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
 .fxkey.fxscale i{font-size:12px;padding:4px 0}.fxscale small{display:block;font-size:11.5px;font-weight:600}@media (max-width:379px){.fxkey.fxscale i{font-size:11.5px;letter-spacing:-.4px}}@media (max-width:339px){#sheet .fxscale i{white-space:normal;line-height:1.2}}
-.fxteam{display:flex;align-items:center;gap:7px;min-width:112px;cursor:pointer;text-align:left}.fxteam svg{flex:none}.fxteam svg path:not(:last-child){stroke:var(--muted);stroke-width:1.2}.fxteam b{display:block;font-size:13px;line-height:1.15;white-space:normal}.fxteam small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;margin-top:1px}.fxteam small.ez{color:var(--up)}.fxteam small.hd{color:var(--wrnt)}
-.fxgrid{margin-left:0;padding-left:0}.fxgrid .splitt{min-width:0}.fxgrid .splitt td.one{min-width:56px;padding:2px}.fxgrid .splitt td:first-child{padding:4px 5px 4px 0}.fxgrid .wk1 td:first-child,.fxgrid .wk1 th:first-child{width:150px}
-@media (min-width:700px){.fxbar .plwk{display:none}.fxwks{display:block;flex:0 1 460px}}
 .fxkey{display:flex;gap:4px;margin:0 0 8px}.fxkey i{flex:1 1 0;min-width:0;font-style:normal;font-size:11.5px;font-weight:800;text-align:center;border-radius:4px;padding:3px 0;white-space:nowrap}
 .nx5{display:flex;gap:2px;align-items:flex-end;height:29px;margin-top:4px;background:#fff;border-radius:5px;padding:3px 4px 2px}.nx5 i{width:8px;border-radius:2px 2px 0 0}
 .cb3{display:flex;gap:2px;width:min(60px,92%);height:8px;margin-top:5px;background:#fff;border-radius:5px;padding:1px;box-sizing:content-box}.cb3 i{border-radius:3px}
@@ -1453,7 +1406,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .plwk{position:relative;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:34px;padding:0 13px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
 .plwk::after,.plhead .infobtn::after{content:"";position:absolute;inset:-4px}.plhead .infobtn{position:relative}.plhead .infobtn::after{inset:-8px}
 .plhead+.seg,.plhead+.seg+.segmore,.plrow .seg{margin:0}.plhead+.seg+.segmore{margin-top:4px}
-.plhead+.seg button,.plhead+.seg+.segmore button,.plrow .seg button,.fxbar .seg button,.fxcap .term{position:relative;min-height:34px}.plhead+.seg button::after,.plhead+.seg+.segmore button::after,.plrow .seg button::after,.fxbar .seg button::after,.fxcap .term::after{content:"";position:absolute;inset:-4px 0}
+.plhead+.seg button,.plhead+.seg+.segmore button,.plrow .seg button,.fxcap .term{position:relative;min-height:34px}.plhead+.seg button::after,.plhead+.seg+.segmore button::after,.plrow .seg button::after,.fxcap .term::after{content:"";position:absolute;inset:-4px 0}
 .plhead~.quick{padding:4px 0}.plhead~.quick .qchip{position:relative;height:32px}.plhead~.quick .qchip::after{content:"";position:absolute;inset:-5px 0}
 .plhead~.plsticky{padding:4px 0 2px;margin:0}.plrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:stretch}.plsticky .plrow .seg{flex:1 1 0;padding:3px}.plrow .seg button{flex:1 1 auto;padding-left:6px;padding-right:6px}
 .plfbtn{flex:0 0 44px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;padding:0}.plfbtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -1468,7 +1421,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* nothing on Players, Fixtures or Teams under 11.5px */
 .vpill,.apill,.rtag,.vtag,.poslab,.metric small,.wkticks span{font-size:11.5px}.vpill.big{font-size:14px}.vpill,.rtag,.apill{padding-left:7px;padding-right:7px}.wkticks span{width:15px}
 
-.tick td.c .onec span{font-size:12px}.onec span small,.wk1 .onec span small{font-size:11.5px}
 .swc{font-size:11.5px;font-variation-settings:"wdth" 84;padding:1px 4px}.swrow2 em small{font-size:11.5px}
 .ttop .tpill,.ttop .apill{font-size:11.5px;padding:1px 6px}.tnum small,.tfl{font-size:11.5px}.tfxs{grid-template-columns:13px repeat(3,minmax(0,1fr))}.tfxs .tfx{font-size:11.5px}.tfxs .tfxw:has(.tfx+.tfx){flex-direction:column}.ttile .ttal{white-space:normal}
 .ftrow{grid-template-columns:18px 82px minmax(0,1fr) auto}.ftrow .tm b{display:flex;align-items:baseline}.ftrow .tm em{margin-left:auto;font-style:normal;font-weight:600;font-size:11.5px;color:var(--muted)}.ftrow .tm small{font-size:11.5px}
@@ -1500,7 +1452,6 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .lw-m{padding:12px 14px}.lw-m .hd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:700;font-size:14.5px}.lw-m .hd .r{text-align:right}.lw-m .hd .tdot{margin:0 6px 0 0}.lw-m .hd .r .tdot{margin:0 0 0 6px}.lw-m .hd>b{font-family:var(--cond);font-variation-settings:"wdth" 75;font-size:22px;font-weight:800;white-space:nowrap}.lw-m .mn{text-align:center;font-size:12.5px;color:var(--muted);margin-top:2px}.lw-m .sub{margin:6px 0 0}
 @media (min-width:700px){.lw-ms{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}.lw-l{grid-template-columns:44px minmax(0,1fr) 80px 110px}.lw-l.nw{grid-template-columns:44px minmax(0,1fr) 80px}}
 /* v6.78: the Squad page */
-.pq-short,body.squadpage #dataNote>span{display:none}body.squadpage .pq-long,body.squadpage #dataNote:not(.stale):has(+#pendingNote .pq-short){display:none}body.squadpage .pq-short{display:block}.pq-short>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:28px}.pq-short>summary::-webkit-details-marker{display:none}.pq-short>summary::after{content:"›";font-size:18px;line-height:1;transition:transform .15s}.pq-short[open]>summary::after{transform:rotate(90deg)}.pq-short p{margin:6px 0 2px;color:var(--muted)}
 .pq-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:-4px 0 0}.pq-top>span{display:flex;gap:16px;margin-left:auto}
 .pq-ftb,.pq-lnk{font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.pq-ftb b,.pq-lnk{font-weight:700}.pq-ftb small{font-size:12.5px;color:var(--muted)}.pq-lnk i{font-style:normal;color:var(--muted);font-size:12px}
 .pq-warn{display:flex;align-items:center;gap:0 12px;flex-wrap:wrap;margin:-6px 0 0;font-size:14px;color:var(--wrnt)}.pq-warn .pq-lnk{color:inherit;white-space:normal;font-weight:600;min-width:0}.pq-warn .pq-lnk:first-child{flex:1 1 13em}.pq-warn .pq-lnk>:first-child{flex:none}.pq-warn .pq-rest{margin-left:auto;flex:none;color:var(--muted)}.pq-warn.low{margin:-8px 0 4px}
@@ -1597,6 +1548,85 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .ph-pp .shirtwrap{margin-top:14px}.pq-pitchcard .pp2.ph-pp:not(.pq-in,.pq-go) .pbadge{top:-18px}.pq-pitchcard .plines~.prow .pp2.ph-pp .sc{right:-9px}.pq-pitchcard .plines~.prow .pp2.ph-pp:is(.pq-in,.pq-go) .shirtwrap .sc{top:50px;right:calc(50% - 36px)}
 @media (max-width:350px){.pq-pitchcard .plines~.prow .pp2.ph-pp .sc{right:0}.pq-pitchcard .pp2.ph-pp:not(.pq-in,.pq-go) .cb{left:-5px}.pq-pitchcard .plines~.prow .pp2.ph-pp:is(.pq-in,.pq-go) .shirtwrap .sc{right:calc(50% - 29px)}}
 .pq-pitchcard .plines~.prow .pp2.ph-pp .cb,.pq-pitchcard .plines~.prow .pp2.ph-pp .pbadge{font-size:12px}
+/* v6.79: Fixtures, Calendar and Matches */
+.fj-hd{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:10px 0 4px;min-height:36px}.fj-hd h2{margin:0;flex:1 1 auto}.fj-hd>.ctip,.fj-hd>p{order:3;flex:1 1 100%}.fj-hd .infobtn{position:relative}.fj-hd .infobtn::after{content:"";position:absolute;inset:-8px}
+.fj-wks{display:none;order:2;flex:1 1 100%}.fj-hd.open .fj-wks{display:block}
+.fj-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px}.fj-bar .seg{margin:0}.fj-bar .term{font-size:13px;white-space:nowrap}.fj-bar .pillbtn{min-height:40px;height:auto;font-size:13px;padding:0 14px}
+.fj-modes .seg button,.fj-bar .seg button,.fj-bar .term,.fj-tools .pillbtn{position:relative;min-height:34px}.fj-modes .seg button::after,.fj-bar .seg button::after,.fj-bar .term::after,.fj-tools .pillbtn::after{content:"";position:absolute;inset:-4px 0}
+.fj-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;font-size:13px;line-height:17px;color:var(--muted)}.fj-cap b{color:var(--ink)}
+.fj-key .fxkey{gap:3px;margin:0 0 3px}.fj-key .fxkey i{font-size:12px;font-weight:700;line-height:17px;border-radius:5px;padding:3px 0}.fj-key .fxscale small{display:inline;font-size:12px;font-weight:900;margin-left:4px}.fj-key .fxscale small+small{margin-left:7px}
+.fj-key .fxkey i:has(small+small){line-height:15px}.fj-key .fxkey i small:first-child:has(+small)::before{content:"";display:block}
+/* the opponent: its badge, or its letters when there's no picture */
+.fj-who{display:inline-flex;align-items:center;justify-content:center;flex:none}.fj-who b{display:none;font-size:11.5px;line-height:14px;font-weight:800;font-variation-settings:"wdth" 68}.fj-who:not(:has(img)) b{display:inline}.fj-who:not(:has(img)) .pic-b{display:none!important}
+.fj-ha{font-style:normal;font-size:11.5px;line-height:12px;font-weight:900;min-width:15px;text-align:center;border-radius:3px}.fj-ha.h{background:#0F1A2B;color:#fff}
+.fj-nd,.fj-team .ydot,.fj-cn .ydot{width:8px;height:8px;margin:0;flex:none}
+.fj-cd{display:none}
+.fj-t{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed}
+.fj-t th{font-size:12px;font-weight:700;color:var(--muted);padding:3px 0;text-align:center}.fj-t tr>th:first-child{text-align:left;width:146px}.fj-t thead th:last-child{width:46px}.fj-t tbody th{color:var(--ink);padding:0}
+.fj-t thead th{position:sticky;top:0;z-index:3;background:var(--bg);box-shadow:0 0 0 2px var(--bg)}
+.fj-t td{padding:0;height:38px;text-align:center}
+.fj-team{display:flex;align-items:center;gap:6px;min-height:38px;font-size:13.5px;font-weight:800;white-space:nowrap;cursor:pointer}.fj-team .fj-nm{font-variation-settings:"wdth" 95}
+.fj-c{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:6px;cursor:pointer}.fj-c+.fj-c{margin-top:2px}.fj-c.d0{cursor:default;font-size:11.5px;font-weight:700}.fj-n{font-size:19px;font-weight:800;font-variation-settings:"wdth" 86;letter-spacing:-.3px}
+.fj-o{display:flex;flex-direction:column;align-items:center;gap:1px}
+.fj-c:focus-visible,.fj-team:focus-visible,.fj-m:focus-visible,.fj-card:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.fj-t.cs .fj-n{font-size:18px;font-variation-settings:"wdth" 74}.fj-t.cs .fj-c{gap:3px}.fj-sum{font-size:17px;font-weight:800}
+.fj-t.both .fj-c:not(.d0){background:var(--surface);gap:2px}.fj-t.both .fj-sum{font-size:14px;line-height:18px}.fj-t.both .fj-ha.h,.fj-m.cup .fj-ha.h{background:var(--ink);color:var(--bg)}
+.fj-two{display:flex;flex-direction:column;gap:1px}.fj-two b{font-size:13.5px;line-height:17px;width:34px;border-radius:4px;font-weight:800}
+.fj-t.one th:last-child{width:auto}.fj-t.one thead th{padding:0;line-height:0}.fj-t.one .fj-c>:last-child{justify-self:end}.fj-t.one .fj-c:not(.d0){display:grid;grid-template-columns:auto auto 1fr auto;justify-items:start;gap:9px;padding:0 12px}.fj-t.one .op{font-size:14px;font-weight:700;white-space:nowrap}.fj-t.one .fj-who:not(:has(img)) b{display:none}.fj-t.one .fj-two{flex-direction:row;gap:4px}.fj-t.one .fj-two b{width:46px;line-height:26px;border-radius:6px;font-size:15px}
+.fj-x.wide{overflow:auto;max-height:72vh;overscroll-behavior-x:contain;--fw:146px;--gw:60px}.fj-x.wide table{min-width:100%;width:calc(var(--fw) + 50px + var(--n) * (var(--gw) + 2px))}.fj-x.wide thead th{width:var(--gw)}.fj-x.wide tr>th:first-child{width:var(--fw);left:0}.fj-x.wide tr>:last-child{right:0}
+.fj-x.wide tr>:is(:first-child,:last-child){position:sticky;z-index:2;background:var(--bg);box-shadow:0 0 0 2px var(--bg)}.fj-x.wide thead tr>:is(:first-child,:last-child){z-index:4}.fj-x.wide thead th:last-child{width:46px}
+/* calendar. The days between matches have a colour of their own, stronger when shorter, so they can't be read as fixture difficulty */
+:root{--fjc:#7B8FAE;--fjr:#8A2BB8;--fjrt:#fff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fjc:#5F7293;--fjr:#E79BFF;--fjrt:#2A0938}}:root[data-theme="dark"]{--fjc:#5F7293;--fjr:#E79BFF;--fjrt:#2A0938}
+.fj-rk{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:12.5px;color:var(--muted);margin:7px 0 8px}.fj-rk .lg{margin-left:-5px}.fj-rk b,.fj-g span{font-size:12px;font-weight:800;line-height:19px;border-radius:999px;padding:0 5px;white-space:nowrap;font-variation-settings:"wdth" 88;letter-spacing:-.1px}.fj-rk .r3{padding:0 9px}.fj-rk .ck{margin-left:8px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--fjc);color:var(--ink);line-height:20px;padding:0 7px}
+.fj-rk .r2,.fj-g.r2 span{background:var(--fjr);color:var(--fjrt)}.fj-rk .r3,.fj-g.r3 span{background:var(--bg);color:var(--fjr);box-shadow:inset 0 0 0 1.5px var(--fjr)}.fj-rk .r4,.fj-g.r4 span{background:var(--bg);color:var(--muted);font-weight:600}
+.fj-cal{--cw:47px;--nw:146px;border:1px solid var(--line);border-radius:5px 5px 12px 12px}.fj-dates{position:sticky;top:0;z-index:6;overflow:hidden;background:var(--bg);border-radius:4px 4px 0 0;border-bottom:1px solid var(--line)}
+.fj-box{overflow-x:auto;border-radius:0 0 12px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-padding-left:var(--nw)}@media (hover:hover) and (pointer:fine){.fj-box{scrollbar-width:thin}}
+.fj-in{position:relative;width:calc(var(--nw) + var(--d) * var(--cw))}.fj-l{display:flex;min-height:48px}.fj-l+.fj-l{border-top:1px solid var(--line)}.fj-in.mine .fj-l{min-height:58px}
+.fj-cn{position:sticky;left:0;z-index:3;flex:0 0 var(--nw);width:var(--nw);background:var(--bg);box-shadow:1px 0 0 var(--line),7px 0 8px -6px rgba(0,0,0,.45);display:flex;align-items:center;gap:6px;padding:0 4px 0 6px;text-align:left;cursor:pointer}.fj-cn:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.fj-cn b{display:block;font-variation-settings:"wdth" 88;font-size:13.5px;font-weight:800;line-height:1.15;white-space:nowrap}.fj-cn small{display:block;font-size:12px;line-height:1.25;color:var(--fjr);font-weight:600;white-space:nowrap}.fj-cn small.who{padding-bottom:3px;white-space:normal;color:var(--ink);font-variation-settings:"wdth" 80}
+.fj-dates .fj-l{min-height:46px}.fj-dates .fj-cn{cursor:default;font-size:12px;font-weight:700;color:var(--muted);align-items:flex-end;padding-bottom:5px}
+.fj-tr{position:relative;flex:none;width:calc(var(--d) * var(--cw));background-image:linear-gradient(to right,var(--sunk) 1px,transparent 1px);background-size:var(--cw) 100%}.fj-dates .fj-tr{background:none}
+.fj-sp{position:absolute;top:3px;height:19px;left:calc(var(--a) * var(--cw) + 2px);width:calc(var(--w) * var(--cw) - 3px);border-radius:5px;font-size:12px;font-weight:800;line-height:19px;text-align:center;white-space:nowrap;overflow:clip;background:var(--sunk);color:var(--ink)}.fj-sp.long{text-align:left}.fj-sp span{position:sticky;left:calc(var(--nw) + 8px);padding:0 6px}.fj-sp.cup{background:none;box-shadow:inset 0 0 0 1px var(--fjc);font-variation-settings:"wdth" 80}
+.fj-day{position:absolute;top:25px;left:calc(var(--a) * var(--cw));width:var(--cw);text-align:center;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}.fj-day em{font-style:normal;font-weight:500;color:var(--muted)}.fj-day.off{color:var(--muted);font-weight:500}
+.fj-g{position:absolute;top:0;bottom:0;left:calc(var(--a) * var(--cw));width:calc(var(--w) * var(--cw));display:flex;align-items:center;justify-content:center}.fj-g span{position:relative}.fj-g::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px}
+.fj-g.r2::before{background:var(--fjr)}.fj-g.r3::before{background:var(--fjr);opacity:.45;height:2px;margin-top:-1px}.fj-g.r4::before{background:var(--line);height:2px;margin-top:-1px}.fj-g.r4.open::before{background:none;height:0;border-top:2px dotted var(--fjc)}
+.fj-m{position:absolute;top:50%;left:calc(var(--a) * var(--cw));height:42px;margin-top:-21px;width:calc(var(--cw) - 3px);margin-left:2px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;overflow:hidden}
+.fj-m>b{font-size:14px;line-height:16px;font-weight:800}.fj-m>span{display:flex;align-items:center;gap:3px}
+.fj-m.cup{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--fjc);color:var(--ink)}.fj-m.cup small{font-size:11.5px;line-height:14px;font-weight:700;color:var(--muted);font-variation-settings:"wdth" 72;white-space:nowrap}.fj-m.cup>b{font-size:11.5px;font-variation-settings:"wdth" 62;line-height:11.5px;text-align:center;max-width:42px}
+.fj-note{font-size:13px;line-height:1.45;color:var(--muted);margin:10px 0 0}
+/* match card */
+.fj-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 6px}.fj-tools .gwmini{margin-right:auto;gap:7px}.fj-cap .gwmini{gap:7px;color:var(--ink);font-size:14px}.fj-cap .ibtn,.fj-tools .ibtn,.fj-tools select{min-width:32px;height:40px}.fj-tools select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 8px 0 12px;font-size:13px;font-weight:700;color:var(--ink);width:112px}
+@media (min-width:900px){.fj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px;align-items:start}.fj-grid .mday{grid-column:1/-1}.fj-grid .fj-card{margin:0}}
+.fj-card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 11px;margin:8px 0;cursor:pointer}
+.fj-ct{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:17px;font-weight:800;line-height:1.15}.fj-ct>span{display:flex;align-items:center;gap:8px;min-width:0}.fj-ct .pic-b{flex:none}.fj-ct .r{justify-content:flex-end;text-align:right}.fj-ct small{font-size:13px;font-weight:700;color:var(--muted)}
+.fj-cb{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:9px}.fj-bx{display:flex;gap:4px}.fj-bx div{width:78px;border-radius:9px;text-align:center;padding:5px 0}.fj-bx b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:29px;line-height:1}.fj-bx small{display:block;font-size:11.5px;font-weight:700;line-height:14px;margin-top:1px;white-space:nowrap}
+.fj-sc{display:grid;gap:1px;justify-content:center;font-size:13.5px;line-height:17px;color:var(--muted);white-space:nowrap}.fj-sc div{display:flex;gap:10px;justify-content:center}.fj-sc div span{min-width:28px;text-align:right}.fj-sc b{font-weight:800;color:var(--ink)}.fj-sc>small{font-size:11.5px;font-weight:600;text-align:center;line-height:13px}
+.fj-win{display:flex;gap:2px;height:6px;margin:10px 0 4px}.fj-win i{border-radius:2px;min-width:2px}.fj-win i:first-child{border-radius:4px 2px 2px 4px}.fj-win i:last-child{border-radius:2px 4px 4px 2px}.fj-win .h{background:var(--ink)}.fj-win .d{background:var(--line)}.fj-win .a{background:var(--fjc)}
+.fj-wl{display:grid;grid-template-columns:1fr auto 1fr;font-size:12.5px;color:var(--muted)}.fj-wl b,.fj-od b{color:var(--ink)}.fj-wl .r{text-align:right}.fj-od{font-size:12.5px;color:var(--muted);margin:7px 0 0}
+.fj-you{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:8px;border-top:1px solid var(--line);margin-top:8px;padding-top:9px}.fj-you div{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.fj-you.one{grid-template-columns:1fr}.fj-you .r{justify-content:flex-end}.fj-you span{display:inline-flex;gap:5px;max-width:100%;font-size:12.5px;font-weight:600;background:var(--sunk);border-radius:999px;padding:3px 9px}.fj-you i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fj-vs{display:flex;align-items:center;gap:9px}.fj-vs .pic-b{flex:none}
+#dataNote .term{position:relative;font-size:inherit}#dataNote .term::after{content:"";position:absolute;inset:-7px 0}#pendMore .pending{margin:6px 0 0}
+@media (min-width:700px){.fj-hd{margin-top:20px}.fj-wks{display:block;flex:0 1 460px;order:1}}
+@media (min-width:1000px){body:not(.sheet-open) .fj-x.wide{overflow:visible;max-height:none}}
+@media (max-width:480px){
+ .fj-key .fxkey i{font-size:11.5px;line-height:1.2;font-variation-settings:"wdth" 85}.fj-key .fxscale small,.fj-key .fxscale small+small{display:block;font-size:11.5px;margin:0}
+ .fj-team{gap:4px;font-size:13px;min-height:44px}.fj-nd,.fj-team .ydot,.fj-cn .ydot{width:6px;height:6px}.fj-nm{display:none}.fj-cd{display:inline}.fj-t tr>th:first-child{width:78px}.fj-t thead th:last-child{width:36px}.fj-t td{height:44px}
+ .fj-c{height:44px;flex-direction:column;gap:1px}.fj-n{font-size:17px;line-height:19px}.fj-o{flex-direction:row;gap:2px}.fj-t.cs .fj-n{font-size:18px}.fj-sum{font-size:15px}
+ .fj-x.wide{--fw:78px;--gw:41px}.fj-t.one .fj-c:not(.d0){padding:0 8px;gap:7px}.fj-t.one .op{font-size:13.5px}.fj-t.one .fj-two b{width:42px;font-size:14px}.fj-t.both:not(.one) .fj-c{height:60px}.fj-two b{font-size:13px}
+ .fj-cal{--nw:98px;--cw:46px}.fj-cn{gap:5px}.fj-cn small .lg,.fj-rk .lg{display:none}.fj-key.words i{line-height:18px;padding:0}.fj-rk{gap:5px 6px;font-size:12px}.fj-rk .ck{margin-left:auto;padding:0 5px}.fj-cn small.who{font-variation-settings:"wdth" 62;font-size:11.5px;letter-spacing:-.15px}
+ .fj-modes .seg{gap:0}.fj-modes .seg button{padding-left:8px;padding-right:8px;font-size:13.5px}
+ .fj-bx div{width:57px}.fj-bx b{font-size:25px}.fj-bx small{font-variation-settings:"wdth" 72}.fj-cb{gap:6px}.fj-ct{font-size:15px}.fj-sc{font-size:13px}.fj-sc div{gap:6px}
+}
+@media (max-width:389px){
+ .fj-modes .seg button{padding-left:6px;padding-right:6px;font-size:13px;letter-spacing:-.2px}.fj-bar .seg button{padding-left:8px;padding-right:8px;font-size:13px}.fj-bar{flex-wrap:wrap}.fj-bar .pillbtn{padding:0 11px}
+ .fj-t{border-spacing:1.5px 2px}.fj-t tr>th:first-child{width:72px}.fj-t thead th:last-child{width:33px}.fj-team{gap:3px}.fj-x.wide{--fw:72px}.fj-o{gap:1px}.fj-ha{min-width:13px}.fj-t.cs .fj-n{font-size:17px}
+}
+@media (max-width:369px){.fj-tools{gap:6px}.fj-tools .gwmini{gap:3px}.fj-tools .pillbtn{padding:0 8px}.fj-tools select{width:92px;padding:0 4px 0 9px}
+ .fj-cb{grid-template-columns:auto auto;justify-content:space-between}.fj-sc{grid-column:1/-1;order:3;display:flex;gap:12px}.fj-sc>small{line-height:17px}.fj-sc div{gap:4px}.fj-sc div span{min-width:0}
+}
+@media (max-width:359px){
+ .fj-t.one .op{display:none}.fj-t.one .fj-who b,.fj-t.one .fj-who:not(:has(img)) b{display:inline;margin-left:5px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1611,7 +1641,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
   </header>
   <div id="statusStrip"></div>
   <p class="note" id="dataNote"></p>
-  <div id="pendingNote"></div>
+  <div id="pendingNote"><div id="pendMore" hidden></div></div>
   <main id="view" tabindex="-1"><div class="skel" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s2"></i><i class="s4"></i></div><p class="sr-only">Loading FPL Lab…</p></main>
   <div id="announce" class="sr-only" aria-live="polite"></div>
 </div>
@@ -2050,59 +2080,30 @@ function listHtml(list){
 function viewFixtures(){
   if (state.fxMode === "attack" || state.fxMode === "defence"){ state.splitSort = state.fxMode === "attack" ? "att" : "def"; state.fxMode = "split"; }
   if (state.fxMode === "scores" || state.fxMode === "bookies") state.fxMode = "matches";
-  const mode = state.fxMode;
-  const modes = segMore("fxmode", [["split","Fixtures"],["matches","Matches"],["swings","Swings"]], [["referees","Referees"],["rotation","Rotation"]], mode, "Fixture view");
-  if (mode === "matches") return `<h2>Matches</h2>${modes}${viewMatches()}`;
-  if (mode === "split") return `<h2>Fixtures</h2>${specialBanner(Math.min(state.ahead || 6, FXLIST().length))}${modes}${viewSplit()}`;
-  if (mode === "swings") return `<h2>Swings</h2>${modes}${viewSwings()}`;
+  if (!FJ_MODES.concat(FJ_MORE).some(([k]) => k === state.fxMode)) state.fxMode = "split";
+  const mode = state.fxMode, modes = `<div class="fj-modes">${segMore("fxmode", FJ_MODES, FJ_MORE, mode, "Fixture view")}</div>`, head = t => `<div class="fj-hd"><h2>${t}</h2></div>${modes}`;
+  if (mode === "split") return viewSplit(modes);
+  if (mode === "matches") return head("Matches") + viewMatches();
+  if (mode === "calendar") return head("Calendar") + viewCalendar();
+  if (mode === "swings") return head("Swings") + viewSwings();
   if (mode === "referees"){
     const g = GWS[0], fx = D.fixtures.filter(f => f.gw === g), lg = (D.meta.refs || {}).league, table = D.referees || [];
     const line = r => `${f2(r.pens)} penalties and ${f1(r.yel)} yellow cards a game over ${r.n} matches`;
     const upcoming = fx.filter(f => f.ref);
-    return `<h2>Referees</h2>${modes}
+    return `${head("Referees")}
     <p class="lede">Penalty and card rates per referee over this season and last, shrunk towards the league average until a referee has enough matches. A penalty-happy referee only helps a captain when the penalty taker is nailed and his team should be in the box a lot, so the model gives the extra penalty xG only to the players expected to take them.${lg ? ` League average: ${f2(lg.pens)} penalties and ${f1(lg.yel)} yellows a game.` : ""}</p>
     <h3>GW${g} appointments</h3>${upcoming.length ? `<dl class="kv">${upcoming.map(f => `<dt>${T[f.h].short} v ${T[f.a].short}: <b>${esc(f.ref.name)}</b></dt><dd style="color:var(--${lg && f.ref.pens >= lg.pens * 1.3 ? "up" : lg && f.ref.pens <= lg.pens * 0.75 ? "down" : "ink"})">${f2(f.ref.pens)} pens</dd>`).join("")}</dl>
       <p class="sub">${upcoming.map(f => `${esc(f.ref.name)}: ${line(f.ref)}.`).join(" ")}</p>` : `<p class="lede">Nobody is named for GW${g} yet. Referees are usually named a few days before the round, and the projections pick them up at the next update.</p>`}
     <h3>All referees</h3>${table.length ? `<div class="scroller"><table class="log"><thead><tr><th>Referee</th><th class="n">Games</th><th class="n">Pens</th><th class="n">Yellows</th><th class="n">Reds</th></tr></thead><tbody>
       ${table.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${r.n}</td><td class="n">${f2(r.pens)}</td><td class="n">${f1(r.yel)}</td><td class="n">${f2(r.red)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="lede">The referee records come from football-data.co.uk’s season files, which the GitHub version downloads on every run. They weren’t reachable when this copy was built.</p>`}`;
   }
-  if (mode === "rotation"){
-    const g = GWS[0], list = D.players.filter(p => available(p) && p.next && !p.hand && p.next.rot < 0.97 && p.ep6 > 10).sort((a,b) => a.next.rot - b.next.rot);
-    const teams = D.teams.filter(t => t.cong && t.cong[g]);
-    return `<h2>Rotation watch</h2>${modes}
-    <p class="lede">Teams with a cup or European match within four days before (or three after) their GW${g} league game, and the regular starters whose own record says they get rested.</p>
-    <dl class="kv">${teams.map(t => { const c = t.cong[g]; return `<dt>${esc(t.name)}</dt><dd>${esc(c.comp)}, ${new Date(c.ko).toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"})}</dd>`; }).join("") || "<dt>No congestion this week</dt><dd></dd>"}</dl>
-    <h3>Starters at risk</h3><ul class="list">${list.map(p => playerRow(p, "−" + pct(1 - p.next.rot), "start chance", false,
-      p.rot ? `<div class="sub">Started ${p.rot.s_c} of ${p.rot.n_c} league games after cup or European matches, ${p.rot.s_n} of ${p.rot.n_n} otherwise</div>` : "")).join("") || `<li class="lede">Nobody’s start chance is cut this week.</li>`}</ul>`;
-  }
-  if (mode === "bookies"){
-    const g = GWS[0], fx = D.fixtures.filter(f => f.gw === g), withBook = fx.filter(f => f.book);
-    const o = D.meta.odds || {};
-    if (!withBook.length) return `<h2>Bookies vs model</h2>${modes}<div class="empty-state"><p class="name" style="margin:0 0 6px">No odds for GW${g} yet.</p>
-      <p class="lede">The free odds file from football-data.co.uk is published on Friday afternoons for weekend games and Tuesdays for midweek ones. Until they arrive, the projections use the model alone.</p></div>`;
-    const gap = f => Math.abs(f.book.lh - f.mh) + Math.abs(f.book.la - f.ma);
-    const srcs = (o.source || "").match(/\((\d+) bookmakers\)/g) || [], nums = srcs.map(x => +x.match(/\d+/)[0]);
-    const src = nums.length ? `The Odds API, ${Math.min(...nums)}–${Math.max(...nums)} bookmakers per match` : (o.source || "bookmakers");
-    return `<h2>Bookies vs model</h2>${modes}<p class="lede">What the betting market expects for each match, next to our model. For the coming gameweek, projections lean ${pct(o.weight)} on the market. Biggest disagreements first. Source: ${esc(src)}.</p>
-    ${[...withBook].sort((a,b) => gap(b) - gap(a)).map(bookieCard).join("")}
-    ${fx.length > withBook.length ? `<p class="sub">${fx.length - withBook.length} fixture${fx.length - withBook.length > 1 ? "s" : ""} without odds yet.</p>` : ""}`;
-  }
-  const win = LONG.slice(0, state.fxWin);
-  const val = (t, g) => FX[t.id][g].reduce((a, f) => a + (mode === "attack" ? f.lf : Math.exp(-f.la)), 0);
-  const total = t => win.reduce((s, g) => s + val(t, g), 0);
-  const key = state.fxSort === "total" ? total : t => val(t, +state.fxSort);
-  const teams = [...D.teams].sort((a,b) => key(b) - key(a));
-  const hdr = g => { const sp = specialFor(g); return `<th scope="col"><button class="icon-btn" style="padding:2px 4px;font-size:12px;${String(state.fxSort) === String(g) ? "color:var(--ink);text-decoration:underline" : ""}" data-fxsort="${g}">GW${g}${sp ? `<br><b style="color:var(--down)">${sp.doubles.length ? "DGW" : "BGW"}</b>` : ""}</button></th>`; };
-  return `<h2>Fixture ticker</h2>${specialBanner(state.fxWin)}${modes}
-  ${seg("fxwin", [[3,"Next 3"],[6,"Next 6"],[10,"Next 10"]], state.fxWin, "Window")}
-  <p class="lede">${mode === "attack" ? "Expected goals each team should score. Use for attackers." : "Chance of a clean sheet in each match. Use for defenders and goalkeepers."} Sorted by the ${state.fxSort === "total" ? `total over the next ${state.fxWin}` : `GW${state.fxSort} figure`}, best first. Tap a gameweek to sort by it, or Total to go back. A dot marks a cup or European game either side.</p>
-  <div class="scroller"><table class="tick"><thead><tr><th scope="col">Team</th>${win.map(hdr).join("")}<th scope="col"><button class="icon-btn" style="padding:2px 4px;font-size:12px;${state.fxSort === "total" ? "color:var(--ink);text-decoration:underline" : ""}" data-fxsort="total">Total</button></th></tr></thead>
-  <tbody>${teams.map(t => `<tr><td>${t.short}</td>${win.map(g => { const l = FX[t.id][g]; if (!l.length) return `<td class="c d0">Blank</td>`;
-    const d = Math.round(l.reduce((s,f) => s + diff(mode === "attack" ? "attack" : "defence", f), 0) / l.length), c = t.cong && t.cong[g];
-    return `<td class="c d${d}" ${l.length > 1 ? 'style="outline:2px solid var(--ink);outline-offset:-2px"' : ""}>${l.map(f => T[f.opp].short + (f.home ? " H" : " A")).join("<br>")}${c ? `<i class="cong" aria-label="${esc(c.comp)} nearby"></i>` : ""}<span>${l.map(f => mode === "attack" ? f1(f.lf) + " xG" : pct(Math.exp(-f.la)) + " CS").join(" + ")}</span></td>`; }).join("")}
-    <td class="c" style="font-weight:800">${mode === "attack" ? f1(total(t)) : f1(total(t))}<span>${mode === "attack" ? "xG" : "exp. CS"}</span></td></tr>`).join("")}</tbody></table></div>
-  <div class="legend">Easier <i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i><i class="d5"></i> Harder. Outlined cells are doubles.</div>
-  ${(D.meta.special || []).length ? "" : `<p class="sub">No blank or double gameweeks are scheduled yet. When a match is moved, the alert appears here, on the Week tab and in your chip plan.</p>`}`;
+  const g = GWS[0], list = D.players.filter(p => available(p) && p.next && !p.hand && p.next.rot < 0.97 && p.ep6 > 10).sort((a,b) => a.next.rot - b.next.rot);
+  const teams = D.teams.filter(t => t.cong && t.cong[g]);
+  return `${head("Rotation watch")}
+  <p class="lede">Teams with a cup or European match within four days before (or three after) their GW${g} league game, and the regular starters whose own record says they get rested.</p>
+  <dl class="kv">${teams.map(t => { const c = t.cong[g]; return `<dt>${esc(t.name)}</dt><dd>${esc(c.comp)}, ${new Date(c.ko).toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"})}</dd>`; }).join("") || "<dt>No congestion this week</dt><dd></dd>"}</dl>
+  <h3>Starters at risk</h3><ul class="list">${list.map(p => playerRow(p, "−" + pct(1 - p.next.rot), "start chance", false,
+    p.rot ? `<div class="sub">Started ${p.rot.s_c} of ${p.rot.n_c} league games after cup or European matches, ${p.rot.s_n} of ${p.rot.n_n} otherwise</div>` : "")).join("") || `<li class="lede">Nobody’s start chance is cut this week.</li>`}</ul>`;
 }
 
 function weakTags(t){
@@ -4327,18 +4328,6 @@ const to1 = x => Math.round(x * 10) / 10, to2 = x => Math.round(x * 100) / 100;
 function diffBins(){ if (!XG_BINS){ const lf = D.fixtures.filter(f => GWS.includes(f.gw)).flatMap(f => [f.lh, f.la]); XG_BINS = binsOf(lf.map(to1)); CS_BINS = binsOf(lf.map(x => to2(Math.exp(-x)))); } }
 const xgClass = v => { diffBins(); v = to1(v); const b = XG_BINS; return v >= b[3] ? 1 : v >= b[2] ? 2 : v >= b[1] ? 3 : v >= b[0] ? 4 : 5; };
 const csClass = v => { diffBins(); v = to2(v); const b = CS_BINS; return v >= b[3] ? 1 : v >= b[2] ? 2 : v >= b[1] ? 3 : v >= b[0] ? 4 : 5; };
-function splitCell(list){
-  if (!list.length) return `<td class="c d0">Blank</td>`;
-  return `<td class="c split">${list.map(f => { const cs = Math.exp(-f.la), a = xgClass(f.lf), d = csClass(cs);
-    return `<div class="sp2" title="${esc(T[f.opp].name)} ${f.home ? "at home" : "away"}: ${f1(f.lf)} goals expected, ${pct(cs)} clean sheet chance">
-      <span class="opp">${esc(T[f.opp].short)}<small>${f.home ? "H" : "A"}</small></span>
-      <span class="two"><em class="d${a}">${f1(f.lf)}</em><em class="d${d}">${pct(cs)}</em></span></div>`; }).join("")}</td>`;
-}
-function splitBadge(t, gw, p){
-  const l = FX[t][gw] || []; if (!l.length) return "";
-  return l.map(f => { const cs = Math.exp(-f.la), att = !p || p.pos >= 3;
-    return att ? `<span class="fdr2"><i class="d${xgClass(f.lf)}" title="Expected team goals">${f1(f.lf)} xG</i></span>` : `<span class="fdr2"><i class="d${csClass(cs)}" title="Clean sheet chance">${pct(cs)} CS</i></span>`; }).join("");
-}
 // Why A beats B, on the model's six-week numbers
 const BD_LABELS = {app: "minutes and appearances", goals: "open-play goals", pens: "penalties", assists: "assists", cs: "clean sheets", gc: "goals conceded", saves: "saves", defcon: "DEFCON", bonus: "bonus", cards: "cards"};
 function whyAhead(a, b){
@@ -5210,61 +5199,191 @@ function matchRole(r){
   return "mixed";
 }
 
-/* ---------- v6.21: glanceable fixtures and form table ---------- */
-function viewSplit(){
-  const n = Math.min(state.ahead || 6, FXLIST().length), one = n === 1, wk = Math.min(state.fxOne || 0, LONG.length - 1);
-  const win = one ? [LONG[wk]] : LONG.slice(0, n), mode = ["att","def","both"].includes(state.splitSort) ? state.splitSort : "att";
-  const both = mode === "both", def = mode === "def";
-  const gA = f => xgClass(f.lf), gD = f => csClass(Math.exp(-f.la));
-  const fxs = t => win.map(g => FX[t.id][g] || []);
-  const tot = (t, k) => fxs(t).reduce((s, l) => s + l.reduce((a, f) => a + (k === "d" ? Math.exp(-f.la) : f.lf), 0), 0);
-  const worthOf = t => fxs(t).flat().reduce((a, f) => a + 12 - gA(f) - gD(f), 0);   // 5 for a great match down to 1, attack and defence together
-  // when a run turns: the second half of a team's matches at least a whole grade easier or harder than the first, and the weekly totals agree (a double counts twice)
-  const turnOf = (t, k) => {
-    const gs = fxs(t).map((l, w) => l.length ? {g: win[w], v: l.reduce((a, f) => a + (k === "d" ? gD(f) : gA(f)), 0) / l.length, s: l.reduce((a, f) => a + (k === "d" ? Math.exp(-f.la) : f.lf), 0)} : null).filter(Boolean), half = Math.ceil(gs.length / 2);
-    if (gs.length < 4) return null;
-    const mean = (a, q) => a.reduce((x, y) => x + y[q], 0) / a.length, one = gs.slice(0, half), two = gs.slice(half), d = mean(one, "v") - mean(two, "v"), up = mean(two, "s") - mean(one, "s");
-    return Math.abs(d) < 1 || d * up <= 0 ? null : {txt: d > 0 ? "Easier" : "Harder", g: gs[half].g};
+/* ---------- v6.79: Fixtures, Calendar and Matches with club badges (CSS .fj-) ---------- */
+const FJ_MODES = [["split","Fixtures"],["matches","Matches"],["calendar","Calendar"],["swings","Swings"]], FJ_MORE = [["referees","Referees"],["rotation","Rotation"]];
+state.calMine = false; state.calSort = "busy"; state.calX = 0;
+const fjHA = home => `<i class="fj-ha${home ? " h" : ""}">${home ? "H" : "A"}</i>`;
+const fjDot = on => on ? `<i class="ydot" role="img" title="You own a player here" aria-label="You own a player here"></i>` : `<i class="fj-nd"></i>`;
+// who they play: the badge, or the club's three letters when there's no picture to show (switched off, missing or offline). The box around it says the full name
+const fjOpp = (id, size, on = "colour") => `<span class="fj-who">${badge(id, size, on ? {on} : {})}<b>${esc(T[id].short)}</b></span>`;
+const fjName = t => `<span class="fj-nm">${esc(t.name)}</span><span class="fj-cd" aria-hidden="true">${esc(t.short)}</span>`;
+const fjClubs = () => new Set(state.squad.ids.map(id => P[id] && P[id].t).filter(Boolean));
+// redraw after a gameweek arrow, keeping the keyboard on an arrow that still works
+function fjStep(k, v){ softScroll(render); const a = $(`#view [data-${k}="${v}"]`), b = a && a.disabled ? $(`#view [data-${k}="${-v}"]`) : null; if (b) b.focus({preventScroll: true}); }
+
+function viewSplit(modes){
+  const n = Math.min(state.ahead || 6, FXLIST().length), one = n === 1, wk = Math.min(state.fxOne || 0, LONG.length - 1), win = one ? [LONG[wk]] : LONG.slice(0, n), open = !!state.fxWk;
+  const mode = ["att","def","both"].includes(state.splitSort) ? state.splitSort : "att", both = mode === "both", def = mode === "def", mine = fjClubs();
+  const cs = f => Math.exp(-f.la), fxs = t => win.map(g => FX[t.id][g] || []), tot = (t, k) => fxs(t).flat().reduce((s, f) => s + (k === "d" ? cs(f) : f.lf), 0);
+  const worthOf = t => both ? fxs(t).flat().reduce((a, f) => a + 12 - xgClass(f.lf) - csClass(cs(f)), 0) : tot(t, def ? "d" : "a");   // Both: 5 for a great match down to 1, goals and clean sheets together, so a double counts twice
+  const teams = [...D.teams].sort((a, b) => worthOf(b) - worthOf(a));
+  const cell = (f, g) => {
+    const at = `data-match="${g}:${f.home ? "h" : "a"}:${f.opp}" role="button" tabindex="0" aria-label="${esc(T[f.opp].name)} ${f.home ? "at home" : "away"}, GW${g}: ${f1(f.lf)} goals expected, ${pct(cs(f))} clean sheet chance. Tap for the match."`;
+    const two = `<span class="fj-two"><b class="d${xgClass(f.lf)}">${f1(f.lf)}</b><b class="d${csClass(cs(f))}">${pct(cs(f))}</b></span>`, num = `<b class="fj-n">${def ? pct(cs(f)) : f1(f.lf)}</b>`, col = both ? "" : ` d${def ? csClass(cs(f)) : xgClass(f.lf)}`;
+    if (one) return `<div class="fj-c${col}" ${at}>${fjOpp(f.opp, 24, both ? "" : "colour")}<span class="op">${esc(T[f.opp].name)}</span>${fjHA(f.home)}${both ? two : num}</div>`;
+    const who = `<span class="fj-o">${fjOpp(f.opp, 21, both ? "" : "colour")}${fjHA(f.home)}</span>`;
+    return `<div class="fj-c${col}" ${at}>${both ? who + two : num + who}</div>`;
   };
-  const bs = state.bothSort || "all", key = both ? (bs === "a" ? "a" : bs === "d" ? "d" : null) : (def ? "d" : "a");
-  const teams = [...D.teams].sort((a,b) => key ? tot(b, key) - tot(a, key) : worthOf(b) - worthOf(a));
-  const cellOne = (f, g) => {
-    const at = `data-match="${g}:${f.home ? "h" : "a"}:${f.opp}" role="button" tabindex="0" aria-label="${esc(T[f.opp].name)} ${f.home ? "at home" : "away"}, GW${g}: ${f1(f.lf)} goals expected, ${pct(Math.exp(-f.la))} clean sheet chance. Tap for the match."`;
-    const opp = `<span>${esc(T[f.opp].short)} <small>${f.home ? "H" : "A"}</small></span>`;
-    if (both) return `<div class="onec both" ${at}>${opp}<b class="d${gA(f)}">${f1(f.lf)}</b><b class="d${gD(f)}">${pct(Math.exp(-f.la))}</b></div>`;
-    return `<div class="onec d${def ? gD(f) : gA(f)}" ${at}>${opp}<b>${def ? pct(Math.exp(-f.la)) : f1(f.lf)}</b></div>`;
-  };
-  const cell = (l, g) => !l.length ? `<td class="c d0">Blank</td>` : `<td class="c one">${l.map(f => cellOne(f, g)).join("")}</td>`;
-  // the team: his shirt, his name, and underneath either when the run turns or what the weeks add up to
-  const teamCell = t => {
-    const [x, y] = both ? [turnOf(t, "a"), turnOf(t, "d")] : [turnOf(t, def ? "d" : "a")], turn = x && (!both || (y && y.txt === x.txt)) ? x.txt : "", turnGw = turn && x.g;
-    const goals = `${f1(tot(t, "a"))} goals`, cs = `${f1(tot(t, "d"))} clean sheets`, sum = both ? `${goals}, ${cs}` : def ? cs : goals;
-    const under = turn ? `<small class="${turn === "Easier" ? "ez" : "hd"}">${turn === "Easier" ? "▲" : "▼"} ${turn} GW${turnGw}+</small>` : one ? "" : both ? `<small>${goals}</small><small>${cs}</small>` : `<small>${sum}</small>`;
-    return `<td data-team="${t.id}"><span class="fxteam" role="button" tabindex="0" aria-label="${esc(t.name)}: ${sum} expected${one ? "" : ` over ${win.length} weeks`}${turn ? `, ${turn.toLowerCase()} from GW${turnGw}` : ""}">${shirt(t.id, 32)}<span><b>${esc(t.name)}</b>${under}</span></span></td>`;
-  };
-  const what = both ? "Goals and clean-sheet chance" : def ? "Chance of a clean sheet" : "Goals each team should score", L = weeksLabel(n, FXLIST().length, FXLIST()), open = !!state.fxWk;
-  return `<div class="fxbar ${open ? "open" : ""}">${seg("splitsort", [["att","Attackers"],["def","Defenders"],["both","Both"]], mode, "Whose fixtures")}
-      <button class="plwk" data-fxwk="1" aria-expanded="${open}" aria-label="${L.lab}: change how many weeks to show">${one ? "1 week" : `${n} weeks`} ${open ? "▴" : "▾"}</button><div class="fxwks">${weeksSlider("fx")}</div></div>
-    ${one ? `<div class="gwstep fxstep"><button class="ghost" data-fxone="-1" ${wk === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${LONG[wk]}</b><button class="ghost" data-fxone="1" ${wk >= LONG.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button></div>
-      <p class="sub" style="text-align:center;margin-top:-4px">${(() => { const c = D.teams.map(t => (FX[t.id][LONG[wk]] || []).length); const dbl = c.filter(x => x > 1).length, bl = c.filter(x => x === 0).length; return dbl || bl ? `${dbl ? `${dbl} team${dbl === 1 ? "" : "s"} play twice` : ""}${dbl && bl ? ", " : ""}${bl ? `${bl} team${bl === 1 ? "" : "s"} don’t play` : ""} this week.` : "Every team plays once this week."; })()}</p>` : ""}
-    <div class="fxcap"><b>${what}</b><button class="term" data-fxhelp="1">How to read this</button></div>${fxScale(mode)}${both ? `<div class="fxsort" role="group" aria-label="Sort teams by"><span>Best for</span>${[["all", "Both"], ["a", "Attack"], ["d", "Defence"]].map(([k, l]) => `<button data-bothsort="${k}" aria-pressed="${bs === k}">${l}</button>`).join("")}</div>` : ""}
-    <div class="scroller fxgrid"><table class="tick splitt onet ${both ? "bothm" : ""} ${one ? "wk1" : ""}"><thead><tr><th scope="col">Best first</th>${win.map(g => `<th scope="col">GW${g}</th>`).join("")}</tr></thead>
-    <tbody>${teams.map(t => `<tr>${teamCell(t)}${fxs(t).map((l, k) => cell(l, win[k])).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const sums = t => both ? [f1(tot(t, "a")), f1(tot(t, "d"))] : [f1(tot(t, def ? "d" : "a"))];
+  const narrow = innerWidth < 360 && n > 4;   // the smallest phones scroll the table sideways, like seven weeks or more
+  const say = t => `${t.name}: ${both || !def ? `${f1(tot(t, "a"))} goals` : ""}${both ? " and " : ""}${both || def ? `${f1(tot(t, "d"))} clean sheets` : ""} expected${one ? ` in GW${win[0]}` : ` over ${n} weeks`}`;
+  const odd = one ? (() => { const c = D.teams.map(t => fxs(t)[0].length), dbl = c.filter(x => x > 1).length, bl = c.filter(x => !x).length; return dbl || bl ? `${dbl ? `${plural(dbl, "team plays", "teams play")} twice` : ""}${dbl && bl ? ", " : ""}${bl ? `${plural(bl, "team doesn’t", "teams don’t")} play` : ""} this week.` : ""; })() : "";
+  return `<div class="fj-hd ${open ? "open" : ""}"><h2>Fixtures</h2><button class="plwk" data-fxwk="1" aria-expanded="${open}" aria-label="${weeksLabel(n, FXLIST().length, FXLIST()).lab}: change how many weeks to show">${one ? "1 week" : `${n} weeks`} ${open ? "▴" : "▾"}</button><div class="fj-wks">${weeksSlider("fx")}</div></div>${specialBanner(n)}${modes}
+    <div class="fj-bar">${seg("splitsort", [["att","Goals"],["def","Clean sheets"],["both","Both"]], mode, "What to show")}<button class="term" data-fxhelp="1">How to read this</button></div>
+    <div class="fj-cap"><span>${both ? "<b>Goals each team should score</b>, then clean-sheet chance" : def ? `<b>Chance of a clean sheet</b>${one ? "" : ". The total is how many to expect"}` : "<b>Goals each team should score</b>"}${odd ? `. ${odd}` : ""}</span>${one ? `<span class="gwmini"><button class="ibtn" data-fxone="-1" ${wk === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${LONG[wk]}</b><button class="ibtn" data-fxone="1" ${wk >= LONG.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button></span>` : ""}</div>
+    <div class="fj-key">${fxScale(mode)}</div>
+    <div class="fj-x ${n > 6 || narrow ? "wide" : ""}"><table class="fj-t ${both ? "both" : def ? "cs" : ""} ${one ? "one" : ""}" style="--n:${n}"><thead><tr><th scope="col"><span ${one ? `class="sr-only"` : ""}>Best first</span></th>${win.map(g => `<th scope="col"><span ${one ? `class="sr-only"` : ""}>GW${g}</span></th>`).join("")}${one ? "" : `<th scope="col">Total</th>`}</tr></thead>
+    <tbody>${teams.map(t => `<tr><th scope="row"><span class="fj-team" data-team="${t.id}" role="button" tabindex="0" aria-label="${esc(say(t))}">${fjDot(mine.has(t.id))}${badge(t.id, 27)}${fjName(t)}</span></th>${fxs(t).map((l, k) => `<td>${l.length ? l.map(f => cell(f, win[k])).join("") : `<div class="fj-c d0">Blank</div>`}</td>`).join("")}${one ? "" : `<td class="fj-sum">${sums(t).join("<br>")}</td>`}</tr>`).join("")}</tbody></table></div>`;
 }
+function openFxHelp(){
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the fixtures</h2>
+    <p class="lede"><b>Goals</b> shows how many each team is expected to score, from the model’s team ratings and, for the next round, bookmaker odds. <b>Clean sheets</b> shows the chance of not conceding. <b>Both</b> puts goals first and the clean-sheet chance under it, each coloured for its own side.</p>
+    <p class="lede">The small badge is who they play. <b>H</b> is at home, <b>A</b> away. A dot beside a club means you own one of its players.</p>
+    <p class="lede"><b>The colours</b> compare each match with all the others in the next ${GWS.length} gameweeks, in five steps from great to very hard. The key says which numbers each colour covers. They’re the same colours as on your Squad pitch.</p>
+    <p class="lede">Teams are listed best first, with the total for the weeks you’ve chosen on the right. Swings shows whose fixtures are about to get easier or harder.</p>
+    <p class="lede">Choose how many weeks you see, up to ${FXLIST().length}, with the weeks button or slider. At one week, arrows step through the gameweeks. Tap any match for likely scores and the referee, or a team for everything about it.</p>${sheetFoot()}`;
+  showSheet();
+}
+
+/* Calendar: every league, cup and European match we know of, and the full days off between them. Dates are UK dates */
+const CAL_DAYS = 42, CAL_CUP = {FA: "FA Cup", EFL: "EFL Cup", UCL: "Champions League", UEL: "Europa League", UECL: "Conference League"};
+const UK_DAY = new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit"});
+const ukDay = at => { const [d, m, y] = UK_DAY.format(new Date(at)).split("/"); return Date.UTC(+y, m - 1, +d) / 864e5; };   // whole days, so 1 Jan to 3 Jan is 2 whatever the kick-off times
+const dayWords = (n, o) => new Date(n * 864e5).toLocaleDateString("en-GB", {timeZone: "UTC", ...o});
+// clubs outside the league have no badge, so their name has to fit a small box: two lines, or shortened
+const CAL_SHORT = {"Middlesbrough": "M’brough", "Bayern München": "Bayern", "Anderlecht": "Anderl’t", "Villarreal": "V’rreal", "Hapoel Be’er Sheva": "Be’er Sheva", "Lillestrøm": "Lill’strøm", "To be decided": "Not known"};
+const calShort = s => { const k = String(s || "").replace(/'/g, "’"); return CAL_SHORT[k] || k.split(" ").slice(0, 2).map(w => w.length > 10 ? w.slice(0, 7) + "…" : w).join(" "); };
+function calData(){
+  const cal = D.calendar; if (!cal || !(cal.matches || []).length) return null;
+  const today = ukDay(Date.now()), L = {}, all = cal.matches.filter(m => m.ko && !isNaN(Date.parse(m.ko))).map(m => ({...m, d: ukDay(m.ko)}));
+  D.fixtures.forEach(f => { L[`${f.gw}:${f.h}:${f.a}`] = f; });
+  // it opens on the first day still to come with a cup match or a gameweek in the projections
+  const next = all.filter(m => m.d >= today && (m.c !== "PL" || m.gw >= GWS[0])).map(m => m.d); if (!next.length) return null;
+  const from = Math.min(...next), days = Math.min(CAL_DAYS, Math.max(...all.map(m => m.d)) - from + 1), to = cal.cups_to ? ukDay(cal.cups_to) : null;
+  const rows = D.teams.map(t => {
+    const l = all.filter(m => m.h === t.id || m.a === t.id).map(m => { const home = m.h === t.id, o = home ? m.a : m.h, f = m.c === "PL" ? L[`${m.gw}:${m.h}:${m.a}`] : null;
+      return {i: m.d - from, ko: m.ko, c: m.c, gw: m.gw, home, opp: T[o] ? o : null, name: T[o] ? T[o].name : typeof o === "string" ? o : "To be decided", lf: f ? (home ? f.lh : f.la) : null}; }).sort((a, b) => a.i - b.i);
+    l.forEach((m, k) => { m.rest = k ? m.i - l[k - 1].i - 1 : null; });
+    const shown = l.filter(m => m.i >= 0 && m.i < days);
+    return {t, l, shown, short: shown.filter(m => m.i > 0 && m.rest != null && m.rest <= 2).length};
+  });
+  return {all, rows, from, days, to};
+}
+// the bar over the dates: which gameweek or cup round each day belongs to. Gameweeks first, cups in the days left over
+function calSpans(c){
+  const own = Array(c.days).fill(null), put = (label, days, cup) => { let run = []; const flush = () => { if (run.length) for (let d = run[0]; d <= run[run.length - 1]; d++) own[d] = own[d] || {label, cup}; run = []; };
+    [...new Set(days)].filter(d => d >= 0 && d < c.days).sort((a, b) => a - b).forEach(d => { if (run.length && d - run[run.length - 1] > 2) flush(); run.push(d); }); flush(); };
+  const on = f => c.all.filter(f).map(m => m.d - c.from);
+  [...new Set(c.all.filter(m => m.c === "PL" && m.gw).map(m => m.gw))].sort((a, b) => a - b).forEach(g => put(`GW${g}`, on(m => m.gw === g && m.c === "PL"), false));
+  put("FA Cup", on(m => m.c === "FA"), true); put("EFL Cup", on(m => m.c === "EFL"), true); put("Europe", on(m => /^U/.test(m.c)), true);
+  const out = []; own.forEach((o, d) => { const last = out[out.length - 1]; if (!o) return; if (last && last.to === d - 1 && last.label === o.label) last.to = d; else out.push({...o, at: d, to: d}); });
+  return out;
+}
+function viewCalendar(){
+  const c = calData(); if (!c) return D.calendar ? `<p class="lede">No matches left to show.</p>` : `<div class="empty-state"><p class="name" style="margin:0 0 6px">No calendar yet.</p><p class="lede">These numbers were saved before we had cup and European dates. The calendar appears with the next update.</p><button class="ghost small" data-fxmode="split">Back to Fixtures</button></div>`;
+  const mine = fjClubs(), own = c.rows.filter(r => mine.has(r.t.id)), end = dayWords(c.from + c.days - 1, {day: "numeric", month: "short"}), cupsEnd = c.to != null && c.to < c.from + c.days - 1 ? c.to - c.from : null;
+  const rows = (state.calMine ? own : [...c.rows]).sort((a, b) => (state.calSort === "busy" ? b.short - a.short || b.shown.length - a.shown.length : 0) || a.t.name.localeCompare(b.t.name)), busy = new Set(c.rows.flatMap(r => r.shown.map(m => m.i)));
+  const track = r => r.l.map((m, k) => {
+    let h = "";
+    if (m.rest > 0){ const a = Math.max(0, r.l[k - 1].i + 1), b = Math.min(c.days, m.i); if (b > a) h += `<div class="fj-g r${m.rest <= 2 ? 2 : m.rest === 3 ? 3 : 4}${cupsEnd != null && m.rest > 3 && m.i > cupsEnd ? " open" : ""}" style="--a:${a};--w:${b - a}"><span>${plural(m.rest, "day")}</span></div>`; }
+    if (m.i < 0 || m.i >= c.days) return h;
+    const cup = m.c !== "PL", when = new Date(m.ko).toLocaleString("en-GB", {timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}), what = cup ? CAL_CUP[m.c] || m.c : m.gw ? `GW${m.gw}` : "League";
+    const say = `${what}, ${when}: ${r.t.name} ${m.home ? "at home to" : "away to"} ${m.name}`, tag = cup ? m.c === "UECL" ? "ECL" : m.c : m.gw ? `GW${m.gw}` : "PL";
+    return h + (m.lf != null ? `<div class="fj-m d${xgClass(m.lf)}" style="--a:${m.i}" role="button" tabindex="0" data-match="${m.gw}:${m.home ? "h" : "a"}:${m.opp}" data-mteam="${r.t.id}" aria-label="${esc(say)}. ${f1(m.lf)} goals expected. Tap for the match."><span>${fjOpp(m.opp, 21)}${fjHA(m.home)}</span><b>${f1(m.lf)}</b></div>`
+      : `<div class="fj-m cup" style="--a:${m.i}" role="button" tabindex="0" data-calsay="${esc(say)}" aria-label="${esc(say)}"><span><small>${esc(tag)}</small>${fjHA(m.home)}</span>${m.opp ? fjOpp(m.opp, 21, "") : `<b>${esc(calShort(m.name))}</b>`}</div>`);
+  }).join("");
+  const names = id => state.squad.ids.map(x => P[x]).filter(p => p && p.t === id).map(p => esc(p.n)).join(", ");
+  queueMicrotask(() => calScroll(state.calX));   // a redraw keeps its place
+  return `<div class="fj-bar">${seg("calmine", [["0","All clubs"],["1",`Your clubs${own.length ? ` (${own.length})` : ""}`]], state.calMine ? "1" : "0", "Which clubs")}<button class="pillbtn" data-calsort="1" aria-label="${state.calSort === "busy" ? "Busiest first. Tap for A to Z" : "A to Z. Tap for busiest first"}">${state.calSort === "busy" ? "Busiest first" : "A to Z"} ▾</button></div>
+    <div class="fj-key words"><div class="fxkey" role="img" aria-label="Colour key: how good the match is for goals, from great to very hard">${FX_WORDS.map((w, k) => `<i class="d${k + 1}">${w}</i>`).join("")}</div></div>
+    <div class="fj-rk">Days between<span class="lg"> matches</span> <b class="r2">2 or fewer</b><b class="r3">3</b><b class="r4">4 or more</b><b class="ck">Cup or Europe</b></div>
+    ${!rows.length ? `<p class="lede">Load your team, or add players in Squad, to see only the clubs you own players from.</p>` : `<div class="fj-cal" style="--d:${c.days}"><div class="fj-dates"><div class="fj-in"><div class="fj-l"><div class="fj-cn">Short rests to ${end}</div><div class="fj-tr">${calSpans(c).map(s => `<div class="fj-sp ${s.cup ? "cup" : ""} ${s.to - s.at > 2 ? "long" : ""}" style="--a:${s.at};--w:${s.to - s.at + 1}"><span>${s.label}</span></div>`).join("")}${Array.from({length: c.days}, (_, i) => `<div class="fj-day ${busy.has(i) ? "" : "off"}" style="--a:${i}"><em>${dayWords(c.from + i, {weekday: "short"})}</em> ${new Date((c.from + i) * 864e5).getUTCDate()}</div>`).join("")}</div></div></div></div>
+      <div class="fj-box"><div class="fj-in ${state.calMine ? "mine" : ""}">${rows.map(r => `<div class="fj-l" role="group" aria-label="${esc(r.t.name)}: ${plural(r.short, "short rest")}"><div class="fj-cn" data-team="${r.t.id}" role="button" tabindex="0" aria-label="${esc(r.t.name)}, ${plural(r.short, "short rest")}${state.calMine ? `. Yours: ${names(r.t.id)}` : ""}">${fjDot(mine.has(r.t.id))}${badge(r.t.id, 28)}<span><b>${fjName(r.t)}</b><small>${r.short} short<span class="lg"> rest${r.short === 1 ? "" : "s"}</span></small>${state.calMine ? `<small class="who">${names(r.t.id)}</small>` : ""}</span></div><div class="fj-tr">${track(r)}</div></div>`).join("")}</div></div></div>`}
+    <p class="fj-note">A league match shows the goals the club should score, coloured as in the Fixtures table. A short rest is 2 full days or fewer between matches: Wednesday night to Saturday is 2. ${cupsEnd != null ? `No cup or European matches are listed after ${dayWords(c.to, {day: "numeric", month: "short"})}, because those rounds aren’t drawn yet, so the long gaps after it (dotted) may fill up.` : "Cup and European rounds that aren’t drawn yet are missing, so clubs that go through will get busier."} Managers may change their team more after a short rest, but we haven’t tested how much it matters. Dates are UK dates.</p>`;
+}
+const calScroll = x => { const b = $(".fj-box"); if (!b) return; if (b.scrollLeft !== x) b.scrollLeft = x; b.previousElementSibling.scrollLeft = b.scrollLeft; };
+// the dates stay on screen as you scroll down, and follow the matches as you scroll across
+document.addEventListener("scroll", e => { const b = e.target; if (b.classList && b.classList.contains("fj-box")){ state.calX = b.scrollLeft; b.previousElementSibling.scrollLeft = b.scrollLeft; } }, {capture: true, passive: true});
+
+/* Matches: one card a match. The odds that moved come from the first figures we saved for it (book.was) */
+function oddsMove(f){
+  const b = f.book, a = b && b.was; if (!a || a.ph == null || a.pa == null || b.ph == null || b.pa == null || !a.at) return null;
+  const w = v => Math.round(100 * v), h = w(b.ph) - w(a.ph), l = w(b.pa) - w(a.pa), home = Math.abs(h) >= Math.abs(l);
+  return {t: home ? f.h : f.a, from: home ? a.ph : a.pa, to: home ? b.ph : b.pa, by: home ? h : l, at: a.at};
+}
+const oddsSince = at => { const n = ukDay(Date.now()) - ukDay(at); return n <= 0 ? "earlier today" : n === 1 ? "yesterday" : n < 7 ? `on ${dayWords(ukDay(at), {weekday: "long"})}` : `on ${dayWords(ukDay(at), {day: "numeric", month: "short"})}`; };
+const moveLine = (f, least = 3) => { const m = oddsMove(f); return m && Math.abs(m.by) >= least ? `<p class="fj-od">Bookmakers alone: ${esc(T[m.t].name)} <b>${pct(m.to)}</b> to win, ${m.by > 0 ? "up" : "down"} from ${pct(m.from)} ${oddsSince(m.at)}.</p>` : ""; };
+function matchCard(f, withDay){
+  const H = T[f.h], A = T[f.a], g = f.gw, i = LONG.indexOf(g), o = outcome(f.lh, f.la), {gap} = matchOdds(f), ch = Math.exp(-f.la), ca = Math.exp(-f.lh), sc = scorelines(f.lh, f.la);
+  const mine = id => state.squad.ids.map(x => P[x]).filter(p => p && p.t === id).sort((a, b) => epL(b, i) - epL(a, i));
+  const mh = mine(f.h), ma = mine(f.a), list = (l, r) => `<div class="${r ? "r" : ""}">${l.map(p => `<span><i>${esc(p.n)}</i><b>${f1(epL(p, i))}</b></span>`).join("")}</div>`;
+  const ko = f.ko ? new Date(f.ko).toLocaleString("en-GB", {...(withDay ? {weekday: "short"} : {}), hour: "2-digit", minute: "2-digit"}).replace(",", "") : "Time to be set", odds = moveLine(f);
+  const say = `${H.name} v ${A.name}, ${ko}. Goals expected ${f1(f.lh)} and ${f1(f.la)}. Clean sheet chance ${pct(ch)} and ${pct(ca)}. Likeliest scores ${sc.map(([a, b, p]) => `${a}–${b} ${pct(p)}`).join(", ")}. ${H.name} win ${pct(o.w)}, draw ${pct(o.d)}, ${A.name} win ${pct(o.l)}.${odds ? " " + odds.replace(/<[^>]+>/g, "") : ""}${mh.length + ma.length ? ` Your players: ${mh.concat(ma).map(p => `${p.n} ${f1(epL(p, i))}`).join(", ")}.` : ""} Tap for the match.`;
+  const nums = (x, c) => `<div class="fj-bx"><div class="d${xgClass(x)}"><b>${f1(x)}</b><small>goals</small></div><div class="d${csClass(c)}"><b>${pct(c)}</b><small>clean sheet</small></div></div>`;
+  return `<section class="fj-card" data-match="${g}:h:${f.a}" data-mteam="${f.h}" role="button" tabindex="0" aria-label="${esc(say)}">
+    <div class="fj-ct"><span>${badge(f.h, 34)}${esc(H.name)}</span><small>${esc(ko)}</small><span class="r">${esc(A.name)}${badge(f.a, 34)}</span></div>
+    <div class="fj-cb">${nums(f.lh, ch)}<div class="fj-sc"><small>Likely scores</small>${sc.map(([a, b, p]) => `<div><b>${a}–${b}</b><span>${pct(p)}</span></div>`).join("")}</div>${nums(f.la, ca)}</div>
+    <div class="fj-win"><i class="h" style="flex:${o.w}"></i><i class="d" style="flex:${o.d}"></i><i class="a" style="flex:${o.l}"></i></div>
+    <div class="fj-wl"><span><b>${pct(o.w)}</b> win</span><span>${pct(o.d)} draw</span><span class="r"><b>${pct(o.l)}</b> win</span></div>${odds}
+    ${gap ? `<p class="fj-od"><b>Odds differ.</b> Bookmakers give ${esc(gap.t.name)} ${pct(gap.them)} to win, our model ${pct(gap.us)}.</p>` : ""}
+    ${mh.length + ma.length ? `<div class="fj-you ${mh.length && ma.length ? "" : "one"}">${mh.length ? list(mh) : ""}${ma.length ? list(ma, 1) : ""}</div>` : ""}</section>`;
+}
+function viewMatches(){
+  const i = Math.max(0, Math.min(state.mGw || 0, LONG.length - 1)), g = LONG[i], all = D.fixtures.filter(f => f.gw === g), mineT = fjClubs(), moves = all.map(oddsMove).filter(Boolean), big = moves.filter(m => Math.abs(m.by) >= 3).length;
+  const fx = state.mMine ? all.filter(f => mineT.has(f.h) || mineT.has(f.a)) : [...all], goals = f => f.lh + f.la, fav = f => { const o = outcome(f.lh, f.la); return Math.max(o.w, o.l); };
+  fx.sort(state.mSort === "goals" ? (a,b) => goals(b) - goals(a) : state.mSort === "fav" ? (a,b) => fav(b) - fav(a) : (a,b) => String(a.ko).localeCompare(String(b.ko)));
+  let html = "", day = null;
+  fx.forEach(f => { if (state.mSort === "ko" && f.ko){ const dd = new Date(f.ko).toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "short"}).replace(",", ""); if (dd !== day){ day = dd; html += `<h4 class="mday">${esc(dd)}</h4>`; } } html += matchCard(f, state.mSort !== "ko"); });
+  const opt = (k, l) => `<option value="${k}" ${state.mSort === k ? "selected" : ""}>${l}</option>`;
+  return `<div class="fj-tools"><span class="gwmini"><button class="ibtn" data-mgw="-1" ${i === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${g}</b><button class="ibtn" data-mgw="1" ${i >= LONG.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button></span>
+      <button class="pillbtn ${state.mMine ? "on" : ""}" data-mmine="1" aria-pressed="${state.mMine}">Your matches</button>
+      <select id="msortsel" aria-label="Sort matches">${opt("ko", "Kick-off")}${opt("goals", "Most goals")}${opt("fav", "Favourites")}</select></div>
+    <p class="sub">${!moves.length ? "Tap a match for more." : big ? `Odds moved 3+ points in ${big} of ${plural(moves.length, "match", "matches")}.` : "The odds have hardly moved so far."} <button class="term" data-mhelp="1">How to read this</button></p>
+    ${html ? `<div class="fj-grid">${html}</div>` : `<p class="lede">No matches${state.mMine ? " involving your players" : ""} in GW${g}.</p>`}`;
+}
+function openMatchesHelp(){
+  const o = D.meta.odds || {};
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the matches</h2>
+    <p class="lede"><b>Goals</b> (how many we expect) and <b>clean sheet</b> (the chance of not conceding) are the figures our projections use, coloured as on the Fixtures page: green is a good match for that team’s attackers (goals) or defenders (clean sheet), red a hard one. Each team’s numbers are on its own side of the card.</p>
+    <p class="lede"><b>Likely scores</b> are the three likeliest. Even the first one usually happens only about one time in ten.</p>
+    <p class="lede"><b>The bar</b> shows the chance of a home win, a draw and an away win, from the same figures. ${o.weight != null ? `For the coming gameweek they’re ${pct(o.weight)} bookmakers and the rest our own model` : "For the coming gameweek they mix our own model with the bookmakers"}, because the mix beat either on its own in testing. Later gameweeks have no odds yet, so they’re our model only.</p>
+    <p class="lede"><b>Bookmakers alone</b> appears when a team’s chance of winning has moved 3 points or more since we first saved the odds for that match. That often follows team news. <b>Odds differ</b> appears when the bookmakers and our own model are 8 points or more apart. Tap the match to see both.</p>
+    <p class="lede"><b>Your players</b> are under their team, with their projected points for that gameweek.</p>
+    <p class="lede">On the match page, <b>One-sided</b> means a team has a 60%+ chance of winning, <b>Open game</b> 3 or more goals expected, and <b>Tight game</b> 2.3 or fewer.</p>${sheetFoot()}`;
+  showSheet();
+}
+
+/* One line about the data on every page: when it was updated, and the matches it hasn't got yet, with the list on tap */
+function pendNote(){
+  const pend = (D.meta.pending || []).filter(f => T[f.h] && T[f.a]), nameF = f => `${esc(T[f.h].name)} v ${esc(T[f.a].name)}`, inGws = l => andList([...new Set(l.map(f => f.gw))].sort((a, b) => a - b).map(g => `GW${g}`));
+  // played over three hours ago but not in the numbers yet, or still to come
+  const late = pend.filter(f => f.ko && Date.now() - new Date(f.ko).getTime() > 3 * 36e5), toCome = pend.filter(f => !late.includes(f));
+  const long = [late.length ? `Not in these numbers yet: ${late.length > 4 ? `${late.length} matches from ${inGws(late)}` : `${late.map(nameF).join("; ")} (${inGws(late)})`}. They’ll update once the results reach us.` : "",
+    toCome.length ? `Still to play from ${inGws(toCome)}: ${toCome.map(f => `${nameF(f)}${f.ko ? ", " + dayTime(f.ko) : ""}`).join("; ")}. The numbers refresh once ${toCome.length === 1 ? "it’s" : "they’re"} in.` : ""].filter(Boolean);
+  const n = (l, end) => `${plural(l.length, `${inGws(l)} match`, `${inGws(l)} matches`)} ${end}`;
+  return {long, short: toCome.length ? n(toCome, "to come") + (late.length ? `, ${late.length} not counted yet` : "") : late.length ? n(late, "not counted yet") : ""};
+}
+function freshness(){
+  const el = $("#dataNote"), more = $("#pendMore"); if (!el || !D) return;
+  const age = (Date.now() - new Date(D.meta.generated).getTime()) / 36e5, stale = age > 16 && !CHECKING, p = pendNote(), open = !!p.short && !!state.pendOpen;
+  const after = stale ? ` That’s ${age >= 48 ? Math.round(age / 24) + " days" : Math.round(age) + " hours"} ago, so an update may have been missed.` : CHECKING ? " Checking for newer numbers…" : "";
+  const put = (e, h) => { if (e.dataset.was !== h){ const f = e.contains(document.activeElement); e.innerHTML = h; e.dataset.was = h; const b = f && e.querySelector("button"); if (b) b.focus({preventScroll: true}); } };
+  el.classList.toggle("stale", stale);
+  put(el, `Updated ${dayTime(D.meta.generated)}, ${p.short ? `<button class="term" data-pend="1" aria-expanded="${open}" aria-controls="pendMore">${p.short}</button>` : `with every match up to GW${D.meta.last_gw}`}${after ? "." + after : ""}`);
+  if (more){ more.hidden = !open; put(more, p.short ? p.long.map(x => `<p class="pending">${x}</p>`).join("") : ""); }
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-fxwk],[data-calmine],[data-calsort],[data-calsay],[data-pend]"); if (!b) return; const d = b.dataset;
+  if (d.fxwk){ state.fxWk = !state.fxWk; softScroll(render); }
+  else if (d.calmine){ state.calMine = d.calmine === "1"; softScroll(render); }
+  else if (d.calsort){ state.calSort = state.calSort === "busy" ? "az" : "busy"; softScroll(render); }
+  else if (d.calsay) toast(d.calsay);
+  else { state.pendOpen = !state.pendOpen; freshness(); } });
+
 // the five colours in words, as on the Squad pitch, with the figures each one covers
 function fxScale(mode){
   diffBins(); const range = (b, show, st) => [`${show(b[3])}+`, ...[2, 1, 0].map(k => { const lo = show(b[k]), hi = show(b[k + 1] - st); return b[k + 1] - b[k] < st * 1.5 ? lo : `${lo.replace("%", "")}–${hi}`; }), `<${show(b[0])}`];
   const g = range(XG_BINS, f1, 0.1), c = range(CS_BINS, x => `${Math.round(x * 100)}%`, 0.01), rows = mode === "both" ? [g, c] : [mode === "def" ? c : g];
   return `<div class="fxkey fxscale" role="img" aria-label="${FX_WORDS.map((w, k) => `${w}: ${rows.map(r => r[k].replace("<", "under ")).join(" goals, ")}${mode === "both" ? " clean sheet" : mode === "def" ? " clean sheet chance" : " goals"}`).join(". ")}">${FX_WORDS.map((w, k) => `<i class="d${k + 1}">${w}${rows.map(r => `<small>${r[k].replace("<", "&lt;")}</small>`).join("")}</i>`).join("")}</div>`;
-}
-document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest("[data-fxwk]"))) return; state.fxWk = !state.fxWk; softScroll(render); const b = document.querySelector("#view [data-fxwk]"); if (b) b.focus({preventScroll: true}); });
-function openFxHelp(){
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the fixtures</h2>
-    <p class="lede"><b>Attackers</b> shows the goals each team is expected to score, from the model’s team ratings and, for the next round, bookmaker odds. <b>Defenders</b> shows the chance of keeping a clean sheet. <b>Both</b> puts goals on top and the clean-sheet chance underneath, each coloured for its own side.</p>
-    <p class="lede"><b>The colours</b> compare each match with all the others in the next ${GWS.length} gameweeks, in five steps from great to very hard. The key says which numbers each colour covers. They’re the same colours as on your Squad pitch.</p>
-    <p class="lede">Teams are listed best first. Under each name is the total for the weeks you’ve chosen, or “Easier GW20+” or “Harder GW20+” when the fixtures turn during them. In <b>Both</b>, tap Attack or Defence to sort by one of them.</p>
-    <p class="lede">Choose how many weeks you see, up to ${FXLIST().length}, with the weeks button or slider. At one week, arrows step through the gameweeks. Tap any match for likely scores and the referee, or a team for everything about it.</p>${sheetFoot()}`;
-  showSheet();
 }
 function openMatch(g, side, opp, teamId){
   const h = side === "h" ? teamId : opp, a = side === "h" ? opp : teamId;
@@ -5272,7 +5391,7 @@ function openMatch(g, side, opp, teamId){
   const H = T[h], A = T[a];
   if (!f){ const l = (FX[teamId][g] || []).find(x => x.opp === opp); toast(l ? `${T[teamId].short}: ${f1(l.lf)} goals expected, ${pct(Math.exp(-l.la))} clean sheet` : "No details for this match"); return; }
   const o = outcome(f.lh, f.la), sc = scorelines(f.lh, f.la), r = f.ref, tag = matchTag(f, o);
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">${dot(h)}${esc(H.name)} v ${dot(a)}${esc(A.name)}</h2>
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle" class="fj-vs">${badge(h, 30)}<span>${esc(H.name)} v ${esc(A.name)}</span>${badge(a, 30)}</h2>
     <p class="sub">GW${g}${f.ko ? `, ${dayTime(f.ko)}` : ""}${tag ? ` · <b>${tag[0]}</b>` : ""}</p>
     <div class="triple"><div><small>${esc(H.short)} goals</small><b>${f2(f.lh)}</b><em>expected</em></div><div><small>Result</small><b style="font-size:15px">${pct(o.w)} · ${pct(o.d)} · ${pct(o.l)}</b><em>${esc(H.short)} win · draw · ${esc(A.short)} win</em></div><div><small>${esc(A.short)} goals</small><b>${f2(f.la)}</b><em>expected</em></div></div>
     ${matchBars(f)}
@@ -5405,20 +5524,6 @@ function liveCard(){
     <button class="linkrow" data-goto="live"><span><b>Your rank and leagues</b><small>How GW${L.gw} finished</small></span><i>›</i></button></section>`;
 }
 /* ---------- v6.23: bookies cards, luck bars, leagues, quick player views ---------- */
-function bookieCard(f){
-  const b = f.book, H = T[f.h], A = T[f.a], csH = Math.exp(-b.la), csA = Math.exp(-b.lh), mcsH = Math.exp(-f.ma), mcsA = Math.exp(-f.mh);
-  const dH = b.lh - f.mh, dA = b.la - f.ma, big = Math.max(Math.abs(dH), Math.abs(dA));
-  const tag = big >= 0.5 ? ["Big disagreement", "warn"] : big >= 0.25 ? ["Some disagreement", "flat"] : ["Agree", "up"];
-  const max = Math.max(b.lh, b.la, f.mh, f.ma, 1) * 1.1, W = v => `${100 * v / max}%`;
-  const say = (t, d) => d >= 0.25 ? `Bookies expect more ${esc(t.name)} goals than we do: a boost for ${esc(t.short)} attackers.` : d <= -0.25 ? `Bookies expect fewer ${esc(t.name)} goals than we do: a little caution on ${esc(t.short)} attackers.` : "";
-  const lines = [Math.abs(dH) >= Math.abs(dA) ? say(H, dH) : say(A, dA)].filter(Boolean);
-  const csBest = csH >= csA ? [H, csH, mcsH] : [A, csA, mcsA];
-  lines.push(`${esc(csBest[0].short)} clean sheet: ${pct(csBest[1])} on the odds${Math.abs(csBest[1] - csBest[2]) >= 0.06 ? `, ${pct(csBest[2])} for us` : ", same as us"}.`);
-  return `<article class="bk club2" style="--c1:${clubCol(f.h)};--c2:${clubCol(f.a)}"><div class="bkh"><b>${esc(H.name)} v ${esc(A.name)}</b><span class="vtag ${tag[1]}">${tag[0]}</span></div>
-    <div class="wdl"><i style="width:${100 * b.ph}%;background:#1D9E75">${b.ph >= 0.16 ? `${esc(H.short)} ${pct(b.ph)}` : ""}</i><i style="width:${100 * b.pd}%;background:#888780">${b.pd >= 0.12 ? pct(b.pd) : ""}</i><i style="width:${100 * b.pa}%;background:#D6453A">${b.pa >= 0.16 ? `${esc(A.short)} ${pct(b.pa)}` : ""}</i></div>
-    <div class="bkgrid">${[[H, b.lh, f.mh], [A, b.la, f.ma]].map(([t, bk, md]) => `<span>${esc(t.short)} goals</span><div class="bkb"><i class="o" style="width:${W(bk)}"></i><i class="m" style="width:${W(md)}"></i></div><b>${f1(bk)} <small>v ${f1(md)}</small></b>`).join("")}</div>
-    <p class="bkw">${lines.join(" ")}</p><div class="sub">Over 2.5 goals: ${pct(b.po)}. Dark bar: the odds. Light bar: our model.</div></article>`;
-}
 function luckTag(a, b){
   // a: goals minus xG (positive = scoring more than chances); b: conceded minus xGA (negative = conceding fewer)
   const att = a >= 2 ? "lucky" : a <= -2 ? "unlucky" : null, def = b <= -2 ? "lucky" : b >= 2 ? "unlucky" : null;
@@ -5609,12 +5714,6 @@ function statusStrip(){
   if (!left) return "";
   return `<button class="sstrip ${cls}" ${go}><span>${esc(left)}</span><span>${esc(right)}</span></button>`;
 }
-function freshness(){
-  const el = $("#dataNote"); if (!el || !D) return;
-  const age = (Date.now() - new Date(D.meta.generated).getTime()) / 36e5, stale = age > 16 && !CHECKING;
-  el.classList.toggle("stale", stale);
-  el.innerHTML = `<span>Built on every match and shot up to GW${D.meta.last_gw}. </span>Updated ${dayTime(D.meta.generated)}.${stale ? ` That’s ${age >= 48 ? Math.round(age / 24) + " days" : Math.round(age) + " hours"} ago, so an update may have been missed.` : CHECKING ? " Checking for newer numbers…" : ""}`;
-}
 // search from anywhere
 function searchResults(){
   const nq = norm(state.gq);
@@ -5653,7 +5752,7 @@ const GUIDE_STORE = "fpllab.guide.v1";
 const TIP_STORE = "fpllab.tips.v1";
 const TIPS = {
   players: "Every player has a verdict and a pick score out of 100. Tap anyone for the reasons.",
-  fixtures: "Each box is one match: the opponent, H or A, and the goals expected (attackers) or the chance of a clean sheet (defenders). The key says what each colour means. Tap a match for likely scores.",
+  fixtures: "The big number is the goals a team should score, or its chance of a clean sheet. The badge is who they play, H or A is where. The key says what each colour means. Tap a match for likely scores.",
   captain: "Swipe the cards for different ways to pick: our pick, the easy choice, the highest ceiling and what the top 500 are doing.",
   teams: "Tap a team for its shot maps, recent form, best players and set-piece takers.",
   squad: "Show my plans compares your best transfers, a second choice and none. Then tap a move, or a player on the pitch, to try someone else.",
@@ -7375,7 +7474,7 @@ function pickProfile(k){
     state.wantProf = k; delete state.profErr[k]; toast(`${PROFILES[k][0]} opens as soon as it’s ready`); if (state.profBusy || state.solving) drawPlans(); else solveOthers(false); return; }
   RULES.risk = k; VERDICTS = null; RULES.result = null; persistPlans(); softScroll(render);
 }
-const backTo = (el, l = ["risk", "pqtile", "pqba", "gwstep", "wipath", "planv", "pqpick", "pqreps", "pqreset", "pqladder", "pqopen", "planapply", "planp", "pmenu", "ftfix", "draftmenu", "rules", "alts", "plancmp"]) => { const k = el && el.dataset && l.find(x => el.dataset[x] != null); if (el && el.matches && el.matches("details[data-fold] > summary")) return `[data-fold="${el.parentNode.dataset.fold}"] > summary`; return k ? `[data-${k}="${el.dataset[k]}"]` : el && el.id ? "#" + el.id : null; };
+const backTo = (el, l = ["risk", "pqtile", "pqba", "gwstep", "wipath", "planv", "pqpick", "pqreps", "pqreset", "pqladder", "pqopen", "planapply", "planp", "pmenu", "ftfix", "draftmenu", "rules", "alts", "plancmp", "fxmode", "splitsort", "fxwk", "fxone", "mgw", "mmine", "calmine", "calsort", "pend"]) => { const k = el && el.dataset && l.find(x => el.dataset[x] != null); if (el && el.matches && el.matches("details[data-fold] > summary")) return `[data-fold="${el.parentNode.dataset.fold}"] > summary`; return k ? `[data-${k}="${el.dataset[k]}"]` : el && el.id ? "#" + el.id : null; };
 const softScroll = f => { const y = window.scrollY, q = backTo(document.activeElement); f(); window.scrollTo(0, y); const b = q && $(q); if (b) b.focus({preventScroll: true}); };
 // how far a plan's total can drift from the average team's over its weeks
 const planSwing = res => Math.sqrt(res.steps.reduce((a, st) => a + weekStats(stepModel(st)).dsd ** 2, 0));
@@ -8552,21 +8651,6 @@ function matchOdds(f){
   return {ours, bk, gap};
 }
 const mainCol = id => { const c = colours(id); return c[0] === "#F5F5F5" ? c[1] : c[0]; };
-function matchCard(f, withDay){
-  const H = T[f.h], A = T[f.a], g = f.gw, i = LONG.indexOf(g), o = outcome(f.lh, f.la), {gap} = matchOdds(f), ch = Math.exp(-f.la), ca = Math.exp(-f.lh);
-  const mine = id => state.squad.ids.map(x => P[x]).filter(p => p && p.t === id).sort((a, b) => epL(b, i) - epL(a, i));
-  const mh = mine(f.h), ma = mine(f.a), list = (l, r) => `<div class="${r ? "r" : ""}">${l.map(p => `<span><i>${esc(p.n)}</i><b>${f1(epL(p, i))}</b></span>`).join("")}</div>`;
-  const ko = f.ko ? new Date(f.ko).toLocaleString("en-GB", {...(withDay ? {weekday: "short"} : {}), hour: "2-digit", minute: "2-digit"}).replace(",", "") : "Time to be set";
-  const say = `${H.name} v ${A.name}, ${ko}. Goals expected ${f1(f.lh)} and ${f1(f.la)}. Clean sheet chance ${pct(ch)} and ${pct(ca)}. ${H.name} win ${pct(o.w)}, draw ${pct(o.d)}, ${A.name} win ${pct(o.l)}.${mh.length + ma.length ? ` Your players: ${mh.concat(ma).map(p => `${p.n} ${f1(epL(p, i))}`).join(", ")}.` : ""} Tap for the match.`;
-  return `<section class="mxc" data-match="${g}:h:${f.a}" data-mteam="${f.h}" role="button" tabindex="0" aria-label="${esc(say)}">
-    <div class="mxt"><span>${dot(f.h)}${esc(H.name)}</span><small>${esc(ko)}</small><span class="r">${dot(f.a)}${esc(A.name)}</span></div>
-    <div class="mxn"><b class="mxg d${xgClass(f.lh)}">${f1(f.lh)}</b><small>goals expected</small><b class="mxg r d${xgClass(f.la)}">${f1(f.la)}</b>
-      <b class="d${csClass(ch)}">${pct(ch)}</b><small>clean sheet</small><b class="r d${csClass(ca)}">${pct(ca)}</b></div>
-    <div class="mxw"><i style="width:${100 * o.w}%;background:${visibleColour(f.h)}"></i><i class="d" style="width:${100 * o.d}%"></i><i style="width:${100 * o.l}%;background:${visibleColour(f.a)}"></i></div>
-    <div class="mxl"><span><b>${pct(o.w)}</b> win</span><span>${pct(o.d)} draw</span><span class="r"><b>${pct(o.l)}</b> win</span></div>
-    ${gap ? `<p class="mxo"><b>Odds differ.</b> Bookmakers give ${esc(gap.t.name)} ${pct(gap.them)} to win, our model ${pct(gap.us)}.</p>` : ""}
-    ${mh.length + ma.length ? `<div class="mxy ${mh.length && ma.length ? "" : "one"}">${mh.length ? list(mh) : ""}${ma.length ? list(ma, 1) : ""}</div>` : ""}</section>`;
-}
 // both win bars, for the match page
 function matchBars(f){
   const H = T[f.h], A = T[f.a], {ours, bk, gap} = matchOdds(f), b = f.book, nb = b && b.src ? (b.src.match(/(\d+) bookmakers/) || [])[1] : null;
@@ -8574,35 +8658,9 @@ function matchBars(f){
   const bar = (o, faded) => `<div class="wdl2 ${faded ? "wbk" : ""}">${part(o.w, mainCol(f.h), esc(H.short))}${part(o.d, "#888780", "Draw", "dr")}${part(o.l, mainCol(f.a), esc(A.short))}</div>`;
   return `<h3>Who wins?</h3><div class="mclab">FPL Lab model</div>${bar(ours)}
     ${bk ? `<div class="mclab">Bookmakers${nb ? `, average of ${nb}` : ""}</div>${bar(bk, true)}
-    ${gap ? `<p class="mwhy">Bookmakers rate ${esc(gap.t.name)}’s chances ${gap.them > gap.us ? "higher" : "lower"} than we do: ${pct(gap.them)} against our ${pct(gap.us)}.</p>` : ""}
+    ${gap ? `<p class="mwhy">Bookmakers rate ${esc(gap.t.name)}’s chances ${gap.them > gap.us ? "higher" : "lower"} than we do: ${pct(gap.them)} against our ${pct(gap.us)}.</p>` : ""}${moveLine(f, 1)}
     <p class="sub">Goals expected: our model says ${f2(f.mh != null ? f.mh : f.lh)} v ${f2(f.ma != null ? f.ma : f.la)}, the odds ${f2(b.lh)} v ${f2(b.la)}. The figures at the top mix the two, and so do our projections.</p>`
     : `<p class="sub">${D.fixtures.some(x => x.gw === f.gw && x.book) ? "We don’t have odds for this match, so it’s our model only." : `Odds aren’t out yet for GW${f.gw}, so it’s our model only.`}</p>`}`;
-}
-function viewMatches(){
-  const i = Math.max(0, Math.min(state.mGw || 0, LONG.length - 1)), g = LONG[i];
-  let fx = D.fixtures.filter(f => f.gw === g);
-  const mineT = new Set(state.squad.ids.map(id => P[id] && P[id].t).filter(Boolean));
-  if (state.mMine) fx = fx.filter(f => mineT.has(f.h) || mineT.has(f.a));
-  const goals = f => f.lh + f.la, fav = f => { const o = outcome(f.lh, f.la); return Math.max(o.w, o.l); };
-  fx.sort(state.mSort === "goals" ? (a,b) => goals(b) - goals(a) : state.mSort === "fav" ? (a,b) => fav(b) - fav(a) : (a,b) => String(a.ko).localeCompare(String(b.ko)));
-  let html = "", day = null;
-  fx.forEach(f => { if (state.mSort === "ko" && f.ko){ const dd = new Date(f.ko).toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "short"}); if (dd !== day){ day = dd; html += `<h4 class="mday">${esc(dd)}</h4>`; } } html += matchCard(f, state.mSort !== "ko"); });
-  const o = D.meta.odds || {};
-  return `<div class="mxtools"><span class="gwmini"><button class="ibtn" data-mgw="-1" ${i === 0 ? "disabled" : ""} aria-label="Previous gameweek">‹</button><b>GW${g}</b><button class="ibtn" data-mgw="1" ${i >= LONG.length - 1 ? "disabled" : ""} aria-label="Next gameweek">›</button></span>
-      <button class="pillbtn ${state.mMine ? "on" : ""}" data-mmine="1" aria-pressed="${state.mMine}">Your matches</button>
-      <select id="msortsel" aria-label="Sort matches"><option value="ko" ${state.mSort === "ko" ? "selected" : ""}>Kick-off</option><option value="goals" ${state.mSort === "goals" ? "selected" : ""}>Most goals</option><option value="fav" ${state.mSort === "fav" ? "selected" : ""}>Favourites</option></select></div>
-    <p class="sub">Tap a match for more. <button class="term" data-mhelp="1">How to read this</button></p>
-    ${html ? `<div class="mxgrid">${html}</div>` : `<p class="lede">No matches${state.mMine ? " involving your players" : ""} in GW${g}.</p>`}`;
-}
-function openMatchesHelp(){
-  const o = D.meta.odds || {};
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How to read the matches</h2>
-    <p class="lede"><b>Goals expected</b> and <b>clean sheet</b> are the figures our projections use, coloured as on the Fixtures page: green is a good match for that team’s attackers (goals) or defenders (clean sheet), red a hard one. Each team’s numbers are on its own side of the card.</p>
-    <p class="lede"><b>The bar</b> shows the chance of a home win, a draw and an away win, from the same figures. ${o.weight != null ? `For the coming gameweek they’re ${pct(o.weight)} bookmakers and the rest our own model` : "For the coming gameweek they mix our own model with the bookmakers"}, because the mix beat either on its own in testing. Later gameweeks have no odds yet, so they’re our model only.</p>
-    <p class="lede"><b>Odds differ</b> appears when the bookmakers and our own model are 8 points or more apart on a team’s chance of winning. Tap the match to see both.</p>
-    <p class="lede"><b>Your players</b> are under their team, with their projected points for that gameweek.</p>
-    <p class="lede">On the match page, even the likeliest score usually happens only about one time in ten. <b>One-sided</b> means a team has a 60%+ chance of winning, <b>Open game</b> 3 or more goals expected, and <b>Tight game</b> 2.3 or fewer.</p>${sheetFoot()}`;
-  showSheet();
 }
 // Swings: Fixtures (schedule only) and Form (recent output against the forecast), attack or defence
 state.swMode = state.swMode || "fix"; state.swSide = state.swSide || "att";
@@ -9061,8 +9119,8 @@ document.addEventListener("click", e => {
   else if (d.tcsrc){ state.tcSrc = d.tcsrc; openChipSheet("tc"); }
   else if (d.lbm){ state.lb.m = d.lbm; render(); }
   else if (d.lbmin){ state.lb.min = +d.lbmin; render(); }
-  else if (d.mgw){ state.mGw = Math.max(0, Math.min(LONG.length - 1, (state.mGw || 0) + +d.mgw)); render(); }
-  else if (d.mmine){ state.mMine = !state.mMine; render(); }
+  else if (d.mgw){ state.mGw = Math.max(0, Math.min(LONG.length - 1, (state.mGw || 0) + +d.mgw)); fjStep("mgw", d.mgw); }
+  else if (d.mmine){ state.mMine = !state.mMine; softScroll(render); }
   else if (d.mhelp){ openMatchesHelp(); }
   else if (d.swmode){ state.swMode = d.swmode; render(); }
   else if (d.swside){ state.swSide = d.swside; render(); }
@@ -9122,9 +9180,8 @@ document.addEventListener("click", e => {
   else if (d.sqshow){ state.sqShow = d.sqshow; if (state.planView === "table") state.planView = "plans"; render(); redoPitchMenu("sqshow", d.sqshow); }
   else if (d.match){ const [g, side, opp] = d.match.split(":"); if (d.mteam){ openMatch(+g, side, +opp, +d.mteam); } else { const tr = el.closest("tr"), tc = tr && tr.querySelector("[data-team]"); if (tc) openMatch(+g, side, +opp, +tc.dataset.team); } }
   else if (d.fxhelp){ openFxHelp(); }
-  else if (d.bothsort){ state.bothSort = d.bothsort; render(); }
   else if (d.ahead){ setAhead(+d.ahead); if (state.pl.sort === "next" || state.pl.sort === "six") state.pl.sort = +d.ahead === 1 ? "next" : "six"; render(); announce(`Looking ahead ${d.ahead} week${d.ahead === "1" ? "" : "s"}`); }
-  else if (d.fxone){ state.fxOne = Math.max(0, Math.min(LONG.length - 1, (state.fxOne || 0) + +d.fxone)); render(); }
+  else if (d.fxone){ state.fxOne = Math.max(0, Math.min(LONG.length - 1, (state.fxOne || 0) + +d.fxone)); fjStep("fxone", d.fxone); }
   else if (d.pitchshow){ state.pitchShow = d.pitchshow; render(); redoPitchMenu("pitchshow", d.pitchshow); }
   else if (d.pmenu){ openPitchMenu(); }
   else if (d.draftrm !== undefined){ const m = draftMoves()[+d.draftrm]; if (m) draftChange(() => { draftMoves().splice(+d.draftrm, 1); }, `${moveNames([m])} taken off the draft`); }
@@ -9144,7 +9201,7 @@ document.addEventListener("click", e => {
   else if (d.venuetoggle){ state.venueMode = !state.venueMode; try { localStorage.setItem("fpllab.venue.v1", state.venueMode ? "on" : "off"); } catch(e) {} applyWhatIfs(); render(); toast(state.venueMode ? "Using each team’s home and away record, including xGC" : "Back to the normal projections"); }
   else if (d.formtoggle){ state.formMode = !state.formMode; try { localStorage.setItem("fpllab.form.v1", state.formMode ? "on" : "off"); } catch(e) {} applyFormMode(); render(); toast(state.formMode ? "Showing every projection as if recent team form continues" : "Back to the normal projections"); }
   else if (d.key){ openKey(); }
-  else if (d.splitsort){ state.splitSort = d.splitsort; render(); }
+  else if (d.splitsort){ state.splitSort = d.splitsort; softScroll(render); }
   else if (d.ruletoggle){ const id = +d.pid, r = ruleFor(id); if (r && r.kind === d.ruletoggle){ clearRule(id); saveRules(); } else setRule(d.ruletoggle, id);
     render(); if ($("#sheet").open){ if ($("#sheet").classList.contains("psheet")) openPitchPlayer(id); else openPlayer(id); } }
   else if (d.planswitch !== undefined){ if (el.closest("#sheet")) closeSheet(); switchPlan(+d.planswitch); render(); }
@@ -9208,7 +9265,7 @@ document.addEventListener("click", e => {
   else if (d.maxpick !== undefined){ state.pl.max = +d.maxpick; state.pl.limit = 50; render(); openFilters(); }
   else if (d.pos !== undefined){ state.pl.pos = +d.pos; state.pl.limit = 50; if ($("#sheet").open && SHEET_KEY === "Sort and filter") refreshFilters(); else render(); }
   else if (d.more){ state.pl.limit += 50; render(); }
-  else if (d.fxmode){ state.fxMode = d.fxmode; render(); }
+  else if (d.fxmode){ state.fxMode = d.fxmode; softScroll(render); }
   else if (d.teamview){ state.teamView = d.teamview; render(); }
   else if (d.teamsort){ state.teamSort = d.teamsort; render(); }
   else if (d.team){ openTeam(+d.team); }
@@ -9224,8 +9281,6 @@ document.addEventListener("click", e => {
   else if (d.plan){ el.textContent = "Planning…"; setTimeout(() => { const sq = state.squad.ids.map(id => P[id]); state.plan = planTransfers(sq, Number(state.squad.bank || 0), Number(state.squad.ft || 0)); render(); }, 30); }
   else if (d.chips){ el.textContent = "Working it out…"; setTimeout(() => { const sq = state.squad.ids.map(id => P[id]); state.chipPlan = chipPlan(sq, state.plan); render(); }, 30); }
   else if (d.loadmy){ applyMyTeam(); render(); }
-  else if (d.fxwin){ state.fxWin = +d.fxwin; if (state.fxSort !== "total" && !LONG.slice(0, state.fxWin).includes(+state.fxSort)) state.fxSort = "total"; render(); }
-  else if (d.fxsort){ state.fxSort = d.fxsort; render(); }
   else if (d.squadview){ state.squadView = d.squadview; render(); }
   else if (d.close){ closeSheet(); }
   else if (d.open){ openPlayer(+d.open); }
@@ -9270,7 +9325,7 @@ document.addEventListener("change", e => {
     setAhead(v); if ((location.hash || "").includes("players") && state.pl.quick === "watch") state.pl.watchAhead = Math.min(v, GWS.length) > 1;
     else if (state.pl.sort === "next" || state.pl.sort === "six") state.pl.sort = Math.min(v, GWS.length) === 1 ? "next" : "six"; softScroll(render); announce(`Looking ahead ${v} week${v === 1 ? "" : "s"}`); }
   if (e.target.id === "tmwin"){ state.tWin = TWIN[+e.target.value] || 0; render(); }
-  if (e.target.id === "msortsel"){ state.mSort = e.target.value; render(); }
+  if (e.target.id === "msortsel"){ state.mSort = e.target.value; softScroll(render); }
   if (e.target.id === "spsortsel"){ state.spSort = e.target.value; render(); }
   if (e.target.id === "pchipsel"){ const g = GWS[state.pitchGw]; if (e.target.value) changeChip(e.target.value, g); else draftChange(() => { clearChipAt(g); }); }
   if (e.target.id === "accentsel"){ try { localStorage.setItem(ACCENT_STORE, e.target.value); } catch(err) {} applyAccent(); }
@@ -10762,15 +10817,7 @@ function setData(data){
   const ko = D.meta.first_kickoff;
   $("#deadline").innerHTML = `<b>GW${GWS[0]}</b>${ko ? "first kick-off " + dayTime(ko) : ""}`;
   freshness();
-  const pend = (D.meta.pending || []).filter(f => T[f.h] && T[f.a]);
-  // played over three hours ago but not in the numbers yet, or still to come
-  const inGws = l => andList([...new Set(l.map(f => f.gw))].sort((a, b) => a - b).map(g => `GW${g}`)), nameF = f => `${esc(T[f.h].name)} v ${esc(T[f.a].name)}`;
-  const late = pend.filter(f => f.ko && Date.now() - new Date(f.ko).getTime() > 3 * 36e5), toCome = pend.filter(f => !late.includes(f));
-  const long = [late.length ? `Not in these numbers yet: ${late.length > 4 ? `${late.length} matches from ${inGws(late)}` : `${late.map(nameF).join("; ")} (${inGws(late)})`}. They’ll update once the results reach us.` : "",
-    toCome.length ? `Still to play from ${inGws(toCome)}: ${toCome.map(f => `${nameF(f)}${f.ko ? ", " + dayTime(f.ko) : ""}`).join("; ")}. The numbers refresh once ${toCome.length === 1 ? "it’s" : "they’re"} in.` : ""].filter(Boolean);
-  // one line on the Squad page, opening the full list; the whole thing everywhere else
-  const when = `Updated ${dayTime(D.meta.generated)} · `, short = toCome.length ? `${when}${plural(toCome.length, `${inGws(toCome)} match`, `${inGws(toCome)} matches`)} to come${late.length ? `, ${late.length} not counted yet` : ""}` : late.length ? `${when}${plural(late.length, `${inGws(late)} match`, `${inGws(late)} matches`)} not counted yet` : "";
-  $("#pendingNote").innerHTML = long.map(x => `<p class="pending pq-long">${x}</p>`).join("") + (short ? `<details class="pending pq-short"><summary>${short}</summary>${long.map(x => `<p>${x}</p>`).join("")}</details>` : "");
+  const was = $("#oldnote"); if (was) was.remove();   // it said why the numbers were old
   if (!location.hash || location.hash === "#gameweek") history.replaceState(null, "", "#week");
   applyAccent();
   render();
