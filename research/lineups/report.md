@@ -1,6 +1,6 @@
 # Who starts? Our likeliest elevens against Touchline Wire’s
 
-Updated 29 Dec 2026. 1 gameweek scored, right players out of 11 a club. Both were saved before the deadline. Nothing here moves a projection, and a few weeks prove little.
+Updated 30 Dec 2026. 1 gameweek scored, right players out of 11 a club. Both were saved before the deadline. Nothing here moves a projection, and a few weeks prove little.
 
 Ours, every club: **8.85 (80%)** over 20 line-ups.
 The same line-ups for both: ours **8.85 (80%)**, theirs **8.70 (79%)** over 20.
