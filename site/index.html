@@ -7866,7 +7866,9 @@ function openOptions(){ if (!OPT_EXTRA) return; $("#sheetBody").innerHTML = `<h2
 // something behind the sheet changed: draw it again, with the scroll and the focus where they were
 function refreshOptions(){
   if (!optsOpen() || typing() && $("#jtopts").contains(document.activeElement) && document.activeElement.type !== "range") return;
-  const sh = $("#sheet .sheet"), y = sh.scrollTop, a = document.activeElement, q = $("#jtopts").contains(a) ? backTo(a) : null; $("#jtopts").innerHTML = optionsHtml(); restoreFolds(); sh.scrollTop = y; const b = q && $("#sheet " + q); if (b) b.focus({preventScroll: true});
+  const sh = $("#sheet .sheet"), y = sh.scrollTop, a = document.activeElement, q = $("#jtopts").contains(a) ? backTo(a) : null;
+  document.querySelectorAll("#jtopts details[data-fold][open]").forEach(d => { state.folds[d.dataset.fold] = true; });   // one opened a moment ago: the browser hasn't told us yet
+  $("#jtopts").innerHTML = optionsHtml(); restoreFolds(); sh.scrollTop = y; const b = q && $("#sheet " + q); if (b) b.focus({preventScroll: true});
 }
 // open the sheet at one of its parts
 function openMore(key){
