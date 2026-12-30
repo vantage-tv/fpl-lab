@@ -1136,11 +1136,6 @@ nav.tabs{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* v6.68: the planner page */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.plcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
-.plc{font:inherit;color:var(--ink);text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 11px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;cursor:pointer;min-width:0}
-.plc[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.plc>b{font-size:16px;font-weight:800}.plc small{color:var(--muted);font-size:13px;line-height:1.25}.plc .do{font-weight:700;font-size:14px;margin-top:7px;line-height:1.3;overflow-wrap:anywhere}.plc .wait{color:var(--muted);font-weight:600}
-.plc .nums{margin-top:auto;padding-top:9px;display:flex;gap:4px 14px;flex-wrap:wrap;width:100%}.plc .nums span{font-size:13px;color:var(--muted)}.plc .nums em{font-style:normal;display:block;color:var(--ink);font-family:var(--cond);font-variation-settings:"wdth" 72;font-size:21px;font-weight:800;line-height:1.1}
 .plcline{margin:7px 2px 0}
 .wkstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0 0}
 .wkb{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 8px 7px;text-align:left;display:flex;flex-direction:column;cursor:pointer;min-width:0}
@@ -1186,8 +1181,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.ssn,.ssnkey){--h:0}:root:not([data-theme="light"]) .ssn .h0{background:#1B2B2B;color:#E8ECF3}:root:not([data-theme="light"]) .ssn .h1{background:#1C3D34;color:#E8ECF3}:root:not([data-theme="light"]) .ssn .h2{background:#1D553F;color:#fff}:root:not([data-theme="light"]) .ssn .h3{background:#1F7050;color:#fff}:root:not([data-theme="light"]) .ssn .h4{background:#2FB67C;color:#0F1A2B}}
 .ssnkey{font-size:13px;color:var(--muted);padding:8px 10px 10px;margin:0;display:flex;gap:4px 14px;flex-wrap:wrap}.ssnkey i{display:inline-block;vertical-align:-2px;width:14px;height:14px;border-radius:4px;margin-right:5px}
 @media (min-width:1000px){body.wideplan:not(.sheet-open) .wrap{max-width:1120px}body.wideplan .plines~.prow .pp2{max-width:112px}body.wideplan .plines~.prow .pn{font-size:13px}}
-@media (max-width:639px){.plcards,.wkstrip{gap:5px}.plc{padding:9px 8px}.plc>small:not(.cp){display:none}.plc>b{font-size:15px}.plc .do{font-size:13px}.plc .cp{font-size:12.5px}.plc .nums em{font-size:19px}.plc .nums>span{flex:1 1 100%}.wkb{padding:7px 3px 6px;text-align:center}.wkb b{font-size:19px}.wkb .wm{margin:3px 0 1px;font-weight:700}.wkb .wm .w{display:none}.wkb .wm .n{display:inline}.wkb small{font-size:12px}.wkb .rng{margin:3px 4px 2px}.ssn th .w{display:none}.ssn tbody th button{font-size:13px}.ssn td{font-size:14px}}
-@media (max-width:359px){.plc{padding:9px 6px}.plc>b{font-size:13.5px;letter-spacing:-.01em}.ssn tfoot td{font-size:12.5px}.lookrow button{font-size:12px;padding-left:2px;padding-right:2px}.plines~.prow .pp2 .sc{right:-12px;font-size:14px}.wkb small{font-size:11px}.wkb .ft{letter-spacing:-.02em}.owt,.chx,.plines~.prow .fxc{font-size:11px;padding:1px 3px}}
+@media (max-width:639px){.wkstrip{gap:5px}.wkb{padding:7px 3px 6px;text-align:center}.wkb b{font-size:19px}.wkb .wm{margin:3px 0 1px;font-weight:700}.wkb .wm .w{display:none}.wkb .wm .n{display:inline}.wkb small{font-size:12px}.wkb .rng{margin:3px 4px 2px}.ssn th .w{display:none}.ssn tbody th button{font-size:13px}.ssn td{font-size:14px}}
+@media (max-width:359px){.ssn tfoot td{font-size:12.5px}.lookrow button{font-size:12px;padding-left:2px;padding-right:2px}.plines~.prow .pp2 .sc{right:-12px;font-size:14px}.wkb small{font-size:11px}.wkb .ft{letter-spacing:-.02em}.owt,.chx,.plines~.prow .fxc{font-size:11px;padding:1px 3px}}
 .pbadge.in{background:#1C7C54}.pbadge.bad{background:#B8392B}.pbadge.warn{background:#8A4B00}
 .plines~.prow .pn{font-family:var(--cond);font-variation-settings:"wdth" 66;font-size:12.5px}body.wideplan .plines~.prow .pn{font-size:13px}
 .plines~.prow .ptile .shirtwrap{margin-top:9px}.pp2.ptile .pbadge,.pp2.ptile .cb{top:1px}
@@ -1464,11 +1459,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .jt-b{font-size:19px;line-height:1.35;margin:0 0 8px}.jt-b b{color:var(--up);font-weight:800}.jt-last b{color:var(--ink)}.jt-c{font-size:16px;line-height:1.4;color:var(--muted);margin:0 0 8px}.jt-c .term{font-size:inherit}
 .jt-w{background:var(--wrn);color:var(--wrnt);font-weight:600;font-size:16px;line-height:1.35;border-radius:12px;padding:10px 14px;margin:10px 0}
 .jt-card{container:jtc/inline-size;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;margin:12px 0 0}
-.jt-mv{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1.32fr);gap:8px;align-items:center}.jt-mv+.jt-mv{margin-top:14px}
-.jt-mv button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;display:flex;gap:12px;align-items:center;min-width:0;min-height:44px;cursor:pointer;border-radius:12px}.jt-mv button>span:last-child{min-width:0;display:block}
-.jt-mv small{display:block;font-size:14px;font-weight:700;color:var(--muted);line-height:1.2}.jt-mv b{display:block;font-size:19px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.jt-mv em{display:block;font-style:normal;font-size:15px;color:var(--muted);margin-top:2px}.jt-o b{font-weight:700}.jt-ar{color:var(--up);display:block}
 .jt-fx{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-style:normal;font-weight:700;font-size:13px;line-height:1.25;border-radius:7px;padding:3px 8px;margin-top:5px}
-.jt-r{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:2px}.jt-r p{flex:1;margin:8px 0 4px;font-size:15.5px;line-height:1.35}.jt-r button{font:inherit;font-size:15.5px;font-weight:700;color:var(--ink);background:none;border:0;text-decoration:underline;text-underline-offset:3px;min-height:44px;min-width:60px;padding:0 4px;cursor:pointer;flex:none}
 .jt-cap{font:inherit;color:inherit;width:100%;text-align:left;display:flex;gap:12px;align-items:center;background:none;border:0;padding:6px 12px;margin:10px 0 0;cursor:pointer}.jt-cap>span:nth-child(2){flex:1;min-width:0}.jt-cap small{display:block;font-size:14px;font-weight:700;color:var(--muted);line-height:1.2}.jt-cap b{display:block;font-size:19px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.jt-chg{flex:none;font-size:15.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0 4px}button.jt-cap{min-height:56px}
 .jt-chip{display:flex;gap:8px;align-items:center;margin:12px 0 0;color:var(--ink)}.jt-chip svg{width:18px;height:18px;flex:none}
 .jt-wc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.jt-wc button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;min-height:52px;text-align:left;display:flex;gap:10px;align-items:center;min-width:0;cursor:pointer}.jt-wc button>span:last-child{min-width:0}.jt-wc b,.jt-wc small{display:block;overflow-wrap:anywhere;line-height:1.2}.jt-wc b{font-size:16px;font-weight:800}.jt-wc small{font-size:13px;color:var(--muted)}
@@ -1483,22 +1474,48 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 #jtopts .chlink{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;width:100%;margin:0;padding:14px 2px;min-height:56px;box-sizing:border-box;gap:0}#jtopts .chlink::after{content:"›";margin-left:auto;font-size:24px;line-height:1;color:var(--muted);font-weight:400}#jtopts .chlink>:is(svg,.ic){display:none}#jtopts .chlink b{font-size:18px;font-weight:800;line-height:1.25}#jtopts .chlink small{font-size:15px;line-height:1.35;color:var(--muted)}#jtopts .tone{font-size:11.5px}
 .jt-g{font-size:15px;font-weight:700;color:var(--muted);margin:26px 0 0;padding:0 2px;font-family:var(--body);font-variation-settings:"wdth" 100;letter-spacing:0}
 .jt-wk{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;min-height:52px}button.jt-wk{cursor:pointer}.jt-wk span{font-size:15.5px;line-height:1.3}.jt-wk small{display:block;font-size:13.5px;color:var(--muted)}.jt-wk em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
-.jt-who button{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;display:flex;gap:12px;align-items:center;padding:12px 0;min-height:64px;cursor:pointer}.jt-who button>span:nth-child(2){flex:1}.jt-who b{display:block;font-size:18px;font-weight:800}.jt-who small{display:block;font-size:14.5px;color:var(--muted)}.jt-who i{font-style:normal;font-size:24px;color:var(--muted)}
-@media(max-width:480px){.jt-h{font-size:36px}.jt-b{font-size:17px}.jt-c{font-size:15px}.jt-mv{grid-template-columns:86px 20px minmax(0,1fr);gap:6px}.jt-mv .jt-o{flex-direction:column;gap:5px;text-align:center}.jt-mv .jt-o b{font-size:16px;font-variation-settings:"wdth" 84}.jt-mv small{display:none}.jt-po{width:50px!important;height:50px!important}.jt-pn{width:72px!important;height:78px!important}.jt-ar{width:20px}.jt-wc{grid-template-columns:minmax(0,1fr)}.jt-go .primary{min-height:50px}
-  .jt-go:has(.primary){position:sticky;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:6;padding:14px 0 8px;margin:4px 0 0;background:linear-gradient(transparent,var(--bg) 14px)}body.kb .jt-go{position:static}body:has(.jt-go .primary) .toast{bottom:calc(136px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:480px){.jt-h{font-size:36px}.jt-b{font-size:17px}.jt-c{font-size:15px}.jt-wc{grid-template-columns:minmax(0,1fr)}.jt-go .primary{min-height:50px}
+}
 @media(max-width:359px){#jtopts .wkb small{font-size:11.5px}}
 /* the smallest phones: names a size down, so they stay on one line */
-@media(max-width:380px){.jt-h{font-size:32px}.jt .jt-card .jt-mv{grid-template-columns:78px 16px minmax(0,1fr);gap:5px}.jt .jt-card .jt-mv .jt-o b{font-size:13.5px;font-variation-settings:"wdth" 76;letter-spacing:-.01em;overflow-wrap:break-word}.jt .jt-card .jt-mv .jt-n{gap:9px}.jt .jt-card .jt-mv .jt-n b{font-size:17px;font-variation-settings:"wdth" 84;overflow-wrap:break-word}.jt .jt-card .jt-mv .jt-pn{width:64px!important;height:69px!important}.jt .jt-card .jt-ar{width:16px}.jt-fx{font-size:12.5px;padding:3px 6px}
+@media(max-width:380px){.jt-h{font-size:32px}.jt-fx{font-size:12.5px;padding:3px 6px}
   .ph-top{gap:12px}.ph-big{width:104px!important;height:119px!important}.ph-nm{font-size:31px;overflow-wrap:break-word}.ph-bt{gap:6px}.ph-bt button{padding-left:9px;padding-right:9px}}
 .ph-bt button{white-space:nowrap}
 @media(max-width:380px){[aria-label="Squad view"] button{padding-left:9px;padding-right:9px}}
-@media(max-width:345px){.jt .jt-card .jt-mv{grid-template-columns:72px 14px minmax(0,1fr)}.jt .jt-card .jt-ar{width:14px}.jt .jt-card .jt-mv .jt-o b{font-size:13px;font-variation-settings:"wdth" 70}.jt .jt-card .jt-mv .jt-pn{width:52px!important;height:56px!important}.jt .jt-card .jt-mv .jt-n b{font-size:15px;font-variation-settings:"wdth" 62}.jt-fx{font-size:12px;padding:3px 5px}
+@media(max-width:345px){.jt-fx{font-size:12px;padding:3px 5px}
   .ph-big{width:86px!important;height:98px!important}.ph-nm{font-size:27px}[aria-label="Squad view"] button{padding-left:6px;padding-right:6px}}
 /* tabbing: nothing you land on may sit behind the tab bar or the button that stays above it */
-@media(max-width:999px){html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}}@media(max-width:480px){html:has(.jt-go .primary){scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}.jt-go .primary{scroll-margin-bottom:-90px}}
-@media(min-width:1000px){.jt:not(.one){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:36px;align-items:start}.jt:not(.one) .jt-t{margin-top:10px}.jt:not(.one) .jt-mv b{font-size:17px}.jt:not(.one) .jt-mv button{gap:10px}.jt:not(.one) .jt-po{width:56px!important;height:61px!important}.jt:not(.one) .jt-pn{width:78px!important;height:85px!important}}
+@media(max-width:999px){html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:1000px){.jt:not(.one){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:36px;align-items:start}.jt:not(.one) .jt-t{margin-top:10px}}
 /* a narrow card (a small phone, or a wide screen with a panel open): name under the photo of whoever's going */
-@container jtc (max-width:360px){.jt .jt-card .jt-mv{grid-template-columns:86px 20px minmax(0,1fr);gap:6px}.jt .jt-card .jt-mv .jt-o{flex-direction:column;gap:5px;text-align:center}.jt .jt-card .jt-mv .jt-o b{font-size:16px;font-variation-settings:"wdth" 84}.jt .jt-card .jt-mv small{display:none}.jt .jt-card .jt-mv .jt-po{width:50px!important;height:50px!important}.jt .jt-card .jt-mv .jt-pn{width:72px!important;height:78px!important}.jt .jt-card .jt-ar{width:20px}}
+/* v6.80: the pitch first, one row a move, and options that look like buttons */
+#jtbar{margin:0 0 4px}.jt-see{font:inherit;color:var(--ink);width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:var(--up-soft);border:1.5px solid var(--up);border-radius:14px;padding:9px 14px;min-height:50px;cursor:pointer}.jt-see.wr{background:var(--wrn);border-color:var(--wrnt);color:var(--wrnt)}.jt-see b{font-size:18px;font-weight:800;line-height:1.2}.jt-see span{display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:15px;font-weight:700;color:var(--up)}.jt-see.wr span{color:inherit}.jt-see .ico{width:18px;height:18px}
+.jt.low .jt-t{margin-top:16px}.jt.low .jt-l{margin-top:26px}.jt.low .jt-h{font-size:32px}.jt.low .jt-b{font-size:17px}
+.jt-list{list-style:none;margin:12px 0 0;padding:0 14px}.jt-row{padding:12px 0;border-top:1px solid var(--line);margin:0}.jt-row:first-child{border-top:0}
+.jt-mv{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1.3fr) auto;gap:10px;align-items:center}.jt-mv button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;display:flex;gap:10px;align-items:center;min-width:0;min-height:44px;cursor:pointer;border-radius:12px}.jt-mv button>span:last-child{min-width:0;display:block}
+.jt-mv b{display:block;font-size:17px;font-weight:800;line-height:1.15;overflow-wrap:break-word}.jt-mv em{display:block;font-style:normal;font-size:14px;color:var(--muted);margin-top:1px}.jt-o b{font-weight:700}.jt-ar{color:var(--up);display:block;width:20px;height:20px}.jt-list .jt-fx{margin-top:4px}
+.jt-list .jt-mv .jt-chg,.jt-list .jt-cap .jt-chg{font-size:14.5px;font-weight:700;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
+.jt-why{font-size:15.5px;line-height:1.4;margin:9px 0 0}.jt-ors{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0;min-height:44px}.jt-orl{font-size:14.5px;font-weight:700;color:var(--muted)}
+.jt-or{font:inherit;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:5px 13px 5px 7px;min-height:46px;display:inline-flex;gap:8px;align-items:center;text-align:left;cursor:pointer;max-width:100%}.jt-or b,.jt-or small{display:block;line-height:1.2}.jt-or b{font-size:15px;font-weight:800}.jt-or small{font-size:13px;color:var(--muted)}
+.jt-list .jt-cap{padding:0;margin:0}
+@media(min-width:560px){.pitch .pic-p.cut{width:70px!important;height:60px!important}.pq-pitchcard .plines~.prow .pp2.ph-pp .sc{right:-14px}.pq-pitchcard .plines~.prow .pp2.ph-pp:is(.pq-in,.pq-go) .shirtwrap .sc{top:60px;right:calc(50% - 46px)}}
+.jt-ways{margin-top:30px;max-width:620px}.jt-ways section+section{margin-top:28px}.jt-g2{font-size:24px;line-height:1.15;margin:0 0 10px}
+.rks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rk{--rc:var(--inft);--rb:var(--inf);font:inherit;color:var(--ink);text-align:center;border:2px solid color-mix(in oklab,var(--rc) 38%,var(--line));background:color-mix(in oklab,var(--rb) 45%,var(--surface));border-radius:18px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0;box-shadow:0 2px 0 color-mix(in oklab,var(--rc) 30%,var(--line))}
+.rk-balanced{--rc:var(--up);--rb:var(--up-soft)}.rk-aggressive{--rc:var(--hott);--rb:var(--hotb)}.rk>.ico{width:30px;height:30px;color:var(--rc);margin-bottom:4px}.rk b{font-size:19px;font-weight:800;line-height:1.15}.rk small{font-size:14px;line-height:1.25;color:var(--muted)}.rk em{font-style:normal;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--rc);margin-top:auto;padding-top:8px;display:flex;gap:4px;align-items:center}.rk em .ico{width:15px;height:15px;flex:none}
+.rk[aria-pressed=true]{border:3px solid var(--rc);padding:13px 7px 11px;background:var(--rb)}
+.rk-say{margin:12px 0 0}.rk-say p{font-size:15.5px;line-height:1.4;margin:0 0 8px;color:var(--muted)}.rk-say b{color:var(--ink)}
+.jt-wl{display:grid;gap:10px}.jt-way{font:inherit;color:var(--ink);width:100%;text-align:left;display:flex;gap:12px;align-items:center;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;min-height:64px;cursor:pointer;box-shadow:0 2px 0 var(--line)}.jt-way>span{flex:1;min-width:0}.jt-way b{display:block;font-size:17px;font-weight:800;line-height:1.25}.jt-way small{display:block;font-size:14.5px;line-height:1.35;color:var(--muted);margin-top:1px}
+.jt-way .wic{width:42px;height:42px;padding:10px;box-sizing:border-box;flex:none;border-radius:12px;background:color-mix(in oklab,var(--me) 20%,var(--surface));color:var(--me)}.jt-way .wgo{width:20px;height:20px;flex:none;color:var(--muted)}
+@container jtc (max-width:530px){.jt-mv b{font-variation-settings:"wdth" 84}}
+/* narrow cards: who goes is a small photo with his name under it */
+@container jtc (max-width:470px){.jt-mv{grid-template-columns:66px 14px minmax(0,1fr) auto;gap:7px}.jt-ar{width:14px}.jt-mv .jt-o{flex-direction:column;gap:3px;text-align:center}.jt-mv .jt-o b{font-size:13.5px;font-variation-settings:"wdth" 80}.jt-mv .jt-o em{display:none}.jt-mv .jt-n b{font-size:16px}.jt-list .jt-mv .jt-chg,.jt-list .jt-cap .jt-chg{padding:0 9px;font-size:13.5px}.jt-orl{flex:1 1 100%}.jt-ors{gap:6px 8px}}
+@container jtc (max-width:330px){.jt-mv .jt-pn{width:44px!important;height:48px!important}.jt-mv{grid-template-columns:62px 12px minmax(0,1fr);gap:6px}.jt-list .jt-mv .jt-chg{grid-column:3;justify-self:start;margin-left:51px}.jt-mv .jt-n{gap:7px}.jt-mv .jt-n b{font-size:15px;font-variation-settings:"wdth" 80}.jt-list .jt-fx{font-size:12px;padding:3px 5px}.jt-or{padding:5px 9px 5px 6px}.jt-or b{font-size:14px}.jt-or small{font-size:12.5px}}
+/* very large text: one thing under another */
+#pqrisk{container:rkc/inline-size}@container rkc (max-width:15em){.rks{grid-template-columns:minmax(0,1fr)}}.rk b{overflow-wrap:anywhere}
+@container jtc (max-width:17em){.jt-mv{grid-template-columns:minmax(0,1fr);gap:8px}.jt-mv .jt-o{flex-direction:row;text-align:left}.jt-mv b{overflow-wrap:anywhere}.jt-ar{transform:rotate(90deg)}.jt-list .jt-mv .jt-chg{grid-column:1;margin-left:0}.jt-list .jt-cap{flex-wrap:wrap}}
+.jt-way:active,.rk:active,.jt-see:active,.jt-or:active{transform:translateY(2px);box-shadow:none}@media(hover:hover){.jt-way:hover,.jt-or:hover{border-color:var(--me)}.rk:hover{border-color:var(--rc)}}@media(prefers-reduced-motion:reduce){.jt-way:active,.rk:active,.jt-see:active,.jt-or:active{transform:none}}
+@media(max-width:480px){.jt.low .jt-h{font-size:28px}.jt-see b{font-size:16px}.jt-list{padding:0 12px}.rks{gap:7px}.rk{padding:12px 4px 10px;border-radius:15px}.rk[aria-pressed=true]{padding:11px 3px 9px}.rk b{font-size:16px}.rk small{font-size:12.5px}.rk em{font-size:12px}.jt-g2{font-size:22px}}
+@media(min-width:1000px){.jt:not(.one){grid-template-areas:"team ask" "team ways";grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.jt:not(.one)>.jt-team{grid-area:team}.jt:not(.one)>.jt-l{grid-area:ask;margin-top:0}.jt:not(.one)>.jt-ways{grid-area:ways;margin-top:0}.jt:not(.one) #jtbar{display:none}}
 @media(min-width:1000px) and (max-width:1250px){body.sheet-open .jt:not(.one){display:block}}
 </style>
 </head>
@@ -3235,7 +3252,7 @@ const GLOSSARY = {
   cards:["Yellow-card bans", "Five league yellow cards within a club’s first 19 league matches means a one-match ban; ten up to and including their 32nd match means a two-match ban. The ban is served in the next league match or matches. Cup and European bookings don’t count towards these.", "FPL Lab works out each player’s chance of reaching the next threshold from how often he’s booked and how many minutes he’s expected to play, and lowers his projection for the matches he might miss. Players close to a ban get booked about half as often as their usual rate suggests (tested on last season: 57% of players on four yellows were banned by the cut-off, against 77% at their full rate), so the chance is scaled down accordingly. Players one booking away get a yellow-card warning."],
   pick:["Pick score", "0 to 100 within his position. Mostly how many more points he projects over the next six gameweeks than a typical nailed player at his price (75%), then whether his fixtures are best now or later (15%), how secure his minutes are (6%) and his share of his team’s chances (4%). Buy is 85 and up with secure minutes, Watch 65 to 84, Don’t buy below 65. For your own players, Sell means an affordable replacement adds at least 3 points more than a free transfer is worth.", "The score compares him with regular starters at his position (3+ starts in the last 5). The weights were fitted on last season and checked on weeks held back from the fit: regular starters scoring 85+ beat others at their price by 4.6 points over the next six weeks on average (59% of the time), 65 to 84 by 2.3, while those under 40 fell 1.2 short. Underlying form and price momentum were tested too and added nothing, so they aren’t in it."],
   liverank:["Live rank", "An estimate of your overall rank while matches are on, from about 2,000 teams read after the deadline and scored with the latest points.", "It’s usually within about 3%, or about 6% inside the top 30,000, and it already allows for auto-subs."],
-  solver:["Exact solver", "A mathematical optimiser that searches combinations of transfers, captains and line-ups over the weeks you choose for the plan with the most projected points after hits. It looks at up to three transfers a week, or more when you’ve drafted or forced them. Squad shows its best plan, and the rest is under “See other options”.", "Two checks keep it sensible: this week’s moves must beat waiting a week by a point, and each one must add 2 points to your team on its own, unless it gives up points to pay for a better one. The gain it shows is the plan’s points over those weeks against making no transfer this week and buying later. When the best transfer gains points on paper but we still say wait, it’s because a free transfer you save is worth about 1.5 points, and later weeks count a little less. We also re-run it 8 times with the projections nudged, and say so when that often changes the moves. Other players for a move are judged on your whole team: “Level” means within half a point. Subs count by how often they come on (first 27%, second 8%, third 1%, backup keeper 3%). All three were tested by replaying two seasons. Treat the gains as optimistic: in our replays of three seasons, the plan’s moves beat making no transfer about two times in three, and delivered about three quarters of the points we projected. The coming week was closest. It starts from the gameweek on your pitch, so you can plan one week at a time."],
+  solver:["Exact solver", "A mathematical optimiser that searches combinations of transfers, captains and line-ups over the weeks you choose for the plan with the most projected points after hits. It looks at up to three transfers a week, or more when you’ve drafted or forced them. Squad shows its best plan, and the other choices are under it.", "Two checks keep it sensible: this week’s moves must beat waiting a week by a point, and each one must add 2 points to your team on its own, unless it gives up points to pay for a better one. The gain it shows is the plan’s points over those weeks against making no transfer this week and buying later. When the best transfer gains points on paper but we still say wait, it’s because a free transfer you save is worth about 1.5 points, and later weeks count a little less. We also re-run it 8 times with the projections nudged, and say so when that often changes the moves. Other players for a move are judged on your whole team: “Level” means within half a point. Subs count by how often they come on (first 27%, second 8%, third 1%, backup keeper 3%). All three were tested by replaying two seasons. Treat the gains as optimistic: in our replays of three seasons, the plan’s moves beat making no transfer about two times in three, and delivered about three quarters of the points we projected. The coming week was closest. It starts from the gameweek on your pitch, so you can plan one week at a time."],
   robust:["How sure", "The solver run eight more times with the projections nudged up and down, counting how often it still buys the same player this week.", "A low count means other moves score about the same, not that this one is bad. When any sale or buy comes up fewer than six times out of eight, we say it’s a close decision."],
 };
 const term = (key, label) => `<button class="term" data-term="${key}">${label || GLOSSARY[key][0]}</button>`;
@@ -4395,7 +4412,9 @@ function buildVerdicts(){
   return out;
 }
 const verdict = p => { if (!VERDICTS) VERDICTS = buildVerdicts(); return VERDICTS[p.id]; };
-const verdictPill = (p, big) => { const v = verdict(p); if (!v) return ""; return `<span class="vpill ${v.tone} ${big ? "big" : ""}" title="${esc(v.strength + " " + v.word.toLowerCase() + (v.score != null ? ", pick score " + v.score : "") + ": " + v.why)}">${big ? `<small>${v.strength}</small> ` : ""}${v.word}${!big && v.score != null ? ` <em>${v.score}</em>` : ""}</span>`; };
+const verdictPill = (p, big) => { const v = verdict(p); if (!v) return "";
+  // “Hold” rates the player on his own. Beside a plan that sells him this week it read as a contradiction, so the short label says what the plan does
+  if (!big && v.word === "Hold"){ const x = planSaleInfo(p.id); if (x && x.gw === GWS[firstOpen()]) return `<span class="vpill warn" title="A good player, but your plan sells him for the good of the whole team">Plan sells</span>`; } return `<span class="vpill ${v.tone} ${big ? "big" : ""}" title="${esc(v.strength + " " + v.word.toLowerCase() + (v.score != null ? ", pick score " + v.score : "") + ": " + v.why)}">${big ? `<small>${v.strength}</small> ` : ""}${v.word}${!big && v.score != null ? ` <em>${v.score}</em>` : ""}</span>`; };
 const verdictLine = p => { const v = verdict(p); if (!v) return "";
   return `<div class="vbox">${pickRing(p)}<div><div>${verdictPill(p, true)} ${term("pick", "Pick score")}</div><p>${esc(v.why)}</p>${pickKey(p)}</div></div>`; };
 
@@ -5116,11 +5135,12 @@ const QUICK = {
 };
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.79";
+const APP_VERSION = "6.80";
 const WHATS_NEW = [
-  "Squad now just tells you what to do: which transfers to make and who to captain, with player photos and one button to save it. Everything else is behind “See other options”",
+  "Squad starts with your team and everyone’s photo. Under it: the transfers to make, why each one, and who else you could pick, one tap to swap",
+  "Play it safer or bolder? Three big choices on the Squad page, each saying what it would change. The other options are proper buttons too",
   "Squad > Picks: the best players to have in each position, for one gameweek or all six, then who else is good, and who’d be good if they play. The same list opens when you replace someone",
-  "Club badges and player photos across the app. You can have photos on your pitch too, in Settings > Appearance",
+  "Club badges and player photos across the app. Prefer shirts on your pitch? Settings > Appearance",
   "Fixtures > Calendar: every league, cup and European match for the next six weeks, and how many days’ rest each club gets. Matches now shows when the bookmakers’ odds have moved",
   "Fairer numbers for the dearest players, for doubts and for players who haven’t played all season. Minutes now count who usually finishes matches. And plans say what waiting a week would mean",
   "More accurate projections: players coming back from injury are no longer treated as dropped, and one or two big games move a player’s numbers less. Closer in all three seasons we tested",
@@ -5279,7 +5299,7 @@ const TIPS = {
   fixtures: "The big number is the goals a team should score, or its chance of a clean sheet. The badge is who they play, H or A is where. The key says what each colour means. Tap a match for likely scores.",
   captain: "Swipe the cards for different ways to pick: our pick, the easy choice, the highest ceiling and what the top 500 are doing.",
   teams: "Tap a team for its shot maps, recent form, best players and set-piece takers.",
-  squad: "Tap the button and we’ll tell you which transfers to make and who to captain. Don’t like one? Tap Change to pick someone else.",
+  squad: "Tap the button and we’ll tell you which transfers to make and who to captain. Don’t like one? Pick another right under it.",
 };
 function tipSeen(k){ try { return (JSON.parse(localStorage.getItem(TIP_STORE) || "{}"))[k]; } catch(e) { return true; } }
 function tipDone(k){ try { const o = JSON.parse(localStorage.getItem(TIP_STORE) || "{}"); o[k] = 1; localStorage.setItem(TIP_STORE, JSON.stringify(o)); } catch(e) {} }
@@ -5506,6 +5526,13 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z"/>',
+  cal: '<rect x="4" y="5.5" width="16" height="14.500" rx="2"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  more: '<circle cx="5.500" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="18.500" cy="12" r="1.200"/>',
+  scale: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.500 6a2.700 2.700 0 0 0 5 0zM19 7l-2.500 6a2.700 2.700 0 0 0 5 0z"/>',
   pen: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
   corner: '<path d="M5 21V4"/><path d="M5 4l9 3-9 3"/><path d="M5 21h14"/>',
   fk: '<path d="M4 18c4-9 10-12 16-12"/><circle cx="19" cy="6" r="2"/><path d="M8 20v-4M11 20v-5M14 20v-4"/>',
@@ -6032,7 +6059,7 @@ let SOLVE_ID = 0;
 const SOLVE_CHANGED = "Something changed while the solver was running, so that plan was dropped. Tap “Tell me what to do” to try again.";
 function drawSolving(){
   const a = $("#askrow"), b = $(".solvebar .sb2"), at = document.activeElement, kb = !!at && at.matches("[data-solve],[data-solvestop]") && ((a && a.contains(at)) || (b && b.contains(at)));
-  if (b) b.innerHTML = solveBtns(); if (a) a.innerHTML = askRow();
+  if (b) b.innerHTML = solveBtns(); if (a) a.innerHTML = askRow(); drawBar(); drawWays();
   const s = kb && $("#askrow [data-solvestop]"); if (s) s.focus({preventScroll: true});
 }
 // bring the plans into view: the one place a solve is started from, and where its progress and answer show
@@ -6842,8 +6869,8 @@ const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion:
 // how the pitch looks, saved on the device
 const LOOK_STORE = "fpllab.look.v1";
 const LOOKS = {line: [["fx","Fixture"],["next","Next 5"],["ch","Chances"],["own","Owned"],["min","Minutes"]], ground: [["night","Night"],["grass","Grass"],["white","Plain"]], shape: [["shirt","Shirts"],...(PICTURES.photos ? [["photo","Photos"]] : []),["tile","Big numbers"]]};
-const LOOK = (() => { const o = {line: "fx", ground: "night", shape: "shirt"}; try { const s = JSON.parse(localStorage.getItem(LOOK_STORE) || "{}"); Object.keys(o).forEach(k => { if (LOOKS[k].some(x => x[0] === s[k])) o[k] = s[k]; }); } catch(e) {} return o; })();
-function setLook(k, v){ LOOK[k] = v; try { localStorage.setItem(LOOK_STORE, JSON.stringify(LOOK)); } catch(e) {} }
+const LOOK = (() => { const o = {line: "fx", ground: "night", shape: PICTURES.photos ? "photo" : "shirt"}; try { const s = JSON.parse(localStorage.getItem(LOOK_STORE) || "{}"); if (s.v !== 2 && s.shape === "shirt") delete s.shape; Object.keys(o).forEach(k => { if (LOOKS[k].some(x => x[0] === s[k])) o[k] = s[k]; }); } catch(e) {} return o; })();
+function setLook(k, v){ LOOK[k] = v; try { localStorage.setItem(LOOK_STORE, JSON.stringify({...LOOK, v: 2})); } catch(e) {} }
 
 /* the average team: what every manager's team is expected to score, and your team against it */
 // Our estimate of the average team (what managers own, times our projections) came out this many points too low in both seasons,
@@ -6929,7 +6956,7 @@ function pickProfile(k){
     state.wantProf = k; delete state.profErr[k]; toast(`${PROFILES[k][0]} opens as soon as it’s ready`); if (state.profBusy || state.solving) drawPlans(); else solveOthers(false); return; }
   RULES.risk = k; VERDICTS = null; RULES.result = null; persistPlans(); softScroll(render);
 }
-const backTo = (el, l = ["risk", "pqtile", "pqba", "gwstep", "squadview", "wipath", "planv", "pqpick", "pqreps", "pqreset", "pqladder", "pqopen", "planapply", "planp", "pmenu", "ftfix", "draftmenu", "rules", "alts", "plancmp", "jtopts", "jtchange", "jtcap", "fxmode", "splitsort", "fxwk", "fxone", "mgw", "mmine", "calmine", "calsort", "pend", "bpwk", "bppos", "bpgw", "bpafford", "bpopen", "bpgo"]) => { const k = el && el.dataset && l.find(x => el.dataset[x] != null); if (el && el.matches && el.matches("details[data-fold] > summary")) return `[data-fold="${el.parentNode.dataset.fold}"] > summary`; if (el && /^jtch/.test(el.id)) return "#" + el.id; return k ? `[data-${k}="${el.dataset[k]}"]` : el && el.id ? "#" + el.id : null; };
+const backTo = (el, l = ["risk", "pqtile", "pqba", "gwstep", "squadview", "wipath", "planv", "pqpick", "pqreps", "pqreset", "pqladder", "pqopen", "planapply", "planp", "pmenu", "ftfix", "draftmenu", "rules", "alts", "plancmp", "jtopts", "jtcap", "jtsee", "bpgo", "fxmode", "splitsort", "fxwk", "fxone", "mgw", "mmine", "calmine", "calsort", "pend", "bpwk", "bppos", "bpgw", "bpafford", "bpopen"]) => { const k = el && el.dataset && l.find(x => el.dataset[x] != null); if (el && el.matches && el.matches("details[data-fold] > summary")) return `[data-fold="${el.parentNode.dataset.fold}"] > summary`; if (el && el.matches && el.matches(".jt-ok")) return ".jt-ok"; if (el && el.matches && el.matches("h2.jt-h")) return ".jt-h"; return k ? `[data-${k}="${el.dataset[k]}"]` : el && el.id ? "#" + el.id : null; };
 const softScroll = f => { const y = window.scrollY, q = backTo(document.activeElement); f(); window.scrollTo(0, y); const b = q && $(q); if (b) b.focus({preventScroll: true}); };
 // how far a plan's total can drift from the average team's over its weeks
 const planSwing = res => Math.sqrt(res.steps.reduce((a, st) => a + weekStats(stepModel(st)).dsd ** 2, 0));
@@ -6941,29 +6968,23 @@ const buyNames = l => l.length > 3 ? `${l.length} transfers` : andList(l.map(p =
 function firstMove(st, res){
   const wc = st.chip === "wc", fh = st.chip === "fh"; return res.outOfTime ? "Ran out of time" : wc ? (st.t ? "Play your Wildcard" : wcTitle(st.buys.length)) : fh ? "Play your Free Hit" : st.buys.length ? `Buy ${buyNames(st.buys)}` : (st.ft || 0) >= FT_CAP || !st.ft ? "No transfer" : "Save your transfer";
 }
-const capShort = st => [st.cap ? `${st.chip === "tc" ? "Triple Captain" : "Captain"} ${esc(st.cap.n)}` : "", st.chip === "bb" ? "Bench Boost" : "", st.hits ? `−${st.hits * 4} hit` : ""].filter(Boolean).join(" · ");
+// Safer or bolder: three big buttons, then what each would change, in words
+const RISK_ICON = {safe: "shield", balanced: "scale", aggressive: "flame"};
 function planCards(){
-  const now = RULES.risk || "balanced", bal = profRes("balanced"), all = PROF_KEYS.map(k => [k, profRes(k)]);
-  const card = ([k, r]) => { const [name, sub] = PROFILES[k], busy = state.profBusy && state.profBusy.k === k, on = k === now, st = r && r.steps[0], d = r && bal && r !== bal ? shownGap(r, bal) : null;
-    return `<button class="plc" data-risk="${k}" aria-pressed="${on}"><b>${name}</b><small>${sub}</small>${r ? `<span class="do">${firstMove(st, r)}</span><small class="cp">${capShort(st)}</small>
-      <span class="nums"><span><em>${f1(planTotal(r))}</em>${d == null ? "points" : `${Math.abs(d) < 0.05 ? "same" : sgn(d)} points`}</span><span><em>±${Math.round(planSwing(r))}</em>swing</span></span>`
-      : `<span class="do wait">${busy ? "Working it out…" : state.profErr[k] ? "No plan found. Tap to try again" : state.wantProf === k ? "Up next" : state.profBusy ? "Next in line" : "Tap to work it out"}</span>`}</button>`; };
-  // no plan yet: just the choice, for the next time you ask
-  if (!state.exact) return `<div class="plcards" role="group" aria-label="Pick a plan">${PROF_KEYS.map(k => `<button class="plc" data-risk="${k}" aria-pressed="${k === now}"><b>${PROFILES[k][0]}</b><small>${PROFILES[k][1]}</small></button>`).join("")}</div><p class="sub plcline">${PROF_SAY[now]()} Your next plans will be worked out this way.</p>`;
-  return `<div class="plcards" role="group" aria-label="Pick a plan">${all.map(card).join("")}</div>${planCompareLine(all)}`;
+  const now = RULES.risk || "balanced", ex = state.exact, cur = ex && profRes(now) || ex;
+  const card = k => { const r = ex && (k === now ? cur : profRes(k)), busy = state.profBusy && state.profBusy.k === k, on = k === now, next = state.wantProf === k;
+    const say = on ? "Your choice" : !ex ? "Tap to choose" : r ? sameWeek(r, cur) ? "Same team this time" : "Changes your team" : state.profErr[k] ? "Tap to try again" : busy || next ? "Working it out…" : "Tap to see";
+    return `<button class="rk rk-${k}" data-risk="${k}" aria-pressed="${on}">${icon(RISK_ICON[k])}<b>${PROFILES[k][0]}</b><small>${PROFILES[k][1]}</small><em>${on ? icon("ok") : ""}${say}</em></button>`; };
+  return `<div class="rks" role="group" aria-label="How bold to be">${PROF_KEYS.map(card).join("")}</div><div class="rk-say">${ex ? PROF_KEYS.map(k => riskSay(k, cur, now)).join("") : `<p><b>${PROFILES[now][0]}.</b> ${PROF_SAY[now]()}</p>`}</div>`;
 }
-// one plain line on how the plans differ, so three alike never look like three choices
-function planCompareLine(all){
-  const got = all.filter(x => x[1]).map(x => x[1]); if (got.length < 3) return `<p class="sub plcline">Points are for ${got.length && got[0].H > 1 ? `all ${got[0].H} weeks` : "the week"}. ± is how far you could drift from the average team.</p>`;
-  const ids = l => l.map(p => p.id).sort().join(), team = st => st.chip === "fh" ? ids(st.xi) : `${ids(st.buys)}|${ids(st.sells)}`, key = r => `${r.steps[0].chip || ""},${team(r.steps[0])}`, later = r => r.steps.map(x => [x.chip, x.cap && x.cap.id, team(x)].join()).join("/");
-  const [s, b, a] = got, g = GWW(b.steps[0].t), same = (x, y) => key(x) === key(y), cap = (x, y) => x.steps[0].cap === y.steps[0].cap, fh = got.every(r => r.steps[0].chip === "fh"), none = !b.steps[0].buys.length && !b.steps[0].chip;
-  const two = (x, y, nx, ny) => cap(x, y) ? `${nx} and ${ny} agree on GW${g}` : `${nx} and ${ny} make ${x.steps[0].buys.length || x.steps[0].chip ? `the same GW${g} moves` : `no transfer in GW${g}`} but pick different captains`;
-  const text = same(s, b) && same(a, b) ? later(s) === later(b) && later(a) === later(b) ? "All three plans are the same: for your squad, the safest and boldest moves are also the best ones."
-      : `All three ${none ? `make no transfer in GW${g}` : `make the same GW${g} moves`}${cap(s, b) && cap(a, b) ? "" : " but pick different captains"}${b.H > 1 ? ", then go their own way" : ""}.`
-    : fh && !same(s, b) && !same(a, b) && !same(s, a) ? `All three play your Free Hit in GW${g}, with different teams.` : same(s, b) ? `${two(s, b, "Safe", "Balanced")}. Aggressive is the one that gambles.` : same(a, b) ? `${two(a, b, "Aggressive", "Balanced")}. Safe plays it closer to the crowd.` : same(s, a) ? `${two(s, a, "Safe", "Aggressive")}; Balanced differs.` : `Three different answers for GW${g}: pick the risk you want.`;
-  // Balanced can show a slightly lower total: it keeps transfers, and skips moves too small to be worth one
-  const top = [s, a].sort((x, y) => planTotal(y) - planTotal(x))[0], more = ftLeft(b.steps) - ftLeft(top.steps), low = planTotal(top) - planTotal(b) >= 0.05 ? more > 0 ? ` Balanced shows fewer points because it keeps ${plural(more, "more free transfer", "more free transfers")} for later.` : " Balanced can show slightly fewer points because it also weighs your bench and later weeks, and leaves out small gains." : "";
-  return `<p class="sub plcline">${text}${low} ± is how far you could drift from the average team over ${b.H === 1 ? "the week" : `the ${b.H} weeks`}.</p>`;
+const weekKey = st => { const ids = l => l.map(p => p.id).sort((a, b) => a - b).join(); return [st.chip || "", st.chip === "fh" ? ids(st.xi) : ids(st.squad), st.cap && st.cap.id].join("|"); }, sameWeek = (a, b) => weekKey(a.steps[0]) === weekKey(b.steps[0]);
+// what one of them would do, beside the plan on show
+function riskSay(k, cur, now){
+  const r = k === now ? cur : profRes(k), name = `<b>${PROFILES[k][0]}.</b> `; if (k === now) return `<p>${name}${PROF_SAY[k](r)}</p>`; if (!r) return "";
+  const st = r.steps[0], c0 = cur.steps[0], d = shownGap(r, cur), sw = planSwing(r) - planSwing(cur), over = jtOver(r.H, thisWk(r.start || 0)), pts = Math.abs(d) < 0.5 ? `about the same points ${over}` : `about ${jtPts(d)} ${d < 0 ? "less" : "more"} ${over}`, swing = Math.abs(sw) < 0.5 ? "" : sw > 0 ? ", with bigger ups and downs in your rank" : ", with smaller ups and downs in your rank";
+  if (sameWeek(r, cur)) return `<p>${name}The same transfers and captain ${thisWk(r.start || 0)}${Math.abs(d) < 0.05 && Math.abs(sw) < 0.05 ? "" : ". Only later weeks differ"}.</p>`;
+  const inn = st.buys.filter(p => !c0.buys.includes(p)), keep = c0.sells.filter(p => !st.sells.includes(p)), l = [st.chip && st.chip !== c0.chip ? `Play your ${CHIP_LONG[st.chip]}` : st.chip === "fh" ? "A different Free Hit team" : "", !st.buys.length && c0.buys.length && !st.chip ? "Make no transfer" : "", st.chip === "fh" || st.chip === "wc" && st.chip !== c0.chip ? "" : inn.length ? `Buy ${andList(inn.map(p => esc(p.n)))} instead` : "", st.buys.length && keep.length && st.chip !== "fh" ? `keep ${andList(keep.map(p => esc(p.n)))}` : "", st.cap !== c0.cap && st.cap ? `captain ${esc(st.cap.n)}` : ""].filter(Boolean);
+  return `<p>${name}${upFirst(andList(l.length ? l : ["A different line-up"]))}: ${pts}${swing}.</p>`;
 }
 function drawPlans(){
   const b = $("#askrow"); if (!b || (state.squadView !== "mine" && state.squadView !== "plan")) return;
@@ -6971,14 +6992,11 @@ function drawPlans(){
   // in What if only the cases change, so a list you have open underneath isn't replaced
   const tmp = document.createElement("template"); tmp.innerHTML = askRow(); const now = b.querySelector(".wips"), next = tmp.content.querySelector(".wips");
   if (now && next) now.innerHTML = next.innerHTML; else { b.innerHTML = ""; b.append(tmp.content); }
+  drawBar(); drawWays();
   const t = q && b.querySelector(q); if (t && t !== document.activeElement) t.focus({preventScroll: true});
   refreshOptions();
 }
 const PROF_SAY = {safe: r => "Stays close to what other managers own and captain, so a bad week costs you less rank.", balanced: () => "Goes for the most points on average, whatever others own, and keeps a transfer when using it now adds too little.", aggressive: r => "Backs good players fewer managers own, so your rank can move faster, up or down."};
-function profLine(res){
-  const k = res.risk || "balanced", bal = profRes("balanced"), d = bal && res !== bal ? shownGap(res, bal) : 0;
-  return `<p class="w1sub profl"><b>${PROFILES[k][0]}.</b> ${PROF_SAY[k](res)}${d < -0.05 ? ` It gives up ${f1(-d)} points against Balanced to do that.` : ""}</p>`;
-}
 function riskSlider(){
   const k = state.wantProf || RULES.risk || "balanced", i = PROF_KEYS.indexOf(k), r = k === (RULES.risk || "balanced") && state.exact || profRes(k), busy = !r && state.profBusy;
   return `<section class="rskbox"><div class="rt"><label for="profr"><b>${PROFILES[k][0]}</b> <span>${PROFILES[k][1]}</span></label><span>${r ? `<b>${f1(planTotal(r))}</b> points · ±${Math.round(planSwing(r))} swing` : busy ? "Working it out…" : ""}</span></div>
@@ -7008,7 +7026,7 @@ async function runWhatIf(){
 }
 function addWhatIf(id){ const w = whatIf(); if (!w) return; let k = w.paths.findIndex(x => x.id === id); if (k < 0){ w.paths.push({id}); k = w.paths.length - 1; } w.sel = k; state.pitchGw = Math.min(GWS.length - 1, (w.ex.start || 0) + 1); softScroll(render); const b = $(`[data-wipath="${k}"]`); if (b) b.focus({preventScroll: true}); runWhatIf(); }
 function whatIfView(){
-  const w = whatIf(), ex = state.exact; if (!w) return `<p class="lede">What if needs a plan of two weeks or more. Pick more weeks under See other options, then tap “Tell me what to do”.</p>`;
+  const w = whatIf(), ex = state.exact; if (!w) return `<p class="lede">What if needs a plan of two weeks or more. Pick more weeks under More tools, then tap “Tell me what to do”.</p>`;
   setTimeout(runWhatIf, 0);
   const st0 = ex.steps[0], g0 = GWW(st0.t), g1 = g0 + 1, gn = GWW(ex.steps[ex.steps.length - 1].t), later = ex.steps.slice(1), base = later.reduce((a, x) => a + x.pts - 4 * x.hits, 0), diff = p => { const d = Math.min(0, worth(p.steps) - worth(later)); return d > -0.05 ? "0.0" : sgn(d); }, nf = ex.steps[1].ft;
   const line = (st) => st.chip === "wc" ? "play your Wildcard" : st.chip === "fh" ? "play your Free Hit" : st.buys.length ? `buy ${buyNames(st.buys)}${st.hits ? ` for −${4 * st.hits}` : ""}` : "no transfer needed";
@@ -7117,13 +7135,14 @@ function seasonTable(){
     <tfoot>${foot("Total", m => f1(weekStats(m).net))}${foot("v average", m => vAvg(weekStats(m).gap))}${foot("Free transfers", m => m.ft)}</tfoot></table>
     <p class="ssnkey"><span><i class="h4"></i>5+ points</span><span><i class="h3"></i>4.2+</span><span><i class="h2"></i>3.4+</span><span><i class="h1"></i>2+</span><span><i class="nw"></i>bought that week</span><span>Grey: on the bench</span></p></div>`;
 }
-// the whole planner, in order: the answer with its button, then the team. Everything else is in “See other options”
+// the whole planner, in order: the answer with its button, then the team. Once there’s an answer the team comes first, with the answer under it
 function plannerPage(squad, slots, links, health, source){
   const v = state.planView, show = state.sqShow || "pitch", i = state.pitchGw || 0, ex = planShown(), more = v === "table" || (ex && i === (ex.start || 0) && v !== "if") ? "" : sidePanel(); OPT_EXTRA = {squad, links, health, source};
   const lock = gwLocked() ? `<p class="sub locknote">GW${GWS[0]} is locked${!state.pitchGw ? ": its deadline has passed, so changes here don’t count" : `, so plans start from GW${GWS[firstOpen()]}`}. ${nextNumbers()}</p>` : "";
   const back = `<div class="srcrow"><span>${show === "list" ? "Your squad" : "Your squad’s fixtures"}</span><button class="term" data-sqshow="pitch">Back to the pitch</button><button class="ibtn" data-pmenu="1" aria-label="Pitch options: chip, list view, colours and draft actions">⋯</button></div>`;
   const main = v === "table" ? seasonTable() : show === "list" ? `${back}<div class="slotlist">${slots}</div>` : show === "fx" ? `${back}${squadFixtureGrid(squad)}` : pitchView();
-  return `${lock}<div class="jt${v === "table" ? " one" : ""}"><div class="jt-l">${jtFt()}<div id="askrow">${askRow()}</div></div><div class="jt-team">${jtTeam()}${main}${more ? `<aside aria-label="This gameweek">${more}</aside>` : ""}</div></div>`;
+  const low = askLow(), ask = `<div class="jt-l"><div id="askrow">${askRow()}</div></div>`;
+  return `${lock}${jtFt()}<div class="jt${v === "table" ? " one" : ""}${low ? " low" : ""}">${low ? `<div id="jtbar">${barHtml()}</div>` : ask}<div class="jt-team">${jtTeam()}${main}${more ? `<aside aria-label="This gameweek">${more}</aside>` : ""}</div>${low ? ask : ""}<div class="jt-ways" id="jtways">${waysHtml()}</div></div>`;
 }
 // pitch options: chip, what's shown, colours, draft actions
 // after a choice: the sheet shows it, and the keyboard stays where it was
@@ -7504,7 +7523,7 @@ async function solveOthers(fresh = true){
   for (;;){
     if (!mine()) break;
     const ex = state.exact, set = ensureSet(ex), here = () => mine() && state.exact.set === set, now = R.risk || "balanced", can = k => k !== now && !profRes(k, R) && !state.profErr[k] && !tried.has(k);
-    const want = state.wantProf && can(state.wantProf) ? state.wantProf : null, open = optsOpen() && foldOpen("pqrisk") ? PROF_KEYS.find(can) : null;
+    const want = state.wantProf && can(state.wantProf) ? state.wantProf : null, open = riskOpen() ? PROF_KEYS.find(can) : null;
     const due = settleDue(set); if (due){ state.profBusy = {id, k: null}; await settleTile(set, due, here); continue; }
     if (set.jobs.length){ const run = set.jobs.shift(); state.profBusy = {id, k: null};
       try { await run(here); } catch(e){ if (!mine()) break; if (e.message === "DOWNLOAD") toast("Couldn’t download the solver. Check your connection and try again."); } continue; }
@@ -7605,7 +7624,7 @@ function laterPanel(res, st){
     <div class="pq-act"><button class="secbtn" data-wkgo="${s}">Back to GW${GWW(s)}</button><p class="pq-key">This changes as news comes in. <button class="term" data-solvefrom="${st.t}">Plan from GW${g} instead</button></p></div>`;
 }
 /* ---------- v6.79: Squad > Team tells you what to do. One headline, the moves with photos, the captain and one button; everything
-   else is behind “See other options”. The answer is the solver's own pick (research/planner/README.md: no rule we tried beat it). The one
+   else is a button under it (v6.80). The answer is the solver's own pick (research/planner/README.md: no rule we tried beat it). The one
    exception is `first` in secondPlan: a plan with fewer points costs that gains more this week and is about level over the plan ---------- */
 // what a plan is worth in words: whole points, and never less than one
 const jtPts = x => plural(Math.max(1, Math.round(Math.abs(x))), "point"), jtOver = (H, wk) => H > 1 ? `over ${nWord(H)} weeks` : wk;
@@ -7696,23 +7715,66 @@ const jtArrow = `<svg class="jt-ar" viewBox="0 0 24 24" width="26" height="26" a
 // his match in words, coloured for his position: “Man Utd at home”
 const jtMatch = (p, g) => { const fs = FX[p.t][g] || []; return fs.length ? fs.map(f => `<i class="jt-fx d${p.pos >= 3 ? xgClass(f.lf) : csClass(Math.exp(-f.la))}">${esc(T[f.opp].name.replace(/^(.{6,}) (City|Town)$/, (m, a) => T[f.opp].short === "MCI" ? m : a))} ${f.home ? "at home" : "away"}</i>`).join(" ") : `<i class="jt-fx d5">No match in GW${g}</i>`; };
 const jtWindow = (res, p) => { let v = 0; for (let t = 0; t < res.H; t++) v += EPW(p, t + (res.start || 0)); return v; };
-// a card for each move on its own, or for the moves that pay for each other. Simplest first
+// the moves in order, the simplest first: those on their own, then those that pay for each other
 const jtCards = res => moveGroups(res).groups.flatMap(g => g.together && g.pairs.length > 1 ? [g] : g.pairs.map(q => ({pairs: [q]}))).sort((a, b) => a.pairs.length - b.pairs.length);
-// One plain reason a card: what pays for what, who can't be counted on, or who should score more. No points here: they'd be on another scale from the headline's
-function jtWhy(res, g){
-  const l = [], nm = p => esc(p.n), s = res.start || 0, wk = thisWk(s), over = jtOver(res.H, wk), dear = g.pairs.filter(([o, c]) => (sellPriceOf(o) || o.price) < c.price - 0.05).sort((a, b) => (b[1].price - b[0].price) - (a[1].price - a[0].price))[0];
-  if (g.pairs.length > 1){ if (g.why === "club" && g.room){ const o = g.pairs.map(q => q[0]).find(x => x.t === g.room.t); l.push(o ? `Selling ${nm(o)} makes room for ${nm(g.room)}: three from a club is the most.` : `${nm(g.room)} needs a place from ${esc(T[g.room.t].name)}.`); }
-    else if (g.saver && dear && dear[1] !== g.saver[1]) l.push(`Selling ${nm(g.saver[0])} pays for ${nm(dear[1])}.`); else l.push("These only work together."); }
-  g.pairs.forEach(([o, c]) => { if (ownMove(res, res.steps[0], c) || (res.yours || []).includes(c.id)) l.push(g.pairs.length > 1 ? `${nm(c)} is your own pick.` : "Your own pick."); else if (!(o.season && o.season.mins)) l.push(`${nm(o)} hasn’t played this season.`); else if (!s && o.st !== "a") l.push(o.st === "d" && !cantPlay(o) ? `${nm(o)} is a doubt, with ${anNum(pct(fplChance(o)))} chance of playing.` : `${nm(o)} is ${o.st === "s" ? "suspended" : o.st === "i" ? "injured" : "unavailable"}.`); });
-  if (!l.length){ const [o, c] = g.pairs[0], save = (sellPriceOf(o) || o.price) - c.price; l.push(jtWindow(res, c) > jtWindow(res, o) + 0.05 ? `${nm(c)} should score more ${over}.` : EPW(c, s) > EPW(o, s) + 0.05 ? `${nm(c)} should score more ${wk}.` : save >= 0.05 ? `Saves ${money(save)} for later moves.` : "Fits the rest of your plan better."); }
-  return l.slice(0, 2).join(" ");
+// Why he's coming in: the two strongest facts about him, in words anyone can check. No gains here: they'd be on another scale from the headline's
+function buyWhy(res, c){
+  const s = res.start || 0, H = res.H, wk = thisWk(s), over = jtOver(H, wk), l = [], w = jtWindow(res, c), peers = D.players.filter(p => p.pos === c.pos && p !== c && available(p)), above = peers.filter(p => jtWindow(res, p) > w + 1e-9), name = POS_LONG[c.pos];
+  const r = above.length + 1, r2 = above.filter(p => p.price <= c.price + 1e-9).length + 1, best = n => n === 1 ? "best" : `${ord(n)} best`;
+  if (r <= 5) l.push(`${best(r)} ${name} ${over}`); else if (r2 <= 5) l.push(`${best(r2)} ${name} at ${money(c.price)} or less ${over}`); else if (r <= 15) l.push(`${best(r)} ${name} ${over}`);
+  if (c.taker) l.push("on penalties");
+  let good = 0; for (let t = s; t < s + H; t++) if ((FX[c.t][GWW(t)] || []).length && fxGrade(c, GWW(t)) <= 2) good++;
+  if (H === 1 ? good : good >= Math.ceil(H / 2)) l.push(H === 1 ? "a good match" : good === H ? `${nWord(H)} good matches in a row` : `${nWord(good)} good matches in ${nWord(H)}`);
+  return l.slice(0, 2);
+}
+function jtReason(res, q, [o, c]){
+  const nm = p => esc(p.n), s = res.start || 0, wk = thisWk(s), over = jtOver(res.H, wk), yours = ownMove(res, res.steps[0], c) || (res.yours || []).includes(c.id), out = [], group = q.pairs.length > 1;
+  // who goes, when there's more to say than “he should score less”
+  if (!(o.season && o.season.mins)) out.push(`${nm(o)} hasn’t played this season.`);
+  else if (!s && o.st !== "a") out.push(o.st === "d" && !cantPlay(o) ? `${nm(o)} is a doubt, with ${anNum(pct(fplChance(o)))} chance of playing.` : `${nm(o)} is ${o.st === "s" ? "suspended" : o.st === "i" ? "injured" : "unavailable"}.`);
+  if (group){ const dear = q.pairs.filter(([a, b]) => b !== c && (sellPriceOf(a) || a.price) < b.price - 0.05).sort((a, b) => (b[1].price - b[0].price) - (a[1].price - a[0].price))[0];
+    if (q.why === "club" && q.room){ if (q.room !== c && o.t === q.room.t) out.push(`Selling ${nm(o)} makes room for ${nm(q.room)}: three from a club is the most.`); }
+    else if (q.saver && q.saver[1] === c && dear) out.push(`Selling ${nm(o)} pays for ${nm(dear[1])}.`); }
+  const f = buyWhy(res, c), save = (sellPriceOf(o) || o.price) - c.price;
+  const why = yours ? "Your own pick." : f.length ? `${upFirst(f[0])}${f[1] ? `, ${/^on /.test(f[1]) ? "and " : "with "}${f[1]}` : ""}.` : jtWindow(res, c) > jtWindow(res, o) + 0.05 ? `Should score more than ${nm(o)} ${over}.` : EPW(c, s) > EPW(o, s) + 0.05 ? `Should score more than ${nm(o)} ${wk}.` : save >= 0.05 ? `Saves ${money(save)} for later moves.` : "Fits the rest of your plan better.";
+  return `${why}${out.length ? " " + out[0] : ""}`;
+}
+// the next best for a move, as the plan counts it: one tap swaps him in (and Undo swaps him out). null: not worked out yet
+function altsFor(res, o, c){
+  const rows = rowsKnown(res, c), mine = rows && rows.find(r => r.p === c); if (!mine) return null;
+  return rows.filter(r => r.p !== c && r.p !== o && !r.error && !r.keep && !cantPlay(r.p) && r.gap - mine.gap < ALT_FAR).slice(0, 2).map(r => ({p: r.p, d: r.gap - mine.gap}));
+}
+const ALT_FAR = 5;   // further behind than this isn't “also good”
+const altWords = (d, p, s) => { const n = playNote(p, s); return `${d < LEVEL_PTS && d > -LEVEL_PTS ? "about level" : `${jtPts(d)} ${d > 0 ? "less" : "more"}`}${n ? ", may not start" : ""}`; };
+function altsRow(res, o, c){
+  const l = altsFor(res, o, c), s = res.start || 0; if (!l) return "";
+  return l.length ? `<span class="jt-orl">Or pick</span>${l.map(({p, d}) => `<button class="jt-or" data-pqpick="${c.id}:${p.id}" aria-label="Pick ${esc(p.n)} instead of ${esc(c.n)}: ${altWords(d, p, s)}">${photo(p, 28, "round")}<span><b>${esc(p.n)}</b> <small>${altWords(d, p, s)}</small></span></button>`).join("")}` : `<span class="jt-orl">Nobody else you can afford comes close.</span>`;
+}
+let ALT_ID = 0;
+// about 20 ms a move, so they're worked out after the page is drawn, one at a time
+function fillAlts(){
+  const id = ++ALT_ID, next = () => { if (id !== ALT_ID) return; const el = document.querySelector("[data-jtalts]:empty"), res = state.exact, c = el && P[+el.dataset.jtalts], q = c && res && pairsOf(res.steps[0]).find(x => x[1] === c); if (!q) return;
+    rowsFor(res, c); el.innerHTML = altsRow(res, q[0], c) || " "; setTimeout(next, 16); };
+  setTimeout(next, 60);
 }
 const jtChangeAt = (res, c) => ownMove(res, res.steps[0], c) ? `data-pqown="${c.id}"` : `data-pqreps="${c.id}"`;
-function jtMove(res, [o, c], g){
-  return `<div class="jt-mv"><button class="jt-o" data-open="${o.id}" aria-label="Out: ${esc(o.n)}, ${money(sellPriceOf(o) || o.price)}. About him">${photo(o, 72, "card", {cls: "jt-po"})}<span><small>Out</small><b>${esc(o.n)}</b><em>${money(sellPriceOf(o) || o.price)}</em></span></button>${jtArrow}
-    <button class="jt-n" ${jtChangeAt(res, c)} aria-label="In: ${esc(c.n)}, ${money(c.price)}, ${esc(fxSay(c, g))}. See other players">${photo(c, 92, "card", {cls: "jt-pn"})}<span><small>In</small><b>${esc(c.n)}</b><em>${money(c.price)}</em>${jtMatch(c, g)}</span></button></div>`;
+function jtMove(res, q, [o, c], g){
+  const at = jtChangeAt(res, c), own = ownMove(res, res.steps[0], c);
+  return `<li class="jt-row"><div class="jt-mv"><button class="jt-o" data-open="${o.id}" aria-label="Out: ${esc(o.n)}, ${money(sellPriceOf(o) || o.price)}. About him">${photo(o, 48, "card", {cls: "jt-po"})}<span><b>${esc(o.n)}</b><em>${money(sellPriceOf(o) || o.price)}</em></span></button>${jtArrow}
+    <button class="jt-n" ${at} aria-label="In: ${esc(c.n)}, ${money(c.price)}, ${esc(fxSay(c, g))}. See other players">${photo(c, 56, "card", {cls: "jt-pn"})}<span><b>${esc(c.n)}</b><em>${money(c.price)}</em>${jtMatch(c, g)}</span></button><button class="jt-chg" id="jtch${c.id}" ${at} aria-label="Change ${esc(c.n)}">Change</button></div>
+    <p class="jt-why">${jtReason(res, q, [o, c])}</p>${own ? "" : `<div class="jt-ors" data-jtalts="${c.id}">${altsRow(res, o, c)}</div>`}</li>`;
 }
-const jtCard = (res, q, g) => `<div class="jt-card">${q.pairs.map(p => jtMove(res, p, g)).join("")}<div class="jt-r"><p>${jtWhy(res, q)}</p>${q.pairs.length > 1 ? `<button id="jtch${q.pairs[0][1].id}" data-jtchange="${q.pairs.map(p => p[1].id).join()}" aria-label="Change ${andList(q.pairs.map(p => esc(p[1].n)))}">Change</button>` : `<button id="jtch${q.pairs[0][1].id}" ${jtChangeAt(res, q.pairs[0][1])} aria-label="Change ${esc(q.pairs[0][1].n)}">Change</button>`}</div></div>`;
+// the whole answer in one list: a row for each move, then the captain
+function jtList(res, g){
+  const st = res.steps[0], c = st.cap, moves = st.chip === "wc" || st.chip === "fh" ? "" : jtCards(res).flatMap(q => q.pairs.map(p => jtMove(res, q, p, g))).join(""), cap = c ? jtCap(c, g, st.chip, st.chip !== "fh", capWhy(res)) : ""; if (moves) fillAlts();
+  return moves || cap ? `<ul class="jt-card jt-list">${moves}${cap ? `<li class="jt-row">${cap}</li>` : ""}</ul>` : "";
+}
+// why he has the armband, against the next best
+function capWhy(res){
+  const st = res.steps[0], c = st.cap, e = p => EPW(p, st.t), x = st.xi.filter(p => p !== c).sort((a, b) => e(b) - e(a))[0], risk = res.risk || "balanced"; if (!x) return "";
+  const d = e(c) - e(x); return tenthsOf(e(c)) >= tenthsOf(e(x)) ? `Should score ${f1(e(c))}, ${tenthsOf(e(c)) === tenthsOf(e(x)) ? "level with" : d < 0.3 ? "just ahead of" : "the most in your team. Next is"} ${esc(x.n)}${tenthsOf(e(c)) === tenthsOf(e(x)) ? "" : `${d < 0.3 ? " on" : ","} ${f1(e(x))}`}.`
+    : `${res.capPick ? "Your own pick." : risk === "safe" ? "The safer pick." : risk === "aggressive" ? "The bolder pick." : ""} ${esc(x.n)} should score more: ${f1(e(x))} against ${f1(e(c))}.`.trim();
+}
 // a Wildcard: too many for cards, so everyone coming in with who he replaces
 const jtWild = (st, g) => `<div class="jt-card jt-wc">${[1, 2, 3, 4].flatMap(pos => pairsOf(st).filter(([, c]) => c.pos === pos)).map(([o, c]) => `<button data-open="${c.id}" aria-label="In: ${esc(c.n)}, for ${esc(o.n)}. About him">${photo(c, 46)}<span><b>${esc(c.n)}</b><small>for ${esc(o.n)}</small></span></button>`).join("")}</div>`;
 // someone who starts and may not play is said above the button; an injured sub only above the pitch
@@ -7742,7 +7804,7 @@ function jtAct(res, pick){
     : `<div class="jt-go"><button class="primary" data-planapply="week">Save this team</button></div><p class="jt-nb">This saves it here, not in FPL. ${todo}</p>`;
 }
 // the captain, and the way to choose another
-const jtCap = (c, g, chip, change) => { const w = chip === "tc" ? "Triple Captain" : "Captain"; return `<button class="jt-cap" ${change ? `data-jtcap="1"` : `data-open="${c.id}"`} aria-label="${w}: ${esc(c.n)}, ${esc(fxSay(c, g))}. ${change ? "Change your captain" : "About him"}">${photo(c, 56)}<span><small>${w}</small><b>${esc(c.n)}</b>${jtMatch(c, g)}</span>${change ? `<span class="jt-chg" aria-hidden="true">Change</span>` : ""}</button>`; };
+const jtCap = (c, g, chip, change, why = "") => { const w = chip === "tc" ? "Triple Captain" : "Captain"; return `<button class="jt-cap" ${change ? `data-jtcap="1"` : `data-open="${c.id}"`} aria-label="${w}: ${esc(c.n)}, ${esc(fxSay(c, g))}. ${change ? "Change your captain" : "About him"}">${photo(c, 56, "card")}<span><small>${w}</small><b>${esc(c.n)}</b>${jtMatch(c, g)}</span>${change ? `<span class="jt-chg" aria-hidden="true">Change</span>` : ""}</button>${why ? `<p class="jt-why">${why}</p>` : ""}`; };
 // Who should be captain? The five who should score most of the eleven in the plan on show, and whoever has it now
 function openCaptain(){
   const ex = planShown(), st = ex && ex.steps[0]; if (!st || !st.cap || st.chip === "fh") return;
@@ -7770,19 +7832,50 @@ const saveMark = (gw, R = RULES) => { const w = draftState(R).weeks.find(x => x.
 function savedHtml(v, i){
   const g = GWS[i], n = v.buys.length, fh = v.chip === "fh", L = fh ? null : lineupFor(draftSquadAt(i), i), why = state.planNote ? "You’ve changed something since, so check again first." : RULES.saved.at !== D.meta.generated ? "The numbers have changed since, so check again first." : "", old = !!why;
   return `<section class="jt-ans jt-ask"><h2 class="jt-h" id="jth" tabindex="-1">${fh ? "Your Free Hit is set" : n ? `Your ${n === 1 ? "transfer is" : `${n} transfers are`} saved` : "Your team is saved"}</h2><p class="jt-b">${fh ? "Pick the team" : n ? `Make ${n === 1 ? "it" : "them"}` : "Set your captain"} in FPL ${i > firstOpen() ? `after GW${g - 1}’s deadline` : `by ${jtDue(g)}`}.${old ? ` ${why}` : ""}</p>
-    ${n && !fh ? jtWild(v, g) : ""}${L ? jtCap(L.cap, g, v.chip, false) : ""}<div class="jt-go"><button class="${old ? "primary" : "secbtn"}" data-solve="1">Check again</button></div>${jtMore("See other options")}${bpLink()}</section>`;
+    ${n && !fh ? jtWild(v, g) : ""}${L ? jtCap(L.cap, g, v.chip, false) : ""}<div class="jt-go"><button class="${old ? "primary" : "secbtn"}" data-solve="1">Check again</button></div></section>`;
 }
 /* #askrow: the question, progress while it's worked out, then the answer */
 const jtSay = c => `<h2 class="jt-h" id="jth" tabindex="-1">${c.head}</h2><p class="jt-b">${c.say}</p>${c.extra ? `<p class="jt-c">${c.extra}</p>` : ""}${c.warn ? `<p class="jt-w">${c.warn}</p>` : ""}`;
 // someone you’ve just asked to keep, or not to buy: said once, with the way back
 const jtKept = res => { const u = NM_UNDO; if (!u || u.R !== RULES) return ""; const k = RULES.lock.filter(x => !u.lock.includes(x) && res.sq0.includes(x)), b = RULES.ban.filter(x => !u.ban.includes(x)), l = k.length ? k : b, n = andList(l.map(x => esc(P[x].n))); return l.length ? `<p class="jt-c">${k.length ? `You’re keeping ${n}.` : `You’ve ruled out ${n}.`} <button class="term" data-undonm="1">Undo</button></p>` : ""; };
-const jtMore = t => `<button class="jt-lnk" id="jtmore" data-jtopts="1">${t}</button>`;
+/* the page in order: the answer in a line, the pitch, the moves and why, then everything else you could do */
+// the moves sit under the pitch once there's an answer; before that the question stays on top, where the button is
+const askLow = () => !!state.exact || !state.solveError && !state.solving && !!savedWeek(planStart());
+function barHtml(){
+  const ex = state.exact, busy = state.solving && state.solving.R === RULES, kept = ex ? null : savedWeek(planStart()), W = ex && choiceLine(ensureSet(ex)), n = kept ? kept.buys.length : 0;
+  const head = busy ? "Working it out…" : ex ? state.planView === "if" ? "What if one of them is ruled out?" : W.head : kept ? kept.chip === "fh" ? "Your Free Hit is set" : n ? `Your ${n === 1 ? "transfer is" : `${n} transfers are`} saved` : "Your team is saved" : "";
+  return head ? `<button class="jt-see${W && W.warn ? " wr" : ""}" data-jtsee="1"><b>${head}</b><span>${busy ? "Below" : ex && ex.steps[0].buys.length ? "See why" : "See more"} ${icon("down")}</span></button>` : "";
+}
+const drawBar = () => { const b = $("#jtbar"); if (!b) return; const h = barHtml(), on = b.contains(document.activeElement); if (b.innerHTML === h) return; b.innerHTML = h; if (on){ const x = b.querySelector("button"); if (x) x.focus({preventScroll: true}); } };
+/* what else you could do: how bold to be, the other plans, then the tools. Everything here is a button and looks like one */
+const wayBtn = (at, ic, t, d) => `<button class="jt-way" ${at}>${icon(ic, "wic")}<span><b>${t}</b><small>${d}</small></span>${icon("next", "wgo")}</button>`;
+function waysList(){
+  const ex = state.exact, set = ex && ensureSet(ex), g = GWS[planStart()], H = ex ? ex.H : RULES.H || 6, n = ruleCount(RULES);
+  return `${set && !(state.solving && state.solving.R === RULES) ? planRows(set) : ""}
+    ${wayBtn(`data-bpgo="${state.bpPos}:${g}"`, "star", `Best picks for GW${g}`, "The top players in every position")}
+    ${wayBtn(`data-pqopen="pqweeks"`, "cal", ex ? H === 1 ? "The week ahead" : `See all ${nWord(H)} weeks` : "Your draft, week by week", ex ? "The transfers and captains we’d plan next" : "Points, moves and free transfers")}
+    ${wayBtn(`data-rules="1"`, "sliders", `Rules and chips${n ? ` (${n})` : ""}`, "Keep or avoid a player, or play a chip")}
+    ${wayBtn(`id="jtmore" data-jtopts="1"`, "more", "More tools", ex ? "What if, alerts, and more about each move" : "Weeks to plan over, alerts and drafts")}`;
+}
+const waysHtml = () => { setTimeout(seeRisk, 0); return `<section aria-labelledby="jtrisk"><h3 class="jt-g2" id="jtrisk">Play it safer or bolder?</h3><div id="pqrisk">${planCards()}</div></section>
+    <section aria-labelledby="jtplans"><h3 class="jt-g2" id="jtplans">Other options</h3><div class="jt-wl" id="jtwl">${waysList()}</div></section>`; };
+// #pqrisk itself stays put, because it's being watched (seeRisk)
+function drawWays(){ drawRisk(); const b = $("#jtwl"); if (!b) return; const a = document.activeElement, q = b.contains(a) ? backTo(a) : null; b.innerHTML = waysList(); const t = q && b.querySelector(q); if (t) t.focus({preventScroll: true}); }
+// the safer and bolder plans take a few seconds each, so they're only worked out once you've scrolled to them
+let RISK_EYE = null; state.riskSeen = false;
+const riskOpen = () => state.riskSeen && !!$("#pqrisk") && !$("#sheet").open;
+function seeRisk(){
+  if (RISK_EYE) RISK_EYE.disconnect(); state.riskSeen = false; const b = $("#pqrisk"); if (!b || !window.IntersectionObserver) return;
+  RISK_EYE = new IntersectionObserver(l => { const was = state.riskSeen; state.riskSeen = l[l.length - 1].isIntersecting; if (state.riskSeen && !was && state.exact && !state.solving && !(state.profBusy && state.profBusy.k) && PROF_KEYS.some(k => k !== (RULES.risk || "balanced") && !profRes(k) && !state.profErr[k])) solveOthers(false); }, {threshold: 0.35}); RISK_EYE.observe(b);
+}
+// the choices are at the foot of the page and what they change is above them, so a tap goes up to the new answer
+function toAnswer(){ const t = $(".jt-h") || $("#askrow"); if (!t) return; t.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "start"}); if (t.focus) t.focus({preventScroll: true}); }
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-jtsee]")) toAnswer(); });
 function answerHtml(set){
   const res = state.exact, st = res.steps[0], g = GWW(st.t), k = set.sel, first = firstTile(set), pick = set.tiles[k] === first && res === first.base, s = res.start || 0, c = st.cap, big = st.chip === "wc", back = pick ? "" : `<button class="jt-lnk jt-bk" ${set.tiles[k] === first ? `data-pqreset="1"` : `data-pqtile="${set.tiles.indexOf(first)}"`}>‹ Back to our pick</button>`;
   return `<section class="jt-ans">${back}<div id="jtsay">${jtSay(choiceLine(set))}</div>${jtKept(res)}${s > firstOpen() ? `<p class="jt-c">Worked out from ${esc(draftName())}. Check team news nearer the time. <button class="term" data-solvefrom="${firstOpen()}">Plan GW${GWS[firstOpen()]} instead</button></p>` : ""}
-    ${res.outOfTime ? "" : `${big ? st.buys.length ? jtWild(st, g) : "" : st.chip === "fh" ? "" : jtCards(res).map(q => jtCard(res, q, g)).join("")}${jtRisk(st)}
-    ${c ? jtCap(c, g, st.chip, st.chip !== "fh") : ""}${st.chip === "tc" || st.chip === "bb" ? `<p class="jt-c jt-chip">${icon(st.chip === "tc" ? "crown" : "users")}<span>Play your <b>${CHIP_LONG[st.chip]}</b> ${thisWk(s)}${st.chip === "bb" ? ", so your bench counts too" : ""}.</span></p>` : ""}`}
-    ${jtAct(res, pick)}${jtMore("Not sure? See other options")}${bpLink()}</section>`;
+    ${res.outOfTime ? "" : `${big ? st.buys.length ? jtWild(st, g) : "" : st.chip === "fh" ? "" : ""}${jtRisk(st)}${jtList(res, g)}${st.chip === "tc" || st.chip === "bb" ? `<p class="jt-c jt-chip">${icon(st.chip === "tc" ? "crown" : "users")}<span>Play your <b>${CHIP_LONG[st.chip]}</b> ${thisWk(s)}${st.chip === "bb" ? ", so your bench counts too" : ""}.</span></p>` : ""}`}
+    ${jtAct(res, pick)}</section>`;
 }
 function askRow(){
   const x = state.solving && state.solving.R === RULES ? state.solving : null, g = GWW(planStart()), H = RULES.H || 6;
@@ -7790,11 +7883,11 @@ function askRow(){
   const notes = [state.tidyNote, state.planNote].filter(Boolean).map(n => `<p class="sub plannote" role="status">${esc(n)}</p>`).join("");
   const r = [RULES.result, RULES.result0].find(x => x && (x.s || 0) === planStart()), last = !state.exact && r && resultLive(RULES, r) && r.say ? r.head : null, kept = state.exact || state.solveError ? null : savedWeek(planStart());
   if (kept) return savedHtml(kept, planStart());
-  if (!state.exact) return `${notes}${state.solveError ? `${solveErrorHtml()}${jtMore("See other options")}` : `<section class="jt-ans jt-ask"><h2 class="jt-h" id="jth" tabindex="-1">What should you do in GW${g}?</h2>${last ? `<p class="jt-b jt-last">Last time we said: <b>${last}</b>.</p><p class="jt-c">Tap to see it again.</p>` : `<p class="jt-b">We’ll check every transfer and captain${H > 1 ? ` over ${nWord(H)} weeks` : ""} and tell you the best.</p>`}
-    <div class="jt-go"><button class="primary" data-solve="1">${solveWord()}</button></div>${jtMore("Rules, chips and other options")}${bpLink()}</section>`}${fromLine()}`;
+  if (!state.exact) return `${notes}${state.solveError ? solveErrorHtml() : `<section class="jt-ans jt-ask"><h2 class="jt-h" id="jth" tabindex="-1">What should you do in GW${g}?</h2>${last ? `<p class="jt-b jt-last">Last time we said: <b>${last}</b>.</p><p class="jt-c">Tap to see it again.</p>` : `<p class="jt-b">We’ll check every transfer and captain${H > 1 ? ` over ${nWord(H)} weeks` : ""} and tell you the best.</p>`}
+    <div class="jt-go"><button class="primary" data-solve="1">${solveWord()}</button></div></section>`}${fromLine()}`;
   const back = `<button class="term pq-back" data-planv="plans">‹ Back to your plan</button>`;
-  if (state.planView === "if") return `<div class="askrow pq-alt">${back}${whatIfView()}</div>${jtMore("See other options")}`;
-  if (state.planView === "table") return `<div class="askrow pq-alt">${back}${riskSlider()}</div>${jtMore("See other options")}`;
+  if (state.planView === "if") return `<div class="askrow pq-alt">${back}${whatIfView()}</div>`;
+  if (state.planView === "table") return `<div class="askrow pq-alt">${back}${riskSlider()}</div>`;
   return answerHtml(ensureSet(state.exact));
 }
 const plainText = html => { const e = document.createElement("i"); e.innerHTML = html; return e.textContent; };
@@ -7802,7 +7895,7 @@ const plainText = html => { const e = document.createElement("i"); e.innerHTML =
 function drawHead(){
   const ex = state.exact, set = ex && ex.set, a = $("#jtsay"); if (!set) return;
   const c = choiceLine(set), h = HOME_PLAN.get(RULES), w = h && h.set === set && RULES.result && !usedNow() && resultLive() ? homeHead(h) : null; if (w) Object.assign(RULES.result, w);
-  if (!a) return; const was = (a.querySelector(".jt-h") || {}).textContent, html = jtSay(c); if (a.innerHTML === html) return;
+  drawBar(); if (!a) return; const was = (a.querySelector(".jt-h") || {}).textContent, html = jtSay(c); if (a.innerHTML === html) return;
   const on = document.activeElement && document.activeElement === a.querySelector(".jt-h"); a.innerHTML = html; if (on) a.querySelector(".jt-h").focus({preventScroll: true});
   if (was !== c.head) announce(`${c.head}. ${plainText(c.say)}`);
 }
@@ -7817,21 +7910,22 @@ function jtTeam(){
 // asked once a gameweek, before anything is planned on the wrong number
 const jtFt = () => D.my && !ftChecked() ? `<div class="ftcheck pq-ft" id="ftcard"><p><b>${plural(ftCount(), "free transfer")}</b>. Right?</p><span><button class="secbtn" data-ftok="1" aria-label="Yes, ${ftCount()} is right">Yes</button><button class="pq-lnk" data-ftfix="1">Change</button></span></div>` : "";
 
-/* “See other options”: the other plans in a line each, then everything else the planner can do. One sheet, redrawn when something behind it changes */
+/* “More tools”: everything else the planner can do. One sheet, redrawn when something behind it changes */
 const optsOpen = () => { const s = $("#sheet"); return s.open && !s.classList.contains("closing") && !!$("#jtopts"); };
 let OPT_EXTRA = null;   // what viewMine works out for it: {squad, links, health, source}
+const planRow = (at, t, d) => wayBtn(at, "swap", t, d);
 const jtRow = (at, t, d, on = "") => `<button class="jt-op" ${at}${on}><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`;
 // the other plans, against our pick
 function planRows(set){
   const first = firstTile(set), f = choiceFacts(set, set.tiles.indexOf(first)), names = l => andList(l.map(p => esc(p.n))), a = first.res.steps[0];
-  const rows = set.tiles.map((t, k) => { if (k === set.sel && t.res === t.base) return ""; if (t.state === "wait") return `<p class="jt-op jt-wt" role="status"><span><b>Looking for a simpler plan…</b></span></p>`;
+  const rows = set.tiles.map((t, k) => { if (k === set.sel) return "";   // the way back from your own changes is above the answer
+     if (t.state === "wait") return `<p class="jt-op jt-wt" role="status"><span><b>Looking for a simpler plan…</b></span></p>`;
     const st = t.res.steps[0], n = st.buys.length, ps = pairsOf(st), at = `data-pqtile="${k}"`;
-    if (k === set.sel) return jtRow(`data-pqreset="1"`, t === first ? "Back to our pick" : "Undo my changes", n === t.base.steps[0].buys.length ? "Without the players you changed." : `${t.base.steps[0].buys.length ? plural(t.base.steps[0].buys.length, "transfer") : "No transfer"}, as we first planned it.`);
-    if (t === first) return jtRow(at, `Our pick: ${lowFirst(choiceWords({...f, kind: "pick"}).short)}`, n && !st.chip ? `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.` : "Back to what we’d do.");
+    if (t === first) return planRow(at, `Our pick: ${lowFirst(choiceWords({...f, kind: "pick"}).short)}`, n && !st.chip ? `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.` : "Back to what we’d do.");
     const o = tileFacts({res: t.res}, setBase(set)), same = otherSay(o, f.pick, f);
-    if (!n) return jtRow(at, a.chip === "wc" ? "Keep your Wildcard" : a.chip === "fh" ? "Keep your Free Hit" : "Make no transfer", o.free >= FT_CAP ? `You’d ${f.ft >= FT_CAP ? "still " : ""}have ${o.free} free transfers ${jtNext(f)}${f.ft >= FT_CAP ? `, because ${FT_CAP} is the most allowed` : ""}.` : `You’d have ${plural(o.free, "free transfer")} ${jtNext(f)}.`);
+    if (!n) return planRow(at, a.chip === "wc" ? "Keep your Wildcard" : a.chip === "fh" ? "Keep your Free Hit" : "Make no transfer", o.free >= FT_CAP ? `You’d ${f.ft >= FT_CAP ? "still " : ""}have ${o.free} free transfers ${jtNext(f)}${f.ft >= FT_CAP ? `, because ${FT_CAP} is the most allowed` : ""}.` : `You’d have ${plural(o.free, "free transfer")} ${jtNext(f)}.`);
     const keep = a.sells.filter(p => !st.sells.includes(p)).sort((x, y) => y.price - x.price)[0];
-    return jtRow(at, n === a.buys.length ? `Make ${n === 1 ? "a different transfer" : `${n} different transfers`}` : `Make ${plural(n, "transfer")} instead`, `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.${keep ? ` You keep ${fullStop(esc(keep.n))}` : ""} ${o.hits ? `Costs ${4 * o.hits} points. ` : f.pick.hits ? "No points cost. " : ""}${same}`); });
+    return planRow(at, n === a.buys.length ? `Make ${n === 1 ? "a different transfer" : `${n} different transfers`}` : `Make ${plural(n, "transfer")} instead`, `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.${keep ? ` You keep ${fullStop(esc(keep.n))}` : ""} ${o.hits ? `Costs ${4 * o.hits} points. ` : f.pick.hits ? "No points cost. " : ""}${same}`); });
   return rows.join("");
 }
 // every week of the plan in a line: moves, captain, points. A tap shows that week on the pitch
@@ -7844,12 +7938,11 @@ function jtMoves(res){
 }
 function optionsHtml(){
   const {squad, links, health, source} = OPT_EXTRA, ex = state.exact, set = ex && ensureSet(ex), v = state.planView, busy = state.solving && state.solving.R === RULES, al = squadAlerts(squad), H = ex ? ex.H : GWS.length, st = ex && ex.steps[0];
-  return `${busy ? `<p class="lede">We’re still working out your plan. The other plans show here when it’s ready.</p>` : ex ? planRows(set) : ""}
+  return `${busy ? `<p class="lede">We’re still working out your plan. </p>` : ""}
     ${fold("pqweeks", ex ? H === 1 ? "The week ahead" : `See all ${nWord(H)} weeks` : "Your draft, week by week", ex ? "The transfers and captains we’d plan after this" : "Points, moves and free transfers", ex ? `${jtWeeks(ex)}<p class="sub">Later weeks change as news comes in.</p><div class="pillrow">${planOnPitch(ex) ? `<span class="pq-saved">${esc(savedWord())} ${icon("ok")}</span>` : `<button class="secbtn" data-planapply="1">Save ${H === 1 ? "this week" : `all ${nWord(H)} weeks`}</button>`}</div>` : weekStrip())}
     ${ex ? jtRow(`data-planv="table"`, "Every player, week by week", "The whole plan in one table", ` aria-pressed="${v === "table"}"`) : ""}
     <h3 class="jt-g">Change what we plan</h3>
     ${solveBar()}
-    ${fold("pqrisk", "Safer or bolder", `${PROFILES[RULES.risk || "balanced"][0]} now`, `<div id="pqrisk">${planCards()}</div>${ex ? profLine(ex) : ""}`)}
     ${ex ? jtRow(`data-planv="if"`, "What if", `One of your best players is ruled out after GW${GWW(ex.start || 0)}`, ` aria-pressed="${v === "if"}"`) : ""}
     ${ex ? `<h3 class="jt-g">Look closer</h3>
     ${st.buys.length && st.chip !== "wc" && st.chip !== "fh" ? fold("pqmoves", "More about each move", "What it adds, how sure we are, or rule it out", `<div class="pq-moves">${jtMoves(ex)}</div>`) : ""}
@@ -7862,7 +7955,7 @@ function optionsHtml(){
     ${fold("pqavg", "You against the average team", "Your points and theirs, week by week", `<div class="pcv">${curveBlock(weekModel(state.pitchGw || 0))}</div>${ex ? weekStrip() : ""}`)}
     ${health}${source}${ex ? howFold(ex) : ""}`;
 }
-function openOptions(){ if (!OPT_EXTRA) return; $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Other options</h2><div id="jtopts">${optionsHtml()}</div>${sheetFoot()}`; restoreFolds(); showSheet(); }
+function openOptions(){ if (!OPT_EXTRA) return; $("#sheetBody").innerHTML = `<h2 id="sheetTitle">More tools</h2><div id="jtopts">${optionsHtml()}</div>${sheetFoot()}`; restoreFolds(); showSheet(); }
 // something behind the sheet changed: draw it again, with the scroll and the focus where they were
 function refreshOptions(){
   if (!optsOpen() || typing() && $("#jtopts").contains(document.activeElement) && document.activeElement.type !== "range") return;
@@ -7874,11 +7967,6 @@ function refreshOptions(){
 function openMore(key){
   if (key !== "pqmore") state.folds[key] = true; if (!optsOpen()) openOptions(); setTimeout(() => { const d = $(`#jtopts [data-fold="${key}"]`); if (!d) return; d.scrollIntoView({block: "start"}); const q = d.querySelector("summary"); if (q) q.focus({preventScroll: true}); }, 40);
 }
-// which of the players in a card to change
-function openJtChange(ids){
-  const ex = planShown(), l = ex ? pairsOf(ex.steps[0]).filter(([, c]) => ids.includes(c.id)) : []; if (!l.length) return;
-  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Who would you change?</h2><div class="jt-who">${l.map(([o, c]) => `<button ${jtChangeAt(ex, c)}>${photo(c, 46)}<span><b>${esc(c.n)}</b><small>In for ${esc(o.n)}, ${money(c.price)}</small></span><i aria-hidden="true">›</i></button>`).join("")}${l.filter(([o, c]) => !ownMove(ex, ex.steps[0], c)).map(([o]) => `<button data-nmact="keep" data-pid="${o.id}">${photo(o, 46)}<span><b>Keep ${esc(o.n)}</b><small>We’ll plan again without selling him</small></span><i aria-hidden="true">›</i></button>`).join("")}</div>${sheetFoot()}`; showSheet();
-}
 // what a tap in the sheet leads to is on the page, so the sheet goes first and the page comes into view after it
 document.addEventListener("click", e => {
   if (!optsOpen() || !e.target.closest) return; const el = e.target.closest("[data-pqtile],[data-pqreset],[data-planv],[data-wkgo],[data-planapply],[data-solve],[data-solvefrom],[data-squadview],[data-goto],[data-planswitch],[data-altuse]"); if (!el || !el.closest("#jtopts")) return;
@@ -7886,14 +7974,12 @@ document.addEventListener("click", e => {
   setTimeout(() => { const b = $(to); if (!b) return; b.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "start"}); b.focus({preventScroll: true}); }, 200);
 }, true);
 document.addEventListener("click", e => {
-  const el = e.target.closest && e.target.closest("[data-jtopts],[data-jtchange],[data-jtcap],[data-jtcapset]"); if (!el) return;
-  if (el.dataset.jtopts) openOptions(); else if (el.dataset.jtcap) openCaptain(); else if (el.dataset.jtcapset) setPlanCaptain(+el.dataset.jtcapset); else openJtChange(el.dataset.jtchange.split(",").map(Number));
+  const el = e.target.closest && e.target.closest("[data-jtopts],[data-jtcap],[data-jtcapset]"); if (!el) return;
+  if (el.dataset.jtopts) openOptions(); else if (el.dataset.jtcap) openCaptain(); else if (el.dataset.jtcapset) setPlanCaptain(+el.dataset.jtcapset);
 });
-// opening Safer or bolder is what asks for the other two plans
-document.addEventListener("toggle", e => { const d = e.target; if (d.open && d.matches && d.matches('[data-fold="pqrisk"]') && optsOpen() && state.exact && !state.solving && !(state.profBusy && state.profBusy.k) && PROF_KEYS.some(k => k !== (RULES.risk || "balanced") && !profRes(k) && !state.profErr[k])) solveOthers(false); }, true);
 document.addEventListener("click", e => {
   const el = e.target.closest && e.target.closest("[data-pqtile],[data-pqba],[data-pqreset],[data-pqopen]"); if (!el) return; const d = el.dataset;
-  if (d.pqtile != null) pickChoice(+d.pqtile);
+  if (d.pqtile != null){ const low = el.closest("#jtways"); pickChoice(+d.pqtile); if (low) toAnswer(); }
   else if (d.pqba){ state.pqBA = d.pqba; softScroll(render); announce(d.pqba === "before" ? "Your team before the moves" : "The team after the moves"); }
   else if (d.pqreset) resetTile();
   else if (d.pqopen) openMore(d.pqopen);
@@ -8175,8 +8261,7 @@ function openPick(id){
     <button class="secbtn bp-wide" data-open="${id}">About ${esc(p.n)}</button>${body}${sheetFoot()}`;
   showSheet();
 }
-// the way in from anywhere: data-bpgo="position:gameweek" (or all). bpLink() is the button for the planner's page
-const bpLink = () => `<button class="jt-lnk" data-bpgo="${state.bpPos}:${GWS[planStart()]}">See the best picks for GW${GWS[planStart()]}</button>`;
+// the way in from anywhere: data-bpgo="position:gameweek" (or all)
 document.addEventListener("click", e => {
   const el = e.target.closest && e.target.closest("[data-bpwk],[data-bppos],[data-bpgw],[data-bpafford],[data-bpmore],[data-bpopen],[data-bpout],[data-bpswap],[data-bpgo]"); if (!el) return; const d = el.dataset;
   if (d.bpwk){ state.bpWk = d.bpwk; state.tqN = 30; state.rqN = 20; bpRedraw(`[data-bpwk="${d.bpwk}"]`); }
@@ -8903,7 +8988,7 @@ document.addEventListener("click", e => {
   else if (d.chipwhy){ openChipWhy(d.chipwhy); }
   else if (d.chipinfo){ if (d.tcsrcset) state.tcSrc = d.tcsrcset; openChipSheet(d.chipinfo); }
   else if (d.chipuse){ changeChip(d.chipuse, d.g, d.g === "auto" ? "The solver will pick the week" : d.g === "off" ? "Left out of plans" : `Planned for GW${d.g}`); openChipSheet(d.chipuse); }
-  else if (d.risk){ pickProfile(d.risk); }
+  else if (d.risk){ const low = el.closest("#jtways"), was = state.exact; pickProfile(d.risk); if (low && state.exact && state.exact !== was) toAnswer(); }
   else if (d.prview){ state.prView = d.prview; render(); const b = $(`[data-prview="${d.prview}"]`); if (b) b.focus({preventScroll: true}); }
   else if (d.chipedit){ state.chipEdit = !state.chipEdit; refreshRules(); }
   else if (d.draftmenu){ openDraftMenu(); }

@@ -1971,3 +1971,18 @@ Charles chose the pictures and the four pages from mock-ups. The model (2026.12-
 - About 40 unused functions from v6.0 to v6.78 and about 180 unused styles were removed, including every "Old" copy. If an earlier note names a function you can't find, that's why.
 - Test groups: "badges and photos", "photos on the pitch", "the same sheet either way", "best picks", "the picks keep to the facts", "the headline", "your own captain, and what's saved", "keeping someone, and comparing with the first answer", "every way off the Squad page", "size of the Squad page", "calendar".
 - Pictures were checked in a desktop browser at phone sizes only, not on a real phone or in Safari. README screenshots are still old ones. Service worker cache fpl-lab-v33.
+
+## Changes in v6.80 (Squad > Team: the pitch first)
+
+Charles asked for the solver under the pitch, photos on the team, why each player is picked with the next best beside him, and options that look like buttons. The model and the solver are unchanged.
+
+- **Order** (`plannerPage`, `askLow()`): with an answer on show (a plan, or a saved team) it's `#jtbar` (the headline in a line, `barHtml`; hidden from 1000px), the pitch, `#askrow` (the answer), `#jtways` (the choices). Before that the question
+  stays on top. `drawBar()` and `drawWays()` must be called wherever `#askrow` is redrawn (`drawPlans` and `drawHead` do).
+- **Each move is a row** (`jtMove`, `jtList`): who goes and comes, one or two sentences on why (`jtReason`, `buyWhy`: only facts already on the page: place among his position, penalties, good matches, who pays for whom), and "Or pick" (`altsFor`, `altsRow`):
+  up to two others, within `ALT_FAR` (5 points), from the same worked-out rows as the replacements sheet, so they can be bought. A tap swaps him in, with Undo. `capWhy` does the same for the captain.
+- **Safer or bolder** (`planCards`, `riskSay`, classes `.rks`, `.rk`): three big choices on the page, each with a sentence on what it would change this week. Safe and Aggressive are solved only once that part of the page is on screen
+  (`seeRisk`, an IntersectionObserver on `#pqrisk`: redraw what's inside it, never replace the node).
+- **Other options** (`waysList`, `wayBtn`): other plans, Best picks, all six weeks, Rules and chips, More tools (the old "See other options" sheet, `#jtopts`). A tap that changes the plan goes up to the new answer (`toAnswer`).
+- **Photos are the default on the pitch** (`LOOK.shape`; saved settings without `v: 2` are moved to photos once). Shirts: Settings > Appearance.
+- "Hold" on a player this week's plan sells now reads "Plan sells" (`verdictPill`), because "Hold 99" beside a plan selling him looked like a mistake.
+- `backTo` knows `.jt-h` and `.jt-ok`: a background redraw used to drop the keyboard's place after Save. Service worker cache fpl-lab-v34.
