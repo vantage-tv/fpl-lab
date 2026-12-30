@@ -1505,7 +1505,7 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .pq-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:-4px 0 0}.pq-top>span{display:flex;gap:16px;margin-left:auto}
 .pq-ftb,.pq-lnk{font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.pq-ftb b,.pq-lnk{font-weight:700}.pq-ftb small{font-size:12.5px;color:var(--muted)}.pq-lnk i{font-style:normal;color:var(--muted);font-size:12px}
 .pq-warn{display:flex;align-items:center;gap:0 12px;flex-wrap:wrap;margin:-6px 0 0;font-size:14px;color:var(--wrnt)}.pq-warn .pq-lnk{color:inherit;white-space:normal;font-weight:600;min-width:0}.pq-warn .pq-lnk:first-child{flex:1 1 13em}.pq-warn .pq-lnk>:first-child{flex:none}.pq-warn .pq-rest{margin-left:auto;flex:none;color:var(--muted)}.pq-warn.low{margin:-8px 0 4px}
-.ftcheck.pq-ft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);padding:4px 10px 4px 12px;margin:4px 0 8px;font-size:14px}.ftcheck.pq-ft p{margin:0;flex:1 1 auto;color:var(--ink)}.ftcheck.pq-ft .secbtn{min-height:44px;padding:0 14px}
+.ftcheck.pq-ft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);padding:4px 10px 4px 12px;margin:4px 0 8px;font-size:14px}.ftcheck.pq-ft p{margin:0;flex:1 1 auto;color:var(--ink)}.ftcheck.pq-ft>span{display:flex;align-items:center;gap:12px;white-space:nowrap}.ftcheck.pq-ft .secbtn{min-height:44px;padding:0 14px}
 .pq-ans{margin:2px 0 12px}.pq-head{font-size:30px;line-height:1.05;margin:0 0 5px}.pq-say{margin:0;font-size:15.5px;line-height:1.35;color:var(--muted)}.pq-line{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.pq-line .secbtn{min-height:44px;flex:none}
 .pq-ask{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}.pq-ask .primary{margin:14px 0 0}
 .pq-tiles{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin:12px 0 0}
@@ -1558,10 +1558,11 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .pq-al{padding:4px 0 14px}.pq-al>b{font-size:15px}.pq-al .achip{min-height:44px;padding:0 14px;font-size:13px}.pq-al .achips{margin-top:8px}.pq-al .sub{display:block}
 @media (min-width:640px){.pq-head{font-size:34px}.pq-tiles{gap:12px}.pq-tile{padding:14px 10px 13px}.pq-tile>b{font-size:17px}.pq-now{font-size:27px}.pq-tile .pq-who{display:block;margin-top:6px}.pq-body:not(.one){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}.pq-body:not(.one)>aside{position:sticky;top:calc(12px + env(safe-area-inset-top,0px))}}
 @container ((max-width:301px) or (max-width:17em)){.pq-row>summary{grid-template-columns:30px minmax(0,1fr) 12px}.pq-row>summary svg{width:30px;height:auto}.pq-row>summary>svg{grid-area:1/1/4/2;align-self:start;margin-top:6px}.pq-chev{grid-area:1/3}.pq-pill{grid-area:3/2;justify-self:start;margin-top:6px}}
-@media (max-width:399px){.pq-row>summary{column-gap:8px}.pq-pitchcard .plines~.prow .pp2 .sc{right:-13px}.pq-ph{gap:4px;font-size:14px}.pq-arr{width:30px}.pq-dots{width:32px}.pq-ba button{padding:0 8px}.pq-pitchcard .plines~.prow .pp2:is(.pq-in,.pq-go) .pn{font-size:12px;padding:1px 0;letter-spacing:-.01em}}
+@media (max-width:399px){.pq-aft{display:none}.pq-row>summary{column-gap:8px}.pq-pitchcard .plines~.prow .pp2 .sc{right:-13px}.pq-ph{gap:4px;font-size:14px}.pq-arr{width:30px}.pq-dots{width:32px}.pq-ba button{padding:0 8px}.pq-pitchcard .plines~.prow .pp2:is(.pq-in,.pq-go) .pn{font-size:12px;padding:1px 0;letter-spacing:-.01em}}
+@media (max-width:379px){.pq-pitchcard .plines~.prow .pp2:not(.ptile) .pn{font-size:11.5px;letter-spacing:-.025em}.pq-pitchcard .plines~.prow{gap:2px}}
 /* Before and After drop under the gameweek where one line can't hold them: always on the narrowest phones, and when the points carry a note (a chip or a hit) on any phone */
 @container pqp ((max-width:349px) or (max-width:20em)){.pq-ph{flex-wrap:wrap}.pq-ba{order:5;flex:1 1 100%;margin:0 0 6px}.pq-ba button{flex:1}.pq-ba{min-width:0}.pq-ph:has(.pq-ba)~.plines{inset:98px 8px 8px;height:calc(100% - 106px)}}
-@container pqp (max-width:449px){.pq-ph.nt{flex-wrap:wrap}.pq-ph.nt .pq-ba{order:5;flex:1 1 100%;margin:0 0 6px}.pq-ph.nt .pq-ba button{flex:1}.pq-ph.nt .pq-tot{min-width:0}.pq-ph.nt~.plines{inset:98px 8px 8px;height:calc(100% - 106px)}}
+@container pqp (max-width:449px){.pq-ph.nt{flex-wrap:wrap}.pq-ph.nt .pq-ba{order:5;flex:1 1 100%;margin:0 0 6px}.pq-ph.nt .pq-ba button{flex:1}.pq-ph.nt .pq-tag:not(:empty){order:5;flex:1 1 100%;margin:-6px 0 6px}.pq-ph.nt .pq-tot{min-width:0}.pq-ph.nt~.plines{inset:98px 8px 8px;height:calc(100% - 106px)}}
 @media (max-width:359px){.pq-head{font-size:26px}.pq-tiles{gap:5px}.pq-tile{padding-left:2px;padding-right:2px}.pq-tile>b{font-size:13.5px}}
 /* room for the line that comes when the re-runs are in, so the pitch stays put */
 @media (max-width:639px){.pq-hold{min-height:36px}}
@@ -1611,7 +1612,7 @@ function planShape(p){
   ["lock","ban"].forEach(k => list(k, numList)); ["buy","sell","moves"].forEach(k => list(k, objs));
   if ("chips" in p && !isObj(p.chips)) fix.chips = {tc: "off", bb: "off", fh: "off", wc: "off"};
   if ("name" in p && typeof p.name !== "string") fix.name = "Draft A";
-  if (p.result && !(isObj(p.result) && Array.isArray(p.result.steps))) fix.result = null;
+  ["result", "result0"].forEach(k => { if (p[k] && !(isObj(p[k]) && Array.isArray(p[k].steps))) fix[k] = null; });
   return Object.keys(fix).length ? {...p, ...fix} : p;
 }
 const STORE_SHAPES = {
@@ -1644,7 +1645,8 @@ const state = {gwView:"captains", capMode:"lab", pl:{q:"",pos:0,max:0,sort:"next
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/'/g, "’");
-const f1 = n => (Math.round((n || 0) * 10) / 10).toFixed(1);
+// tenths of a point as printed. Sums of the same points in another order can differ in the 15th decimal, so a half is trimmed first
+const tenthsOf = n => Math.round(+((n || 0) * 10).toFixed(6)), f1 = n => (tenthsOf(n) / 10).toFixed(1);
 const f2 = n => (n || 0).toFixed(2);
 const pct = n => Math.round((n || 0) * 100) + "%";
 const sgn = n => (n >= 0 || f1(-n) === "0.0" ? "+" : "−") + f1(Math.abs(n));
@@ -3301,7 +3303,7 @@ const GLOSSARY = {
   cards:["Yellow-card bans", "Five league yellow cards within a club’s first 19 league matches means a one-match ban; ten up to and including their 32nd match means a two-match ban. The ban is served in the next league match or matches. Cup and European bookings don’t count towards these.", "FPL Lab works out each player’s chance of reaching the next threshold from how often he’s booked and how many minutes he’s expected to play, and lowers his projection for the matches he might miss. Players close to a ban get booked about half as often as their usual rate suggests (tested on last season: 57% of players on four yellows were banned by the cut-off, against 77% at their full rate), so the chance is scaled down accordingly. Players one booking away get a yellow-card warning."],
   pick:["Pick score", "0 to 100 within his position. Mostly how many more points he projects over the next six gameweeks than a typical nailed player at his price (75%), then whether his fixtures are best now or later (15%), how secure his minutes are (6%) and his share of his team’s chances (4%). Buy is 85 and up with secure minutes, Watch 65 to 84, Don’t buy below 65. For your own players, Sell means an affordable replacement adds at least 3 points more than a free transfer is worth.", "The score compares him with regular starters at his position (3+ starts in the last 5). The weights were fitted on last season and checked on weeks held back from the fit: regular starters scoring 85+ beat others at their price by 4.6 points over the next six weeks on average (59% of the time), 65 to 84 by 2.3, while those under 40 fell 1.2 short. Underlying form and price momentum were tested too and added nothing, so they aren’t in it."],
   liverank:["Live rank", "An estimate of your overall rank while matches are on, from about 2,000 teams read after the deadline and scored with the latest points.", "It’s usually within about 3%, or about 6% inside the top 30,000, and it already allows for auto-subs."],
-  solver:["Exact solver", "A mathematical optimiser that searches combinations of transfers, captains and line-ups over the weeks you choose for the plan with the most projected points after hits. It looks at up to three transfers a week, or more when you’ve drafted or forced them. Squad shows its best plan beside a second choice and no transfer.", "Two checks keep it sensible: this week’s moves must beat waiting a week by a point, and each one must add 2 points to your team on its own, unless it gives up points to pay for a better one. It says “Close call” when two choices are within a point of each other, and “Make” only when every sale and buy also came up in at least 6 of 8 re-runs with the projections nudged. Other players for a move are judged on your whole team: “Level” means within half a point. Subs count by how often they come on (first 27%, second 8%, third 1%, backup keeper 3%). All three were tested by replaying two seasons. Treat the gains as optimistic: in our replays of past weeks, moves delivered about half of what was projected, and less this season so far, partly because players get injured, rested or dropped. The coming week was closest. It starts from the gameweek on your pitch, so you can plan one week at a time."],
+  solver:["Exact solver", "A mathematical optimiser that searches combinations of transfers, captains and line-ups over the weeks you choose for the plan with the most projected points after hits. It looks at up to three transfers a week, or more when you’ve drafted or forced them. Squad shows its best plan beside a second choice and no transfer.", "Two checks keep it sensible: this week’s moves must beat waiting a week by a point, and each one must add 2 points to your team on its own, unless it gives up points to pay for a better one. It says “Close call” when two choices are within a point of each other, and “Make” only when every sale and buy also came up in at least 6 of 8 re-runs with the projections nudged. Other players for a move are judged on your whole team: “Level” means within half a point. Subs count by how often they come on (first 27%, second 8%, third 1%, backup keeper 3%). All three were tested by replaying two seasons. Treat the gains as optimistic: in our replays of three seasons, the plan’s moves beat making no transfer about two times in three, and delivered about three quarters of the points we projected. The coming week was closest. It starts from the gameweek on your pitch, so you can plan one week at a time."],
   robust:["How sure", "The solver run eight more times with the projections nudged up and down, counting how often it still buys the same player this week.", "A low count means other moves score about the same, not that this one is bad. We only say “Make” when every sale and buy came up at least six times."],
 };
 const term = (key, label) => `<button class="term" data-term="${key}">${label || GLOSSARY[key][0]}</button>`;
@@ -3533,7 +3535,7 @@ function planSig(R = RULES, s = 0){
     moves: j(own.map(m => [m.gw, m.out, m.in])), players: j([MINS, PAID, !!state.formMode, !!state.venueMode])};
 }
 const sigDiff = (a, b) => Object.keys(SIG_NAME).filter(k => !a || a[k] !== b[k]);
-const resultLive = (R = RULES) => !!(R && R.result && R.result.sig && R.result.gw0 === GWS[0] && R.result.at === D.meta.generated && (R.result.s || 0) >= firstOpen() && !sigDiff(R.result.sig, planSig(R, R.result.s || 0)).length);
+const resultLive = (R = RULES, r = R && R.result) => !!(r && r.sig && r.gw0 === GWS[0] && r.at === D.meta.generated && (r.s || 0) >= firstOpen() && !sigDiff(r.sig, planSig(R, r.s || 0)).length);
 // drop the plan on show once anything it was made from has changed, and say what
 function guardPlan(){
   if (!D) return;
@@ -3545,9 +3547,10 @@ function guardPlan(){
     if (state.pitchSrc !== "draft") state.pitchGw = Math.max(firstOpen(), Math.min(GWS.length - 1, ex.start || 0));   // you were looking ahead in the plan: go back to where it started
   }
   if (RULES.result && !resultLive()){ RULES.result = null; persistPlans(); }
+  if (RULES.result0 && !resultLive(RULES, RULES.result0)){ RULES.result0 = null; persistPlans(); }
 }
 function newPlan(copy){ const name = nextDraftName(); if (PLANS.length >= 8) return;
-  const p = copy ? Object.assign(JSON.parse(JSON.stringify(RULES)), {name, result: null}) : blankPlan(name); PLANS.push(p); switchPlan(PLANS.length - 1); }
+  const p = copy ? Object.assign(JSON.parse(JSON.stringify(RULES)), {name, result: null, result0: null, at: null}) : blankPlan(name); PLANS.push(p); switchPlan(PLANS.length - 1); }
 function deletePlan(){ if (PLANS.length <= 1){ PLANS = [blankPlan("Draft A")]; switchPlan(0); return; } PLANS.splice(ACTIVE, 1); switchPlan(Math.max(0, ACTIVE - 1)); }
 function clearRule(id){ ["lock","ban"].forEach(k => RULES[k] = RULES[k].filter(x => x !== id)); ["buy","sell"].forEach(k => RULES[k] = RULES[k].filter(r => r.id !== id)); }
 function setRule(kind, id, gw){
@@ -3904,10 +3907,14 @@ function holdsPlan(r, R = RULES){
 }
 const usedNow = () => !!(RULES.result && RULES.result.used && holdsPlan(RULES.result));
 const HOME_PLAN = new WeakMap();   // the plan Home is talking about, for each draft
+// the headline for it, whichever tile you're looking at: our own first plan, or one you've changed
+const homeHead = res => { const set = res && res.set, k = set ? set.tiles.findIndex(t => t.res === res) : -1; return k >= 0 && (set.tiles[k] === firstTile(set) || res.picked === "user") ? choiceLine(set, k).head : null; };
 function rememberResult(res, R = RULES, used = false){
   HOME_PLAN.set(R, res);
-  const c = R === RULES && res.set ? choiceLine(res.set) : null, tile = c && res.set.tiles.find(x => x.res === res), mine = tile && tile !== firstTile(res.set);
-  R.result = {at: res.stamp || D.meta.generated, gain: res.gain, gw0: GWS[0], s: res.start || 0, hits: res.steps.reduce((s, x) => s + x.hits, 0), sig: res.sig, ft: res.ft0, late: !!res.outOfTime, used, head: c && !mine ? c.head : null,
+  const head = R === RULES ? homeHead(res) : null;
+  // result0: this week's answer, kept while you plan a later week. at: the numbers this draft was last worked out with
+  const was = R.result; if (!(res.start || 0)) R.result0 = null; else if (was && !was.s && resultLive(R, was)) R.result0 = was; R.at = res.stamp || D.meta.generated;
+  R.result = {at: R.at, gain: res.gain, gw0: GWS[0], s: res.start || 0, hits: res.steps.reduce((s, x) => s + x.hits, 0), sig: res.sig, ft: res.ft0, late: !!res.outOfTime, used, head,
     pairs: ["wc", "fh"].includes(res.steps[0].chip) ? null : pairsOf(res.steps[0]).map(([o, x]) => [o.id, x.id]),
     steps: res.steps.map(st => ({chip: st.chip, cap: st.cap ? st.cap.id : null, sells: st.sells.map(p => p.id), buys: st.buys.map(p => p.id)}))};
   persistPlans();
@@ -3915,7 +3922,7 @@ function rememberResult(res, R = RULES, used = false){
 function altsHtml(){
   const A = state.alts; if (!A) return "";
   if (!A.length) return `<p class="lede">No other first-week plan comes close.</p>`;
-  return `<h3>Alternative plans</h3><p class="lede">The next-best plans that start differently this week. The gap is against the plan above. One can come out slightly ahead on paper when it uses moves under the 2-point bar, which the plan above leaves out.</p>
+  return `<p class="sub">The gap is against the plan above. One can come out slightly ahead on paper when it uses moves under the 2-point bar, which the plan above leaves out.</p>
     ${A.map((a, k) => { const s0 = a.res.steps[0]; return `<div class="draft"><div class="head"><b>Option ${k + 2}</b><span class="metric" style="font-size:22px">${Math.abs(a.gap) < 0.05 ? "0.0" : sgn(a.gap)}<small>vs best</small></span></div>
       <div class="sub">GW${GWW(s0.t)}: ${s0.chip ? CHIP_LONG[s0.chip] + ". " : ""}${s0.buys.length ? pairsOf(s0).map(([o, c]) => `<span class="wkmv">${esc(o.n)} → <b>${esc(c.n)}</b></span>`).join("") : "Save the transfer. "}${s0.hits ? `Costs −${s0.hits * 4}. ` : ""}Captain ${esc(s0.cap ? s0.cap.n : "")}.</div></div>`; }).join("")}`;
 }
@@ -5729,8 +5736,9 @@ function movesLine(i){
   if (w.chip === "fh") return `<p class="moves sub">Free Hit in GW${g}: that squad lasts one week, so the pitch can’t show it. This is your usual 15, back the week after.</p>`;
   if (!list.length) return `<p class="moves sub">No transfers in GW${g}.</p>`;
   return `${w.free ? `<p class="moves sub">Wildcard in GW${g}: ${list.length} change${list.length === 1 ? "" : "s"}, no hits, and you keep your ${w.left} free transfer${w.left === 1 ? "" : "s"}. Judge them together: one move can pay for another.</p>` : ""}<div class="moves">${list.map(({m, k}) => { const o = P[m.out], c = P[m.in]; if (!o || !c) return "";
-    const lab = moveDecision(o, c, i, false, draftSquadAt, list.length), d = lab.total;
-    return `<div class="mvrow"><span>${esc(o.n)} → <b>${esc(c.n)}</b> ${m.src === "plan" ? decisionPill({w: "From the plan", c: "flat"}) : w.hits || w.free ? "" : decisionPill(lab)}</span>${w.free ? "" : `<em class="${d >= 0 ? "upc" : "downc"}">${d >= 0 ? "+" : "−"}${f1(Math.abs(d))}<small> to GW${GWS[Math.min(GWS.length, i + planN()) - 1]}</small></em>`}<button class="ghost small" data-draftrm="${k}" aria-label="Undo this transfer">Undo</button></div>`; }).join("")}</div>`;
+    const lab = moveDecision(o, c, i, false, draftSquadAt, list.length), d = lab.total, frees = list.length > 1 && !w.free && d < -0.05 ? (sellPriceOf(o) || o.price) - c.price : 0;
+    // while the plan you used still holds, its own page has the figures: moves that pay for each other can't be judged one at a time
+    return `<div class="mvrow"><span>${esc(o.n)} → <b>${esc(c.n)}</b> ${m.src === "plan" ? decisionPill({w: "From the plan", c: "flat"}) : w.hits || w.free ? "" : decisionPill(lab)}${frees >= 0.05 ? ` <small>frees ${money(frees)} for the others</small>` : ""}</span>${w.free || (m.src === "plan" && usedNow()) ? "" : `<em class="${d >= 0 ? "upc" : "downc"}">${d >= 0 ? "+" : "−"}${f1(Math.abs(d))}<small> to GW${GWS[Math.min(GWS.length, i + planN()) - 1]}</small></em>`}<button class="ghost small" data-draftrm="${k}" aria-label="Undo this transfer">Undo</button></div>`; }).join("")}</div>`;
 }
 // trends: one row per team, change in expected goals per game
 state.trendMode = "att";
@@ -5775,8 +5783,8 @@ function hitDecisions(i){
   const st = draftState(), w = st.weeks[i], g = GWS[i];
   if (!w || !w.hits) return "";
   const all = w.moves.map(k => draftMoves()[k]).map(m => ({o: P[m.out], c: P[m.in], src: m.src}));
-  // a plan that takes a hit has already weighed it up: only the moves you've added yourself are judged while it's on the page
-  return all.slice(Math.max(0, all.length - w.hits)).filter(x => !(x.src === "plan" && state.exact)).map(x => decisionCard(x.o, x.c, i, true, draftSquadAt)).join("");
+  // a plan that takes a hit has already weighed it up: only the moves you've added yourself are judged while its answer still holds
+  return all.slice(Math.max(0, all.length - w.hits)).filter(x => !(x.src === "plan" && (state.exact || (usedNow() && resultLive())))).map(x => decisionCard(x.o, x.c, i, true, draftSquadAt)).join("");
 }
 function hitCard(i){
   const st = draftState(), w = st.weeks[i], g = GWS[i];
@@ -5918,10 +5926,14 @@ function threeDecisions(){
   if (gwLocked()) return lockedCard();
   const C = captainNow(), plan = planNow(), dw = draftState().weeks[0], mv = plan ? [] : dw.moves.map(k => draftMoves()[k]), move = plan || mv.length ? null : transferIdeas(squad)[0], ftNow = ftCount(), n = planN();
   const row = (ic, head, sub, pill, attrs, more = "") => `<button class="dec" ${attrs}>${icon(ic)}<span><b>${head}</b><small>${sub}</small></span>${pill}${more}</button>`;
-  const go = `data-goto="squad" data-squadview="mine"`, ft = say => `<span class="decx"><span class="decft">${ftMeter(ftNow)} free transfers</span><span class="decgo">${say} ›</span></span>`, rows = [];
+  const go = `data-goto="squad" data-squadview="mine"`, ft = (say, uses = 0) => `<span class="decx"><span class="decft">${uses && ftNow ? `${ftMeter(ftNow, false)} Uses ${uses < ftNow ? `${uses} of your ${ftNow} free transfers` : ftNow === 1 ? "your free transfer" : ftNow === 2 ? "both free transfers" : `all ${ftNow} free transfers`}` : `${ftMeter(ftNow)} free transfers`}</span><span class="decgo">${say} ›</span></span>`, rows = [];
+  // nothing for this week, but moves drafted for a later one: say those, rather than another use for the same players
+  const ahead = plan || mv.length ? null : draftState().weeks.find((w, i) => i && w.n), aheadMv = ahead ? ahead.moves.map(k => draftMoves()[k]) : [];
+  const drafted = !RULES.at ? `In ${RULES.name}. We haven’t worked the plans out for it yet` : RULES.at === D.meta.generated ? `In ${RULES.name}. It’s changed since we worked the plan out` : `In ${RULES.name}, but not checked with the latest numbers. Work the plans out again before you make ${mv.length === 1 ? "it" : "them"}`;
   if (C.best) rows.push(captainRow(C));
-  if (plan) rows.push(row("swap", esc(plan.title), esc(plan.sub), plan.pill, go, ft(state.exact ? "See the plan" : "Show the plans again")));
-  else if (mv.length) rows.push(row("swap", esc(mv.length > 3 ? `${mv.length} moves drafted` : `${mv.length > 1 ? `${mv.length} moves: ` : ""}${moveNames(mv)}`), esc(`In ${RULES.name}, but not checked with the latest numbers. Work the plans out again before you make ${mv.length === 1 ? "it" : "them"}`), `<span class="apill flat">Your draft</span>`, go, ft("Check your plans")));
+  if (plan) rows.push(row("swap", esc(plan.title), esc(plan.sub), plan.pill, go, ft(state.exact ? "See the plan" : "Show the plans again", plan.free ? 0 : plan.moves)));
+  else if (mv.length) rows.push(row("swap", esc(mv.length > 3 ? `${mv.length} moves drafted` : `${mv.length > 1 ? `${mv.length} moves: ` : ""}${moveNames(mv)}`), esc(drafted), `<span class="apill flat">Your draft</span>`, go, ft("Check your plans", dw.free ? 0 : mv.length)));
+  else if (ahead) rows.push(row("swap", `Nothing drafted for GW${GWS[0]}`, esc(`${RULES.name} has ${aheadMv.length > 3 ? `${aheadMv.length} moves` : moveNames(aheadMv)} in GW${ahead.gw}`), `<span class="apill flat">Your draft</span>`, go, ft("Check your plans")));
   else if (move){ const lab = homeMove(move, ftNow);
     rows.push(row("swap", `${esc(move.o.n)} → ${esc(move.c.n)}`, esc(lab.say), lab.pill, go, ft("Plan it"))); }
   else rows.push(row("swap", "Save your transfer", `No move beats ${ftNow >= 1 ? "keeping the free transfer" : "waiting for a free one"} over the next ${plural(n, "gameweek")}`, `<span class="apill up">Hold</span>`, go, ft("Plan ahead")));
@@ -5938,15 +5950,15 @@ function threeDecisions(){
 // the draft's solved plan for the coming gameweek, if it's still current: Home shows that rather than its own quick look
 const wcTitle = n => !wcPlayed() ? "Play your Wildcard" : n ? `Your Wildcard: ${n} more change${n === 1 ? "" : "s"}` : "Your Wildcard is played";
 function planNow(){
-  const r = RULES && RULES.result; if (!r || (r.s || 0) !== 0 || !resultLive()) return null;
+  const r = RULES && [RULES.result, RULES.result0].find(x => x && !x.s); if (!r || !resultLive(RULES, r)) return null;
   const st = r.steps[0]; if (!st) return null;
   const ps = x => (x || []).map(id => P[id]).filter(Boolean), pairs = r.pairs && r.pairs.every(x => P[x[0]] && P[x[1]]) ? r.pairs.map(x => [P[x[0]], P[x[1]]]) : pairsOf({sells: ps(st.sells), buys: ps(st.buys)});
   // Safe and Aggressive give up points on purpose, so Home says whose plan it is
   const mine = `<span class="apill up">Your ${{safe: "safe plan", aggressive: "aggressive plan"}[RULES.risk] || "plan"}</span>`;
-  const c = st.chip, n = pairs.length, extra = c === "tc" ? ". Play your Triple Captain" : c === "bb" ? ". Play your Bench Boost" : "", more = {cap: P[st.cap] || null, tc: c === "tc", moves: n};
-  return Object.assign(c === "wc" || c === "fh" ? {title: c === "wc" ? wcTitle(n) : "Play your Free Hit", sub: `${RULES.name}’s plan for GW${GWS[0]}`, pill: `${mine}`}
+  const c = st.chip, n = pairs.length, extra = c === "tc" ? ". Play your Triple Captain" : c === "bb" ? ". Play your Bench Boost" : "", more = {cap: P[st.cap] || null, tc: c === "tc", moves: n, free: c === "wc" || c === "fh"};
+  return Object.assign(c === "wc" || c === "fh" ? {title: c === "wc" ? wcTitle(n) : "Play your Free Hit", sub: r.used && holdsPlan(r) && n + (c === "fh") ? `Saved in ${RULES.name}. ${c === "wc" ? "Make the changes" : "Pick the team"} in FPL before the deadline` : `${RULES.name}’s plan for GW${GWS[0]}`, pill: `${mine}`}
     : n ? {title: `${n === 1 ? "" : `${n} transfers: `}${pairs.map(([o, x]) => `${o.n} → ${x.n}`).join(", ")}`, sub: `${r.used && holdsPlan(r) ? `Saved in ${RULES.name}. Make ${n === 1 ? "it" : "them"} in FPL before the deadline` : r.used && draftState().weeks[0].n ? `You’ve changed ${RULES.name} since this plan` : `${r.head || (n === 1 ? "Make this transfer" : "Make these transfers")}, from ${RULES.name}’s plan`}${st.hits ? `. Costs −${st.hits * 4}` : ""}${extra}`, pill: `${mine}`}
-    : r.late ? {title: "No plan yet", sub: "The solver ran out of time. Solve again, or plan over fewer weeks", pill: `<span class="apill warn">Solve again</span>`}
+    : r.late ? {title: "No plan yet", sub: "The solver ran out of time. Try again, or plan over fewer weeks", pill: `<span class="apill warn">Try again</span>`}
     : {title: r.head || (r.ft === 0 ? "No transfer" : r.ft >= FT_CAP ? "No transfer this week" : `Keep your transfer${r.ft > 1 ? "s" : ""}`), sub: `${RULES.name}’s plan makes no move in GW${GWS[0]}${extra}`, pill: `${mine}`}, more);
 }
 // the captain Home names: the solved plan's, when it has one, so the armband and the transfers beside it go together
@@ -6060,7 +6072,9 @@ function viewCaptain(){
   const top = capTop(k, src).slice(0, 8), overall = capTop(k, pool)[0];
   const opened = state.capOpen[k] || new Set([0]); state.capOpen[k] = opened;
   const comp = D.players.filter(p => available(p) && p.sim && p.ep[0] >= 3.5 && (!fromSquad || state.squad.ids.includes(p.id))).sort((a,b) => b.ep[0] - a.ep[0]).slice(0, 10);
-  return `<h2>Captain for GW${g}</h2>
+  // the plan's captain, when it isn't the one this page leads with
+  const plan = hasSq ? planNow() : null, pc = plan && plan.cap, cp = pc && captainPair().best, say = !pc || !cp || pc === cp ? "" : cp.ep[0] > pc.ep[0] ? `Your ${{safe: "safe plan", aggressive: "aggressive plan"}[RULES.risk] || "plan"} captains ${esc(pc.n)}; on plain points it’s ${esc(cp.n)}.` : `Your plan captains ${esc(pc.n)}${state.squad.ids.includes(pc.id) ? "" : ", once he’s in your team"}.`;
+  return `<h2>Captain for GW${g}</h2>${say ? `<p class="note-box pq-capsay">${say}</p>` : ""}
     ${hasSq ? seg("capsrc", [["squad","From my squad"],["all","Anyone"]], state.capSrc, "Captain from") : ""}${captainSwipe(src).replace(/<div class="capbar">[\s\S]*?<\/div>\s*$/, "")}
     ${fromSquad && overall && top[0] && overall.id !== top[0].id && !mySquad.some(p => p.id === overall.id) ? `<p class="note-box">${esc(overall.n)} would be the ${k === "lab" ? "best captain" : `top “${esc(m[0])}” pick`} overall, but he isn’t in your squad.</p>` : ""}
     <h3>${esc(m[0])}: ${fromSquad ? "your best options" : "the best options"}</h3>
@@ -6361,7 +6375,7 @@ function benchLine(st){
   return `<p class="sub benchline">Bench: ${out.map((p, k) => `${ord(k + 1)} ${esc(p.n)}`).join(", ")}. ${EPW(dead, st.t) < 1 ? `${esc(dead.n)} is your dead spot: a 3rd sub comes on ${SUB_RATE[3]}, so upgrading him only pays before a Bench Boost or if he’d become your first sub.` : `Your 3rd sub comes on ${SUB_RATE[3]}, so he’s the place to save money.`}</p>`;
 }
 // the replays' own verdict on projected gains (research/planner/README.md)
-const HONEST = "in our replays of past weeks, moves delivered about half of what was projected, and less this season so far, partly because players get injured, rested or dropped.";
+const HONEST = "in our replays of three seasons, the plan’s moves beat making no transfer about two times in three, and delivered about three quarters of the points we projected.";
 // Solve the draft on show, from the pitch's gameweek. The result belongs to the draft it started from: if you've opened
 // another one meanwhile it waits there, and if you've changed what it was made from it's dropped.
 let SOLVE_ID = 0;
@@ -6396,7 +6410,8 @@ function runSolve(noHits = false){
   PROF_ID++; state.profBusy = null; state.wantProf = null; setTimeout(() => say(state.solving && state.solving.msg), 12000); announce("Solving. You can carry on using the app."); SURE_ID++; Object.assign(state, {sure: null, planNote: null, tidyNote: null});
   setTimeout(async () => {
     let res = null, note = "";
-    try { res = await solveExact(sp.squad, Math.max(0, sp.bank), sp.ft, {rules: R, start: s0, sig, noHits, onStep: say, live: () => SOLVE_ID === id && same()});
+    try { res = await solveExact(sp.squad, Math.max(0, sp.bank), sp.ft, {rules: R, start: s0, sig, noHits, onStep: say, live: () => SOLVE_ID === id && same()}); 
+      try { if (RULES === R) await betterSwaps(res, () => SOLVE_ID === id && RULES === R && same()); } catch(e){ if (RULES === R) throw e; }   // on another draft by now: the plan as solved will do
       state.solveError = null; res.gain = planTotal(res) - planBaseOf(res); }
     catch(err){ const m = String(err && err.message || err);
       if (m === "CANCELLED") note = SOLVE_CHANGED;
@@ -7274,7 +7289,7 @@ const softScroll = f => { const y = window.scrollY, q = backTo(document.activeEl
 // how far a plan's total can drift from the average team's over its weeks
 const planSwing = res => Math.sqrt(res.steps.reduce((a, st) => a + weekStats(stepModel(st)).dsd ** 2, 0));
 // the gap between two totals as printed, so the figures on the cards add up
-const shownGap = (a, b) => (Math.round(planTotal(a) * 10) - Math.round(planTotal(b) * 10)) / 10;
+const shownGap = (a, b) => (tenthsOf(planTotal(a)) - tenthsOf(planTotal(b))) / 10;
 const ftLeft = steps => { const l = steps[steps.length - 1]; return l.chip === "wc" || l.chip === "fh" ? l.ft : Math.min(FT_CAP, Math.max(0, l.ft - l.buys.length) + 1); };
 const worth = steps => steps.reduce((a, st) => a + st.pts - 4 * st.hits, 0) + RULES.ftv * ftLeft(steps), ftvNote = () => +RULES.ftv ? `A saved free transfer counts as ${f1(RULES.ftv).replace(".0", "")} point${+RULES.ftv === 1 ? "" : "s"}.` : "";
 const buyNames = l => l.length > 3 ? `${l.length} transfers` : andList(l.map(p => esc(p.n)));
@@ -7316,12 +7331,12 @@ function drawPlans(){
 const PROF_SAY = {safe: r => "Stays close to what other managers own and captain, so a bad week costs you less rank.", balanced: () => "Goes for the most points on average, whatever others own, and keeps a transfer when using it now adds too little.", aggressive: r => "Backs good players fewer managers own, so your rank can move faster, up or down."};
 function profLine(res){
   const k = res.risk || "balanced", bal = profRes("balanced"), d = bal && res !== bal ? shownGap(res, bal) : 0;
-  return `<p class="w1sub profl"><b>${PROFILES[k][0]}.</b> ${PROF_SAY[k](res)}${d < -0.05 ? ` It gives up about ${f1(-d)} points on average to do that.` : ""}</p>`;
+  return `<p class="w1sub profl"><b>${PROFILES[k][0]}.</b> ${PROF_SAY[k](res)}${d < -0.05 ? ` It gives up ${f1(-d)} points against Balanced to do that.` : ""}</p>`;
 }
 function riskSlider(){
   const k = state.wantProf || RULES.risk || "balanced", i = PROF_KEYS.indexOf(k), r = k === (RULES.risk || "balanced") && state.exact || profRes(k), busy = !r && state.profBusy;
   return `<section class="rskbox"><div class="rt"><label for="profr"><b>${PROFILES[k][0]}</b> <span>${PROFILES[k][1]}</span></label><span>${r ? `<b>${f1(planTotal(r))}</b> points · ±${Math.round(planSwing(r))} swing` : busy ? "Working it out…" : ""}</span></div>
-    <input type="range" id="profr" min="0" max="2" step="1" value="${i}" aria-valuetext="${PROFILES[k][0]}" style="--pct:${50 * i}%"><div class="re"><span>Protect rank</span><span>Most points</span><span>Chase rank</span></div></section>`;
+    <input type="range" id="profr" min="0" max="2" step="1" value="${i}" aria-valuetext="${PROFILES[k][0]}" style="--pct:${50 * i}%"><div class="re"><span>Safe</span><span>Balanced</span><span>Aggressive</span></div></section>`;
 }
 document.addEventListener("change", e => { if (e.target.id === "profr") pickProfile(PROF_KEYS[+e.target.value]); if (e.target.id === "wiadd" && e.target.value) addWhatIf(+e.target.value); });
 
@@ -7347,7 +7362,7 @@ async function runWhatIf(){
 }
 function addWhatIf(id){ const w = whatIf(); if (!w) return; let k = w.paths.findIndex(x => x.id === id); if (k < 0){ w.paths.push({id}); k = w.paths.length - 1; } w.sel = k; state.pitchGw = Math.min(GWS.length - 1, (w.ex.start || 0) + 1); softScroll(render); const b = $(`[data-wipath="${k}"]`); if (b) b.focus({preventScroll: true}); runWhatIf(); }
 function whatIfView(){
-  const w = whatIf(), ex = state.exact; if (!w) return `<p class="lede">What if needs a plan of two weeks or more. Pick more weeks under More, then solve again.</p>`;
+  const w = whatIf(), ex = state.exact; if (!w) return `<p class="lede">What if needs a plan of two weeks or more. Pick more weeks under More, then tap “Show my plans”.</p>`;
   setTimeout(runWhatIf, 0);
   const st0 = ex.steps[0], g0 = GWW(st0.t), g1 = g0 + 1, gn = GWW(ex.steps[ex.steps.length - 1].t), later = ex.steps.slice(1), base = later.reduce((a, x) => a + x.pts - 4 * x.hits, 0), diff = p => { const d = Math.min(0, worth(p.steps) - worth(later)); return d > -0.05 ? "0.0" : sgn(d); }, nf = ex.steps[1].ft;
   const line = (st) => st.chip === "wc" ? "play your Wildcard" : st.chip === "fh" ? "play your Free Hit" : st.buys.length ? `buy ${buyNames(st.buys)}${st.hits ? ` for −${4 * st.hits}` : ""}` : "no transfer needed";
@@ -7412,7 +7427,7 @@ const fxKey = () => LOOK.line === "fx" || LOOK.line === "next" ? `<div class="fx
 const LOOK_NOTE = {fx: "Midfielders and forwards are coloured by the goals their team should score, defenders and keepers by the chance of a clean sheet. So one match can be good for one and hard for the other.", next: "Bars are this week’s projected points and the four after. Taller is better; the colour is how good the fixture is for his position.", ch: "Grey is the chance he scores 2 or fewer, amber 3 to 9, green 10 or more. Later weeks show the chance of 10+ only.", own: "Dark: half of managers or more own him, so he protects your rank. Yellow: under one in six, so he can move it.", min: "His chance of playing 60 minutes or more this week. A short bar is a player to worry about."};
 const PITCH_LINES = `<svg class="plines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="100"/><path d="M22 0V15H78V0M37 0V6H63V0M0 100H100M36 100A14 12 0 0 1 64 100"/></svg>`;
 function playerCard(p, m, benchNo){
-  const i = m.i, show = state.pitchShow || "pts", e = EPM(p, m), gone = p.id === m.out, look = gone ? `<span class="fxw"><span class="fxc d5">Out</span></span>` : lookLine(p, i), v = m.plan ? null : verdict(p), isC = p === m.cap, av = i === 0 && !gone ? outTag(p) : null, tag = m.outs && m.outs.has(p.id) ? `<span class="pbadge going">Going</span>` : m.ins.has(p.id) ? `<span class="pbadge in">In</span>` : av ? `<span class="pbadge ${av[0]}">${av[0] === "warn" ? pct(fplChance(p)) : p.st === "s" ? "Banned" : p.st === "i" ? "Injured" : "Can’t play"}</span>` : v && v.word === "Sell" ? `<span class="pbadge sell">Sell</span>` : "";
+  const i = m.i, show = state.pitchShow || "pts", e = EPM(p, m), gone = p.id === m.out, look = gone ? `<span class="fxw"><span class="fxc d5">Out</span></span>` : lookLine(p, i), v = m.plan || draftMoves().some(x => x.src === "plan") ? null : verdict(p), isC = p === m.cap, av = i === 0 && !gone ? outTag(p) : null, tag = m.outs && m.outs.has(p.id) ? `<span class="pbadge going">Going</span>` : m.ins.has(p.id) ? `<span class="pbadge in">In</span>` : av ? `<span class="pbadge ${av[0]}">${av[0] === "warn" ? pct(fplChance(p)) : p.st === "s" ? "Banned" : p.st === "i" ? "Injured" : "Can’t play"}</span>` : v && v.word === "Sell" ? `<span class="pbadge sell">Sell</span>` : "";
   const val = show === "price" ? money(p.price).replace("m", "") : show === "own" ? `${Math.round(p.own)}%` : f1(e), cap = isC ? `<span class="cb">${m.chip === "tc" ? "TC" : "C"}</span>` : p === m.vice ? `<span class="cb v">V</span>` : "";
   const bno = benchNo && benchNo !== "GK" ? `<i class="bno">${benchNo}</i>` : "", name = `<span class="pn">${LOOK.shape === "tile" ? bno : ""}${esc(p.n)}${p.edited ? " ✎" : ""}</span>`, attr = m.plan ? `data-planp="${p.id}"` : `data-pitch="${p.id}"`;
   const lab = `aria-label="${esc(p.n)}, ${f1(e)} points${isC ? ", captain" : ""}${m.ins.has(p.id) ? ", coming in" : ""}${m.outs && m.outs.has(p.id) ? ", going" : ""}${benchNo ? ", on the bench" : ""}${gone ? ", ruled out in this case" : `, ${av ? av[1] + ", " : ""}${lookWords(p, i)}`}"`;
@@ -7490,7 +7505,8 @@ document.addEventListener("click", e => {
   else if (d.pitchsrc){ state.pitchSrc = d.pitchsrc; softScroll(render); const b = $("[data-pitchsrc]"); if (b) b.focus({preventScroll: true}); }
   else if (d.planp) tapPlanPlayer(+d.planp);
   else if (d.planswap){ const id = +d.planswap; closeSheet(); state.pitchSrc = "draft"; putPlanOnPitch(false, state.pitchGw || 0); setTimeout(() => { const i = state.pitchGw || 0; if (draftIdsAt(i).includes(id)) openTransferOut(id); }, 200); }
-  else if (d.wipath){ const w = whatIf(); if (!w) return; w.sel = +d.wipath; state.sqShow = "pitch"; const s = w.ex.start || 0; state.pitchSrc = "plan"; if ((state.pitchGw || 0) <= s) state.pitchGw = Math.min(GWS.length - 1, s + 1); softScroll(render); const b = $(`[data-wipath="${d.wipath}"]`); if (b) b.focus({preventScroll: true}); }
+  else if (d.wipath){ const w = whatIf(); if (!w) return; w.sel = +d.wipath; state.sqShow = "pitch"; const s = w.ex.start || 0; state.pitchSrc = "plan"; if ((state.pitchGw || 0) <= s) state.pitchGw = Math.min(GWS.length - 1, s + 1); softScroll(render); const b = $(`[data-wipath="${d.wipath}"]`), t = $(".pq-pitchcard"); if (b) b.focus({preventScroll: true});
+    if (t && t.getBoundingClientRect().top > window.innerHeight * 0.6) t.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "start"}); }   // on a phone the pitch is below the cases
 });
 
 // what making the moves is worth against waiting: the solver's own measure for Balanced; Safe and Aggressive also weigh up
@@ -7533,7 +7549,7 @@ function solveBar(){
 function putPlanOnPitch(only, at){
   const res = state.exact; if (!res) return;
   const s = res.start || 0, last = GWS[GWS.length - 1];
-  draftChange(() => { const r = applyPlanToDraft(res, only), more = r.n - r.now.length; state.pitchGw = at == null ? s : at; state.sqShow = "pitch";
+  draftChange(() => { const r = applyPlanToDraft(res, only); if (only && r.fh) { state.pitchGw = at == null ? s : at; state.sqShow = "pitch"; return `Saved. The Free Hit team is for GW${r.fh} only, so your pitch goes back to your own squad`; } const more = r.n - r.now.length; state.pitchGw = at == null ? s : at; state.sqShow = "pitch";
     return (r.now.length ? `${r.now.length > 2 ? `${r.now.length} moves are` : `${moveNames(r.now)} ${r.now.length === 1 ? "is" : "are"}`} in ${RULES.name} for GW${GWW(s)}${more ? `, plus ${more} later move${more === 1 ? "" : "s"}` : ""}` : r.n ? `${r.n} later move${r.n === 1 ? " is" : "s are"} in ${RULES.name}; none in GW${GWW(s)}` : `${RULES.name} now has this plan’s line-ups${res.steps[0].cap && !r.fh ? `, with ${res.steps[0].cap.n} captain in GW${GWW(s)}` : ""}`)
       + (r.fh ? `. The Free Hit squad for GW${r.fh} lasts one week, so your draft can’t show it` : "") + (r.past ? `. ${r.past} after GW${last} left off: drafts stop there` : "") + (r.lost.length ? `. Also removed ${moveNames(r.lost)}, which no longer fit${r.lost.length === 1 ? "s" : ""}` : ""); });
 }
@@ -7656,14 +7672,32 @@ function replaceRows(res, x, {all = false, find = null} = {}){
   const pick = (f, n) => { const l = []; for (const p of pool.slice().sort((a, b) => f(b) - f(a))){ if (l.length >= n) break; const t = try1(p); if (!t.r.error) l.push(t); } return l; };
   const got = new Map([...pick(window, REPL_WEEK), ...pick(now, REPL_NOW), ...pool.filter(p => own.has(p.id) || (find && find(p))).map(try1).filter(t => !t.r.error)].map(t => [t.p.id, t]));
   const row = (p, r) => ({p, res: r, score: planScore(r), now: now(p), window: window(p), moves: r.steps[0].buys.length, hits: r.steps[0].hits, held: r !== res, keep: own.has(p.id) && p !== x, cut: r.cut || 0});
-  const rows = rankRows([row(x, res), ...[...got.values()].map(t => row(t.p, t.r))]);
+  const rows = rankReplacements([row(x, res), ...[...got.values()].map(t => row(t.p, t.r))]);
   if (all) pool.filter(p => !got.has(p.id)).map(try1).filter(t => t.r.error).sort((a, b) => window(b.p) - window(a.p)).forEach(({p, r}) => rows.push({p, res: null, error: r.error, who: r.who, now: now(p), window: window(p), score: -Infinity, gap: Infinity}));
   return rows;
 }
 // ranked again, for example after exact gaps come in
-function rankRows(rows){ const ok = rows.filter(r => !r.error).sort((a, b) => b.score - a.score || b.window - a.window), top = ok.length ? ok[0].score : 0; ok.forEach(r => { r.gap = top - r.score; }); return [...ok, ...rows.filter(r => r.error)]; }
+function rankReplacements(rows){ const ok = rows.filter(r => !r.error).sort((a, b) => b.score - a.score || b.window - a.window), top = ok.length ? ok[0].score : 0; ok.forEach(r => { r.gap = top - r.score; }); return [...ok, ...rows.filter(r => r.error)]; }
 // "Best", "Level" or "1.4 behind". A big gap found with the rest of the plan held still is only "about": solving again can shrink it
 const gapWord = r => r.error ? "" : r.gap < 0.005 ? "Best" : r.gap < LEVEL_PTS - 1e-9 ? "Level" : `${r.held && !r.exact ? "about " : ""}${f1(r.gap)} behind`;
+// A last look at a finished plan. The 2-point rule turns small moves down and solves again, four rounds at most, so it can end on a smaller move
+// for a player than one it turned down. If one other player for a sale (or not making it) improves the whole plan, that's used instead.
+async function betterSwaps(res, live = () => true){
+  const st = res.steps[0], went = () => { if (!live()) throw new Error("CANCELLED"); }; if (res.outOfTime || res.rough || res.limit || !st.buys.length || st.chip === "wc" || st.chip === "fh") return res;
+  let best = res;
+  for (const c of st.buys){
+    if (ownMove(res, st, c)) continue; await new Promise(r => setTimeout(r, 0)); went();
+    const rows = replaceRows(best, c), mine = rows.find(r => r.p === c);
+    if (mine.gap > 0.05) best = rows[0].res; else if (best === res) (ROWS_OF.get(res) || ROWS_OF.set(res, new Map()).get(res)).set(c.id, rows);
+  }
+  if (best === res) return res;
+  let got = best; ROWS_OF.delete(res);
+  if (res.H > 1) try { got = await settleLater(best, live); } catch(e){ went(); if (best.cut) return res; }
+  Object.assign(res, {steps: got.steps, objective: planScore(got), whole: false, skipped: (res.skipped || []).filter(x => !got.steps[0].buys.includes(x.c))}); if (res.alt) res.edge = planLead(res, res.alt);
+  return res;
+}
+// the word on a player's tile or row. When the one the plan holds is a shade behind, he's still the pick, and the other is only just ahead
+const repWord = (res, r, mine) => { if (!mine || r.error || mine.gap < 0.005 || mine.gap >= LEVEL_PTS - 1e-9) return gapWord(r); return r === mine ? (res.yours || []).includes(r.p.id) ? "Your pick" : "Our pick" : mine.gap - r.gap >= 0.005 ? "Just ahead" : gapWord(r); };
 // one replacement's gap with the later weeks solved again: never further behind than the held figure
 async function exactRow(row, live){ if (row.exact || !row.held) return row; const r = await settleLater(row.res, live); return Object.assign(row, {res: r, score: Math.max(row.score, planScore(r)), exact: true}); }
 /* which of a week's moves need each other */
@@ -7700,13 +7734,6 @@ function moveGroups(res, k = 0){
     return {pairs: g.map(i => pairs[i]).sort((a, b) => (sale(b[0]) - tenths(b[1].price)) - (sale(a[0]) - tenths(a[1].price))), together: true, why: byClub ? "club" : "money", saver: pairs[saver], frees: Math.max(0, net[saver]) / 10, room}; });
   const alone = sp.filter(g => g.length === 1).map(g => pairs[g[0]]); return {groups: [...multi, ...(alone.length ? [{pairs: alone, together: false}] : [])], list: false};
 }
-// what each group adds this week, by undoing all of it; null unless the groups add up to what the plan adds (within 0.15)
-function groupGains(res, groups){
-  const base = baseOf(res), st = res.steps[0]; if (!base || !groups.length || st.chip === "wc" || st.chip === "fh") return null;
-  const s = res.start || 0, m = planMeasure(res.risk, s), all = weekPts(res) - weekPts(base);
-  const g = groups.map(({pairs}) => { const back = new Map(pairs.map(([o, c]) => [c, o])), n = st.buys.length - pairs.length; return weekPts(res) - lineOn(st.squad.map(p => back.get(p) || p), 0, m, s, st.chip).pts + 4 * Math.max(0, n - st.ft); });
-  return Math.abs(g.reduce((a, b) => a + b, 0) - all) <= 0.15 ? g : null;
-}
 /* the plan beside the best one */
 const samePlan = (a, b) => a && b && idsOf(a.steps[0].buys) === idsOf(b.steps[0].buys) && idsOf(a.steps[0].sells) === idsOf(b.steps[0].sells) && (a.steps[0].chip || "") === (b.steps[0].chip || "");
 // Which second plan to look for (null: there isn't one to look for, or it's already solved: .res)
@@ -7728,7 +7755,7 @@ function secondNo(best, r, why){
   else if (-gap < (why === "hit" ? NEAR_HIT : 0)) return "small";
   return gap > NEAR_PTS ? "far" : "";
 }
-// {res, why, first} or null. first: it belongs in front, because it's level on the plan's measure and ahead this week and over the plan
+// {res, why, first} or null. first: it belongs in front, because it's level on the plan's measure and ahead this week and over the plan, or costs fewer points
 async function secondPlan(best, live = () => true, log = null){
   const ask = secondAsk(best); if (!ask) return null;
   const st = best.steps[0], roll = baseOf(best), N = st.buys.length, t0 = Date.now(), sq = best.sq0.map(id => P[id]);
@@ -7736,7 +7763,9 @@ async function secondPlan(best, live = () => true, log = null){
   const go = async (opts, why, res = null) => { let r = res; if (!r) try { r = await solve(opts); } catch(e){ if (/^(CANCELLED|DOWNLOAD)$/.test(e.message)) throw e; if (log) log.push([why, e.message]); return null; }
     const no = secondNo(best, r, why); if (log) log.push([why, no || "ok", r]); if (no) return null;
     const plain = x => [weekPts(x), planTotal(x)], [a, b] = plain(r), [c, d] = plain(best);
-    return {res: r, why, first: planActs(best) && planScore(best) - planScore(r) < LEVEL_PTS && a > c + 0.05 && b > d + 0.05}; };
+    // a −4 has to show something for itself: a plan with fewer hits goes first when it gains more this week and is ahead, or about level, over the plan
+    const cheap = r.steps[0].hits < best.steps[0].hits && a >= c + LEVEL_PTS && b > d - LEVEL_PTS;
+    return {res: r, why, first: planActs(best) && (cheap || (planScore(best) - planScore(r) < LEVEL_PTS && a > c + 0.05 && b > d + 0.05))}; };
   const one = await go(ask.opts, ask.why, ask.res); if (one || N < 2) return one;
   return go({limit0: N, exclude: [{buys: st.buys.map(p => p.id), most: Math.floor(N / 2)}]}, "mix");
 }
@@ -7791,20 +7820,20 @@ function setBack(s){ if (!s) return; Object.assign(s.set, {sel: s.sel, tiles: s.
 const setBase = set => { const t = set.tiles.find(t => t.kind === "none"); return t ? t.base : baseOf(set.tiles.find(t => t.kind === "best").base); }, firstTile = set => set.tiles.find(t => t.res);
 // what one tile says. Figures are differences between the totals as printed, so they always add up
 function tileFacts(t, base){
-  const r = t.res, st = r.steps[0], by = f => base ? (Math.round(f(r) * 10) - Math.round(f(base) * 10)) / 10 : f(r), nx = r.steps[1];
+  const r = t.res, st = r.steps[0], by = f => base ? (tenthsOf(f(r)) - tenthsOf(f(base))) / 10 : f(r), nx = r.steps[1];
   return {n: st.buys.length, hits: st.hits, chip: st.chip, week: by(weekPts), six: by(planTotal), lead: base ? planScore(r) - planScore(base) : null, score: planScore(r), free: nx ? nx.ft : ftLeft(r.steps), left: ftLeft(r.steps), H: r.H, g: GWW(st.t), acts: planActs(r)};
 }
 // “this week” for the gameweek that's coming, “in GW20” for a plan that starts later
 const thisWk = s => (s || 0) > firstOpen() ? `in GW${GWW(s)}` : "this week", upFirst = t => t[0].toUpperCase() + t.slice(1), lowFirst = t => t[0].toLowerCase() + t.slice(1);
 const tileName = f => f.chip === "wc" ? "Wildcard" : f.chip === "fh" ? "Free Hit" : f.n ? plural(f.n, "transfer") : "No transfer";
-// what really differs between two teams, in one short sentence: “Three means selling B.Fernandes, two Wirtz.”
+// what really differs between two teams, in one short sentence: “The 3-transfer plan sells B.Fernandes; the 2-transfer plan sells Wirtz.”
+const fullStop = t => t.replace(/\.$/, "") + ".";   // “Matheus N.” has one already
 function teamDiffWords(ra, rb, A, B){
   const a = ra.steps[0], b = rb.steps[0], key = (l, m) => l.filter(p => !m.includes(p)).sort((x, y) => y.ep6 - x.ep6), sa = key(a.sells, b.sells), sb = key(b.sells, a.sells), ba = key(a.buys, b.buys), bb = key(b.buys, a.buys), nm = p => esc(p.n);
   if (!b.buys.length || !a.buys.length) return "";
-  if (sa.length && sb.length) return `${A} means selling ${nm(sa[0])}, ${lowFirst(B)} ${nm(sb[0])}.`;
-  if (sa.length) return `${A} also means selling ${andList(sa.slice(0, 2).map(nm))}.`;
-  if (sb.length) return `${B} also means selling ${andList(sb.slice(0, 2).map(nm))}.`;
-  if (ba.length && bb.length) return `${A} means buying ${nm(ba[0])}, ${lowFirst(B)} ${nm(bb[0])}.`;
+  if (sa.length && sb.length) return fullStop(`${A} sells ${nm(sa[0])}; ${lowFirst(B)} sells ${nm(sb[0])}`);
+  if (sa.length || sb.length) return fullStop(`${sa.length ? A : B} also sells ${andList((sa.length ? sa : sb).slice(0, 2).map(nm))}`);
+  if (ba.length && bb.length) return fullStop(`${A} buys ${nm(ba[0])}; ${lowFirst(B)} buys ${nm(bb[0])}`);
   return "";
 }
 // a number of transfers as the start of a sentence: “Three gain…”, “Waiting gains…”
@@ -7816,48 +7845,63 @@ function leadWords(a, b, A, B, H, wk = "this week", none = false){
   const say = !x && !y ? "There’s very little between them." : H === 1 ? `${up(x)} more ${wk}.` : x && y && x !== y ? `${up(x)} more ${wk}, ${lowFirst((y > 0 ? A : B).t)} more over ${nWord(H)}.` : x && y ? `${up(x)} more ${wk} and ${over}.` : x ? `${up(x)} more ${wk}, about level ${over}.` : `About level ${wk}, ${lowFirst(up(y))} more ${over}.`;
   return say + wait;
 }
+// how far one figure is ahead of another: under half a point is level
+const sideOf = (x, y) => Math.abs(x - y) < LEVEL_PTS - 1e-9 ? 0 : x > y ? 1 : -1;
+// ahead this week and over the plan, by half a point or more on each
+const clearOf = (x, y, H) => sideOf(x.week, y.week) > 0 && (H === 1 || sideOf(x.six, y.six) > 0);
+const moreFree = d => d === 1 ? "one more free transfer" : `${nWord(d)} more free transfers`;
 // why a plan comes first when the figures on the tiles don't all say so
 function bestWords(b, s, f, wk){
-  const over = `over ${nWord(f.H)} weeks`, rivals = [...(s ? [{...s, name: `${plural(s.n, "transfer")} ${s.n === 1 ? "gains" : "gain"}`}] : []), ...(f.base ? [{week: 0, six: 0, score: b.score - b.lead, left: f.noneLeft ?? b.left, name: "waiting gains"}] : [])];
+  const over = `over ${nWord(f.H)} weeks`, gain = q => q.n === 1 ? "gains" : "gain", rivals = [...(s ? [{...s, name: `${plural(s.n, "transfer")} ${gain(s)}`, end: s.n === 1 ? "ends" : "end"}] : []), ...(f.base ? [{week: 0, six: 0, score: b.score - b.lead, left: f.noneLeft ?? b.left, name: "waiting gains", end: "ends"}] : [])];
   if (!rivals.length) return "";
-  const top = q => rivals.reduce((a, r) => r[q] > a[q] ? r : a), W = top("week"), S = top("six"), cmp = (x, y) => x > y + 0.05 ? 1 : x < y - 0.05 ? -1 : 0, w = cmp(b.week, W.week), x = f.H > 1 ? cmp(b.six, S.six) : w;
+  const top = q => rivals.reduce((a, r) => r[q] > a[q] ? r : a), W = top("week"), S = top("six"), w = sideOf(b.week, W.week), x = f.H > 1 ? sideOf(b.six, S.six) : w, last = `GW${f.g + f.H - 1}`;
   // what the solver counts that the two figures don't show
-  const tip = L => { const d = b.left - L.left, v = d * f.ftv; return d > 0 && v > 0 ? `This plan ends with ${d === 1 ? "one more free transfer, which we count" : `${nWord(d)} more free transfers, which we count`} as ${f1(v).replace(".0", "")} points.` : `Once your bench counts, and later weeks count a little less, this comes out ${f1(Math.max(0, b.score - L.score))} ahead.`; };
-  if (f.H === 1) return w > 0 ? `It gains most ${wk}.` : `${w ? upFirst(W.name) + " more" : "Level"} ${wk}. ${tip(W)}`;
+  const tip = L => { const d = b.left - L.left, v = d * f.ftv; return d > 0 && v > 0 ? `This plan ends ${last} with ${moreFree(d)}, which we count as ${f1(v).replace(".0", "")} points.` : b.score - L.score < 0.05 ? "There’s little between them." : `Once your bench counts, and later weeks count a little less, this comes out ${f1(b.score - L.score)} ahead.`; };
+  if (f.H === 1) return w > 0 ? `It gains most ${wk}.` : `${w ? `${upFirst(W.name)} more` : "About level"} ${wk}. ${tip(W)}`;
   if (w > 0 && x > 0) return `It leads ${wk} and over the whole plan.`;
-  if (x > 0) return w ? `It gains most ${over}; ${W.name} more ${wk}.` : `It gains most ${over}, and is level ${wk}.`;
-  if (w > 0) return x ? `It gains most ${wk}; ${S.name} more ${over}${b.left > S.left && f.ftv > 0 ? " but ends the plan with fewer free transfers" : ""}.` : `It gains most ${wk}, and is level ${over}.`;
-  if (!w && !x) return `Level with ${S.name.replace(/ gains?$/, "")} on points. ${tip(S)}`;
-  return w && x && W === S ? `${upFirst(S.name)} more on both counts. ${tip(S)}` : `${w ? `${upFirst(W.name)} more ${wk}` : `Level ${wk}`}, ${x ? `${S.name} more ${over}` : `level ${over}`}. ${tip(x ? S : W)}`;
+  if (x > 0) return w ? `It gains most ${over}; ${W.name} more ${wk}.` : `It gains most ${over}, and is about level ${wk}.`;
+  if (w > 0) return x ? `It gains most ${wk}; ${S.name} more ${over}${b.left > S.left && f.ftv > 0 ? ` but ${S.end} ${last} with fewer free transfers` : ""}.` : `It gains most ${wk}, and is about level ${over}.`;
+  if (!w && !x) return `About level with ${S.name.replace(/ gains?$/, "")} on points. ${tip(S)}`;
+  return w && x && W === S ? `${upFirst(S.name)} more on both counts. ${tip(S)}` : `${w ? `${upFirst(W.name)} more ${wk}` : `About level ${wk}`}, ${x ? `${S.name} more ${over}` : `about level ${over}`}. ${tip(x ? S : W)}`;
 }
 // The headline and the line under it, from plain facts (tested on made-up ones). f: {late, rough, best, second, wait, base, noneLeft, ft, ftv, g, H,
-// hitsOff, risk, later, sure, own, changed, diff, forced, done}: best and second as tileFacts gives them, second null when there isn't one
+// hitsOff, risk, balanced, later, sure, own, diff, forced, done}: best and second as tileFacts gives them, second null when there isn't one;
+// balanced: how many points this plan gives up against the Balanced one, when that's been worked out
 function choiceWords(f){
-  const b = f.best, s = f.second, name = n => plural(n, "transfer"), wk = f.later ? `in GW${f.g}` : "this week", close = (head, say, more = null) => ({head, say, more: more ?? "Pick the team you’d rather own.", close: true}), next = Math.min(FT_CAP, f.ft + 1), ftv = f.ftv ?? 1.5; f = {...f, ftv};
+  const b = f.best, s = f.second, cost = q => q.hits ? ` for −${4 * q.hits}` : "", name = q => plural(q.n, "transfer") + cost(q), short = q => q.n + cost(q), wk = f.later ? `in GW${f.g}` : "this week", close = (head, say, more = null) => ({head, say, more: more ?? "Pick the team you’d rather own.", close: true}), next = Math.min(FT_CAP, f.ft + 1), ftv = f.ftv ?? 1.5; f = {...f, ftv};
   if (f.late) return {head: "We ran out of time", say: "This isn’t advice to wait. Try again, or plan fewer weeks."};
-  if (f.own) return {head: `Your version of ${b.n ? name(b.n) : "no transfer"}`, say: f.own};
+  if (f.own) return {head: `Your version of ${b.n ? plural(b.n, "transfer") : "no transfer"}`, say: f.own};
   if (f.rough) return {head: "Rough plan", say: "We ran out of time, so a better one may exist."};
   if (b.chip === "wc"){ if (f.done) return {head: b.n ? `Your Wildcard: ${plural(b.n, "more change")}` : "Your Wildcard is played", say: b.n ? "Changes stay free until the deadline." : "No more changes needed."};
     return {head: `Play your Wildcard: ${plural(b.n, "change")}`, say: !f.base ? `You’ve set it for ${f.later ? `GW${f.g}` : "this week"}, so there’s nothing to compare it with.` : `It gains ${f1(Math.max(0, b.six))} points over ${nWord(f.H)} weeks against keeping it.`}; }
   if (b.chip === "fh") return {head: "Play your Free Hit", say: "This team lasts one week, then yours comes back."};
+  // a plan that gains more on both figures and still isn't a clear choice: say what evens it up
+  const evens = (x, y, n, nth) => { if (!clearOf(x, y, f.H)) return ""; const d = (y.left ?? x.left) - x.left, who = nth || (n ? `with ${nWord(n)} you` : "waiting"), end = f.H > 1 ? `GW${f.g + f.H - 1}` : wk;
+    return d > 0 && ftv > 0 ? ` But ${who} end${n && !nth ? "" : "s"} ${end} with ${moreFree(d)}.` : ` But once your bench counts${f.H > 1 ? ", and later weeks count a little less" : ""}, ${y.score - x.score < CLOSE_PTS ? "there’s less than a point in it" : `it comes out ${f1(y.score - x.score)} behind`}.`; };
   if (b.n){
-    const needs = f.forced || `Your rules need a transfer ${wk}, so there’s no plan without one.`; if (!f.base && !s) return {head: name(b.n), say: needs};
+    const needs = f.forced || `Your rules need a transfer ${wk}, so there’s no plan without one.`; if (!f.base && !s) return {head: name(b), say: needs};
     // Safe and Aggressive give up points on purpose: say how many instead of calling it close
-    const over = f.H > 1 ? `over ${nWord(f.H)} weeks` : wk, give = f.risk === "safe" || f.risk === "aggressive" ? Math.max(...(s ? [s.six] : []), ...(f.base ? [0] : [])) - b.six : 0;
-    if (give >= CLOSE_PTS - 1e-9) return {head: `${f.risk === "safe" ? "Safe" : "Aggressive"} plan: ${name(b.n)}`, say: `It gives up ${f1(give)} points ${over} to ${f.risk === "safe" ? "stay closer to other teams" : "be more different from other teams"}.`};
-    if (f.base && b.lead < CLOSE_PTS) return close(`Close call: ${name(b.n)} or none`, leadWords(b, {week: 0, six: 0}, nGain(b.n), nGain(0), f.H, wk));
-    if (f.wait) return {head: `${name(b.n)} looks best so far`, say: "Checking a simpler plan…"};
-    if (s && b.score - s.score < CLOSE_PTS){ const same = s.n === b.n, A = same ? {t: "The first", v: "gains"} : nGain(b.n), B = same ? {t: "The second", v: "gains"} : nGain(s.n);
-      return close(same ? `Close call: two ways to use ${name(b.n)}` : `Close call: ${name(b.n)} or ${s.n}`, leadWords(b, s, A, B, f.H, wk, f.base), f.diff && f.diff(A.t, B.t) || null); }
-    if (!f.base) return {head: `${name(b.n)} looks best`, say: needs};
-    // “Make” only when waiting, or the simpler plan, doesn't do better on both figures
-    const worse = [...(s ? [s] : []), {week: 0, six: 0}].some(r => r.week > b.week + 0.05 && r.six > b.six + 0.05); return {head: f.sure && !worse ? `Make ${name(b.n)}` : `${name(b.n)} looks best`, say: bestWords(b, s, f, wk)};
+    const over = f.H > 1 ? `over ${nWord(f.H)} weeks` : wk, bold = f.risk === "safe" || f.risk === "aggressive", known = f.balanced != null, give = !bold ? 0 : known ? f.balanced : Math.max(...(s ? [s.six] : []), ...(f.base ? [0] : [])) - b.six;
+    if (give >= CLOSE_PTS - 1e-9) return {head: `${f.risk === "safe" ? "Safe" : "Aggressive"} plan: ${name(b)}`, say: `It gives up ${f1(give)} points ${over}${known ? " against Balanced," : ""} to ${f.risk === "safe" ? "stay closer to other teams" : "be more different from other teams"}.`};
+    const none = {week: 0, six: 0, score: b.score - b.lead, left: f.noneLeft ?? b.left};
+    if (f.base && b.lead < CLOSE_PTS) return close(`Close call: ${name(b)} or none`, leadWords(b, none, nGain(b.n), nGain(0), f.H, wk) + evens(b, none, 0));
+    if (f.wait) return {head: `${name(b)} looks best so far`, say: "Checking a simpler plan…"};
+    // close: within a point on our own measure, unless this one is clearly ahead on both figures and leaves you as many free transfers; or a plan
+    // that costs fewer points this week, gains more this week and is about level over the plan
+    const near = s && b.score - s.score < CLOSE_PTS, cheap = s && s.hits < b.hits && sideOf(s.week, b.week) > 0 && (f.H === 1 || sideOf(s.six, b.six) >= 0);
+    if (cheap || (near && !(clearOf(b, s, f.H) && b.left >= s.left))){ const same = s.n === b.n, A = same ? {t: "The first", v: "gains"} : nGain(b.n), B = same ? {t: "The second", v: "gains"} : nGain(s.n), plan = (q, nth) => same ? `The ${nth} plan` : `The ${q.n}-transfer plan`;
+      const even = evens(b, s, s.n, same ? "the second" : "") || evens(s, b, b.n, same ? "the first" : "");
+      return close(same ? `Close call: two ways to use ${plural(b.n, "transfer")}` : `Close call: ${name(b)} or ${short(s)}`, leadWords(b, s, A, B, f.H, wk, f.base) + even, f.diff && f.diff(plan(b, "first"), plan(s, "second")) || null); }
+    if (!f.base) return {head: `${name(b)} looks best`, say: needs};
+    // “Make” only when it's a point or more ahead, and waiting, or the simpler plan, doesn't do better on both figures
+    const worse = near || [...(s ? [s] : []), none].some(r => r.week > b.week + 0.05 && r.six > b.six + 0.05); return {head: f.sure && !worse ? `Make ${name(b)}` : `${name(b)} looks best`, say: bestWords(b, s, f, wk)};
   }
-  if (s){ const one = s.n === 1, d = b.left - s.left, adds = s.score - b.score, head = `Close call: no transfer or ${s.hits ? `${s.n} for −${4 * s.hits}` : s.n}`, it = `the ${one ? "move adds" : "moves add"}`;
+  if (s){ const one = s.n === 1, d = b.left - s.left, adds = s.score - b.score, head = `Close call: no transfer or ${short(s)}`, it = `the ${one ? "move adds" : "moves add"}`, over = f.H > 1 ? `Over ${nWord(f.H)} weeks` : upFirst(wk);
     if (s.hits) return close(head, `The move is worth its −${4 * s.hits}, but only just.`);
     if (f.ft >= FT_CAP) return close(head, `${one ? "It adds" : "They add"} a little. You can’t hold a sixth, so a small move costs nothing.`);
-    if (d <= 0 && Math.max(s.six, f.H === 1 ? s.week : -9) < CLOSE_PTS) return close(head, `${upFirst(it)} less than the 1 point we ask for before using a transfer.`, "");
-    return close(head, `${d > 0 && ftv > 0 ? `After counting ${f1(d * ftv).replace(".0", "")} points for the ${d === 1 ? "transfer" : `${nWord(d)} transfers`} you’d keep, ${it}` : `Once later weeks count a little less, ${it}`} ${adds < 0.05 ? "almost nothing" : `only ${f1(adds)}`}. We ask for 1.`, ""); }
+    if (d <= 0 && Math.max(s.six, f.H === 1 ? s.week : -9) < CLOSE_PTS) return close(head, `${over} ${it} less than the 1 point we ask for before using a transfer.`, "");
+    return d > 0 && ftv > 0 ? close(head, `After counting ${f1(d * ftv).replace(".0", "")} points for the ${d === 1 ? "transfer" : `${nWord(d)} transfers`} you’d keep, ${it} ${adds < 0.05 ? "almost nothing" : `only ${f1(adds)}`}. We ask for 1.`, "")
+      : close(head, `The gain is a little too small to use ${one ? "a transfer" : "transfers"} on now.`, ""); }
   if (f.wait) return {head: "No transfer looks best so far", say: "Checking whether a move is worth −4…"};
   if (!f.ft) return {head: "No transfer", say: f.hitsOff ? "You have none free, and hits are off in your rules." : `You have none free, and nothing is worth −4. You’ll have 1 for GW${f.g + 1}.`};
   return f.ft >= FT_CAP ? {head: `No transfer ${wk}`, say: "No move adds enough. You already hold five, the most you can."} : {head: `Keep your transfer${f.ft > 1 ? "s" : ""}`, say: `No move adds enough yet. You’ll have ${next} for GW${f.g + 1}.`};
@@ -7867,14 +7911,15 @@ function setSure(set){
   const S = set.sure, st = (set.tiles.find(t => t.kind === "best") || {}).base; if (!S || !S.done || S.n < SURE_SAY || !st || !st.steps[0].buys.length) return null;
   const x = st.steps[0]; return x.buys.every(p => (S.counts["b" + p.id] || 0) >= SURE_SAY) && x.sells.every(p => (S.counts["s" + p.id] || 0) >= SURE_SAY);
 }
-function choiceLine(set){
+function choiceLine(set, k = set.sel){
   // it speaks about the plans as we solved them; one you've changed only while you're looking at it
   const first = firstTile(set), best = first.base, base = setBase(set), sec = set.tiles.find(t => t !== first && t.kind !== "none" && t.res), R = planRules(best), s = best.start || 0, own = draftMoves(R).filter(m => m.src !== "plan" && m.gw === GWW(s) && P[m.out] && P[m.in]);
-  const mine = set.tiles[set.sel], edited = picked(set) && mine.res.picked === "user", was = t => ({...t, res: t.base}), other = edited ? null : set.tiles.find(t => t.res && t.res !== t.base);
-  const c = choiceWords({late: best.outOfTime, rough: set.tiles.some(t => t.res && (t.res.rough || t.res.limit)), best: tileFacts(edited ? mine : was(first), base), second: sec ? tileFacts(was(sec), base) : null, wait: waiting(set), base: !!base, noneLeft: base ? ftLeft(base.steps) : null, ft: best.ft0, ftv: +R.ftv, g: GWW(s), later: s > firstOpen(), H: best.H, hitsOff: R.hits === "off", risk: best.risk || "balanced",
+  const mine = set.tiles[k], edited = !!mine && !!mine.res && mine.res !== mine.base && mine.res.picked === "user", was = t => ({...t, res: t.base}), other = edited ? null : set.tiles.find(t => t.res && t.res !== t.base);
+  const bal = ["safe", "aggressive"].includes(best.risk) ? profRes("balanced") : null, c = choiceWords({late: best.outOfTime, rough: set.tiles.some(t => t.res && (t.res.rough || t.res.limit)), best: tileFacts(edited ? mine : was(first), base), second: sec ? tileFacts(was(sec), base) : null, wait: waiting(set), base: !!base, noneLeft: base ? ftLeft(base.steps) : null, ft: best.ft0, ftv: +R.ftv, g: GWW(s), later: s > firstOpen(), H: best.H, hitsOff: R.hits === "off", risk: best.risk || "balanced", balanced: bal && bal !== best && bal.H === best.H ? shownGap(bal, best) : null,
     sure: setSure(set) === true, own: edited ? ownWords(set, mine) : "", done: best.steps[0].chip === "wc" && !s && wcPlayed(), diff: sec ? (A, B) => teamDiffWords(best, sec.base, A, B) : null,
     forced: own.length ? `Built around your ${own.length === 1 ? "move" : "moves"}: ${moveNames(own)}.` : ""});
-  return other ? {...c, more: `You’ve changed the ${other === first ? "first" : other.kind === "none" ? "no-transfer" : "second"} plan since.`} : c;
+  // its tile shows your version now, so a comparison with the old figures would only confuse
+  return other ? {...c, say: `You’ve changed the ${other === first ? "first" : other.kind === "none" ? "no-transfer" : "second"} plan since, so its figures are now for your version.`, more: ""} : c;
 }
 // the small line under the tiles: what the figures are measured against, and a warning when the moves are fragile
 function choiceNote(set){
@@ -7906,7 +7951,7 @@ function askRow(){
   const x = state.solving && state.solving.R === RULES ? state.solving : null, g = GWW(planStart()), H = RULES.H || 6;
   if (x) return `<div class="pq-ans pq-busy"><div class="pq-line"><div><h3 class="pq-head">Working out your plans for GW${g}</h3><p class="pq-say" role="status">${esc(x.msg)}${Date.now() - x.t0 > 11000 ? " Hard plans can take a minute or two on a phone. You can keep using the app." : WORKERS ? "" : " The app may pause for up to 15 seconds."}</p></div><button class="secbtn" data-solvestop="1">Stop</button></div>${pqWaits(3)}</div>`;
   const notes = [state.tidyNote, state.planNote].filter(Boolean).map(n => `<p class="sub plannote" role="status">${esc(n)}</p>`).join("");
-  const r = RULES.result, last = !state.exact && r && (r.s || 0) === planStart() && resultLive() ? r.head && r.head.replace(/ so far$/, "") : null;
+  const r = [RULES.result, RULES.result0].find(x => x && (x.s || 0) === planStart()), last = !state.exact && r && resultLive(RULES, r) ? r.head && r.head.replace(/ so far$/, "") : null;
   if (!state.exact) return `${notes}${state.solveError ? solveErrorHtml() : `<div class="pq-ans pq-ask"><h3 class="pq-head">What should you do in GW${g}?</h3>${last ? `<p class="pq-say pq-last">Last time: <b>${last}</b>. Plans aren’t kept when the page closes, so we’ll work them out again.</p>` : ""}<p class="pq-say" ${last ? "hidden" : ""}>We’ll compare your best plan, a simpler one and no transfer${H > 1 ? ` over ${nWord(H)} weeks` : ""}.</p><button class="primary" data-solve="1">Show my plans</button></div>`}${fromLine()}`;
   const back = `<button class="term pq-back" data-planv="plans">‹ Back to your plans</button>`;
   if (state.planView === "if") return `<div class="askrow pq-alt">${back}${whatIfView()}</div>`;
@@ -7917,7 +7962,7 @@ const plainText = html => { const e = document.createElement("i"); e.innerHTML =
 // the words change on their own when the re-runs are in: nothing else on the page moves
 function drawHead(){
   const ex = state.exact, set = ex && ex.set, a = $("#askrow .pq-ans"); if (!set) return;
-  const c = choiceLine(set); if (RULES.result && RULES.result.set === undefined && !usedNow() && resultLive()) Object.assign(RULES.result, {head: c.head});
+  const c = choiceLine(set), h = HOME_PLAN.get(RULES); if (h && h.set === set && RULES.result && !usedNow() && resultLive()) RULES.result.head = homeHead(h);
   if (!a || a.matches(".pq-busy,.pq-ask")) return;
   const put = (q, html) => { const e = a.querySelector(q); if (e && e.innerHTML !== html) e.innerHTML = html; }, was = (a.querySelector(".pq-head") || {}).textContent;
   if (was !== c.head) announce(`${c.head}. ${plainText(c.say)}`);
@@ -7932,7 +7977,9 @@ function pickChoice(k){
 }
 // a tile's plan swapped for another version of it (a player you picked, or the later weeks solved again); .base stays as we solved it
 function setTile(k, r){ const set = state.exact.set, t = set.tiles[k]; t.res = r; joinSet(set, r); if (set.sel === k) showResult(r, true); }
-function resetTile(){ const set = state.exact && state.exact.set, t = set && set.tiles[set.sel]; if (!t || t.res === t.base) return; const home = HOME_PLAN.get(RULES) === t.res && !usedNow(); joinSet(set, t.base); setTile(set.sel, t.base); if (home) showResult(t.base); wakeQueue(); softScroll(render); toast(t.kind === "best" ? "Back to our pick" : "Your changes are undone"); }
+function resetTile(){ const set = state.exact && state.exact.set, t = set && set.tiles[set.sel]; if (!t || t.res === t.base) return; const home = HOME_PLAN.get(RULES) === t.res && !usedNow(); joinSet(set, t.base); setTile(set.sel, t.base);
+  if (home){ const f = firstTile(set).res; profSet()[f.risk || "balanced"] = f; rememberResult(f); }   // Home goes back to our first plan, not to the tile you were trying things on
+  wakeQueue(); softScroll(render); toast(t.kind === "best" ? "Back to our pick" : "Your changes are undone"); }
 // once you've tapped, typed or scrolled by touch, the tiles never change places
 ["pointerdown", "keydown"].forEach(k => document.addEventListener(k, () => { const s = state.exact && state.exact.set; if (s) s.touched = true; }, {capture: true, passive: true}));
 // The second plan has been looked for: put it on its tile, or take the tile away. It goes first only while nothing's been touched
@@ -7963,7 +8010,7 @@ async function solveOthers(fresh = true){
       try { await run(here); } catch(e){ if (!mine()) break; if (e.message === "DOWNLOAD") toast("Couldn’t download the solver. Check your connection and try again."); } continue; }
     if (want || (open && !waiting(set))){ const k = want || open, sq = ex.sq0.map(x => P[x]).filter(Boolean), Rk = withRisk(R, k), sig = planSig(Rk, s), same = () => !sigDiff(sig, planSig(withRisk(R, k), s)).length, live = () => mine() && !set.jobs.length && !settleDue(set) && same(); tried.add(k);
       state.profBusy = {id, k}; drawPlans(); drawRisk();
-      try { const r = await solveExact(sq, ex.bank0, ex.ft0, {rules: Rk, start: s, sig, live}); if (!mine()) break; if (!same()){ tried.delete(k); continue; } ensureSet(r); profSet(R)[k] = r;
+      try { const r = await solveExact(sq, ex.bank0, ex.ft0, {rules: Rk, start: s, sig, live}); if (!mine()) break; await betterSwaps(r, live); if (!mine()) break; if (!same()){ tried.delete(k); continue; } ensureSet(r); profSet(R)[k] = r;
         if (state.wantProf === k){ state.wantProf = null; state.profBusy = {id, k: null}; showProfile(k, r); announce(`${PROFILES[k][0]} plan ready`); } }
       catch(e){ if (!mine()) break; if (set.jobs.length || settleDue(set)){ tried.delete(k); continue; } if (!live()) break;
         state.profErr[k] = String(e.message || e); if (state.wantProf === k){ state.wantProf = null; toast(`We couldn’t find ${k === "aggressive" ? "an aggressive" : k === "balanced" ? "a balanced" : "a safe"} plan this time`); } }
@@ -7981,15 +8028,15 @@ const drawRisk = () => { const b = $("#pqrisk"), a = document.activeElement, k =
 /* the line at the top: transfers, money, the draft and its rules; then only what needs saying */
 function statusLine(squad, part = "top"){
   const i = state.pitchGw || 0, w = planShown() ? null : draftState().weeks[i], later = w && (w.n || i > 0), ft = later ? w.left : ftCount(), bank = later ? w.bank : Number(state.squad.bank || 0), n = ruleCount(RULES), risk = RULES.risk || "balanced", f0 = fplFT();
-  const set = !later && f0 != null && f0 !== ft ? " <small>set by you</small>" : later ? ` <small>${w.n ? "after moves" : `in GW${w.gw}`}${w.hits ? `, −${4 * w.hits}` : ""}</small>` : "";
-  const all = squadAlerts(squad), ex = planShown(), team = ex ? ex.steps[0].fhSquad || ex.steps[0].squad : squad, bad = all.filter(x => P[x.id].st !== "a" && !handAlert(P[x.id]) && team.includes(P[x.id]) && x.kind === "flag"), lead = bad.find(x => x.xi) || bad.find(x => P[x.id].st !== "d") || bad[0] || all.find(x => x.kind === "flag" && team.includes(P[x.id]) && handAlert(P[x.id])) || all.find(x => x.kind === "fall" && team.includes(P[x.id])), rest = all.length - 1;
+  const set = !later && f0 != null && f0 !== ft ? " <small>set by you</small>" : later ? ` <small>${w.n ? `<span class="pq-aft">after moves${w.hits ? ", " : ""}</span>` : `in GW${w.gw}${w.hits ? ", " : ""}`}${w.hits ? `−${4 * w.hits}` : ""}</small>` : "";
+  const all = squadAlerts(squad), ex = planShown(), team = ex ? ex.steps[0].fhSquad || ex.steps[0].squad : draftSquadAt(i), bad = all.filter(x => P[x.id].st !== "a" && !handAlert(P[x.id]) && team.includes(P[x.id]) && x.kind === "flag"), lead = bad.find(x => x.xi) || bad.find(x => P[x.id].st !== "d") || bad[0] || all.find(x => x.kind === "flag" && team.includes(P[x.id]) && handAlert(P[x.id])) || all.find(x => x.kind === "fall" && team.includes(P[x.id])), rest = all.length - 1;
   const p = lead && P[lead.id], st = p && {d: "is a doubt", s: "is suspended", i: "is injured"}[p.st], say = !p ? "" : lead.kind === "fall" ? `${esc(p.n)}’s price may fall tonight.` : handAlert(p) || !st ? `${esc(lead.txt)}.` : `${esc(p.n)} ${st}${p.st === "d" ? ` (${pct(fplChance(p))} to play)` : ""} and ${ex && ex.steps[0].buys.includes(p) ? `comes in ${thisWk(ex.start)}` : `${st === "is injured" || st === "is suspended" ? "" : "is "}still in this team`}.`;
   // an injured sub can wait until after the answer
   const sub = !!p && !!ex && lead.kind === "flag" && !handAlert(p) && !!st && !(ex.steps[0].fhSquad || ex.steps[0].squad).filter(q => !ex.steps[0].bench.includes(q)).includes(p), line = say ? `<p class="pq-warn${sub ? " low" : ""}"><button class="pq-lnk" data-open="${p.id}">${icon("alert")}<span>${sub ? `${esc(p.n)}${p.pos === 1 ? " (backup keeper)" : ", on your bench,"} ${st}${p.st === "d" ? ` (${pct(fplChance(p))} to play)` : ""}.` : say}</span></button>${rest > 0 ? `<button class="pq-lnk pq-rest" data-pqopen="pqmore">${plural(rest, "more alert")}</button>` : ""}</p>` : "";
   if (part === "low") return sub ? line : "";
   return `<div class="pq-top"><button class="pq-ftb" data-ftfix="1" aria-label="${plural(ft, "free transfer")}, ${money(bank)} in the bank. Check or change"><b>${plural(ft, "free transfer")} · ${bank < 0 ? "−" : ""}${money(Math.abs(bank))}</b>${set}</button><span>${risk !== "balanced" ? `<button class="pq-lnk" data-pqopen="pqrisk">${PROFILES[risk][0]} plan</button>` : ""}<button class="pq-lnk" data-draftmenu="1" aria-label="${esc(RULES.name)}: switch, rename or add a draft">${esc(RULES.name)} <i>▾</i></button><button class="pq-lnk" data-rules="1">Rules${n ? ` · ${n}` : ""}</button></span></div>
     ${sub ? "" : line}
-    ${D.my && !ftChecked() ? `<div class="ftcheck pq-ft" id="ftcard"><p>We make it <b>${plural(ftCount(), "free transfer")}</b>. Right?</p><button class="secbtn" data-ftok="1" aria-label="Yes, ${ftCount()} is right">Yes</button><button class="pq-lnk" data-ftfix="1">Change</button></div>` : ""}`;
+    ${D.my && !ftChecked() ? `<div class="ftcheck pq-ft" id="ftcard"><p><b>${plural(ftCount(), "free transfer")}</b>. Right?</p><span><button class="secbtn" data-ftok="1" aria-label="Yes, ${ftCount()} is right">Yes</button><button class="pq-lnk" data-ftfix="1">Change</button></span></div>` : ""}`;
 }
 
 /* the pitch: ‹ GW19 ›, Before or After, the points */
@@ -8008,7 +8055,7 @@ function pitchView(){
     : `<span class="pq-tag">${m.plan ? i > (any.start || 0) ? "Provisional" : "" : any ? esc(RULES.name) : m.buys.length || i ? esc(RULES.name) : "Your team now"}</span>`;
   const src = any && !m.plan ? `<p class="pq-src">${i < (any.start || 0) ? `The plan starts in GW${GWW(any.start)}. <button class="term" data-wkgo="${any.start}" data-toplan="1">Show it</button>` : `This is ${esc(RULES.name)}, yours to change. <button class="term" data-pitchsrc="plan">Back to the plan</button>`}</p>` : "";
   return `${src}<section class="pq-pitchcard" aria-label="GW${m.g}${was ? ", before the moves" : ""}">
-    <div class="pitch ${LOOK.ground}"><div class="pq-ph${note && ba ? " nt" : ""}"><span class="pq-gw">${arrow(-1, "Gameweek before")}<b>GW${m.g}</b>${arrow(1, "Next gameweek")}</span>${what}<span class="pq-tot">${pts ? `<b>${pts}</b> points${note ? `<small>${note}</small>` : ""}` : ""}</span><button class="pq-dots" data-pmenu="1" aria-label="Pitch options: chip, list view, what’s shown, colours and draft actions">⋯</button></div>
+    <div class="pitch ${LOOK.ground}"><div class="pq-ph${note && (ba || !m.plan) ? " nt" : ""}"><span class="pq-gw">${arrow(-1, "Gameweek before")}<b>GW${m.g}</b>${arrow(1, "Next gameweek")}</span>${what}<span class="pq-tot">${pts ? `<b>${pts}</b> points${note ? `<small>${note}</small>` : ""}` : ""}</span><button class="pq-dots" data-pmenu="1" aria-label="Pitch options: chip, list view, what’s shown, colours and draft actions">⋯</button></div>
     ${wait ? `<p class="pq-wt" role="status">${wait}</p>` : `${PITCH_LINES}${[1,2,3,4].map(q => `<div class="prow">${m.xi.filter(p => p.pos === q).sort((a, b) => EPM(b, m) - EPM(a, m)).map(p => playerCard(p, m)).join("")}</div>`).join("")}<div class="prow pbench">${m.bench.map(p => playerCard(p, m, no[p.id])).join("")}</div>`}</div>
     ${fxKey()}${any && !wait && !tipSeen("pqtap") ? `<p class="pq-key pq-hint">Tap a player to replace him.</p>` : ""}</section>`;
 }
@@ -8070,8 +8117,8 @@ function movesPanel(res){
   const st = res.steps[0], n = st.buys.length, big = st.chip === "wc" || st.chip === "fh", set = res.set, mine = set && set.tiles[set.sel], g = GWW(st.t); let body;
   if (big) body = bigChipMoves(st);
   else if (!n) body = `<p class="pq-gh"><span>No moves in GW${g}</span></p><p class="pq-plain">You’d have ${plural(res.steps[1] ? res.steps[1].ft : ftLeft(res.steps), "free transfer")} in GW${g + 1}.</p>`;
-  else { const G = moveGroups(res), gains = G.groups.length > 1 && !G.list ? groupGains(res, G.groups) : null;
-    body = G.groups.map((q, k) => `<div class="pq-g">${n > 1 && !(G.groups.length === 1 && !q.together) ? `<p class="pq-gh"><span>${q.together ? GROUP_SAY(q.pairs.length) : q.pairs.length > 1 ? "On their own" : "On its own"}</span>${gains ? `<span>${pqGain(gains[k])} ${thisWk(st.t)}</span>` : ""}</p>` : ""}${q.pairs.map(([o, c]) => moveRow(res, st, o, c, n, q)).join("")}</div>`).join(""); fillPills(); }
+  else { const G = moveGroups(res);
+    body = G.groups.map(q => `<div class="pq-g">${n > 1 && !(G.groups.length === 1 && !q.together) ? `<p class="pq-gh"><span>${q.together ? GROUP_SAY(q.pairs.length) : q.pairs.length > 1 ? "On their own" : "On its own"}</span></p>` : ""}${q.pairs.map(([o, c]) => moveRow(res, st, o, c, n, q)).join("")}</div>`).join(""); fillPills(); }
   const back = picked(set) ? `<button class="term pq-back" data-pqreset="1">${mine.kind === "none" ? "Back to no transfer" : mine.kind === "best" ? "Back to our pick" : "Undo my changes"}</button>` : "";
   return `<section class="pq-moves" aria-label="${big ? CHIP_LONG[st.chip] : n ? `Your ${plural(n, "move")}` : "No moves"}">${back}${body}${capWords(st, res.risk)}</section>`;
 }
@@ -8102,7 +8149,7 @@ function moreFold(squad, links, health, source){
     ${solveBar()}
     ${fold("pqrisk", "Safer or bolder", PROFILES[RULES.risk || "balanced"][0], `<div id="pqrisk">${planCards()}</div>${ex ? profLine(ex) : ""}`)}
     ${ex ? row(`data-planv="if"`, "alert", "What if", "One of your best players is ruled out after this week", ` aria-pressed="${v === "if"}"`) + row(`data-planv="table"`, "eye", "Season table", "Every player in the plan, week by week", ` aria-pressed="${v === "table"}"`)
-      + row(`data-alts="1"`, "swap", state.altsFor === ex ? "Finding other plans…" : "Other plans", "The next two that start differently", state.altsFor === ex ? " disabled" : "") + altsHtml() : ""}
+      + fold("pqalts", "Other plans", "The next two that start differently", state.alts ? altsHtml() : `<button class="secbtn" data-alts="1"${state.altsFor === ex ? " disabled" : ""}>${state.altsFor === ex ? "Finding other plans…" : "Find them"}</button>`) : ""}
     ${ex && PLANS.filter(p => p.result).length >= 2 ? row(`data-plancmp="1"`, "users", "Compare drafts", "Side by side") : ""}
     ${links}
     ${fold("pqavg", "You against the average team", "Your points and theirs, week by week", `<div class="pcv">${curveBlock(weekModel(state.pitchGw || 0))}</div>`)}
@@ -8141,10 +8188,10 @@ function topNote(res, o, c, rows){
 }
 function repsHtml(res, o, c){
   const rows = rowsKnown(res, c); if (!rows) return `<p>Looking at other players…</p>`;
-  const l = repList(rows, c), H = res.H, g = GWW(res.start || 0), wk = thisWk(res.start), note = topNote(res, o, c, rows);
+  const l = repList(rows, c), mine = rows.find(r => r.p === c), H = res.H, g = GWW(res.start || 0), wk = thisWk(res.start), note = topNote(res, o, c, rows);
   if (l.length < 2) return `<p>Nobody else fits this move with the rest of your plan as it is.</p><div class="pillrow"><button class="pillbtn" data-pqreps="${c.id}">All replacements</button></div>`;
   return `<p>Judged on your whole team${H > 1 ? ` over ${nWord(H)} weeks` : ""}, not his points alone.${note ? ` ${note}` : ""}</p>
-    <div class="pq-reps" role="group" aria-label="Who comes in for ${esc(o.n)}">${l.map(r => { const p = r.p, on = p === c, w = gapWord(r);
+    <div class="pq-reps" role="group" aria-label="Who comes in for ${esc(o.n)}">${l.map(r => { const p = r.p, on = p === c, w = repWord(res, r, mine);
       return `<button class="pq-rep" data-pqpick="${c.id}:${p.id}" aria-pressed="${on}" aria-label="${esc(p.n)}, ${p.price.toFixed(1)} million, ${esc(fxSay(p, g))}, ${f1(r.now)} ${wk}${H > 1 ? `, ${f1(r.window)} over ${nWord(H)} weeks` : ""}, ${w.toLowerCase()}">
         <b>${on ? icon("ok") : ""}<span>${esc(p.n)}</span></b><small class="pr">${money(p.price)}</small><span class="fx">${fxChips(p, g)}</span><small><b>${f1(r.now)}</b> ${wk}</small>${H > 1 ? `<small><b>${f1(r.window)}</b> ${overWks(H)}</small>` : ""}<em class="${r.gap < LEVEL_PTS ? "lv" : ""}">${w}</em></button>`; }).join("")}</div>
     <div class="pillrow"><button class="pillbtn" data-pqreps="${c.id}">All replacements</button></div>`;
@@ -8161,7 +8208,7 @@ function askGaps(res, c){
   const next = () => { const rows = rowsKnown(res, c); return rows && repList(rows, c).find(r => r.held && !r.exact && !r.failed && r.gap >= LEVEL_PTS && r.gap <= BEHIND_MAX); }; if (!next()) return; done.add(c.id); let n = 0;
   const job = async here => { const live = () => here() && !settleDue(set) && state.exact === res; for (let r; n < GAP_TRIES && live() && (r = next()); n++){
       try { await exactRow(r, live); } catch(e){ if (!live()) break; if (e.message === "DOWNLOAD") throw e; r.failed = true; }
-      ROWS_OF.get(res).set(c.id, rankRows(rowsKnown(res, c))); drawReps(res, c); }
+      ROWS_OF.get(res).set(c.id, rankReplacements(rowsKnown(res, c))); drawReps(res, c); }
     if (!live() && n < GAP_TRIES && next()){ if (here() && state.exact === res) set.jobs.push(job); else done.delete(c.id); } };
   queueJob(job, false);
 }
@@ -8177,6 +8224,7 @@ function keepPairs(old, st, x, y){
 /* picking a player: the plan on show gets him at once, then the later weeks are solved again around this week's team */
 function pickReplacement(xid, yid){
   const ex = planShown(), set = ex && ensureSet(ex), x = P[xid], y = P[yid], st = ex && ex.steps[0]; if (!set || !x || !y || x === y || !st.squad.includes(x)) return;
+  const rowAt = id => { const e = $(`[data-fold="pqrow${id}"]`); return e ? e.getBoundingClientRect().top : null; }, out = pairsOf(st).find(([, c]) => c === x), top0 = out ? rowAt(out[0].id) : null;
   const old = rowsKnown(ex, x), row = old && old.find(r => r.p === y && !r.error), q = row ? row.res : swapIn(ex, x, y), t = set.tiles[set.sel], sheet = $("#sheet"), side = sheet.open && sheet.classList.contains("side"), inSheet = sheet.contains(document.activeElement) || (sheet.open && !side);
   if (q.error){ toast(`${y.n} can’t come in: ${whyWords(ex, x, {p: y, error: q.error, who: q.who})}.`); return; }
   state.pqUndo = {R: RULES, stamp: ex.stamp, snap: setSnap(set), result: RULES.result, home: HOME_PLAN.get(RULES)}; set.touched = true;
@@ -8184,8 +8232,9 @@ function pickReplacement(xid, yid){
   // yours: the players in it that aren't our pick's. “Use this team” saves those as your own moves
   const r = same ? t.base : {...q, set: null, sig: ex.sig, stamp: ex.stamp, picked: "user", yours: q.steps[0].buys.filter(p => !t.base.steps[0].buys.includes(p)).map(p => p.id), settling: q.steps.length > 1 && !(row && row.exact && !q.cut), unsettled: false,
     steps: [{...q.steps[0], pairs: keepPairs(pairsOf(st), q.steps[0], x, y), keepPairs: true}, ...q.steps.slice(1)]};
-  if (old && !rowsKnown(r, y)){ const own = new Set(ex.sq0), nu = rankRows(old.filter(w => !w.error).map(w => ({...w, keep: own.has(w.p.id) && w.p !== y, ...(w.p === y ? {res: r, held: false, score: planScore(r)} : {})}))); (ROWS_OF.get(r) || ROWS_OF.set(r, new Map()).get(r)).set(y.id, nu); }
+  if (old && !rowsKnown(r, y)){ const own = new Set(ex.sq0), nu = rankReplacements(old.filter(w => !w.error).map(w => ({...w, keep: own.has(w.p.id) && w.p !== y, ...(w.p === y ? {res: r, held: false, score: planScore(r)} : {})}))); (ROWS_OF.get(r) || ROWS_OF.set(r, new Map()).get(r)).set(y.id, nu); }
   t.res = r; joinSet(set, r); state.pitchGw = r.start || 0; state.sqShow = "pitch"; state.planView = "plans"; showResult(r, usedNow()); softScroll(render);   // Home follows, unless it already shows a team you’ve used
+  if (top0 != null && !inSheet){ const top1 = rowAt(out[0].id); if (top1 != null) window.scrollBy(0, top1 - top0); }   // the groups can change order: keep the row you're in where it was
   const pr = pairsOf(r.steps[0]).find(([, c]) => c === y), d = pr && $(`[data-fold="pqrow${pr[0].id}"]`), to = (d && (d.open && d.querySelector(".pq-rep[aria-pressed=true]") || d.querySelector("summary"))) || $(".pq-tile[aria-pressed=true]") || $("[data-pqreset]");
   if (side) openReplace(y.id, "pick"); else if (sheet.open){ SHEET_OPENER = to; closeSheet(); } if (to && !inSheet) to.focus({preventScroll: true});
   const msg = `${r.steps[0].buys.includes(y) ? `${y.n} in for ${x.n}` : `Keeping ${y.n}`}: ${f1(weekPts(r))} points ${thisWk(r.start)}.`; actionToast(msg, "Undo", "pqundo"); announce(msg);
@@ -8202,7 +8251,7 @@ async function settleTile(set, r, here){
   try { got = await settleLater(r, live); } catch(e){ if (!live()) return; r.settling = false; r.unsettled = true; lost = e.message === "DOWNLOAD"; }
   if (!live()) return;
   if (got && got !== r){   // r keeps its flag: if Undo brings it back, its later weeks are solved again
-    Object.assign(got, {picked: "user", yours: r.yours, settling: false, sig: r.sig, stamp: r.stamp}); const y = ROWS_OF.get(r); if (y){ const m = new Map(); y.forEach((rows, id) => { if ((r.yours || []).includes(id)) m.set(id, rankRows(rows.map(w => w.p.id === id ? {...w, res: got, score: planScore(got)} : w))); }); ROWS_OF.set(got, m); }
+    Object.assign(got, {picked: "user", yours: r.yours, settling: false, sig: r.sig, stamp: r.stamp}); const y = ROWS_OF.get(r); if (y){ const m = new Map(); y.forEach((rows, id) => { if ((r.yours || []).includes(id)) m.set(id, rankReplacements(rows.map(w => w.p.id === id ? {...w, res: got, score: planScore(got)} : w))); }); ROWS_OF.set(got, m); }
     set.tiles[at()].res = got; joinSet(set, got); const k = got.risk || "balanced"; if (profSet()[k] === r) profSet()[k] = got;
     if (HOME_PLAN.get(RULES) === r) rememberResult(got, RULES, usedNow());
     if (state.exact === r){ state.exact = got; state.whatIf = null; state.alts = null; VERDICTS = null; const sh = $("#sheet"); if (typing() || DND.active || (sh.open && !sh.classList.contains("side"))) softRender(); else softScroll(render); }
@@ -8213,9 +8262,18 @@ async function settleTile(set, r, here){
 function ownWords(set, t){
   const r = t.res; if (r.settling) return "Working the later weeks out again around it…";
   if (r.unsettled) return "We couldn’t work the later weeks out again, so treat them as a guide.";
-  const base = setBase(set), was = tileFacts({res: t.base}, base), now = tileFacts({res: r}, base), d = planScore(t.base) - planScore(r), our = t.kind === "best" ? "our pick" : t.kind === "none" ? "making no transfer" : `our ${was.n}-transfer plan`, over = r.H > 1 ? ` over ${nWord(r.H)} weeks` : "";
-  const how = Math.abs(d) >= LEVEL_PTS ? `It’s ${f1(Math.abs(d))} ${d > 0 ? "behind" : "ahead of"} ${our}${over}.` : now.week > was.week + 0.05 && (r.H === 1 || now.six > was.six + 0.05) ? `A little better than ${our}${r.H > 1 ? " on both counts" : ""}, but too close to matter.` : `It’s level with ${our}${over}.`;
-  return r.H > 1 ? `${how} The later weeks are worked out again around it.` : how;
+  const base = setBase(set), was = tileFacts({res: t.base}, base), now = tileFacts({res: r}, base), twin = set.tiles.find(o => o !== t && o.res && samePlan(o.res, r));
+  const redo = r.H > 1 ? " The later weeks are worked out again around it." : "";
+  if (twin) return `This week it’s now the same as our ${twin.kind === "none" ? "no-transfer" : twin.kind === "best" ? "first" : "other"} plan.${redo}`;
+  return ownGap(was, now, t.kind === "best" ? "our pick" : t.kind === "none" ? "making no transfer" : `our ${was.n}-transfer plan`, r.H, +planRules(r).ftv || 0) + redo;
+}
+// your version against ours, from the figures on the tiles; then what they don't show, when that points the other way (tested on made-up facts)
+function ownGap(was, now, our, H, ftv = 1.5){
+  const x = tenthsOf(H > 1 ? now.six - was.six : now.week - was.week) / 10, d = now.score - was.score, over = H > 1 ? ` over ${nWord(H)} weeks` : "", near = Math.abs(d) < LEVEL_PTS, k = now.left - was.left;
+  const say = !x ? `The same points as ${our}${over}` : `${f1(Math.abs(x))} ${x > 0 ? "more" : "fewer"} points than ${our}${over}`;
+  if (near ? Math.abs(x) < LEVEL_PTS - 1e-9 : x * d > 0) return `${say}${near ? ", so there’s little between them" : ""}.`;
+  const so = near ? "so it’s about even" : `so it comes out ${f1(Math.abs(d))} ${d > 0 ? "ahead" : "behind"}`;
+  return k && ftv && k * (d - x) > 0 ? `${say}, but you end with ${Math.abs(k) === 1 ? `one ${k > 0 ? "more" : "fewer"} free transfer` : `${nWord(Math.abs(k))} ${k > 0 ? "more" : "fewer"} free transfers`}, ${so}.` : `${say}. We also count your bench, and later weeks a little less, ${so}.`;
 }
 
 /* everyone who could come in for a player: the sheet behind “All replacements” and a tap on the pitch */
@@ -8236,13 +8294,13 @@ function needsSale(res, x, y){
 }
 function replaceList(res, x, any, q){
   let rows = rowsFor(res, x); const found = p => !q || nameMatch(p, q) || clubMatch(T[p.t], q);
-  if (q){ const more = replaceRows(res, x, {find: found}).filter(r => !rows.some(o => o.p === r.p)); if (more.length){ rows = rankRows([...rows, ...more]); ROWS_OF.get(res).set(x.id, rows); } }
+  if (q){ const more = replaceRows(res, x, {find: found}).filter(r => !rows.some(o => o.p === r.p)); if (more.length){ rows = rankReplacements([...rows, ...more]); ROWS_OF.get(res).set(x.id, rows); } }
   if (!any) return rows.filter(r => found(r.p));
   const m = ERRS_OF.get(res) || ERRS_OF.set(res, new Map()).get(res); if (!m.has(x.id)) m.set(x.id, replaceRows(res, x, {all: true}).filter(r => r.error));
   return [...rows, ...m.get(x.id).filter(e => !rows.some(r => r.p === e.p))].filter(r => found(r.p)).sort((a, b) => b.window - a.window);
 }
 function replaceRow(res, x, r){
-  const p = r.p, H = res.H, s = res.start || 0, on = p === x, wk = thisWk(s), w = r.error ? esc(whyWords(res, x, r)) : gapWord(r), pay = !r.error && !r.keep && !on ? needsSale(res, x, p) : null, say = r.error ? w : on ? (res.sq0.includes(p.id) ? "In your team" : "In this plan") : r.keep ? r.moves < res.steps[0].buys.length ? "Yours already, so one transfer fewer" : "Yours already, so no extra transfer" : pay ? `Uses the money from selling ${esc(pay.n)}` : "", tag = outTag(p);
+  const p = r.p, H = res.H, s = res.start || 0, on = p === x, wk = thisWk(s), w = r.error ? esc(whyWords(res, x, r)) : repWord(res, r, (rowsKnown(res, x) || []).find(q => q.p === x)), pay = !r.error && !r.keep && !on ? needsSale(res, x, p) : null, say = r.error ? w : on ? (res.sq0.includes(p.id) ? "In your team" : "In this plan") : r.keep ? r.moves < res.steps[0].buys.length ? "Yours already, so one transfer fewer" : "Yours already, so no extra transfer" : pay ? `Uses the money from selling ${esc(pay.n)}` : "", tag = outTag(p);
   const strip = Array.from({length: Math.min(6, LONG.length - s)}, (_, k) => { const g = GWW(s + k), fs = FX[p.t][g] || []; return `<i class="d${fxGrade(p, g)}">${fs.length ? fs.map(f => f.home ? T[f.opp].short : T[f.opp].short.toLowerCase()).join(" ") : "–"}</i>`; }).join("");
   const body = `${shirt(p.t, 34)}<span class="nm"><b>${on ? icon("ok") : ""}${esc(p.n)}</b><small>${T[p.t].short}, ${money(p.price)}${tag ? ` <span class="downc">${tag[1]}</span>` : ""}</small></span><span class="pt"><b>${f1(r.now)}</b><small>${wk}</small></span>${H > 1 ? `<span class="pt"><b>${f1(r.window)}</b><small>${overWks(H)}</small></span>` : ""}<span class="six" aria-hidden="true">${strip}</span>${say || !r.error ? `<span class="gp"><em class="${!r.error && r.gap < LEVEL_PTS ? "lv" : ""}">${r.error ? "" : w}</em>${say ? `<small>${say}</small>` : ""}</span>` : ""}`;
   return `<li>${r.error || on ? `<div class="pq-rrow ${on ? "on" : "no"}">${body}</div>` : `<button class="pq-rrow" data-pqpick="${x.id}:${p.id}" aria-label="${esc(p.n)}, ${p.price.toFixed(1)} million, ${esc(fxSay(p, GWW(s)))}, ${f1(r.now)} ${wk}${H > 1 ? `, ${f1(r.window)} over ${nWord(H)} weeks` : ""}, ${w.toLowerCase()}${say ? `. ${say}` : ""}">${body}</button>`}</li>`;
@@ -8963,7 +9021,7 @@ document.addEventListener("click", e => {
   else if (d.fplreset){ if (D.my){ if (state.squad.made) applyMyTeam(false); else { state.squad.ft = D.my.ft; state.squad.bank = D.my.bank; saveSquad(); } state.plan = null; state.chipPlan = null; } render(); toast("Back to your FPL figures"); }
   else if (d.chipmode){ changeChip(d.chipmode, d.v); }
   else if (d.chiptoggle){ state.squad.chips[d.chiptoggle] = !state.squad.chips[d.chiptoggle]; saveSquad(); state.plan = null; state.chipPlan = null; render(); }
-  else if (d.planapply){ putPlanOnPitch(d.planapply === "week"); if (!el.isConnected && (document.activeElement || document.body) === document.body){ const b = $(d.planapply === "week" ? ".pq-act [data-pitchsrc],.pq-act [data-planapply],.pq-act .pq-saved" : "[data-fold=pqweeks] > summary"); if (b) b.focus({preventScroll: true}); } }
+  else if (d.planapply){ putPlanOnPitch(d.planapply === "week"); if (!el.isConnected && (document.activeElement || document.body) === document.body){ const b = d.planapply === "week" ? $(".pq-act button") || $(".pq-act .pq-saved") : $("[data-fold=pqweeks] > summary"); if (b) b.focus({preventScroll: true}); } }
   else if (d.solvefrom !== undefined){ if (d.close) closeSheet(); state.pitchGw = +d.solvefrom; render(); runSolve(); }
   else if (d.plancmp){ $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Compare drafts</h2>${plansCompare()}${sheetFoot()}`; showSheet(); }
   else if (d.capx !== undefined){ const k = state.capMode, set = state.capOpen[k] || new Set([0]), i = +d.capx; if (set.has(i)) set.delete(i); else set.add(i); state.capOpen[k] = set; render(); }
@@ -8989,7 +9047,7 @@ document.addEventListener("click", e => {
   else if (d.gwview){ state.gwView = d.gwview; render(); }
   else if (d.capmode){ const y = window.scrollY; state.capMode = d.capmode; render(); window.scrollTo(0, y); }
   else if (d.term){ openGlossary(d.term); }
-  else if (d.setrule){ setRule(d.setrule, +d.pid, d.gw ? +d.gw : null); render(); openPlayer(+d.pid); toast("Rule saved. Solve again to see the new plan."); }
+  else if (d.setrule){ setRule(d.setrule, +d.pid, d.gw ? +d.gw : null); render(); openPlayer(+d.pid); toast("Rule saved. Tap “Show my plans” in Squad for new plans."); }
   else if (d.rmrule){ clearRule(+d.rmrule); saveRules(); render(); if ($("#sheet").open && $("#sheetTitle") && P[+d.rmrule] && $("#sheetTitle").textContent.includes(P[+d.rmrule].n)) openPlayer(+d.rmrule); }
   else if (d.goto){ if (d.capsrc) state.capSrc = d.capsrc; if (d.squadview) state.squadView = d.squadview; if (d.pitchfirst) state.pitchGw = firstOpen(); if (d.teamview) state.teamView = d.teamview; if (d.fxset) state.fxMode = d.fxset; if (d.swset) state.swMode = d.swset; if (d.quickset !== undefined){ state.pl.quick = d.quickset || null; state.pl.limit = 50; } closeSheet(); if (location.hash === "#" + d.goto) render(); else if (STEPPING) WANT = "#" + d.goto; else location.hash = "#" + d.goto; }
   else if (d.venuetoggle){ state.venueMode = !state.venueMode; try { localStorage.setItem("fpllab.venue.v1", state.venueMode ? "on" : "off"); } catch(e) {} applyWhatIfs(); render(); toast(state.venueMode ? "Using each team’s home and away record, including xGC" : "Back to the normal projections"); }
@@ -9117,7 +9175,7 @@ document.addEventListener("change", e => {
     Object.assign(state.pl, {min: +a.value > lo ? +a.value : 0, max: +b.value < hi ? +b.value : 0, own: +o.value < 100 ? +o.value : 0, limit: 50}); refreshFilters(); return; }
   if (e.target.id === "fsortsel"){ state.pl.sort = e.target.value; state.pl.dir = "desc"; state.pl.quick = null; state.pl.limit = 50; refreshFilters(); return; }
   if (e.target.classList && e.target.classList.contains("wkrange") && e.target.dataset.ctx){ const v = +e.target.value;
-    if (e.target.dataset.ctx === "sq"){ const had = !!state.exact; RULES.H = v; saveRules(); VERDICTS = null; render(); if (had && !state.exact) toast(`Plan cleared: solve again for ${v} week${v === 1 ? "" : "s"}`); announce(`Planning over ${v} week${v === 1 ? "" : "s"}`); return; }
+    if (e.target.dataset.ctx === "sq"){ const had = !!state.exact; RULES.H = v; saveRules(); VERDICTS = null; render(); if (had && !state.exact) toast(`That plan has gone. Tap “Show my plans” for ${v} week${v === 1 ? "" : "s"}.`); announce(`Planning over ${v} week${v === 1 ? "" : "s"}`); return; }
     setAhead(v); if ((location.hash || "").includes("players") && state.pl.quick === "watch") state.pl.watchAhead = Math.min(v, GWS.length) > 1;
     else if (state.pl.sort === "next" || state.pl.sort === "six") state.pl.sort = Math.min(v, GWS.length) === 1 ? "next" : "six"; softScroll(render); announce(`Looking ahead ${v} week${v === 1 ? "" : "s"}`); }
   if (e.target.id === "tmwin"){ state.tWin = TWIN[+e.target.value] || 0; render(); }
@@ -9955,7 +10013,7 @@ function mckTap(id, a){
   if (was || MINS[id]){ minsChanged(id); guardPlan(); }   // the plan was made with the old minutes
   softScroll(render); drawMinCheck(id, a ? "[data-mckundo]" : "button");
   const gone = had && !state.exact && !RULES.result, msg = site && !(a && a !== "left") ? `${p.n}: comes off the site when you send your list` : !a ? `${p.n}: back to our ${weekMins(p)} minutes` : a === "left" ? `${p.n}: left as is` : `${p.n}: ${plural(mckMins(p, a), "minute")}, ${f1(p.ep[0])} points`;
-  toast(gone ? `${msg}. Solve again for a new plan` : msg); announce(`${msg}. ${mckCount(minCheckRows())}.${gone ? " Your plan needs solving again." : ""}`);
+  toast(gone ? `${msg}. Tap “Show my plans” in Squad for a new plan` : msg); announce(`${msg}. ${mckCount(minCheckRows())}.${gone ? " Tap Show my plans in Squad for a new plan." : ""}`);
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mckopen],[data-mckset],[data-mckundo]"); if (!b) return; const d = b.dataset;
   if (d.mckopen) openMinCheck(); else if (d.mckset) mckTap(+d.mckid, d.mckset); else mckTap(+d.mckundo, null); });
@@ -10541,7 +10599,8 @@ function nextNumbers(short = false){
   return short ? `GW${GWS[1]} numbers ${when}` : `GW${GWS[1]}’s numbers usually arrive by ${when}.`;
 }
 function lockedCard(){
-  return `<section class="decide"><div class="twhead"><b>Next up: GW${GWS[1] || GWS[0]}</b><span></span></div><p class="sub">Your GW${GWS[0]} team can’t be changed now. ${nextNumbers()} Fresh captain, transfer and chip advice comes with them.</p>${GWS[1] ? `<button class="secbtn" data-goto="squad" data-squadview="mine">Start planning GW${GWS[1]}</button>` : ""}</section>`;
+  const r = RULES.result, saved = !!GWS[1] && !!r && r.s === 1 && resultLive() && r.used && holdsPlan(r), n = GWS[1] ? draftState().weeks[1].n : 0;
+  return `<section class="decide"><div class="twhead"><b>Next up: GW${GWS[1] || GWS[0]}</b><span></span></div>${saved || n ? `<p><b>${saved ? `Your GW${GWS[1]} plan is saved in ${esc(RULES.name)}.` : `${plural(n, "move")} drafted for GW${GWS[1]} in ${esc(RULES.name)}.`}</b></p>` : ""}<p class="sub">Your GW${GWS[0]} team can’t be changed now. ${nextNumbers()} Fresh captain, transfer and chip advice comes with them.</p>${GWS[1] ? `<button class="secbtn" data-goto="squad" data-squadview="mine">${saved ? "See the plan" : n ? "Check your plans" : `Start planning GW${GWS[1]}`}</button>` : ""}</section>`;
 }
 function ago(iso){
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)), h = Math.round(m / 60);
@@ -10709,7 +10768,7 @@ function offerData(){
   if (!NEW_DATA) return;
   if (!busy() && !state.exact && window.scrollY < 200) return swapData();
   const b = $("#newnums"), was = b.hidden; b.hidden = false;
-  b.textContent = state.exact ? "New numbers: tap to refresh, then solve again" : "New numbers: tap to refresh";
+  b.textContent = state.exact ? "New numbers: tap to refresh, then show your plans again" : "New numbers: tap to refresh";
   if (was) announce("New numbers are ready. Use the button at the top to refresh.");
 }
 function swapData(){
@@ -10735,7 +10794,7 @@ setInterval(tick, 60000);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-newnums],[data-leagueretry],[data-resetask],[data-resetgo],[data-reloadpage]"); if (!b) return;
   const d = b.dataset;
-  if (d.newnums){ if ($("#sheet").open) closeSheet(); const ex = state.exact; swapData(); toast(ex ? "New numbers are in. Solve again to update your plan." : "New numbers are in"); }
+  if (d.newnums){ if ($("#sheet").open) closeSheet(); const ex = state.exact; swapData(); toast(ex ? "New numbers are in. Tap “Show my plans” in Squad for a new plan." : "New numbers are in"); }
   else if (d.leagueretry){ b.disabled = true; b.textContent = "Trying again…"; retryLeague(D.rivals).then(() => { b.disabled = false; softRender(); }); }
   else if (d.resetask){
     $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Reset saved settings?</h2><p class="lede">Your drafts, watchlist, selling prices and look of the app go back to how they started. Your FPL ID stays, so your team loads again.</p>

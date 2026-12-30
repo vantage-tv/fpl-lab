@@ -1866,7 +1866,7 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
 - **Rules of a set**: `set.rules` is a copy of the draft's rules taken when the plans were solved. Anything solved for those plans must use `planRules(res)`, not RULES: "Use this team" adds the plan's own moves to the draft, and they would come back as rules.
 - **In the draft?** `usedNow()` checks that the draft still holds the plan (`holdsPlan`), not just that the button was tapped. Rows of a move keep their pairs when you change a player (`keepPairs`), and each benched player is named by one signing (`dropsFor`).
 - **Home** follows our pick after a solve, or a replacement you pick, then whatever you last used. Tapping a tile is only looking and changes nothing saved.
-- **Moves** that pay for each other are grouped (`moveGroups`). A group's gain shows only when the groups add up to the tile within 0.15 (`groupGains`; they don't in about a third of plans).
+- **Moves** that pay for each other are grouped (`moveGroups`). Groups show no gain of their own: in about a third of plans they didn't add up to the tile.
 - **Other players** (`replaceRows`, `gapWord`, `openReplace`): judged by the whole plan with him in it. "Level" is within `LEVEL_PTS` (0.5). A search must pass `find`, or players outside the best 40 or so aren't there. "Best" can sit on
   someone other than our own pick, because the 2-point rule turned that set of moves down; `topNote` says so.
 - **Picking one** (`pickReplacement`) changes this week at once, then `settleLater` solves the later weeks round him. "Use this team" saves him as the user's own move, the rest as the plan's.
@@ -1877,7 +1877,13 @@ Charles wasn't keen on the v6.68 page: too sure of itself, too much to read (4,6
 - **Rules replayed, unchanged**: letting a small move through when it pays for a better one gained nothing (-26 +/- 39 points). `NEAR_*`, `CLOSE_PTS`, `LEVEL_PTS` and `SURE_SAY` are judgement, not fitted.
 - **Traps**: a new `data-` button needs adding to its listener and to `backTo`, or the keyboard loses its place. Before / After and the tiles must not move the pitch. A plan makes at most three moves a week, so the ladder's fourth and fifth can
   score higher than "the plan".
-- **Known limits**: the moves end about 1,750 to 1,800 px down on a phone, not the two screens aimed for (the pitch alone is 634). After "Use this team" a player you picked shows "Yours", and is changed from the draft. "About half
-  arrived" is from the older replays. Not tried on a real phone or in Safari.
-- Tests: groups "the headline", "choosing between the plans", "other players for a move", "the replacements sheet", "what each extra transfer adds, and More", "every way off the Squad page", "size of the Squad page", "what the plan's page says and does once it's used", "a plan for a later week, and a Free Hit", "the rows of a move", and seven on the solver options. Service
+- **Known limits**: the moves end about 1,750 to 1,800 px down on a phone, not the two screens aimed for (the pitch alone is 634). After "Use this team" a player you picked shows "Yours", and is changed from the draft.
+  Not tried on a real phone or in Safari.
+- **How good the moves are** (`HONEST`, research/planner/README.md): 712 replayed decisions over three seasons, against leaving the same squad alone for six weeks: +11.0 projected, +8.6 (se 2.2) real, ahead 67% of the time, positive in every
+  season. A saved transfer's value isn't counted. This replaces "about half arrived". A bigger set under 0.5 ahead of a single move: 51%, no edge.
+- **After the second review** (30 Dec): `betterSwaps(res)` is a last look after `solveExact`: if one other player for a sale improves the whole plan he's used, so the 2-point rule can't leave us on a worse one. A plan with fewer hits goes first when it
+  gains more this week and is ahead or within `LEVEL_PTS` over the plan (`secondPlan`'s `first`). A pick is compared on the figures on the tiles (`ownGap`), with the reason when the solver's measure disagrees. `tenthsOf` rounds every
+  printed figure. `RULES.result0` keeps this week's answer while a later week is planned; `RULES.at` is the data a draft was last solved with, and Home only blames older numbers when they are older. Home's headline comes from `homeHead(res)`.
+- **Two top-level functions must never share a name**: the later one silently replaces the other (the planner's `rankRows` broke the Teams pages). Test group "names and the Teams pages" catches it.
+- Tests: groups "names and the Teams pages", "a better player is never passed over", "what Home and the alerts say about a draft", "the headline", "choosing between the plans", "other players for a move", "the replacements sheet", "what each extra transfer adds, and More", "every way off the Squad page", "size of the Squad page", "what the plan's page says and does once it's used", "a plan for a later week, and a Free Hit", "the rows of a move", and seven on the solver options. Service
   worker cache fpl-lab-v32.

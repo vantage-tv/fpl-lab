@@ -3,10 +3,39 @@
 Why the planner changed, and how it was tested. Not part of the published site. Since GW17 there’s also a live record, with
 plans saved before each deadline and scored afterwards: [live/README.md](live/README.md).
 
-> **Read this first (24 Dec 2026).** Every figure from here down to “With real prices” came from replays in which
+> **Read this first (24 Dec 2026).** Every figure from “The method” down came from replays in which
 > players cost a tenth of their real price: `proj6.py` divided prices by ten twice, so money almost never held a
 > squad back. The comparisons were still like for like, but the squads and moves were richer than anyone could
-> afford. `proj6.py` is fixed. Use the figures in the next section; the older ones are kept as a record.
+> afford. `proj6.py` is fixed. Use the figures in the next two sections; the older ones are kept as a record.
+
+## What the planner’s moves delivered (30 Dec 2026, model 2026.12-f)
+
+The newest and fairest answer to “are the planner’s transfers worth making?”. `decisions.js` replays the app’s own solver with real prices
+over three seasons: 2024/25 and 2025/26 (GW2-38) and 2026/27 (GW2-16), eight squads each, 712 weekly decisions, chips off. After each
+week’s moves the squad is left alone for six weeks (fewer at the end of a season) and scored on real points with auto-subs, against the
+same squad with other moves, or none. Hits are taken off. `decisions_sum.py` builds the table.
+
+| Comparison | Weeks | Projected over six weeks | Real over six weeks | Ahead | 2024/25, 2025/26, 2026/27 |
+|---|---|---|---|---|---|
+| The plan’s moves v no transfer | 442 | +11.0 | +8.6 ± 2.2 | 67% | +9.2, +5.8, +13.6 |
+| … when it makes 1 move | 184 | +7.2 | +7.4 ± 1.4 | 71% | +9.5, +4.2, +9.3 |
+| … 2 moves | 180 | +11.9 | +6.5 ± 2.4 | 62% | +4.6, +4.6, +15.5 |
+| … 3 moves | 78 | +17.9 | +16.0 ± 7.4 | 69% | +15.9, +13.4, +25.8 |
+| Best single move v no transfer | 658 | +5.9 | +4.6 ± 0.8 | 63% | +5.8, +2.0, +7.8 |
+| Bigger set of moves v best single | 307 | +6.4 | +4.2 ± 2.6 | 58% | +2.6, +5.3, +5.9 |
+| … when the solver’s gap is under 0.5 | 89 | +3.6 | +1.9 ± 2.0 | 51% | +2.8, +0.6, +2.6 |
+
+- The plan’s moves came out ahead in all three seasons and delivered about three quarters of what was projected, more than the
+  0.46 in “What moves really delivered” below. That older figure used the wrong prices, an older model and two seasons.
+- When the solver has a bigger set less than 0.5 ahead of a single move, there’s nothing in it: 51% ahead, and 1.6 points behind in the
+  first week (± 0.7). That’s why the planner page calls these a close call.
+- In the coming week alone the plan’s moves gained +2.9 ± 0.8 (+2.5 projected).
+- Letting a small move through when it pays for a better one was replayed as well and gained nothing (−26 ± 39 points), so that rule stays.
+
+Limits: squads are left alone afterwards, which nobody does; the value of a transfer saved for later isn’t counted, which flatters bigger
+sets and the plan against making no transfer; ± groups by gameweek only, though squads share players and the six-week windows overlap,
+so the real error is larger; and many cuts were looked at, so no single row is a finding by itself. The results came from the v6.77 page’s solver;
+one squad’s season run again with v6.78’s gave the same decisions every week.
 
 ## With real prices (24 Dec 2026)
 
@@ -157,7 +186,8 @@ before hits.
   0.60. Players missing games explain part of it (last season’s buys played no minutes in 4% of first
   weeks and about 20% three to five weeks later), and well under half of it this season.
 - The solver was left alone, because halving later weeks did no better (above). The plan card and
-  glossary tell people to treat the gains as optimistic.
+  glossary tell people to treat the gains as optimistic. (Since 30 Dec 2026 they quote the newer replay
+  above.)
 
 ## Model changes put through the same replay (23 Dec 2026)
 
