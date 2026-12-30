@@ -1924,9 +1924,12 @@ Charles chose the pictures and the four pages from mock-ups. The model (2026.12-
   measures on purpose: don't make them agree.
 - `swapJudge(outId, i)` is the trial replay that used to sit inside `openTransferOut` (money, hits, moves knocked out, gains, `whyNot`). Always call `done()` afterwards: it puts the replay cache back.
 - **One note a row** (`playNote` first, then cost or money, then the bench, then the player's tag). Notes about the player himself carry a 1 in third place and are drawn as a tag (`.ptag`), as in every other list; notes about the move are plain text. Home clubs are in capitals in the week boxes and away clubs in small letters, so colour is never the only sign.
-- **Picks** (`viewPicks`, `bpLists`, `openPick`): the ten with the most points for the weeks chosen, then "Good if they play" (`BP_FULL`): outside the ten, but a full match's points (`epf`) would put them level with the fifth best,
-  they're expected to score under 85% of that, and they have at least a 25% chance of an hour when fit. Those cut-offs are judgement, not fitted. `epf` is missing for some players. "I can afford" (`bpCan`) checks money and the club limit
-  only; the sheet checks everything.
+- **Picks** (`viewPicks`, `bpLists`, `openPick`): the ten with the most points for the weeks chosen, then "Good if they play" (`BP_FULL`): outside the ten, but a full match's points (`epf`, `bpFull`) would put them level with
+  the fifth best, they're expected to score under 85% of that, they're regulars (`bpRegular`), and their chance of an hour is 40% to 75% (25% or more when fit, if they're injured or doubtful). `bpFull` counts a full match only in weeks
+  he should be fit. Those cut-offs are judgement, not fitted. `epf` is missing for some players.
+- While a plan that isn't saved is on show, Picks works from the plan's team (`bpPlan`, `bpTeam`) and a swap changes the plan (`data-bpswap`); otherwise it works from the draft. "I can afford" (`bpCan`) names who he'd replace and never
+  suggests selling someone projected to score more over those weeks. The sheet checks everything else.
+- `swapJudge`'s `net` takes off every extra hit the swap causes inside the window, later weeks included (`trial(c).cost`, `trial(c).late`). Use `net`, not `gainOf`, to say whether a swap is worth it.
 - A link to it from anywhere: `data-bpgo="position:gameweek"` (or `:all`), or `bpLink()`. Test groups "the same sheet either way" and "best picks".
 
 ### Squad > Team tells you what to do
@@ -1937,6 +1940,11 @@ Charles chose the pictures and the four pages from mock-ups. The model (2026.12-
   no figure is given. "It's a close decision" when a sale or buy came up in fewer than `SURE_SAY` (6) of 8 re-runs. These cut-offs are judgement, not fitted. Points here are always whole.
 - **"No transfer" beside a plan that scores more**: `waitWhy` says why (a saved transfer's value, the 2-point and 1-point bars, or later weeks counting less) and `otherSay` does the same for the other plans. Never print the other plan's bigger
   figure without that reason: "+2.6" beside "make no transfer" looked like a fault.
+- **Your own captain** (`openCaptain`, `setPlanCaptain`, `res.capPick`): Change beside the captain offers others from the plan's eleven. He stays when you change a player or save. The solver never sees him.
+- **After you save** (`RULES.saved` = {gw, ids, chip, at}, `savedWeek`, `savedHtml`): the next visit opens on "Your 3 transfers are saved" and "Check again", for as long as the draft still holds that team. It asks to check again when the
+  numbers, or something you set, have changed since. Home, the Captain page and "Your saved team" all use the saved team (`teamNow`), never the squad from before the moves.
+- **When you've asked for something** (keep, never buy, a move of your own): the answer is compared with the first one from before you asked (`notePick`, `firstPick`, `FREE_PICKS`), and "You're keeping X. Undo" sits under it (`jtKept`).
+- Draft names show only when there are two or more drafts: use `draftName()` and `savedWord()`, not `RULES.name`. No Sell badges on the pitch: they argued with the plan.
 - **Home** repeats the headline: `homeHead(res)` returns {head, say}. `RULES.result` without `say` is from an older version and isn't shown.
 - **Why the solver's own pick leads** (712 saved decisions, three seasons, research/planner/README.md): no rule for choosing between close plans beat it over six weeks, and taking fewer transfers because it's close did worse. So no second tile and no
   "Close call". The one exception, `first` in `secondPlan` (a plan with fewer points costs that gains more this week and is about level), also gained nothing measurable: it stays, but can go.
@@ -1946,6 +1954,7 @@ Charles chose the pictures and the four pages from mock-ups. The model (2026.12-
 
 - Module "v6.79: Fixtures, Calendar and Matches with club badges", classes `.fj-`. `fjOpp(id, size, on)` is the only way to draw an opponent there: badge or letters, never both; the box carries the full name in its aria-label.
 - **Calendar** (`calData`, Fixtures > Calendar): rest is the full days between two UK dates, and 2 or fewer is short. Gaps after `cups_to` are dotted, because cup rounds aren't drawn yet.
+  A short rest before the first day shown counts too, and that match has a purple edge (`.tight`).
 - **Odds that moved** (`oddsMove`): compares `book.was` with today's in whole points: 3 or more on a card, 1 or more on the match page.
 - **One line about the data** on every page (`pendNote`, `freshness`): which matches aren't in the numbers yet, and how old they are.
 - All 20 clubs fit on one screen at 604 x 1300, with about 1 px to spare in Both: check it after any change to the header or the rows. The "Best for" sort in Both is gone.
@@ -1960,5 +1969,5 @@ Charles chose the pictures and the four pages from mock-ups. The model (2026.12-
 ### Clearing up
 
 - About 40 unused functions from v6.0 to v6.78 and about 180 unused styles were removed, including every "Old" copy. If an earlier note names a function you can't find, that's why.
-- Test groups: "badges and photos", "photos on the pitch", "the same sheet either way", "best picks", "the headline", "every way off the Squad page", "size of the Squad page", "calendar".
+- Test groups: "badges and photos", "photos on the pitch", "the same sheet either way", "best picks", "the picks keep to the facts", "the headline", "your own captain, and what's saved", "keeping someone, and comparing with the first answer", "every way off the Squad page", "size of the Squad page", "calendar".
 - Pictures were checked in a desktop browser at phone sizes only, not on a real phone or in Safari. README screenshots are still old ones. Service worker cache fpl-lab-v33.
