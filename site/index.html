@@ -1489,19 +1489,20 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 @media(min-width:1000px){.jt:not(.one){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:36px;align-items:start}.jt:not(.one) .jt-t{margin-top:10px}}
 /* a narrow card (a small phone, or a wide screen with a panel open): name under the photo of whoever's going */
 /* v6.80: the pitch first, one row a move, and options that look like buttons */
-#jtbar{margin:0 0 4px}.jt-see{font:inherit;color:var(--ink);width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:var(--up-soft);border:1.5px solid var(--up);border-radius:14px;padding:9px 14px;min-height:50px;cursor:pointer}.jt-see.wr{background:var(--wrn);border-color:var(--wrnt);color:var(--wrnt)}.jt-see b{font-size:18px;font-weight:800;line-height:1.2}.jt-see span{display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:15px;font-weight:700;color:var(--up)}.jt-see.wr span{color:inherit}.jt-see .ico{width:18px;height:18px}
+#jtbar{margin:0 0 4px}.jt-see{font:inherit;color:var(--ink);width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:var(--up-soft);border:1.5px solid var(--up);border-radius:14px;padding:9px 14px;min-height:50px;cursor:pointer}.jt-see.wr{background:var(--wrn);border-color:var(--wrnt);color:var(--wrnt)}.jt-see b{font-size:18px;font-weight:800;line-height:1.2}.jt-see span{display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:15px;font-weight:700;color:color-mix(in oklab,var(--up) 85%,var(--ink))}.jt-see.wr span{color:inherit}.jt-see .ico{width:18px;height:18px}
 .jt.low .jt-t{margin-top:16px}.jt.low .jt-l{margin-top:26px}.jt.low .jt-h{font-size:32px}.jt.low .jt-b{font-size:17px}
 .jt-list{list-style:none;margin:12px 0 0;padding:0 14px}.jt-row{padding:12px 0;border-top:1px solid var(--line);margin:0}.jt-row:first-child{border-top:0}
 .jt-mv{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1.3fr) auto;gap:10px;align-items:center}.jt-mv button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;display:flex;gap:10px;align-items:center;min-width:0;min-height:44px;cursor:pointer;border-radius:12px}.jt-mv button>span:last-child{min-width:0;display:block}
 .jt-mv b{display:block;font-size:17px;font-weight:800;line-height:1.15;overflow-wrap:break-word}.jt-mv em{display:block;font-style:normal;font-size:14px;color:var(--muted);margin-top:1px}.jt-o b{font-weight:700}.jt-ar{color:var(--up);display:block;width:20px;height:20px}.jt-list .jt-fx{margin-top:4px}
-.jt-list .jt-mv .jt-chg,.jt-list .jt-cap .jt-chg{font-size:14.5px;font-weight:700;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
+.jt-list .jt-mv .jt-chg,.jt-list .jt-cap .jt-chg,.jt-or{background:color-mix(in oklab,var(--ink) 9%,var(--surface));border:1.5px solid color-mix(in oklab,var(--ink) 48%,var(--surface));box-shadow:0 2px 0 color-mix(in oklab,var(--ink) 30%,var(--surface))}
+.jt-list .jt-mv .jt-chg,.jt-list .jt-cap .jt-chg{font-size:14.5px;font-weight:700;color:var(--ink);border-radius:10px;padding:0 12px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
 .jt-why{font-size:15.5px;line-height:1.4;margin:9px 0 0}.jt-ors{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0;min-height:44px}.jt-orl{font-size:14.5px;font-weight:700;color:var(--muted)}
-.jt-or{font:inherit;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:5px 13px 5px 7px;min-height:46px;display:inline-flex;gap:8px;align-items:center;text-align:left;cursor:pointer;max-width:100%}.jt-or b,.jt-or small{display:block;line-height:1.2}.jt-or b{font-size:15px;font-weight:800}.jt-or small{font-size:13px;color:var(--muted)}
+.jt-or{font:inherit;color:var(--ink);border-radius:14px;padding:5px 13px 5px 7px;min-height:46px;display:inline-flex;gap:8px;align-items:center;text-align:left;cursor:pointer;max-width:100%}.jt-or b,.jt-or small{display:block;line-height:1.2}.jt-or b{font-size:15px;font-weight:800}.jt-or small{font-size:13px;color:color-mix(in oklab,var(--ink) 78%,var(--surface))}
 .jt-list .jt-cap{padding:0;margin:0}
 @media(min-width:560px){.pitch .pic-p.cut{width:70px!important;height:60px!important}.pq-pitchcard .plines~.prow .pp2.ph-pp .sc{right:-14px}.pq-pitchcard .plines~.prow .pp2.ph-pp:is(.pq-in,.pq-go) .shirtwrap .sc{top:60px;right:calc(50% - 46px)}}
 .jt-ways{margin-top:30px;max-width:620px}.jt-ways section+section{margin-top:28px}.jt-g2{font-size:24px;line-height:1.15;margin:0 0 10px}
 .rks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rk{--rc:var(--inft);--rb:var(--inf);font:inherit;color:var(--ink);text-align:center;border:2px solid color-mix(in oklab,var(--rc) 38%,var(--line));background:color-mix(in oklab,var(--rb) 45%,var(--surface));border-radius:18px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0;box-shadow:0 2px 0 color-mix(in oklab,var(--rc) 30%,var(--line))}
-.rk-balanced{--rc:var(--up);--rb:var(--up-soft)}.rk-aggressive{--rc:var(--hott);--rb:var(--hotb)}.rk>.ico{width:30px;height:30px;color:var(--rc);margin-bottom:4px}.rk b{font-size:19px;font-weight:800;line-height:1.15}.rk small{font-size:14px;line-height:1.25;color:var(--muted)}.rk em{font-style:normal;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--rc);margin-top:auto;padding-top:8px;display:flex;gap:4px;align-items:center}.rk em .ico{width:15px;height:15px;flex:none}
+.rk-balanced{--rc:color-mix(in oklab,var(--up) 85%,var(--ink));--rb:var(--up-soft)}.rk-aggressive{--rc:var(--hott);--rb:var(--hotb)}.rk>.ico{width:30px;height:30px;color:var(--rc);margin-bottom:4px}.rk b{font-size:19px;font-weight:800;line-height:1.15}.rk small{font-size:14px;line-height:1.25;color:var(--muted)}.rk em{font-style:normal;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--rc);margin-top:auto;padding-top:8px;display:flex;gap:4px;align-items:center}.rk em .ico{width:15px;height:15px;flex:none}
 .rk[aria-pressed=true]{border:3px solid var(--rc);padding:13px 7px 11px;background:var(--rb)}
 .rk-say{margin:12px 0 0}.rk-say p{font-size:15.5px;line-height:1.4;margin:0 0 8px;color:var(--muted)}.rk-say b{color:var(--ink)}
 .jt-wl{display:grid;gap:10px}.jt-way{font:inherit;color:var(--ink);width:100%;text-align:left;display:flex;gap:12px;align-items:center;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;min-height:64px;cursor:pointer;box-shadow:0 2px 0 var(--line)}.jt-way>span{flex:1;min-width:0}.jt-way b{display:block;font-size:17px;font-weight:800;line-height:1.25}.jt-way small{display:block;font-size:14.5px;line-height:1.35;color:var(--muted);margin-top:1px}
@@ -1511,12 +1512,13 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 @container jtc (max-width:470px){.jt-mv{grid-template-columns:66px 14px minmax(0,1fr) auto;gap:7px}.jt-ar{width:14px}.jt-mv .jt-o{flex-direction:column;gap:3px;text-align:center}.jt-mv .jt-o b{font-size:13.5px;font-variation-settings:"wdth" 80}.jt-mv .jt-o em{display:none}.jt-mv .jt-n b{font-size:16px}.jt-list .jt-mv .jt-chg,.jt-list .jt-cap .jt-chg{padding:0 9px;font-size:13.5px}.jt-orl{flex:1 1 100%}.jt-ors{gap:6px 8px}}
 @container jtc (max-width:330px){.jt-mv .jt-pn{width:44px!important;height:48px!important}.jt-mv{grid-template-columns:62px 12px minmax(0,1fr);gap:6px}.jt-list .jt-mv .jt-chg{grid-column:3;justify-self:start;margin-left:51px}.jt-mv .jt-n{gap:7px}.jt-mv .jt-n b{font-size:15px;font-variation-settings:"wdth" 80}.jt-list .jt-fx{font-size:12px;padding:3px 5px}.jt-or{padding:5px 9px 5px 6px}.jt-or b{font-size:14px}.jt-or small{font-size:12.5px}}
 /* very large text: one thing under another */
-#pqrisk{container:rkc/inline-size}@container rkc (max-width:15em){.rks{grid-template-columns:minmax(0,1fr)}}.rk b{overflow-wrap:anywhere}
-@container jtc (max-width:17em){.jt-mv{grid-template-columns:minmax(0,1fr);gap:8px}.jt-mv .jt-o{flex-direction:row;text-align:left}.jt-mv b{overflow-wrap:anywhere}.jt-ar{transform:rotate(90deg)}.jt-list .jt-mv .jt-chg{grid-column:1;margin-left:0}.jt-list .jt-cap{flex-wrap:wrap}}
+#pqrisk{container:rkc/inline-size}@container rkc (max-width:15em){.rks{grid-template-columns:minmax(0,1fr)}.rk b{overflow-wrap:anywhere}}
+@media(max-width:350px){.rk b{font-size:15px;font-variation-settings:"wdth" 78}.rk em{font-variation-settings:"wdth" 88}}
+@container jtc (max-width:15em){.jt-mv{grid-template-columns:minmax(0,1fr);gap:8px}.jt-mv .jt-o{flex-direction:row;text-align:left}.jt-mv b{overflow-wrap:anywhere}.jt-ar{transform:rotate(90deg)}.jt-list .jt-mv .jt-chg{grid-column:1;margin-left:0}.jt-list .jt-cap{flex-wrap:wrap}}
 .jt-way:active,.rk:active,.jt-see:active,.jt-or:active{transform:translateY(2px);box-shadow:none}@media(hover:hover){.jt-way:hover,.jt-or:hover{border-color:var(--me)}.rk:hover{border-color:var(--rc)}}@media(prefers-reduced-motion:reduce){.jt-way:active,.rk:active,.jt-see:active,.jt-or:active{transform:none}}
 @media(max-width:480px){.jt.low .jt-h{font-size:28px}.jt-see b{font-size:16px}.jt-list{padding:0 12px}.rks{gap:7px}.rk{padding:12px 4px 10px;border-radius:15px}.rk[aria-pressed=true]{padding:11px 3px 9px}.rk b{font-size:16px}.rk small{font-size:12.5px}.rk em{font-size:12px}.jt-g2{font-size:22px}}
 @media(min-width:1000px){.jt:not(.one){grid-template-areas:"team ask" "team ways";grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.jt:not(.one)>.jt-team{grid-area:team}.jt:not(.one)>.jt-l{grid-area:ask;margin-top:0}.jt:not(.one)>.jt-ways{grid-area:ways;margin-top:0}.jt:not(.one) #jtbar{display:none}}
-@media(min-width:1000px) and (max-width:1250px){body.sheet-open .jt:not(.one){display:block}}
+@media(min-width:1000px) and (max-width:1250px){body.sheet-open .jt:not(.one){display:flex;flex-direction:column;align-items:stretch;gap:24px}body.sheet-open .jt:not(.one)>.jt-l{order:-1}}
 </style>
 </head>
 <body>
@@ -6080,7 +6082,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-solvestop]
 function runSolve(noHits = false){
   const R = RULES, s0 = planStart(), sp = startPoint(s0), sig = planSig(R, s0);
   if (state.solving && state.solving.R === R && !sigDiff(state.solving.sig, sig).length) return;   // already on it
-  const id = ++SOLVE_ID, same = () => PLANS.includes(R) && !sigDiff(sig, planSig(R, s0)).length;
+  const low0 = askLow(), id = ++SOLVE_ID, same = () => PLANS.includes(R) && !sigDiff(sig, planSig(R, s0)).length;   // low0: the question was under the pitch, so the answer may start above the screen
   if (sp.bank < -0.05){ toast(`${R.name} is ${money(-sp.bank)} over budget before GW${GWS[s0]}: undo a move first.`); return; }
   const say = m => { const now = state.solving; if (!now || now.id !== id) return; now.msg = m; drawSolving(); };
   state.solving = {id, R, sig, msg: "Solving…", t0: Date.now()}; drawSolving();
@@ -6103,7 +6105,7 @@ function runSolve(noHits = false){
     if (RULES !== R){ PLAN_OF.set(R, res); render(); toast(res ? `${R.name}’s plan is ready` : `${R.name}: no plan found`); if (state.exact && !state.profBusy) solveOthers(); return; }
     Object.assign(state, {exact: res, alts: null, stress: null, planNote: note || null, whatIf: null, pitchSrc: "plan", pqBA: "after"}); VERDICTS = null;
     if ($("#sheet").open || typing()) softRender(); else {   // the answer is taller than what it replaces: keep the pitch where it was if you're looking at it
-      const top = () => { const e = $(".pitch"); return e && e.getBoundingClientRect().top; }, y = window.scrollY, t = top(); render(); window.scrollTo(0, y); const t2 = top(); if (t != null && t2 != null && t < 200) window.scrollBy(0, t2 - t); }
+      const top = () => { const e = $(".pitch"); return e && e.getBoundingClientRect().top; }, y = window.scrollY, t = top(); render(); window.scrollTo(0, y); const t2 = top(); if (t != null && t2 != null && t < 200) window.scrollBy(0, t2 - t); const h = res && low0 && $(".jt-h"); if (h && h.getBoundingClientRect().top < 0) toAnswer(); }
     if (note) toast(note); if (res){ planReady(res, kbNow); solveOthers(); }
     if (state.nmToast){ actionToast(state.nmToast, "Undo", "undonm"); state.nmToast = null; }
   }, 40);
@@ -6929,7 +6931,7 @@ function crvPoint(s, x){
 }
 
 /* three plans for each draft, one per profile */
-const PROFILES = {safe: ["Safe", "Protect your rank"], balanced: ["Balanced", "Most points"], aggressive: ["Aggressive", "Chase rank"]}, PROF_KEYS = Object.keys(PROFILES);
+const PROFILES = {safe: ["Safe", "Protect your rank"], balanced: ["Balanced", "Our usual pick"], aggressive: ["Aggressive", "Chase rank"]}, PROF_KEYS = Object.keys(PROFILES);
 const PROF_OF = new WeakMap(), profSet = (R = RULES) => { if (!PROF_OF.has(R)) PROF_OF.set(R, {}); return PROF_OF.get(R); }, withRisk = (R, k) => Object.assign({}, R, {risk: k});
 // a profile's plan, if it still matches the draft and starts in the same week as the plan on show
 function profRes(k, R = RULES){
@@ -6954,7 +6956,8 @@ function pickProfile(k){
   if (r){ showProfile(k, r); if (!state.profBusy) solveOthers(false); return; }
   if (state.exact){   // the plan on show stays until this one is ready
     state.wantProf = k; delete state.profErr[k]; toast(`${PROFILES[k][0]} opens as soon as it’s ready`); if (state.profBusy || state.solving) drawPlans(); else solveOthers(false); return; }
-  RULES.risk = k; VERDICTS = null; RULES.result = null; persistPlans(); softScroll(render);
+  const again = state.solving && state.solving.R === RULES; RULES.risk = k; VERDICTS = null; RULES.result = null; persistPlans(); softScroll(render);
+  if (again){ runSolve(); toast(`Working out ${k === "aggressive" ? "an aggressive" : k === "balanced" ? "a balanced" : "a safe"} plan instead`); }   // the first plan was still being worked out: carry on with the new choice
 }
 const backTo = (el, l = ["risk", "pqtile", "pqba", "gwstep", "squadview", "wipath", "planv", "pqpick", "pqreps", "pqreset", "pqladder", "pqopen", "planapply", "planp", "pmenu", "ftfix", "draftmenu", "rules", "alts", "plancmp", "jtopts", "jtcap", "jtsee", "bpgo", "fxmode", "splitsort", "fxwk", "fxone", "mgw", "mmine", "calmine", "calsort", "pend", "bpwk", "bppos", "bpgw", "bpafford", "bpopen"]) => { const k = el && el.dataset && l.find(x => el.dataset[x] != null); if (el && el.matches && el.matches("details[data-fold] > summary")) return `[data-fold="${el.parentNode.dataset.fold}"] > summary`; if (el && el.matches && el.matches(".jt-ok")) return ".jt-ok"; if (el && el.matches && el.matches("h2.jt-h")) return ".jt-h"; return k ? `[data-${k}="${el.dataset[k]}"]` : el && el.id ? "#" + el.id : null; };
 const softScroll = f => { const y = window.scrollY, q = backTo(document.activeElement); f(); window.scrollTo(0, y); const b = q && $(q); if (b) b.focus({preventScroll: true}); };
@@ -6971,7 +6974,7 @@ function firstMove(st, res){
 // Safer or bolder: three big buttons, then what each would change, in words
 const RISK_ICON = {safe: "shield", balanced: "scale", aggressive: "flame"};
 function planCards(){
-  const now = RULES.risk || "balanced", ex = state.exact, cur = ex && profRes(now) || ex;
+  const now = RULES.risk || "balanced", ex = state.exact, cur = ex;   // always beside the plan on show, which may be one you changed
   const card = k => { const r = ex && (k === now ? cur : profRes(k)), busy = state.profBusy && state.profBusy.k === k, on = k === now, next = state.wantProf === k;
     const say = on ? "Your choice" : !ex ? "Tap to choose" : r ? sameWeek(r, cur) ? "Same team this time" : "Changes your team" : state.profErr[k] ? "Tap to try again" : busy || next ? "Working it out…" : "Tap to see";
     return `<button class="rk rk-${k}" data-risk="${k}" aria-pressed="${on}">${icon(RISK_ICON[k])}<b>${PROFILES[k][0]}</b><small>${PROFILES[k][1]}</small><em>${on ? icon("ok") : ""}${say}</em></button>`; };
@@ -6981,10 +6984,16 @@ const weekKey = st => { const ids = l => l.map(p => p.id).sort((a, b) => a - b).
 // what one of them would do, beside the plan on show
 function riskSay(k, cur, now){
   const r = k === now ? cur : profRes(k), name = `<b>${PROFILES[k][0]}.</b> `; if (k === now) return `<p>${name}${PROF_SAY[k](r)}</p>`; if (!r) return "";
-  const st = r.steps[0], c0 = cur.steps[0], d = shownGap(r, cur), sw = planSwing(r) - planSwing(cur), over = jtOver(r.H, thisWk(r.start || 0)), pts = Math.abs(d) < 0.5 ? `about the same points ${over}` : `about ${jtPts(d)} ${d < 0 ? "less" : "more"} ${over}`, swing = Math.abs(sw) < 0.5 ? "" : sw > 0 ? ", with bigger ups and downs in your rank" : ", with smaller ups and downs in your rank";
-  if (sameWeek(r, cur)) return `<p>${name}The same transfers and captain ${thisWk(r.start || 0)}${Math.abs(d) < 0.05 && Math.abs(sw) < 0.05 ? "" : ". Only later weeks differ"}.</p>`;
-  const inn = st.buys.filter(p => !c0.buys.includes(p)), keep = c0.sells.filter(p => !st.sells.includes(p)), l = [st.chip && st.chip !== c0.chip ? `Play your ${CHIP_LONG[st.chip]}` : st.chip === "fh" ? "A different Free Hit team" : "", !st.buys.length && c0.buys.length && !st.chip ? "Make no transfer" : "", st.chip === "fh" || st.chip === "wc" && st.chip !== c0.chip ? "" : inn.length ? `Buy ${andList(inn.map(p => esc(p.n)))} instead` : "", st.buys.length && keep.length && st.chip !== "fh" ? `keep ${andList(keep.map(p => esc(p.n)))}` : "", st.cap !== c0.cap && st.cap ? `captain ${esc(st.cap.n)}` : ""].filter(Boolean);
-  return `<p>${name}${upFirst(andList(l.length ? l : ["A different line-up"]))}: ${pts}${swing}.</p>`;
+  const st = r.steps[0], c0 = cur.steps[0], H = r.H, wk = thisWk(r.start || 0), over = jtOver(H, wk), d = shownGap(r, cur), sw = planSwing(r) - planSwing(cur), names = l => andList(l.slice().sort((a, b) => b.price - a.price).map(p => esc(p.n)));
+  const swing = Math.abs(sw) < 0.5 ? "" : `${sw > 0 ? "bigger" : "smaller"} ups and downs in your rank`, less = Math.abs(d) < 0.5 ? `about the same points ${over}` : `about ${jtPts(d)} ${d < 0 ? "less" : "more"} ${over}`;
+  let pts = `${upFirst(less)}${swing ? `, with ${swing}` : ""}.`;
+  if (d >= 0.5 && now === "balanced" && H > 1){   // it scores more, so say why it isn't our pick
+    const base = cur.set && setBase(cur.set), o = tileFacts({res: r}, base), b = tileFacts({res: cur}, base); o.score = planScore({...r, risk: cur.risk}); pts = `${otherSay(o, b, {later: (r.start || 0) > firstOpen(), g: GWW(r.start || 0), H, ftv: +planRules(cur).ftv || 0})}${swing ? ` ${upFirst(swing)}.` : ""}`; }
+  if (sameWeek(r, cur)){ const xi = c0.chip === "fh" || st.xi.every(p => c0.xi.includes(p)), flat = Math.abs(d) < 0.05 && Math.abs(sw) < 0.05;
+    return `<p>${name}The same transfers and captain ${wk}${xi ? flat || H === 1 ? "." : `. Later weeks differ: ${lowFirst(pts)}` : `, with a different line-up. ${pts}`}</p>`; }
+  const inn = st.buys.filter(p => !c0.buys.includes(p)), off = c0.buys.filter(p => !st.buys.includes(p)), sell = st.sells.filter(p => !c0.sells.includes(p)), keep = c0.sells.filter(p => !st.sells.includes(p)), big = st.chip === "fh" || (st.chip === "wc" && st.chip !== c0.chip);
+  const l = [st.chip && st.chip !== c0.chip ? `Play your ${CHIP_LONG[st.chip]}` : st.chip === "fh" ? "A different Free Hit team" : c0.chip && !st.chip ? `Keep your ${CHIP_LONG[c0.chip]}` : "", ...(big ? [] : [!st.buys.length && c0.buys.length ? "Make no transfer" : "", inn.length || sell.length ? upFirst([sell.length ? `sell ${names(sell)}` : "", inn.length ? `buy ${names(inn)}${off.length ? ` instead of ${names(off)}` : c0.buys.length ? " as well" : ""}` : ""].filter(Boolean).join(" and ")) : "", st.buys.length && keep.length ? `Keep ${names(keep)}` : ""]), st.cap !== c0.cap && st.cap ? `Captain ${esc(st.cap.n)}` : ""].filter(Boolean);
+  return `<p>${name}${(l.length ? l : ["A different line-up"]).map(fullStop).join(" ")} ${pts}</p>`;
 }
 function drawPlans(){
   const b = $("#askrow"); if (!b || (state.squadView !== "mine" && state.squadView !== "plan")) return;
@@ -6996,7 +7005,7 @@ function drawPlans(){
   const t = q && b.querySelector(q); if (t && t !== document.activeElement) t.focus({preventScroll: true});
   refreshOptions();
 }
-const PROF_SAY = {safe: r => "Stays close to what other managers own and captain, so a bad week costs you less rank.", balanced: () => "Goes for the most points on average, whatever others own, and keeps a transfer when using it now adds too little.", aggressive: r => "Backs good players fewer managers own, so your rank can move faster, up or down."};
+const PROF_SAY = {safe: r => "Stays close to what other managers own and captain, so a bad week costs you less rank.", balanced: () => "Goes for points, whatever other managers own, and saves a transfer when using it now adds too little.", aggressive: r => "Backs good players fewer managers own, so your rank can move faster, up or down."};
 function riskSlider(){
   const k = state.wantProf || RULES.risk || "balanced", i = PROF_KEYS.indexOf(k), r = k === (RULES.risk || "balanced") && state.exact || profRes(k), busy = !r && state.profBusy;
   return `<section class="rskbox"><div class="rt"><label for="profr"><b>${PROFILES[k][0]}</b> <span>${PROFILES[k][1]}</span></label><span>${r ? `<b>${f1(planTotal(r))}</b> points · ±${Math.round(planSwing(r))} swing` : busy ? "Working it out…" : ""}</span></div>
@@ -7463,7 +7472,7 @@ function ensureSet(res){
   const ask = best.outOfTime || best.rough || best.limit || best.held ? null : secondAsk(best);
   if (ask && ask.res){ if (!secondNo(best, ask.res, ask.why)) tiles.push(tile(ask.res, "second")); } else if (ask) tiles.push(tile(null, "second", "wait"));
   if (base && base !== best) tiles.push(tile(base, "none"));
-  const set = {tiles, sel: 0, touched: false, sure: null, ladder: null, jobs: [], rules: JSON.parse(JSON.stringify({...RULES, result: null}))};
+  const set = {tiles, sel: 0, touched: false, sure: null, ladder: null, jobs: [], low: [], rules: JSON.parse(JSON.stringify({...RULES, result: null}))};
   tiles.forEach(t => joinSet(set, t.res)); return set;
 }
 // every plan in a set has what the rest of the page expects of a finished plan
@@ -7498,7 +7507,9 @@ function pickChoice(k){
 function setTile(k, r){ const set = state.exact.set, t = set.tiles[k]; t.res = r; joinSet(set, r); if (set.sel === k) showResult(r, true); }
 function resetTile(){ const set = state.exact && state.exact.set, t = set && set.tiles[set.sel]; if (!t || t.res === t.base) return; const home = HOME_PLAN.get(RULES) === t.res && !usedNow(); joinSet(set, t.base); setTile(set.sel, t.base);
   if (home){ const f = firstTile(set).res; profSet()[f.risk || "balanced"] = f; rememberResult(f); }   // Home goes back to our first plan, not to the tile you were trying things on
-  wakeQueue(); softScroll(render); toast(t.kind === "best" ? "Back to our pick" : "Your changes are undone"); }
+  wakeQueue(); softScroll(render); headFocus(); toast(t.kind === "best" ? "Back to our pick" : "Your changes are undone"); }
+// the button that was tapped has gone, so the keyboard goes to the headline
+const headFocus = () => { const a = document.activeElement, h = $(".jt-h"); if (h && !$("#sheet").open && (!a || a === document.body)) h.focus({preventScroll: true}); };
 // once you've tapped, typed or scrolled by touch, the tiles never change places
 ["pointerdown", "keydown"].forEach(k => document.addEventListener(k, () => { const s = state.exact && state.exact.set; if (s) s.touched = true; }, {capture: true, passive: true}));
 // The second plan has been looked for: put it on its tile, or take the tile away. It goes first only while nothing's been touched
@@ -7516,7 +7527,7 @@ const sayHead = () => { const a = $("#jtsay"); if (a) announce(`${a.querySelecto
 function queueJob(run, first = true){ const set = state.exact && ensureSet(state.exact); if (!set) return; if (first) set.jobs.unshift(run); else set.jobs.push(run); wakeQueue(); }
 // a loop that's already going takes the new work itself: starting another would throw away what it's in the middle of
 function wakeQueue(){ SURE_ID++; if (!(state.profBusy && state.profBusy.id === PROF_ID && !state.solving)) solveOthers(false); }
-const leftOver = () => { const ex = state.exact, set = ex && ex.set; return !!set && !state.solving && !(state.profBusy && state.profBusy.id === PROF_ID) && ex.stamp === D.meta.generated && (waiting(set) || !!set.jobs.length || !!settleDue(set)); };
+const leftOver = () => { const ex = state.exact, set = ex && ex.set; return !!set && !state.solving && !(state.profBusy && state.profBusy.id === PROF_ID) && ex.stamp === D.meta.generated && (waiting(set) || !!set.jobs.length || !!set.low.length || !!settleDue(set)); };
 async function solveOthers(fresh = true){
   const R = RULES, id = ++PROF_ID; if (fresh) state.profErr = {}; if (!state.exact) return;
   const s = state.exact.start || 0, tried = new Set(), mine = () => PROF_ID === id && RULES === R && !state.solving && !!state.exact && state.exact.stamp === D.meta.generated;
@@ -7530,13 +7541,15 @@ async function solveOthers(fresh = true){
     if (want || (open && !waiting(set))){ const k = want || open, sq = ex.sq0.map(x => P[x]).filter(Boolean), Rk = withRisk(R, k), sig = planSig(Rk, s), same = () => !sigDiff(sig, planSig(withRisk(R, k), s)).length, live = () => mine() && !set.jobs.length && !settleDue(set) && same(); tried.add(k);
       state.profBusy = {id, k}; drawPlans(); drawRisk();
       try { const r = await solveExact(sq, ex.bank0, ex.ft0, {rules: Rk, start: s, sig, live}); if (!mine()) break; await betterSwaps(r, live); if (!mine()) break; if (!same()){ tried.delete(k); continue; } ensureSet(r); profSet(R)[k] = r;
-        if (state.wantProf === k){ state.wantProf = null; state.profBusy = {id, k: null}; showProfile(k, r); announce(`${PROFILES[k][0]} plan ready`); } }
+        if (state.wantProf === k){ state.wantProf = null; state.profBusy = {id, k: null}; const look = state.riskSeen && !$("#sheet").open, w = $("#jtways"), y = w && w.getBoundingClientRect().top; showProfile(k, r); if (look) toAnswer(); else if (y != null && y < innerHeight && $(".jt-h") && $(".jt-h").getBoundingClientRect().top < 0) window.scrollBy(0, $("#jtways").getBoundingClientRect().top - y); announce(`${PROFILES[k][0]} plan ready`); } }
       catch(e){ if (!mine()) break; if (set.jobs.length || settleDue(set)){ tried.delete(k); continue; } if (!live()) break;
         state.profErr[k] = String(e.message || e); if (state.wantProf === k){ state.wantProf = null; toast(`We couldn’t find ${k === "aggressive" ? "an aggressive" : k === "balanced" ? "a balanced" : "a safe"} plan this time`); } }
       continue; }
     if (waiting(set)){ state.profBusy = {id, k: null, second: true}; const live = () => here() && !set.jobs.length && !settleDue(set) && !(state.wantProf && can(state.wantProf)); let got = null;
       try { got = await secondPlan(firstTile(set).base, live); } catch(e){ if (!mine()) break; if (e.message === "CANCELLED") continue; }
       if (!live()) continue; secondFound(set, got); continue; }
+    if (set.low.length){ const run = set.low.shift(); state.profBusy = {id, k: null};   // the figures beside “Or pick” wait for everything else
+      try { await run(() => here() && !set.jobs.length && !settleDue(set) && !(state.wantProf && can(state.wantProf)) && !(riskOpen() && PROF_KEYS.some(can))); } catch(e){ if (!mine()) break; } continue; }
     break;
   }
   if (PROF_ID !== id) return;
@@ -7724,7 +7737,7 @@ function buyWhy(res, c){
   if (r <= 5) l.push(`${best(r)} ${name} ${over}`); else if (r2 <= 5) l.push(`${best(r2)} ${name} at ${money(c.price)} or less ${over}`); else if (r <= 15) l.push(`${best(r)} ${name} ${over}`);
   if (c.taker) l.push("on penalties");
   let good = 0; for (let t = s; t < s + H; t++) if ((FX[c.t][GWW(t)] || []).length && fxGrade(c, GWW(t)) <= 2) good++;
-  if (H === 1 ? good : good >= Math.ceil(H / 2)) l.push(H === 1 ? "a good match" : good === H ? `${nWord(H)} good matches in a row` : `${nWord(good)} good matches in ${nWord(H)}`);
+  if (H === 1 ? good : good >= Math.max(2, Math.ceil(H / 2))) l.push(H === 1 ? "a good match" : good === H ? `${nWord(H)} good matches in a row` : `${nWord(good)} good matches in ${nWord(H)}`);
   return l.slice(0, 2);
 }
 function jtReason(res, q, [o, c]){
@@ -7739,21 +7752,37 @@ function jtReason(res, q, [o, c]){
   const why = yours ? "Your own pick." : f.length ? `${upFirst(f[0])}${f[1] ? `, ${/^on /.test(f[1]) ? "and " : "with "}${f[1]}` : ""}.` : jtWindow(res, c) > jtWindow(res, o) + 0.05 ? `Should score more than ${nm(o)} ${over}.` : EPW(c, s) > EPW(o, s) + 0.05 ? `Should score more than ${nm(o)} ${wk}.` : save >= 0.05 ? `Saves ${money(save)} for later moves.` : "Fits the rest of your plan better.";
   return `${why}${out.length ? " " + out[0] : ""}`;
 }
-// the next best for a move, as the plan counts it: one tap swaps him in (and Undo swaps him out). null: not worked out yet
+// the next best for a move, as the plan counts it: one tap swaps him in (and Undo swaps him out). null: not worked out yet.
+// Who they are comes from the quick look; how far behind they are is worked out with the later weeks solved again (settleAlts), because
+// that's the figure the page gives after a tap. The two never change places once shown, so a button can't move under a finger.
+const ALT_FAR = 5, ALT_WHO = new WeakMap(), ALTS_ASKED = new WeakSet();   // further behind than ALT_FAR isn't “also good”
 function altsFor(res, o, c){
   const rows = rowsKnown(res, c), mine = rows && rows.find(r => r.p === c); if (!mine) return null;
-  return rows.filter(r => r.p !== c && r.p !== o && !r.error && !r.keep && !cantPlay(r.p) && r.gap - mine.gap < ALT_FAR).slice(0, 2).map(r => ({p: r.p, d: r.gap - mine.gap}));
+  const who = ALT_WHO.get(res) || ALT_WHO.set(res, new Map()).get(res); if (!who.has(c.id)) who.set(c.id, rows.filter(r => r.p !== c && r.p !== o && !r.error && !r.keep && !cantPlay(r.p) && r.gap - mine.gap < ALT_FAR).slice(0, 2).map(r => r.p));
+  return who.get(c.id).map(p => rows.find(r => r.p === p)).filter(r => r && !r.error);
 }
-const ALT_FAR = 5;   // further behind than this isn't “also good”
-const altWords = (d, p, s) => { const n = playNote(p, s); return `${d < LEVEL_PTS && d > -LEVEL_PTS ? "about level" : `${jtPts(d)} ${d > 0 ? "less" : "more"}`}${n ? ", may not start" : ""}`; };
+function altWords(r, res){
+  const late = playNote(r.p, res.start || 0) ? ", may not start" : "", d = shownGap(r.res, res); if (!r.exact && r.held && !r.failed) return "comparing…";
+  const k = ftLeft(res.steps) - ftLeft(r.res.steps), cost = !r.failed && d >= LEVEL_PTS && k > 0 ? `, ${k} fewer transfer${k === 1 ? "" : "s"}` : "";   // more points, so say what it costs
+  return `${r.failed ? r.gap < LEVEL_PTS ? "about level" : "a little behind" : Math.abs(d) < LEVEL_PTS ? "about level" : `${jtPts(d)} ${d < 0 ? "less" : "more"}`}${cost}${late}`;
+}
 function altsRow(res, o, c){
-  const l = altsFor(res, o, c), s = res.start || 0; if (!l) return "";
-  return l.length ? `<span class="jt-orl">Or pick</span>${l.map(({p, d}) => `<button class="jt-or" data-pqpick="${c.id}:${p.id}" aria-label="Pick ${esc(p.n)} instead of ${esc(c.n)}: ${altWords(d, p, s)}">${photo(p, 28, "round")}<span><b>${esc(p.n)}</b> <small>${altWords(d, p, s)}</small></span></button>`).join("")}` : `<span class="jt-orl">Nobody else you can afford comes close.</span>`;
+  const l = altsFor(res, o, c); if (!l) return "";
+  return l.length ? `<span class="jt-orl">Or pick</span>${l.map(r => `<button class="jt-or" data-pqpick="${c.id}:${r.p.id}" aria-label="Pick ${esc(r.p.n)} instead of ${esc(c.n)}: ${altWords(r, res)}">${photo(r.p, 28, "round")}<span><b>${esc(r.p.n)}</b> <small>${altWords(r, res)}</small></span></button>`).join("")}` : `<span class="jt-orl">Nobody else you can afford comes close.</span>`;
+}
+function settleAlts(res){
+  const set = res.set; if (!set || res.settling || ALTS_ASKED.has(res)) return; const st = res.steps[0], prs = pairsOf(st), on = () => state.exact === res && !!$("[data-jtalts]");
+  const next = () => { for (const [o, c] of prs) if (!ownMove(res, st, c)){ const r = (altsFor(res, o, c) || []).find(r => r.held && !r.exact && !r.failed); if (r) return [o, c, r]; } return null; }; if (!next()) return; ALTS_ASKED.add(res);
+  const job = async live => { for (let x; live() && on() && (x = next());){ const [o, c, r] = x;
+      try { await exactRow(r, () => live() && on()); } catch(e){ if (!live() || !on()) break; r.failed = true; if (e.message === "DOWNLOAD") throw e; }
+      const el = on() && $(`[data-jtalts="${c.id}"]`); if (el){ const a = document.activeElement, q = el.contains(a) ? backTo(a) : null; el.innerHTML = altsRow(res, o, c) || " "; const t = q && el.querySelector(q); if (t) t.focus({preventScroll: true}); } }
+    if (next()){ if (on()) set.low.push(job); else ALTS_ASKED.delete(res); } };
+  set.low.push(job); wakeQueue();
 }
 let ALT_ID = 0;
 // about 20 ms a move, so they're worked out after the page is drawn, one at a time
 function fillAlts(){
-  const id = ++ALT_ID, next = () => { if (id !== ALT_ID) return; const el = document.querySelector("[data-jtalts]:empty"), res = state.exact, c = el && P[+el.dataset.jtalts], q = c && res && pairsOf(res.steps[0]).find(x => x[1] === c); if (!q) return;
+  const id = ++ALT_ID, next = () => { if (id !== ALT_ID) return; const el = document.querySelector("[data-jtalts]:empty"), res = state.exact, c = el && P[+el.dataset.jtalts], q = c && res && pairsOf(res.steps[0]).find(x => x[1] === c); if (!q){ if (!el && res && !state.solving) settleAlts(res); return; }
     rowsFor(res, c); el.innerHTML = altsRow(res, q[0], c) || " "; setTimeout(next, 16); };
   setTimeout(next, 60);
 }
@@ -7921,6 +7950,7 @@ function planRows(set){
   const rows = set.tiles.map((t, k) => { if (k === set.sel) return "";   // the way back from your own changes is above the answer
      if (t.state === "wait") return `<p class="jt-op jt-wt" role="status"><span><b>Looking for a simpler plan…</b></span></p>`;
     const st = t.res.steps[0], n = st.buys.length, ps = pairsOf(st), at = `data-pqtile="${k}"`;
+    if (t === first && t.res !== t.base && t.res.picked) return planRow(at, `Your version: ${n ? `make ${plural(n, "transfer")}` : "make no transfer"}`, n ? `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.` : "Back to what you changed.");
     if (t === first) return planRow(at, `Our pick: ${lowFirst(choiceWords({...f, kind: "pick"}).short)}`, n && !st.chip ? `${names(ps.map(q => q[0]))} out, ${names(ps.map(q => q[1]))} in.` : "Back to what we’d do.");
     const o = tileFacts({res: t.res}, setBase(set)), same = otherSay(o, f.pick, f);
     if (!n) return planRow(at, a.chip === "wc" ? "Keep your Wildcard" : a.chip === "fh" ? "Keep your Free Hit" : "Make no transfer", o.free >= FT_CAP ? `You’d ${f.ft >= FT_CAP ? "still " : ""}have ${o.free} free transfers ${jtNext(f)}${f.ft >= FT_CAP ? `, because ${FT_CAP} is the most allowed` : ""}.` : `You’d have ${plural(o.free, "free transfer")} ${jtNext(f)}.`);
@@ -7979,7 +8009,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("click", e => {
   const el = e.target.closest && e.target.closest("[data-pqtile],[data-pqba],[data-pqreset],[data-pqopen]"); if (!el) return; const d = el.dataset;
-  if (d.pqtile != null){ const low = el.closest("#jtways"); pickChoice(+d.pqtile); if (low) toAnswer(); }
+  if (d.pqtile != null){ const low = el.closest("#jtways"); pickChoice(+d.pqtile); if (low) toAnswer(); else headFocus(); }
   else if (d.pqba){ state.pqBA = d.pqba; softScroll(render); announce(d.pqba === "before" ? "Your team before the moves" : "The team after the moves"); }
   else if (d.pqreset) resetTile();
   else if (d.pqopen) openMore(d.pqopen);
@@ -8361,7 +8391,7 @@ async function settleTile(set, r, here){
     set.tiles[at()].res = got; joinSet(set, got); const k = got.risk || "balanced"; if (profSet()[k] === r) profSet()[k] = got;
     if (HOME_PLAN.get(RULES) === r) rememberResult(got, RULES, usedNow());
     if (state.exact === r){ state.exact = got; state.whatIf = null; state.alts = null; VERDICTS = null; const sh = $("#sheet"); if (typing() || DND.active || (sh.open && !sh.classList.contains("side"))) softRender(); else softScroll(render); }
-  } else { r.settling = false; drawHead(); }
+  } else { r.settling = false; drawHead(); fillAlts(); }
   if (lost) toast("Couldn’t download the solver. Check your connection and try again.");
 }
 // the line under “Your version of 2 transfers”
