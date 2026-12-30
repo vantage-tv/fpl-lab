@@ -541,9 +541,6 @@ nav.tabs a{font-size:10.5px}
 .pbadge.sell{background:var(--down)}.pbadge.in{background:var(--up)}
 .pp .vb{display:none}
 .pp .pf{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.draftbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;text-align:center}
-.draftbar small{display:block;font-size:11px;color:var(--muted)}.draftbar b{font-size:14px}
-.draftbar.empty{display:block;text-align:left;font-size:13px;color:var(--muted)}
 .upc{color:var(--up)}.downc{color:var(--down)}
 .draftacts{margin:0 0 6px}.draftacts .optrow{min-height:40px;font-size:13px}
 
@@ -964,9 +961,6 @@ nav.tabs a span{font-size:11px}
 .qchip.on{background:var(--ink);color:var(--bg)}
 nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color:var(--accent, var(--ink))}
 /* draft and solver */
-.drafttabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
-.drafttabs .segc{margin:0}
-.drafttabs .from{margin-left:auto;font-size:12.5px;color:var(--muted)}.drafttabs .from b{color:var(--ink)}
 .segc{display:inline-flex;gap:2px;background:var(--sunk);border-radius:10px;padding:3px}
 .ftpick{display:flex;gap:6px;margin:8px 0 4px}.ftpick button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer}.ftpick button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .ftnote{margin-top:-4px}
@@ -995,8 +989,6 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 .segc button{border:0;background:transparent;border-radius:7px;min-height:28px;padding:3px 11px;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer}
 .segc button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .segc.mini button{min-height:26px;padding:2px 8px;font-size:12px}
-.solvebar{margin:4px 0 0}.solvebar[open]{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 12px 10px;margin:8px 0 0}
-.solvebar>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 2px;font-size:13px;color:var(--muted)}.solvebar>summary::-webkit-details-marker{display:none}.solvebar>summary b{margin-left:auto;color:var(--ink);font-weight:700}.solvebar>summary::after{content:"▾"}.solvebar[open]>summary::after{content:"▴"}
 .solvebar .sb2{display:flex;flex-wrap:wrap;gap:8px}.solvebar .sb2 .primary{flex:1 1 150px;width:auto;margin:0}.solvebar .sb2 .secbtn:first-child{flex:1}
 .solvebar .sub{margin:6px 0 0}.solvebar .sb2 .sub{grid-column:1/-1;margin:0}
 .plancard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
@@ -1006,7 +998,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent, var(--ink));border-top-color
 .wkrow small{display:block;color:var(--muted);font-size:11.5px}.wkrow em{font-style:normal;font-weight:800;text-align:right}.wkrow em small{display:block}
 .wkrow.roll{opacity:.8}.wkmv{display:block}.wkmv small{display:inline}
 .wkrow .primary,.wkrow .secbtn{min-height:40px;padding:0 14px;white-space:nowrap}.askrow{margin:8px 0;grid-template-columns:auto 1fr auto}.askrow b{font-weight:800}
-.apill.flat{background:var(--sunk);color:var(--muted)}.dbars .gwl{font-size:9.5px}.drafttabs .from .term{display:inline-block;padding:11px 6px;margin:-11px -6px}.w1lab{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.apill.flat{background:var(--sunk);color:var(--muted)}.dbars .gwl{font-size:9.5px}.w1lab{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .w1sub{font-size:13px;color:var(--ink);margin:4px 0;line-height:1.4}.w1sub .sub{font-size:12.5px}
 .w1head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:14px}.w1head small{color:var(--muted);font-size:11.5px}
 .w1head em{font-style:normal;font-weight:800;font-size:18px;text-align:right;white-space:nowrap}.w1head em small{display:block;font-size:10.5px;font-weight:600}.benchline{color:var(--muted);font-size:12.5px}
@@ -1034,12 +1026,10 @@ body.kb nav.tabs{display:none}
 @media (max-width:440px){ .rrow2 > span:first-child small{display:none} .segc.mini button{padding:2px 7px;font-size:11.5px} .mini-sel{max-width:84px;font-size:11.5px;padding:3px 4px} .rctl{gap:4px} }
 
 /* ===== v6.42 ===== */
-.drafttabs{gap:8px}
 .ibtn{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:900;cursor:pointer;padding:0 6px}
 .ibtn:disabled{opacity:.35}
 .row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.row2 .seg{margin:0}
 .row2 .gwmini{margin-left:auto;display:flex;align-items:center;gap:4px}.row2 .gwmini b{min-width:44px;text-align:center;font-size:15px}
-.drafttabs .from em{font-style:normal;font-weight:800}
 .planover{margin:0 0 8px}.planover .wkhead b{font-size:14px}
 /* league table */
 .ltable{display:grid;gap:0;margin:6px 0}
@@ -1106,7 +1096,6 @@ dialog.psheet .sheet{padding-top:6px}
 
 /* ===== v6.43 ===== */
 .ftmeter{display:inline-flex;align-items:center;gap:3px;vertical-align:-1px}.ftmeter i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}.ftmeter i.on{background:var(--ink)}.ftmeter b{margin-left:4px;font-size:12.5px}
-.drafttabs .from small{font-weight:600;color:var(--muted)}
 .dcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
 .dcard.up{border-left-color:#1D9E75}.dcard.warn{border-left-color:#E8B10C}.dcard.down{border-left-color:#E24B4A}
 .dcard .hh{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1376,7 +1365,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .psd{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}.psd h3{margin:0 0 2px;font-size:19px;line-height:1.2}.psd h4{margin:0 0 2px;font-size:15px}.psd .primary{width:auto;margin:0;flex:1 1 150px}.psd .pillrow{align-items:center}
 .psd .fold{margin:10px 0 0}.w1print p{font-size:13.5px;color:var(--muted);margin:0 0 8px}
 .mvt small{display:block;color:var(--muted);font-size:13px}.mvt b{display:block;font-size:16px;overflow-wrap:anywhere}.flatmv{border-top:1px solid var(--line);padding:9px 0}
-.solvebar .sb2 .term{font-size:14px;flex-basis:100%}.sqal{margin:10px 0}.sqal .achips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sqal .achips>*{flex:0 0 auto}
+.solvebar .sb2 .term{font-size:14px;flex-basis:100%}
 .srcrow{display:flex;align-items:center;gap:10px;font-size:14px;margin:0 0 6px;min-height:36px}.srcrow>span{flex:1;min-width:0}
 .lookrow{display:flex;margin:0 0 8px}.lookrow button{flex:1 1 auto;padding-left:4px;padding-right:4px;font-size:13px;min-width:0}
 .looknote{margin:8px 2px 0}
@@ -1548,11 +1537,29 @@ body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .pq-rb{padding:0 0 10px;font-size:14px;color:var(--muted)}.pq-rb p{margin:0 0 6px}.pq-rb .dbars{gap:4px;justify-content:space-between;max-width:270px}.pq-rb .dbars small,.pq-rb .dbars .gwl{font-size:11.5px}.pq-rb .dbars span{min-width:0}.pq-rb .pillrow{margin:8px 0 0}
 .pq-plain{font-size:15px;margin:6px 0}.pq-wc{margin:8px 0;font-size:15px;line-height:1.35}.pq-wc small{display:block;font-size:13.5px;color:var(--muted)}.pq-cap{border-top:1px solid var(--line);margin:8px 0 0;padding-top:11px;font-size:15px}
 .pq-act{margin:12px 0 0;text-align:center}.pq-act .primary,.pq-act>.secbtn{width:100%;margin:0;min-height:50px;border-radius:14px;font-size:16px}.pq-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pq-two .secbtn{min-height:48px;border-radius:14px}.pq-next{font-size:14.5px;line-height:1.4;color:var(--muted);margin:14px 6px 0}.pq-next span{white-space:nowrap}
-.pq-more{margin:20px 0 0}.pq-more .chlink{width:100%;margin-left:0;margin-right:0;box-sizing:border-box}.pq-more>.sqal{margin:10px 0;overflow:hidden}.pq-look{margin:8px 0}.pq-look>b{display:block;margin:0 0 6px;font-size:14px}.pq-look .lookrow{margin:0 0 6px}.pq-look .sub{margin:0}.pq-drafts{margin:0 0 14px}
+.pq-look{margin:8px 0}.pq-look>b{display:block;margin:0 0 6px;font-size:14px}.pq-look .lookrow{margin:0 0 6px}.pq-look .sub{margin:0}.pq-drafts{margin:0 0 14px}
+.pq-moves{container-type:inline-size}
+/* other players for a move: tiles where there's room, rows where there isn't */
+.pq-rb{container-type:inline-size}.pq-rb [data-pqbox]{margin-bottom:12px}.pq-rb .pillbtn,.pq-rtop~.pillrow .pillbtn{min-height:44px;height:auto;padding:0 16px;font-size:13.5px}
+.pq-reps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 0}
+.pq-rep{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 9px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-width:0;cursor:pointer}.pq-rep[aria-pressed=true]{border-color:var(--up);box-shadow:inset 0 0 0 1px var(--up);cursor:default}
+.pq-rep>b{display:flex;align-items:center;gap:3px;font-size:14.5px;line-height:1.2;max-width:100%}.pq-rep>b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pq-rep>b svg,.pq-rrow .nm svg{width:15px;height:15px;color:var(--up);flex:none}
+.pq-rep small{font-size:12.5px;line-height:1.3;color:var(--muted)}.pq-rep small b{color:var(--ink);font-size:13.5px}.pq-rep .fxc,.pq-rrow .fxc{font-size:11.5px;padding:1px 5px}.pq-rep em{font-style:normal;font-weight:700;font-size:12.5px;line-height:1.25;color:var(--muted);margin-top:auto;padding-top:3px}.pq-rep em.lv,.pq-rrow em.lv{color:var(--up)}
+@container (min-width:310px) and (max-width:359px){.pq-rep{padding:10px 8px}.pq-rep>b{font-size:13.5px;letter-spacing:-.01em}.pq-rep>b svg{display:none}.pq-rep>b span{white-space:normal;overflow-wrap:anywhere}}
+@container (max-width:309px){.pq-reps{grid-template-columns:minmax(0,1fr)}.pq-rep{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:2px 8px;padding:8px 11px;min-height:58px}.pq-rep>b{grid-area:1/1/2/4}.pq-rep .fx{grid-area:1/4;justify-self:end}.pq-rep .pr{grid-area:2/1}.pq-rep small:nth-of-type(2){grid-area:2/2}.pq-rep small:nth-of-type(3){display:none}.pq-rep em{grid-area:2/3/3/5;justify-self:end;margin:0;padding:0}}
+/* the sheet with everyone who could come in */
+.pq-rtop{font-size:14.5px;margin:2px 0 0}.pq-rtop b{color:var(--ink)}.pq-rtop~.segc{display:grid;grid-template-columns:1fr 1fr}.pq-rtop~.segc button{min-height:44px}.pq-rlist{list-style:none;margin:6px 0 0;padding:0}.pq-rlist>li{border-top:1px solid var(--line)}
+.pq-rrow{font:inherit;color:var(--ink);background:none;border:0;width:100%;text-align:left;display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:10px 0}button.pq-rrow{cursor:pointer}.pq-rrow>svg{grid-row:1/3;align-self:start;margin-top:2px}
+.pq-rrow .nm b{display:flex;align-items:center;gap:4px;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.pq-rrow small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted)}.pq-rrow .pt{text-align:right}.pq-rrow .pt b{font-size:16px}.pq-rrow .six{grid-column:2/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.pq-rrow .six i{font-style:normal;font-size:11.5px;font-weight:800;line-height:1.5;text-align:center;border-radius:4px;overflow:hidden;white-space:nowrap}
+.pq-rrow .gp{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.pq-rrow em{font-style:normal;font-weight:700;font-size:13px;color:var(--muted)}.pq-rrow em:empty{display:none}.pq-rrow.no>:not(.gp){opacity:.55}.pq-rrow.on{background:color-mix(in oklab,var(--up) 9%,transparent);border-radius:12px;padding-left:8px;padding-right:8px;margin:0 -8px;width:auto}
+.pq-lad{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,72px);gap:8px;align-items:end;margin:4px 0 10px}.pq-lad span{display:flex;flex-direction:column;align-items:center;gap:3px}.pq-lad b{font-size:15px}.pq-lad i{display:block;width:100%;background:var(--up);border-radius:5px 5px 2px 2px}.pq-lad small{font-size:12.5px;color:var(--muted)}#pqladder p{margin:0 0 8px;font-size:14px}#pqladder .secbtn,.pq-body~.fold .pillrow .secbtn{min-height:44px}
+/* More: one flat list, no boxes in boxes */
+.pq-body~.fold{margin:10px 0 0}.pq-body+.fold{margin-top:22px}.pq-more .fold,.pq-more .chlink{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:0;padding:0;box-sizing:border-box}.pq-more .chlink{width:100%;padding:9px 0;min-height:56px;font-size:15px}.pq-more .chlink>:is(svg,.ic){flex:none}.pq-more .chlink b{font-size:15px;font-weight:700}.pq-more .chlink[aria-pressed=true]{color:var(--up)}.pq-more .fold[open]{padding-bottom:14px}.pq-more .fold>summary::after{right:2px}.pq-more .fold>summary{min-height:44px;padding-right:24px}
+.pq-al{padding:4px 0 14px}.pq-al>b{font-size:15px}.pq-al .achip{min-height:44px;padding:0 14px;font-size:13px}.pq-al .achips{margin-top:8px}.pq-al .sub{display:block}
 @media (min-width:640px){.pq-head{font-size:34px}.pq-tiles{gap:12px}.pq-tile{padding:14px 10px 13px}.pq-tile>b{font-size:17px}.pq-now{font-size:27px}.pq-tile .pq-who{display:block;margin-top:6px}.pq-body:not(.one){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}.pq-body:not(.one)>aside{position:sticky;top:calc(12px + env(safe-area-inset-top,0px))}}
-@media (min-width:640px) and (max-width:899px){.pq-row>summary{grid-template-columns:30px minmax(0,1fr) 12px}.pq-row>summary svg{width:30px;height:auto}.pq-row>summary>svg{grid-area:1/1/4/2;align-self:start;margin-top:6px}.pq-chev{grid-area:1/3}.pq-pill{grid-area:3/2;justify-self:start;margin-top:6px}}
+@container (max-width:301px){.pq-row>summary{grid-template-columns:30px minmax(0,1fr) 12px}.pq-row>summary svg{width:30px;height:auto}.pq-row>summary>svg{grid-area:1/1/4/2;align-self:start;margin-top:6px}.pq-chev{grid-area:1/3}.pq-pill{grid-area:3/2;justify-self:start;margin-top:6px}}
 @media (max-width:399px){.pq-row>summary{column-gap:8px}.pq-pitchcard .plines~.prow .pp2 .sc{right:-13px}.pq-ph{gap:4px;font-size:14px}.pq-arr{width:30px}.pq-dots{width:32px}.pq-ba button{padding:0 8px}}
-@media (max-width:359px){.pq-ph{flex-wrap:wrap}.pq-ba{order:5;flex:1 1 100%;margin:0 0 6px}.pq-ba button{flex:1}.pq-head{font-size:26px}.pq-tiles{gap:5px}.pq-tile{padding-left:2px;padding-right:2px}.pq-tile>b{font-size:13.5px}.pq-row>summary{grid-template-columns:34px minmax(0,1fr) 12px}.pq-row>summary>svg{grid-area:1/1/4/2;width:34px;height:auto;align-self:start;margin-top:6px}.pq-chev{grid-area:1/3}.pq-pill{grid-area:3/2;justify-self:start;margin-top:6px}}
+@media (max-width:359px){.pq-ph{flex-wrap:wrap}.pq-ba{order:5;flex:1 1 100%;margin:0 0 6px}.pq-ba button{flex:1}.pq-head{font-size:26px}.pq-tiles{gap:5px}.pq-tile{padding-left:2px;padding-right:2px}.pq-tile>b{font-size:13.5px}}
 /* room for the line that comes when the re-runs are in, so the pitch stays put */
 @media (max-width:639px){.pq-hold{min-height:36px}}
 @media (max-width:339px){.pq-tile .pq-fr{display:none}}
@@ -1807,6 +1814,8 @@ function render(){
   if (state.flash){ state.flash.forEach(id => document.querySelectorAll(`.pp2[data-pitch="${id}"]`).forEach(b => b.classList.add("flash"))); state.flash = null; }
   if ($("#sheet").open && !$("#sheet").classList.contains("closing") && SHEET_KEY && SHEET_KEY.startsWith("Rules for")) setTimeout(refreshRules, 0);
   if ($("#sheet").open && $("#tqres")) setTimeout(followTransferOut, 0);
+  if ($("#sheet").open && $("#rqres")) setTimeout(followReplace, 0);
+  if (leftOver()) setTimeout(() => { if (leftOver()) wakeQueue(); }, 0);   // an Undo can bring back a plan that was still being worked on
   if (name === "week" && state.squad.ids.length === 15) { try { saveForecastSnapshot(); } catch(e) {} }
   const cs = $("#capswipe");
   if (cs){ const on = cs.querySelector(".capcard.on"); if (on) cs.scrollLeft = on.offsetLeft - (cs.clientWidth - on.clientWidth) / 2;
@@ -2976,7 +2985,7 @@ function sheetClosed(){ setTimeout(() => { if (!$("#sheet").open && atSheet()){ 
 document.addEventListener("keydown", e => { const d = $("#sheet");
   if (e.key !== "Escape" || !d.open || !d.classList.contains("side") || (e.target.matches && e.target.matches("input[type=search]") && e.target.value)) return;
   e.preventDefault(); closeSheet(); });
-function returnFocus(){ const o = SHEET_OPENER; SHEET_OPENER = null; const b = o && !document.contains(o) && o.dataset && o.dataset.pmenu ? $("[data-pmenu]") : o; if (b && document.contains(b) && b.focus) try { b.focus({preventScroll: true}); } catch(e) {} }
+function returnFocus(){ const o = SHEET_OPENER; SHEET_OPENER = null; const q = o && !document.contains(o) ? backTo(o) : null, b = q ? $(q) : o; if (b && document.contains(b) && b.focus) try { b.focus({preventScroll: true}); } catch(e) {} }
 
 // FPL Lab exact transfer solver: a mixed-integer programme solved with HiGHS.
 // Plans up to H gameweeks: squad, starting XI, captain, transfers, banked free transfers, hits and chips.
@@ -3885,7 +3894,9 @@ function plansCompare(){
     <p class="sub">Gains are over each draft’s own planning window. Tap a row to open that draft.</p>`;
 }
 // used: this week's part of it is in the draft, so Home says so
+const HOME_PLAN = new WeakMap();   // the plan Home is talking about, for each draft
 function rememberResult(res, R = RULES, used = false){
+  HOME_PLAN.set(R, res);
   const c = R === RULES && res.set ? choiceLine(res.set) : null, tile = c && res.set.tiles.find(x => x.res === res), mine = tile && tile !== firstTile(res.set);
   R.result = {at: res.stamp || D.meta.generated, gain: res.gain, gw0: GWS[0], s: res.start || 0, hits: res.steps.reduce((s, x) => s + x.hits, 0), sig: res.sig, ft: res.ft0, late: !!res.outOfTime, used, head: c && !mine ? c.head : null,
     pairs: ["wc", "fh"].includes(res.steps[0].chip) ? null : pairsOf(res.steps[0]).map(([o, x]) => [o.id, x.id]),
@@ -4964,22 +4975,6 @@ function tidyPlans(){
   });
   if (changed) persistPlans();
   if (notes.length) state.tidyNote = notes.join(" ");
-}
-function draftGain(){
-  const base = state.squad.ids.map(id => P[id]); let d = 0;
-  for (let i = 0; i < GWS.length; i++) d += bestXI(draftSquadAt(i), i).total - bestXI(base, i).total;
-  return d - 4 * draftState().hits;
-}
-function draftBar(){
-  const i = state.pitchGw, st = draftState(), w = st.weeks[i], n = draftMoves().length;
-  if (!n) return `<div class="draftbar empty"><span><b>${esc(RULES.name)}</b>: tap any player to try a transfer. Your real squad isn’t changed.</span></div>`;
-  const gain = draftGain();
-  return `<div class="draftbar"><div><small>${esc(RULES.name)}, GW${w.gw}</small><b>${w.n} move${w.n === 1 ? "" : "s"}${w.hits ? `, −${w.hits * 4}` : ""}</b></div>
-    <div><small>Free transfers, bank</small><b>${w.left} left, ${money(w.bank)}</b></div>
-    <div><small>Next ${GWS.length} GWs</small><b class="${gain >= 0 ? "upc" : "downc"}">${gain >= 0 ? "+" : "−"}${f1(Math.abs(gain))}</b></div></div>
-    <div class="optgrid draftacts"><button class="optrow" data-draftundo="1">Undo last move</button><button class="optrow" data-draftreset="1">Reset draft</button>
-      <button class="optrow" data-draftsolve="1">Let the solver finish this</button><button class="optrow" data-draftapply="1">Make GW${GWS[0]} moves my squad</button></div>
-    ${w.bank < 0 ? `<p class="sub" style="color:var(--down)">Over budget by ${money(-w.bank)} in GW${w.gw}.</p>` : ""}`;
 }
 // the draft's moves with one more transfer in gameweek g. Changing this week's mind edits the move already there: replacing
 // someone bought this week, or bringing back someone sold this week, never uses an extra transfer.
@@ -6236,13 +6231,6 @@ function restoreFolds(){ document.querySelectorAll("details[data-fold]").forEach
 function rulesLine(r){ return ((rulesSummary(r) || "").replace(/^[,;\s]*(with your rules:)?\s*/i, "").replace(/;\s*/g, " · ") || "No rules set: the solver can sell anyone").replace(/^./, c => c.toUpperCase()); }
 function ruleCount(r){ return (r.lock.length + r.sell.length + r.buy.length + r.ban.length) + (r.hits !== "on" ? 1 : 0) + (r.defClub ? 1 : 0) + (r.gkMax ? 1 : 0) + CHIP_KEYS.filter(k => r.chips[k] && r.chips[k] !== "off" && hasChip(k)).length; }
 const fplFT = () => D.my && D.my.ft != null ? D.my.ft : null, fplBank = () => D.my && D.my.bank != null ? D.my.bank : null;
-function draftTabs(){
-  const ft = Number(state.squad.ft || 0), bank = Number(state.squad.bank || 0), f0 = fplFT(), b0 = fplBank();
-  const whatIf = (f0 != null && f0 !== ft) || (b0 != null && Math.abs(b0 - bank) > 0.01);
-  return `<div class="drafttabs"><span class="segc">${PLANS.map((p, i) => `<button data-planswitch="${i}" aria-pressed="${i === ACTIVE}">${esc(p.name.replace("Draft ", ""))}</button>`).join("")}${PLANS.length < 8 ? `<button data-plannew="copy" aria-label="New draft, copying this one's rules">+</button>` : ""}</span>
-    <span class="from">${whatIf ? `What-if: <b>${ft} FT · ${money(bank)}</b>` : `${f0 != null ? "From FPL" : "Your squad"}: <b>${ft} FT · ${money(bank)}</b>`}</span></div>`;
-}
-// the plan, week by week
 /* ---------- v6.62: the plan, this week first ---------- */
 // how often each bench role came on in the season replays (the BENCH_GK / BENCH_SLOTS measurements)
 const SUB_RATE = {gk: "about 1 week in 35", 1: "about 1 week in 4", 2: "about 1 week in 13", 3: "about 1 week in 200"};
@@ -6293,11 +6281,6 @@ function moveRole(m, o, c, res, st){
 }
 // one set of words for every move, in the plan, on the pitch and on Home. A later week's move is never "now".
 function moveWord(gain, n){ return gain >= MIN_MOVE ? {w: "Worth doing", c: "up"} : gain > 0.05 ? {w: "Small", c: "warn"} : n > 1 ? {w: "Pays for another move", c: "warn"} : {w: "No gain on its own", c: "down"}; }
-function moveLabel(m, st, n){
-  const x = moveWord(m.gain, n);
-  return Object.assign(x, {why: x.w === "Small" ? (st.ft >= 4 ? `You have ${st.ft} free transfers and can’t bank more than 5, so using one here costs little.` : "Fine to skip if you’d rather keep the transfer.")
-    : x.w === "Pays for another move" ? "On its own it loses points; it frees money for another move this week." : ""});
-}
 const gainBars = (d, t) => { const max = Math.max(0.5, ...d.map(Math.abs)), v = x => Math.abs(x) < 0.05 ? "0" : (x >= 0 ? "+" : "−") + f1(Math.abs(x));
   return `<div class="dbars" role="img" aria-label="Points this move adds each week: ${d.map((x, k) => `GW${GWW(t + k)} ${v(x)}`).join(", ")}">${d.map((x, k) => `<span><i style="height:${Math.round(18 * Math.abs(x) / max) + 2}px;background:var(--${x >= 0 ? "up" : "down"})"></i><small>${v(x)}</small><small class="gwl">GW${GWW(t + k)}</small></span>`).join("")}</div>`; };
 // a signing this plan sells again: when, for whom, and what the sale helps to buy
@@ -6316,6 +6299,7 @@ function sureText(cid){
   // nothing is said until all the re-runs are in, and under SURE_MIN finished ones is too few to call
   if (!S.done) return `<span class="sub">Checking how sure${S.tried ? `, ${S.tried} of ${S.N}` : ""}…</span>`;
   if (S.n < SURE_MIN) return `<span class="sub">${S.n ? `How sure: only ${S.n} of ${S.tried} re-runs finished in time, too few to say.` : "How sure: the re-runs didn’t finish in time, so we can’t say."}</span>`;
+  if (!k && state.exact && (state.exact.yours || []).includes(cid)) return `Your pick. We nudged the projections ${S.n} times and the solver never bought him.`;
   return `We nudged the projections ${S.n} times. He was bought in ${k === S.n ? `all ${k}` : k || "none"}.`;
 }
 // repeatable random numbers from a text seed
@@ -7257,12 +7241,12 @@ function pickProfile(k){
   if (!PROFILES[k]) return; state.wantProf = null;
   if (k === (RULES.risk || "balanced") && state.exact){ state.pitchSrc = "plan"; state.sqShow = "pitch"; softScroll(render); return; }
   const r = profRes(k);
-  if (r){ showProfile(k, r); if (!state.profBusy) sureNext(); return; }
+  if (r){ showProfile(k, r); if (!state.profBusy) solveOthers(false); return; }
   if (state.exact){   // the plan on show stays until this one is ready
     state.wantProf = k; delete state.profErr[k]; toast(`${PROFILES[k][0]} opens as soon as it’s ready`); if (state.profBusy || state.solving) drawPlans(); else solveOthers(false); return; }
   RULES.risk = k; VERDICTS = null; RULES.result = null; persistPlans(); softScroll(render);
 }
-const backTo = (el, l = ["risk", "pqtile", "pqba", "gwstep", "wipath", "planv"]) => { const k = el && el.dataset && l.find(x => el.dataset[x] != null); return k ? `[data-${k}="${el.dataset[k]}"]` : el && el.id ? "#" + el.id : null; };
+const backTo = (el, l = ["risk", "pqtile", "pqba", "gwstep", "wipath", "planv", "pqpick", "pqreps", "pqreset", "pqladder", "pqopen", "planapply", "planp", "pmenu", "ftfix", "draftmenu", "rules", "alts", "plancmp"]) => { const k = el && el.dataset && l.find(x => el.dataset[x] != null); if (el && el.matches && el.matches("details[data-fold] > summary")) return `[data-fold="${el.parentNode.dataset.fold}"] > summary`; return k ? `[data-${k}="${el.dataset[k]}"]` : el && el.id ? "#" + el.id : null; };
 const softScroll = f => { const y = window.scrollY, q = backTo(document.activeElement); f(); window.scrollTo(0, y); const b = q && $(q); if (b) b.focus({preventScroll: true}); };
 // how far a plan's total can drift from the average team's over its weeks
 const planSwing = res => Math.sqrt(res.steps.reduce((a, st) => a + weekStats(stepModel(st)).dsd ** 2, 0));
@@ -7453,7 +7437,7 @@ function plannerPage(squad, slots, links, health, source){
   const lock = gwLocked() ? `<p class="sub locknote">GW${GWS[0]} is locked${!state.pitchGw ? ": its deadline has passed, so changes here don’t count" : `, so plans start from GW${GWS[firstOpen()]}`}. ${nextNumbers()}</p>` : "";
   const back = `<div class="srcrow"><span>${show === "list" ? "Your squad" : "Your squad’s fixtures"}</span><button class="term" data-sqshow="pitch">Back to the pitch</button><button class="ibtn" data-pmenu="1" aria-label="Pitch options: chip, list view, colours and draft actions">⋯</button></div>`;
   const main = v === "table" ? seasonTable() : show === "list" ? `${back}<div class="slotlist">${slots}</div>` : show === "fx" ? `${back}${squadFixtureGrid(squad)}` : pitchView();
-  return `${statusLine(squad)}${lock}<div id="askrow">${askRow()}</div><div class="pq-body${v === "table" ? " one" : ""}"><div>${main}</div><aside aria-label="This gameweek">${sidePanel()}</aside></div>${moreFold(squad, links, health, source)}`;
+  return `${statusLine(squad)}${lock}<div id="askrow">${askRow()}</div><div class="pq-body${v === "table" ? " one" : ""}"><div>${main}</div><aside aria-label="This gameweek">${sidePanel()}</aside></div>${foldsHtml()}${moreFold(squad, links, health, source)}`;
 }
 // pitch options: chip, what's shown, colours, draft actions
 // after a choice: the sheet shows it, and the keyboard stays where it was
@@ -7475,11 +7459,11 @@ function openPitchMenu(){
 document.addEventListener("click", e => {
   const el = e.target.closest && e.target.closest("[data-look],[data-planv],[data-plankeep],[data-wkgo],[data-pitchsrc],[data-planp],[data-planswap],[data-wipath]"); if (!el) return; const d = el.dataset;
   if (d.look){ const [k, v] = d.look.split(":"); setLook(k, v); softScroll(render); if ($("#sheet").open){ openPitchMenu(); const b = $(`#sheet [data-look="${d.look}"]`); if (b) b.focus({preventScroll: true}); } else { const b = $(`[data-look="${d.look}"]`); if (b) b.focus({preventScroll: true}); } }
-  else if (d.planv){ state.planView = d.planv; if (d.planv !== "plans") state.pitchSrc = "plan"; softScroll(render); const b = $(`[data-planv="${d.planv}"]`); if (b) b.focus({preventScroll: true}); }
+  else if (d.planv){ state.planView = d.planv; if (d.planv !== "plans") state.pitchSrc = "plan"; softScroll(render); const back = d.planv !== "plans" && $(".pq-back[data-planv]"), b = back || (d.planv === "plans" && $("#askrow [data-solve],.pq-tile[aria-pressed=true]")) || $(`[data-planv="${d.planv}"]`); if (b) b.focus({preventScroll: true}); if (back) back.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "center"}); }   // opened from More, further down: go up to it
   else if (d.plankeep){ const id = +d.plankeep; if (RULES.lock.includes(id)){ clearRule(id); saveRules(); closeSheet(); render(); runSolve(); } else notMoveAct("keep", id); }
   else if (d.wkgo){ state.pitchGw = +d.wkgo; state.sqShow = "pitch"; if (d.toplan) state.pitchSrc = "plan"; softScroll(render); const b = $(`[data-wkgo="${d.wkgo}"]`); if (b) b.focus({preventScroll: true}); announce(`Gameweek ${GWS[+d.wkgo]}`); }
   else if (d.pitchsrc){ state.pitchSrc = d.pitchsrc; softScroll(render); const b = $("[data-pitchsrc]"); if (b) b.focus({preventScroll: true}); }
-  else if (d.planp) openPlanPlayer(+d.planp);
+  else if (d.planp) tapPlanPlayer(+d.planp);
   else if (d.planswap){ const id = +d.planswap; closeSheet(); state.pitchSrc = "draft"; putPlanOnPitch(false, state.pitchGw || 0); setTimeout(() => { const i = state.pitchGw || 0; if (draftIdsAt(i).includes(id)) openTransferOut(id); }, 200); }
   else if (d.wipath){ const w = whatIf(); if (!w) return; w.sel = +d.wipath; state.sqShow = "pitch"; const s = w.ex.start || 0; state.pitchSrc = "plan"; if ((state.pitchGw || 0) <= s) state.pitchGw = Math.min(GWS.length - 1, s + 1); softScroll(render); const b = $(`[data-wipath="${d.wipath}"]`); if (b) b.focus({preventScroll: true}); }
 });
@@ -7495,15 +7479,10 @@ function swingChange(res, o, c){
   return planSwing(res) - without;
 }
 const moveTop = (o, c) => `<span class="mvt"><small>${esc(o.n)} out</small><b>${dot(c.t)}${esc(c.n)}</b><small>${T[c.t].short}, ${money(c.price)}</small></span>`;
-// under the pitch: the plan as a whole, and other ways to go
-function planTimeline(res){
-  if (!res) return "";
-  const s = res.start || 0, st = res.steps[0], gain = planTotal(res) - planBaseOf(res), bal = (res.risk || "balanced") === "balanced"; res.gain = gain;
-  const sk = (res.skipped || []).filter(x => !st.buys.includes(x.c)), small = sk.length ? `<p class="sub">${bal ? "Too small to use a transfer on this week" : "Looked at, but not worth a transfer this week"}: ${sk.map(x => `${esc(x.o.n)} → ${esc(x.c.n)}${bal ? ` (${sgn(x.gain)})` : ""}`).join(", ")}.${bal ? ` Each move has to add ${f1(MIN_MOVE)} points to your team on its own.` : ""}</p>` : "";
-  return `<section class="plancard"><div class="planhead"><span>${res.H === 1 ? `GW${GWW(s)} only` : `GW${GWW(s)} to GW${GWW(s + res.H - 1)}`} · ${Math.abs(gain) < 0.05 ? "the same points as" : `<b class="${gain > 0 ? "upc" : "downc"}" style="display:inline;font-size:inherit">${f1(Math.abs(gain))} points</b> ${gain > 0 ? "better" : "worse"} than`} making no transfers, after hits${res.limit || res.rough ? ". The solver ran out of time, so this is the best plan it found, not a proven one" : ""}</span></div>
-    <div class="pillrow"><button class="pillbtn" data-alts="1" ${state.altsFor === res ? "disabled" : ""}>${state.altsFor === res ? "Finding other plans…" : "Other plans"}</button>${PLANS.filter(p => p.result).length >= 2 ? `<button class="pillbtn" data-plancmp="1">Compare drafts</button>` : ""}</div>
-    ${fold("howplan", "How these plans are made", "", `<p class="sub">The solver checks every mix of transfers, line-ups, captains and the chips you allow. Balanced takes the most points. Safe and Aggressive use the same projections, then lean towards or away from what other managers own. What a move adds is measured on your best XI, captain and bench over the plan. ${ftvNote()} ${Object.keys(sellPrices((res.sq0 || []).map(id => P[id]).filter(Boolean))).length ? "Your selling prices are used where known." : "Current prices are used; your selling prices may be a little lower."} Drafts never change your real FPL team.</p>${st.buys.length ? `<p class="sub">Treat these gains as optimistic: ${HONEST}</p>` : ""}${small}${benchLine(st)}`)}</section>
-    ${altsHtml()}`;
+// how the plans are worked out, how far to trust them, and what was looked at and left out
+function howFold(res){
+  const st = res.steps[0], bal = (res.risk || "balanced") === "balanced", sk = ladderFor(res.set) && bal ? [] : (res.skipped || []).filter(x => !st.buys.includes(x.c)), small = sk.length ? `<p class="sub">${bal ? "Too small to use a transfer on this week" : "Looked at, but not worth a transfer this week"}: ${sk.map(x => `${esc(x.o.n)} → ${esc(x.c.n)}${bal ? ` (${sgn(x.gain)})` : ""}`).join(", ")}.${bal ? ` Each move has to add ${f1(MIN_MOVE)} points to your team on its own.` : ""}</p>` : "";
+  return fold("howplan", "How these plans are made", "And how far to trust them", `<p class="sub">The solver checks every mix of transfers, line-ups, captains and the chips you allow. Balanced takes the most points. Safe and Aggressive use the same projections, then lean towards or away from what other managers own. What a move adds is measured on your best XI, captain and bench over the plan. ${ftvNote()} ${Object.keys(sellPrices((res.sq0 || []).map(id => P[id]).filter(Boolean))).length ? "Your selling prices are used where known." : "Current prices are used; your selling prices may be a little lower."} Drafts never change your real FPL team.</p>${st.buys.length ? `<p class="sub">Treat these gains as optimistic: ${HONEST}</p>` : ""}${small}${benchLine(st)}`);
 }
 // the week a new solve starts from: the plan's own while it's on show, otherwise the one on the pitch
 const solveFrom = () => { const ex = planShown(); return ex ? ex.start || 0 : planStart(); };
@@ -7524,7 +7503,7 @@ function solveBtns(){
 // the settings behind the plans, folded under them: how many weeks, the rules, and solving again
 function solveBar(){
   const n = ruleCount(RULES), v = planN();
-  return `<details class="solvebar" data-fold="solvebar"><summary><span>Over ${plural(v, "week")} · ${n ? plural(n, "rule") : "no rules"}</span><b>${state.exact ? "Change or solve again" : "Change"}</b></summary>${planOverSlider()}<div class="sb2">${solveBtns()}</div>${state.exact ? fromLine() : ""}<p class="sub">${esc(rulesLine(RULES))}.</p></details>`;
+  return `<details class="fold solvebar" data-fold="solvebar"><summary><b>Weeks and rules</b><span>Over ${plural(v, "week")}, ${n ? plural(n, "rule") : "no rules"}${state.exact ? ". Change them or solve again" : ""}</span></summary>${planOverSlider()}<div class="sb2">${solveBtns()}</div>${state.exact ? fromLine() : ""}<p class="sub">${esc(rulesLine(RULES))}.</p></details>`;
 }
 function putPlanOnPitch(only, at){
   const res = state.exact; if (!res) return;
@@ -7598,7 +7577,8 @@ function rebuildPlan(res, squads, loose = Infinity){
     if (t < loose){
       const has = id => sq.some(p => p.id === id), lost = rules.forced.find(id => !has(id)), banned = buys.find(p => rules.banned.includes(p.id));
       if (lost) return fail("keep", P[lost]); if (banned) return fail("ban", banned);
-      const buy = rules.buyBy.find(r => t >= r.t && !has(r.id)), sell = rules.sellBy.find(r => t >= r.t && has(r.id));
+      const met = (r, l, inIt) => l.some(q => q.id === r.id) || old.squad.some(p => p.id === r.id) === inIt;   // a move you've put in the draft since, which this plan never had, refuses nobody
+      const buy = rules.buyBy.find(r => t >= r.t && !has(r.id) && met(r, R.buy, true)), sell = rules.sellBy.find(r => t >= r.t && has(r.id) && met(r, R.sell, false));
       if (buy) return fail("buy", P[buy.id]); if (sell) return fail("sell", P[sell.id]);
       if (def0){ const d = count(sq, back), over = buys.find(p => back(p) && d[p.t] > Math.max(R.defClub, def0[p.t] || 0)); if (over) return fail("defence", over); }
       if (R.gkMax){ const gk = buys.find(p => p.pos === 1 && !own0.has(p.id) && p.price > R.gkMax + 1e-9); if (gk) return fail("keeper", gk); }
@@ -7737,10 +7717,11 @@ async function secondPlan(best, live = () => true, log = null){
 // rows: [{n, g, add, res}], n = 0 to 5 transfers this week, g = the plan's measure against none, never falling. Chips can't be bent to fit, so
 // there's no ladder in a Wildcard or Free Hit week. on(rows) after each one. A plan already solved is used again where it's the same question.
 const ladderTop = res => Math.min(5, res.ft0 + (planRules(res).hits === "off" ? 0 : 1));
-async function solveLadder(best, live = () => true, on = null){
+async function solveLadder(best, live = () => true, on = null, had = []){   // had: rows from a run that was interrupted
   const st = best.steps[0], base = baseOf(best); if (!base || st.chip === "wc" || st.chip === "fh") return null;
   const sq = best.sq0.map(id => P[id]), known = [best, best.alt, best.tried].filter(r => r && r.whole && !r.held && r.steps[0].buys.length && (r.steps[0].chip || "") === (st.chip || "")), rows = [{n: 0, g: 0, add: 0, res: base}], s0 = planScore(base);
   for (let n = 1; n <= ladderTop(best); n++){
+    if (had[n]){ rows.push(had[n]); continue; }
     let r = known.find(q => q.steps[0].buys.length <= n && n <= 3) || null;
     if (!r) try { r = await solveExact(sq, best.bank0, best.ft0, {rules: planRules(best), start: best.start || 0, H: best.H, sig: best.sig, chip0: st.chip, limit0: n, noRoll: true, noWhy: true, total: NEAR_TIME, live}); }
       catch(e){ if (/^(CANCELLED|DOWNLOAD)$/.test(e.message)) throw e; break; }   // out of time: the rungs so far still stand
@@ -7838,9 +7819,9 @@ function setSure(set){
 }
 function choiceLine(set){
   const first = firstTile(set), best = first.res, base = setBase(set), sec = set.tiles.find(t => t !== first && t.kind !== "none" && t.res), R = planRules(best), s = best.start || 0, own = draftMoves().filter(m => m.src !== "plan" && m.gw === GWW(s) && P[m.out] && P[m.in]);
-  const mine = set.tiles[set.sel], edited = mine && mine.res && mine.res.picked === "user" && mine.res.held;
+  const mine = set.tiles[set.sel], edited = picked(set) && mine.res.picked === "user";
   return choiceWords({late: best.outOfTime, rough: set.tiles.some(t => t.res && (t.res.rough || t.res.limit)), best: tileFacts(edited ? mine : first, base), second: sec ? tileFacts(sec, base) : null, wait: waiting(set), base: !!base, ft: best.ft0, g: GWW(s), H: best.H, hitsOff: R.hits === "off",
-    sure: setSure(set) === true, own: edited ? "We’ve worked the later weeks out again around it." : "", done: best.steps[0].chip === "wc" && !s && wcPlayed(), diff: sec ? (A, B) => teamDiffWords(best, sec.res, A, B) : null,
+    sure: setSure(set) === true, own: edited ? ownWords(set, mine.res) : "", done: best.steps[0].chip === "wc" && !s && wcPlayed(), diff: sec ? (A, B) => teamDiffWords(best, sec.res, A, B) : null,
     forced: own.length ? `Built around your ${own.length === 1 ? "move" : "moves"}: ${moveNames(own)}.` : ""});
 }
 // the small line under the tiles: what the figures are measured against, and a warning when the moves are fragile
@@ -7885,7 +7866,7 @@ function drawHead(){
   const c = choiceLine(set); if (RULES.result && RULES.result.set === undefined && !RULES.result.used && resultLive()) Object.assign(RULES.result, {head: c.head});
   if (!a || a.matches(".pq-busy,.pq-ask")) return;
   const put = (q, html) => { const e = a.querySelector(q); if (e && e.innerHTML !== html) e.innerHTML = html; };
-  put(".pq-head", c.head); put(".pq-key:last-child", choiceNote(set));
+  put(".pq-head", c.head); put(".pq-say", `${c.say}${c.more ? ` <span>${c.more}</span>` : ""}`); put(".pq-key:last-child", choiceNote(set));
 }
 
 /* tapping a tile shows that team. It's only looking: Home and the draft stay as they are until “Use this team” */
@@ -7896,21 +7877,24 @@ function pickChoice(k){
 }
 // a tile's plan swapped for another version of it (a player you picked, or the later weeks solved again); .base stays as we solved it
 function setTile(k, r){ const set = state.exact.set, t = set.tiles[k]; t.res = r; joinSet(set, r); if (set.sel === k) showResult(r, true); }
-function resetTile(){ const set = state.exact && state.exact.set, t = set && set.tiles[set.sel]; if (!t || t.res === t.base) return; joinSet(set, t.base); setTile(set.sel, t.base); softScroll(render); toast("Back to our pick"); }
+function resetTile(){ const set = state.exact && state.exact.set, t = set && set.tiles[set.sel]; if (!t || t.res === t.base) return; const home = HOME_PLAN.get(RULES) === t.res && !(RULES.result && RULES.result.used); joinSet(set, t.base); setTile(set.sel, t.base); if (home) showResult(t.base); wakeQueue(); softScroll(render); toast("Back to our pick"); }
 // once you've tapped, typed or scrolled by touch, the tiles never change places
 ["pointerdown", "keydown"].forEach(k => document.addEventListener(k, () => { const s = state.exact && state.exact.set; if (s) s.touched = true; }, {capture: true, passive: true}));
 // The second plan has been looked for: put it on its tile, or take the tile away. It goes first only while nothing's been touched
 function secondFound(set, got){
   const k = set.tiles.findIndex(t => t.state === "wait"); if (k < 0) return;
-  if (!got) set.tiles.splice(k, 1); else { set.tiles[k] = {res: got.res, base: got.res, kind: "second", state: "ok", why: got.why}; joinSet(set, got.res); got.res.sig = firstTile(set).res.sig; }
+  if (!got){ set.tiles.splice(k, 1); if (set.sel > k) set.sel--; } else { set.tiles[k] = {res: got.res, base: got.res, kind: "second", state: "ok", why: got.why}; joinSet(set, got.res); got.res.sig = firstTile(set).res.sig; }
   const ex = state.exact, here = ex && ex.set === set, free = got && got.first && !set.touched && set.sel === 0 && here && !$("#sheet").open && !typing() && (state.planView || "plans") === "plans" && state.pitchSrc !== "draft" && !planOnPitch({steps: [ex.steps[0]]});
   if (free){ [set.tiles[0], set.tiles[k]] = [set.tiles[k], set.tiles[0]]; set.tiles[0].kind = "best"; set.tiles[k].kind = "second"; const r = set.tiles[0].res; set.sure = null; showResult(r, true); rememberResult(r); softScroll(render); return; }
   if (here){ if (RULES.result && !RULES.result.used && resultLive()) rememberResult(firstTile(set).res); drawPlans(); }
 }
-/* One queue for everything worked out after the plan is on show: first what you've asked for (jobs, in the order they were asked for),
+/* One queue for everything worked out after the plan is on show: first the later weeks of a plan you've changed, then what you've asked for (jobs),
    then a Safe or Aggressive plan you're waiting for, then the second tile, then How sure. A new solve, another draft or newer
    numbers bump PROF_ID, which ends it. Only How sure ever runs two at a time. */
-function queueJob(run, first = true){ const set = state.exact && ensureSet(state.exact); if (!set) return; if (first) set.jobs.unshift(run); else set.jobs.push(run); SURE_ID++; solveOthers(false); }
+function queueJob(run, first = true){ const set = state.exact && ensureSet(state.exact); if (!set) return; if (first) set.jobs.unshift(run); else set.jobs.push(run); wakeQueue(); }
+// a loop that's already going takes the new work itself: starting another would throw away what it's in the middle of
+function wakeQueue(){ SURE_ID++; if (!(state.profBusy && state.profBusy.id === PROF_ID && !state.solving)) solveOthers(false); }
+const leftOver = () => { const ex = state.exact, set = ex && ex.set; return !!set && !state.solving && !(state.profBusy && state.profBusy.id === PROF_ID) && ex.stamp === D.meta.generated && (waiting(set) || !!set.jobs.length || !!settleDue(set)); };
 async function solveOthers(fresh = true){
   const R = RULES, id = ++PROF_ID; if (fresh) state.profErr = {}; if (!state.exact) return;
   const s = state.exact.start || 0, tried = new Set(), mine = () => PROF_ID === id && RULES === R && !state.solving && !!state.exact && state.exact.stamp === D.meta.generated;
@@ -7918,17 +7902,18 @@ async function solveOthers(fresh = true){
     if (!mine()) break;
     const ex = state.exact, set = ensureSet(ex), here = () => mine() && state.exact.set === set, now = R.risk || "balanced", can = k => k !== now && !profRes(k, R) && !state.profErr[k] && !tried.has(k);
     const want = state.wantProf && can(state.wantProf) ? state.wantProf : null, open = foldOpen("pqmore") && foldOpen("pqrisk") ? PROF_KEYS.find(can) : null;
+    const due = settleDue(set); if (due){ state.profBusy = {id, k: null}; await settleTile(set, due, here); continue; }
     if (set.jobs.length){ const run = set.jobs.shift(); state.profBusy = {id, k: null};
       try { await run(here); } catch(e){ if (!mine()) break; if (e.message === "DOWNLOAD") toast("Couldn’t download the solver. Check your connection and try again."); } continue; }
-    if (want || (open && !waiting(set))){ const k = want || open, sq = ex.sq0.map(x => P[x]).filter(Boolean), Rk = withRisk(R, k), sig = planSig(Rk, s), live = () => mine() && !set.jobs.length && !sigDiff(sig, planSig(withRisk(R, k), s)).length; tried.add(k);
+    if (want || (open && !waiting(set))){ const k = want || open, sq = ex.sq0.map(x => P[x]).filter(Boolean), Rk = withRisk(R, k), sig = planSig(Rk, s), same = () => !sigDiff(sig, planSig(withRisk(R, k), s)).length, live = () => mine() && !set.jobs.length && !settleDue(set) && same(); tried.add(k);
       state.profBusy = {id, k}; drawPlans(); drawRisk();
-      try { const r = await solveExact(sq, ex.bank0, ex.ft0, {rules: Rk, start: s, sig, live}); if (!live()) break; ensureSet(r); profSet(R)[k] = r;
+      try { const r = await solveExact(sq, ex.bank0, ex.ft0, {rules: Rk, start: s, sig, live}); if (!mine()) break; if (!same()){ tried.delete(k); continue; } ensureSet(r); profSet(R)[k] = r;
         if (state.wantProf === k){ state.wantProf = null; state.profBusy = {id, k: null}; showProfile(k, r); announce(`${PROFILES[k][0]} plan ready`); } }
-      catch(e){ if (!mine()) break; if (set.jobs.length){ tried.delete(k); continue; } if (!live()) break;
+      catch(e){ if (!mine()) break; if (set.jobs.length || settleDue(set)){ tried.delete(k); continue; } if (!live()) break;
         state.profErr[k] = String(e.message || e); if (state.wantProf === k){ state.wantProf = null; toast(`We couldn’t find ${k === "aggressive" ? "an aggressive" : k === "balanced" ? "a balanced" : "a safe"} plan this time`); } }
       continue; }
-    if (waiting(set)){ state.profBusy = {id, k: null, second: true}; const live = () => here() && !set.jobs.length && !(state.wantProf && can(state.wantProf)); let got = null;
-      try { got = await secondPlan(firstTile(set).res, live); } catch(e){ if (!mine()) break; if (e.message === "CANCELLED") continue; }
+    if (waiting(set)){ state.profBusy = {id, k: null, second: true}; const live = () => here() && !set.jobs.length && !settleDue(set) && !(state.wantProf && can(state.wantProf)); let got = null;
+      try { got = await secondPlan(firstTile(set).base, live); } catch(e){ if (!mine()) break; if (e.message === "CANCELLED") continue; }
       if (!live()) continue; secondFound(set, got); continue; }
     break;
   }
@@ -7994,19 +7979,20 @@ function pillWords(rows, c){
 let PILL_ID = 0;
 function fillPills(){
   const id = ++PILL_ID, next = () => { if (id !== PILL_ID) return; const el = document.querySelector("[data-pqpill]:empty"), res = state.exact, c = el && P[+el.dataset.pqpill]; if (!el || !res) return;
-    if (!res.steps[0].buys.includes(c)) return; const w = pillWords(rowsFor(res, c), c); el.innerHTML = w || "More"; setTimeout(next, 16); };
+    if (!res.steps[0].buys.includes(c)) return; rowsFor(res, c); drawReps(res, c); setTimeout(next, 16); };
   setTimeout(next, 60);
 }
-// What a row holds when it's opened. The tiles of other players go first here (rows: replaceRows, best first)
-function rowBody(res, st, o, c, n){
-  const m = moveImpact(res, st, o, c), stay = shortStay(res, st, c), first = st.t === (res.start || 0), role = [stay && stay.text, moveRole(m, o, c, res, st)].filter(Boolean).join(" "), risk = res.risk || "balanced", lean = risk !== "balanced" && m.gain < MIN_MOVE && (risk === "safe" ? -1 : 1) * swingChange(res, o, c) >= 0.2, adds = Math.abs(m.gain) < 0.05 ? "Adds nothing" : m.gain > 0 ? `Adds ${f1(m.gain)}` : `Takes ${f1(-m.gain)}`;
-  return `<div class="pq-rb">${role ? `<p>${role}</p>` : ""}<p>${adds} ${m.gain < -0.05 ? "from" : "to"} your team over the plan${n > 1 ? ", with the other moves already made" : ""}${lean ? `. It’s here because it ${risk === "safe" ? "keeps you closer to the average team" : "moves you further from the average team, up or down"}` : m.gain < -0.05 && n > 1 ? ". It’s here to pay for them" : ""}.</p>${gainBars(stay ? m.weeks.slice(0, stay.n) : m.weeks, st.t)}
+// What a row holds when it's opened: other players for this move (this week only), what the move does, and how sure we are
+function rowBody(res, st, o, c, n, own){
+  const m = moveImpact(res, st, o, c), stay = shortStay(res, st, c), first = st.t === (res.start || 0), role = [stay && stay.text, moveRole(m, o, c, res, st)].filter(Boolean).join(" "), risk = res.risk || "balanced", lean = risk !== "balanced" && m.gain < MIN_MOVE && (risk === "safe" ? -1 : 1) * swingChange(res, o, c) >= 0.2, adds = Math.abs(m.gain) < 0.05 ? "Adds nothing" : m.gain > 0 ? `Adds ${f1(m.gain)}` : `Takes ${f1(-m.gain)}`, yours = (res.yours || []).includes(c.id), tag = first && outTag(c);
+  return `<div class="pq-rb">${own ? `<p>You drafted this one yourself, so the plan is built around it.</p><div class="pillrow"><button class="pillbtn" data-pqown="${c.id}">Change this move</button></div>` : first ? `<div data-pqbox="${c.id}">${repsHtml(res, o, c)}</div>` : ""}
+    ${tag && c.st === "d" ? `<p class="downc">${esc(c.n)} has ${anNum(pct(fplChance(c)))} chance of playing. Check before the deadline.</p>` : ""}${role ? `<p>${role}</p>` : ""}<p>${adds} ${m.gain < -0.05 ? "from" : "to"} your team over the plan${n > 1 ? ", with the other moves already made" : ""}${lean ? `. It’s here because it ${risk === "safe" ? "keeps you closer to the average team" : "moves you further from the average team, up or down"}` : m.gain < -0.05 && n > 1 ? ". It’s here to pay for them" : ""}.</p>${gainBars(stay ? m.weeks.slice(0, stay.n) : m.weeks, st.t)}
     ${first ? `<p data-surefor="${c.id}">${sureText(c.id)}</p>` : waitLine(c, GWW(st.t), "Check his news before you make it.")}
-    <div class="pillrow"><button class="pillbtn" data-open="${c.id}">About ${esc(c.n)}</button><button class="pillbtn" data-notmove="${o.id}:${c.id}">Not this move</button></div></div>`;
+    <div class="pillrow"><button class="pillbtn" data-open="${c.id}">About ${esc(c.n)}</button>${yours || own ? "" : `<button class="pillbtn" data-notmove="${o.id}:${c.id}">Not this move</button>`}</div></div>`;
 }
 function moveRow(res, st, o, c, n, g = null){
-  const m = moveImpact(res, st, o, c), first = st.t === (res.start || 0), known = first && rowsKnown(res, c), pill = known ? pillWords(known, c) || "More" : "";
-  return `<details class="pq-row" data-fold="pqrow${first ? "" : st.t + "-"}${o.id}"><summary>${shirt(c.t, 38)}<span class="pq-rt"><small>${esc(o.n)} out</small><b>${esc(c.n)}</b></span><small class="pq-rn">${T[c.t].short}, ${money(c.price)}. ${rowNote(res, st, o, c, m, g)}</small>${first ? `<span class="pq-pill" data-pqpill="${c.id}">${pill}</span>` : ""}<i class="pq-chev" aria-hidden="true">›</i></summary>${rowBody(res, st, o, c, n)}</details>`;
+  const m = moveImpact(res, st, o, c), first = st.t === (res.start || 0), key = `pqrow${first ? "" : st.t + "-"}${o.id}`, own = first && ownMove(st, c), known = first && !own && (rowsKnown(res, c) || (foldOpen(key) && rowsFor(res, c))), pill = known ? pillWords(known, c) || "More" : "";
+  return `<details class="pq-row" data-fold="${key}"><summary>${shirt(c.t, 38)}<span class="pq-rt"><small>${esc(o.n)} out</small><b>${esc(c.n)}</b></span><small class="pq-rn">${T[c.t].short}, ${money(c.price)}. ${rowNote(res, st, o, c, m, g)}</small>${own ? `<span class="pq-pill">Yours</span>` : first ? `<span class="pq-pill" data-pqpill="${c.id}">${pill}</span>` : ""}<i class="pq-chev" aria-hidden="true">›</i></summary>${rowBody(res, st, o, c, n, own)}</details>`;
 }
 const listNames = l => l.map(p => esc(p.n)).join(", ");
 function bigChipMoves(st){
@@ -8024,7 +8010,7 @@ function movesPanel(res){
   else if (!n) body = `<p class="pq-gh"><span>No moves in GW${g}</span></p><p class="pq-plain">You’d have ${plural(res.steps[1] ? res.steps[1].ft : ftLeft(res.steps), "free transfer")} in GW${g + 1}.</p>`;
   else { const G = moveGroups(res), gains = G.groups.length > 1 && !G.list ? groupGains(res, G.groups) : null;
     body = G.groups.map((q, k) => `<div class="pq-g">${n > 1 && !(G.groups.length === 1 && !q.together) ? `<p class="pq-gh"><span>${q.together ? GROUP_SAY(q.pairs.length) : q.pairs.length > 1 ? "On their own" : "On its own"}</span>${gains ? `<span>${pqGain(gains[k])} this week</span>` : ""}</p>` : ""}${q.pairs.map(([o, c]) => moveRow(res, st, o, c, n, q)).join("")}</div>`).join(""); fillPills(); }
-  const back = mine && mine.res !== mine.base ? `<button class="term" data-pqreset="1">Back to our pick</button>` : "";
+  const back = picked(set) ? `<button class="term pq-back" data-pqreset="1">${mine.kind === "none" ? "Back to no transfer" : "Back to our pick"}</button>` : "";
   return `<section class="pq-moves" aria-label="${big ? CHIP_LONG[st.chip] : n ? `Your ${plural(n, "move")}` : "No moves"}">${back}${body}${capWords(st, res.risk)}</section>`;
 }
 function actHtml(res){
@@ -8039,17 +8025,24 @@ function laterPanel(res, st){
   return `<section class="pq-moves" aria-label="GW${g}, provisional"><p class="pq-gh"><span>GW${g}, for now</span></p>${big ? bigChipMoves(st) : ps.length ? ps.map(([o, c]) => moveRow(res, st, o, c, ps.length)).join("") : `<p class="pq-plain">No transfer.</p>`}${st.hits ? `<p class="pq-plain">Costs −${4 * st.hits}.</p>` : ""}${capWords(st, res.risk)}</section>
     <div class="pq-act"><button class="secbtn" data-wkgo="${s}">Back to GW${GWW(s)}</button><p class="pq-key">This changes as news comes in. <button class="term" data-solvefrom="${st.t}">Plan from GW${g} instead</button></p></div>`;
 }
-/* the old pieces, in one fold until each has its new place: alerts, other ways to look, Safe and Aggressive, weeks and rules, all six weeks, the average team, other plans, links */
+/* three folds under the button: what each extra transfer adds, all six weeks, and More with everything else in one flat list */
+function foldsHtml(){
+  const ex = state.exact, set = ex && ensureSet(ex), all = ex && planOnPitch(ex), H = ex ? ex.H : GWS.length, s = ex ? ex.start || 0 : 0;
+  return `${set && ladderFor(set) ? fold("pqladder", "What each extra transfer adds", "", `<div id="pqladder">${ladderHtml(set)}</div>`) : ""}
+    ${fold("pqweeks", ex ? H === 1 ? "The week ahead" : `All ${nWord(H)} weeks` : "Week by week", "", `${weekStrip()}${ex ? `<div class="pillrow">${all ? `<button class="secbtn" disabled>In ${esc(RULES.name)} ${icon("ok")}</button>` : `<button class="secbtn" data-planapply="1">Put all ${nWord(H)} weeks on my draft</button>`}</div>` : ""}`)}`;
+}
 function moreFold(squad, links, health, source){
-  const ex = state.exact, v = state.planView, seg3 = ex ? `<div class="segc pvseg" role="group" aria-label="Planner view">${[["plans","Plans"],["if","What if"],["table","Season table"]].map(([k, l]) => `<button data-planv="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>` : "";
-  const later = ex && ex.steps.slice(1).some(x => x.t < GWS.length && (x.buys.length || x.chip)), all = ex && planOnPitch(ex);
+  const ex = state.exact, v = state.planView, row = (at, ic, t, sub, on = "") => `<button class="optrow chlink" ${at}${on}>${icon(ic)} <span><b>${t}</b><small>${sub}</small></span></button>`, al = squadAlerts(squad);
   return `<details class="fold pq-more" data-fold="pqmore"><summary><b>More</b><span>Alerts, weeks and rules, other plans, chips</span></summary>
-    <div class="sqal">${alertsHome()}</div>${seg3}
-    ${ex ? fold("pqrisk", "Safer or bolder", PROFILES[RULES.risk || "balanced"][0], `<div id="pqrisk">${planCards()}</div>${profLine(ex)}`) : ""}
+    <div class="pq-al"><b>Alerts</b>${al.length ? `<span class="achips">${alertChips(al)}</span>` : `<span class="sub">Nothing urgent: no flags, bans or price falls in your squad.</span>`}</div>
     ${solveBar()}
-    ${fold("pqweeks", "All six weeks", "", `${weekStrip()}${ex && (later || !all) ? `<div class="pillrow">${all ? `<button class="pillbtn on" disabled>All six weeks are in ${esc(RULES.name)}</button>` : `<button class="secbtn" data-planapply="1">Put all six weeks on my draft</button>`}</div>` : ""}`)}
-    ${fold("pqavg", "You against the average team", "", `<div class="pcv">${curveBlock(weekModel(state.pitchGw || 0))}</div>`)}
-    ${ex ? planTimeline(ex) : ""}${links}${health}${source}</details>`;
+    ${ex ? fold("pqrisk", "Safer or bolder", PROFILES[RULES.risk || "balanced"][0], `<div id="pqrisk">${planCards()}</div>${profLine(ex)}`) : ""}
+    ${ex ? row(`data-planv="if"`, "alert", "What if", "One of your best players is ruled out after this week", ` aria-pressed="${v === "if"}"`) + row(`data-planv="table"`, "eye", "Season table", "Every player in the plan, week by week", ` aria-pressed="${v === "table"}"`)
+      + row(`data-alts="1"`, "swap", state.altsFor === ex ? "Finding other plans…" : "Other plans", "The next two that start differently", state.altsFor === ex ? " disabled" : "") + altsHtml() : ""}
+    ${ex && PLANS.filter(p => p.result).length >= 2 ? row(`data-plancmp="1"`, "users", "Compare drafts", "Side by side") : ""}
+    ${links}
+    ${fold("pqavg", "You against the average team", "Your points and theirs, week by week", `<div class="pcv">${curveBlock(weekModel(state.pitchGw || 0))}</div>`)}
+    ${ex ? howFold(ex) : ""}${health}${source}</details>`;
 }
 // open a fold inside More (and More itself) and bring it into view
 function openMore(key){
@@ -8065,6 +8058,188 @@ document.addEventListener("click", e => {
   else if (d.pqreset) resetTile();
   else if (d.pqopen) openMore(d.pqopen);
 });
+
+/* ---------- v6.78: other players for a move, the ones you pick, and what each extra transfer adds ---------- */
+/* Every other player for a move is judged by the whole plan with him in it (replaceRows). The gaps are first worked out with the later
+   weeks held; for the tiles on show the later weeks are then solved again (askGaps), which can only bring a gap down. */
+const GAP_TRIES = 3, GAPS_ASKED = new WeakMap(), ERRS_OF = new WeakMap();   // GAP_TRIES: at most this many are solved again for one row
+const ownMove = (st, c) => draftMoves().some(m => m.src !== "plan" && m.in === c.id && m.gw === GWW(st.t));
+const picked = set => { const t = set && set.tiles[set.sel]; return !!t && !!t.res && t.res !== t.base; };
+// the three on show: the one the plan holds, then the next two
+const repList = (rows, c) => [...rows.filter(r => r.p === c), ...rows.filter(r => r.p !== c && !r.error && !r.keep).slice(0, 2)];
+const overWks = H => `over ${nWord(H)}`;
+const fxSay = (p, g) => { const fs = FX[p.t][g] || []; return fs.length ? fs.map(f => `${T[f.opp].name} ${f.home ? "at home" : "away"}`).join(" and ") : "no match"; };
+// the plan's own measure can put someone just ahead of the player we chose: say so, and why he isn't in the plan if we know
+function topNote(res, o, c, rows){
+  const top = rows[0], mine = rows.find(r => r.p === c), set = res.set, t = set && set.tiles[set.sel]; if (!mine || !top || top.p === c || mine.gap < 0.005) return "";
+  const by = mine.gap < LEVEL_PTS ? "just ahead" : `${f1(mine.gap)} ahead`; if (top.keep) return `Keeping ${esc(top.p.n)} comes out ${by}.`;
+  const ours = t && t.base.steps[0].buys.includes(c), st = top.res.steps[0], small = ours && st.buys.length > 1 && (res.risk || "balanced") === "balanced" && pairsOf(st).some(([a, b]) => { const g = moveImpact(top.res, st, a, b).gain; return g < MIN_MOVE && g > 0; });
+  return `${esc(top.p.n)} comes out ${by}${small ? `, but one of your moves would then add under the ${f1(MIN_MOVE).replace(".0", "")} points we ask of each` : ""}.`;
+}
+function repsHtml(res, o, c){
+  const rows = rowsKnown(res, c); if (!rows) return `<p>Looking at other players…</p>`;
+  const l = repList(rows, c), H = res.H, g = GWW(res.start || 0), note = topNote(res, o, c, rows);
+  if (l.length < 2) return `<p>Nobody else fits this move with the rest of your plan as it is.</p><div class="pillrow"><button class="pillbtn" data-pqreps="${c.id}">All replacements</button></div>`;
+  return `<p>Judged on your whole team${H > 1 ? ` over ${nWord(H)} weeks` : ""}, not his points alone.${note ? ` ${note}` : ""}</p>
+    <div class="pq-reps" role="group" aria-label="Who comes in for ${esc(o.n)}">${l.map(r => { const p = r.p, on = p === c, w = gapWord(r);
+      return `<button class="pq-rep" data-pqpick="${c.id}:${p.id}" aria-pressed="${on}" aria-label="${esc(p.n)}, ${p.price.toFixed(1)} million, ${esc(fxSay(p, g))}, ${f1(r.now)} this week${H > 1 ? `, ${f1(r.window)} over ${nWord(H)} weeks` : ""}, ${w.toLowerCase()}">
+        <b>${on ? icon("ok") : ""}<span>${esc(p.n)}</span></b><small class="pr">${money(p.price)}</small><span class="fx">${fxChips(p, g)}</span><small><b>${f1(r.now)}</b> this week</small>${H > 1 ? `<small><b>${f1(r.window)}</b> ${overWks(H)}</small>` : ""}<em class="${r.gap < LEVEL_PTS ? "lv" : ""}">${w}</em></button>`; }).join("")}</div>
+    <div class="pillrow"><button class="pillbtn" data-pqreps="${c.id}">All replacements</button></div>`;
+}
+// the tiles and the pill of one row drawn again, without touching the rest of the page
+function drawReps(res, c){
+  if (planShown() !== res) return; const rows = rowsKnown(res, c), pr = pairsOf(res.steps[0]).find(p => p[1] === c), box = $(`[data-pqbox="${c.id}"]`), pill = $(`[data-pqpill="${c.id}"]`); if (!rows || !pr) return;
+  if (pill) pill.innerHTML = pillWords(rows, c) || "More"; if (!box) return;
+  const q = box.contains(document.activeElement) ? backTo(document.activeElement) : null; box.innerHTML = repsHtml(res, pr[0], c); const t = q && box.querySelector(q); if (t) t.focus({preventScroll: true});
+}
+// the gaps on show made exact, one at a time, after anything more pressing
+function askGaps(res, c){
+  const set = res.set, done = GAPS_ASKED.get(res) || GAPS_ASKED.set(res, new Set()).get(res); if (!set || done.has(c.id)) return;
+  const next = () => { const rows = rowsKnown(res, c); return rows && repList(rows, c).find(r => r.held && !r.exact && !r.failed && r.gap >= LEVEL_PTS && r.gap <= BEHIND_MAX); }; if (!next()) return; done.add(c.id); let n = 0;
+  const job = async here => { const live = () => here() && !settleDue(set) && state.exact === res; for (let r; n < GAP_TRIES && live() && (r = next()); n++){
+      try { await exactRow(r, live); } catch(e){ if (!live()) break; if (e.message === "DOWNLOAD") throw e; r.failed = true; }
+      ROWS_OF.get(res).set(c.id, rankRows(rowsKnown(res, c))); drawReps(res, c); }
+    if (!live() && n < GAP_TRIES && next()){ if (here() && state.exact === res) set.jobs.push(job); else done.delete(c.id); } };
+  queueJob(job, false);
+}
+// opening a move's row is what fills in its other players
+document.addEventListener("toggle", e => { const d = e.target; if (!d.open || !d.matches || !d.matches("details.pq-row")) return; const box = d.querySelector("[data-pqbox]"), res = planShown(), c = box && P[+box.dataset.pqbox]; if (!c || !res || !res.steps[0].buys.includes(c)) return;
+  rowsFor(res, c); if (!box.querySelector(".pq-rep")) drawReps(res, c); askGaps(res, c); }, true);
+
+/* picking a player: the plan on show gets him at once, then the later weeks are solved again around this week's team */
+function pickReplacement(xid, yid){
+  const ex = planShown(), set = ex && ensureSet(ex), x = P[xid], y = P[yid], st = ex && ex.steps[0]; if (!set || !x || !y || x === y || !st.squad.includes(x)) return;
+  const old = rowsKnown(ex, x), row = old && old.find(r => r.p === y && !r.error), q = row ? row.res : swapIn(ex, x, y), t = set.tiles[set.sel], sheet = $("#sheet"), side = sheet.open && sheet.classList.contains("side"), inSheet = sheet.contains(document.activeElement) || (sheet.open && !side);
+  if (q.error){ toast(`${y.n} can’t come in: ${whyWords(ex, x, {p: y, error: q.error, who: q.who})}.`); return; }
+  state.pqUndo = {R: RULES, stamp: ex.stamp, snap: setSnap(set), result: RULES.result, home: HOME_PLAN.get(RULES)}; set.touched = true;
+  const same = q === t.base || samePlan(q, t.base);
+  // yours: the players in it that aren't our pick's. “Use this team” saves those as your own moves
+  const r = same ? t.base : {...q, set: null, sig: ex.sig, stamp: ex.stamp, picked: "user", yours: q.steps[0].buys.filter(p => !t.base.steps[0].buys.includes(p)).map(p => p.id), settling: q.steps.length > 1 && !(row && row.exact && !q.cut), unsettled: false};
+  if (old && !rowsKnown(r, y)){ const own = new Set(ex.sq0), nu = rankRows(old.filter(w => !w.error).map(w => ({...w, keep: own.has(w.p.id) && w.p !== y, ...(w.p === y ? {res: r, held: false, score: planScore(r)} : {})}))); (ROWS_OF.get(r) || ROWS_OF.set(r, new Map()).get(r)).set(y.id, nu); }
+  t.res = r; joinSet(set, r); state.pitchGw = r.start || 0; state.sqShow = "pitch"; state.planView = "plans"; showResult(r, !!(RULES.result && RULES.result.used)); softScroll(render);   // Home follows, unless it already shows a team you’ve used
+  const pr = pairsOf(r.steps[0]).find(([, c]) => c === y), d = pr && $(`[data-fold="pqrow${pr[0].id}"]`), to = (d && (d.open && d.querySelector(".pq-rep[aria-pressed=true]") || d.querySelector("summary"))) || $(".pq-tile[aria-pressed=true]") || $("[data-pqreset]");
+  if (side) openReplace(y.id, "pick"); else if (sheet.open){ SHEET_OPENER = to; closeSheet(); } if (to && !inSheet) to.focus({preventScroll: true});
+  const msg = `${r.steps[0].buys.includes(y) ? `${y.n} in for ${x.n}` : `Keeping ${y.n}`}: ${f1(weekPts(r))} points this week.`; actionToast(msg, "Undo", "pqundo"); announce(msg);
+  if (r.settling) wakeQueue();
+}
+function undoPick(){
+  const u = state.pqUndo, ex = state.exact; state.pqUndo = null; $("#toast").classList.remove("on", "act"); if (!u || u.R !== RULES || !ex || u.stamp !== D.meta.generated || ex.set !== u.snap.set) return;
+  setBack(u.snap); showResult(u.snap.set.tiles[u.snap.set.sel].res, true); RULES.result = u.result; if (u.home) HOME_PLAN.set(RULES, u.home); persistPlans(); softScroll(render); const t = $(".pq-tile[aria-pressed=true]"); if (t) t.focus({preventScroll: true}); toast("Put back as it was"); wakeQueue();
+}
+// the later weeks of a plan you've changed, solved again. This week's team stays exactly as you left it
+const settleDue = set => set.tiles.map(t => t.res).find(r => r && r.settling) || null;
+async function settleTile(set, r, here){
+  const at = () => set.tiles.findIndex(t => t.res === r), live = () => here() && at() >= 0; let got = null, lost = false;
+  try { got = await settleLater(r, live); } catch(e){ if (!live()) return; r.settling = false; r.unsettled = true; lost = e.message === "DOWNLOAD"; }
+  if (!live()) return;
+  if (got && got !== r){   // r keeps its flag: if Undo brings it back, its later weeks are solved again
+    Object.assign(got, {picked: "user", yours: r.yours, settling: false, sig: r.sig, stamp: r.stamp}); const y = ROWS_OF.get(r); if (y){ const m = new Map(); y.forEach((rows, id) => { if ((r.yours || []).includes(id)) m.set(id, rankRows(rows.map(w => w.p.id === id ? {...w, res: got, score: planScore(got)} : w))); }); ROWS_OF.set(got, m); }
+    set.tiles[at()].res = got; joinSet(set, got); const k = got.risk || "balanced"; if (profSet()[k] === r) profSet()[k] = got;
+    if (HOME_PLAN.get(RULES) === r) rememberResult(got, RULES, !!(RULES.result && RULES.result.used));
+    if (state.exact === r){ state.exact = got; state.whatIf = null; state.alts = null; VERDICTS = null; const sh = $("#sheet"); if (typing() || DND.active || (sh.open && !sh.classList.contains("side"))) softRender(); else softScroll(render); }
+  } else { r.settling = false; drawHead(); }
+  if (lost) toast("Couldn’t download the solver. Check your connection and try again.");
+}
+// the line under “Your version of 2 transfers”
+function ownWords(set, r){
+  if (r.settling) return "Working the later weeks out again around it…";
+  const t = set.tiles.find(x => x.kind === "best"), d = planScore(t.base) - planScore(r), by = Math.abs(d) < LEVEL_PTS ? "level with" : d > 0 ? `${f1(d)} behind` : `${f1(-d)} ahead of`, how = `It’s ${by} our pick${r.H > 1 ? ` over ${nWord(r.H)} weeks` : ""}.`;
+  return r.unsettled ? `We couldn’t work the later weeks out again, so treat them as a guide.` : r.H > 1 ? `${how} The later weeks are worked out again around it.` : how;
+}
+
+/* everyone who could come in for a player: the sheet behind “All replacements” and a tap on the pitch */
+Object.assign(state, {rq: "", rqN: 20, rqAny: false, rqX: null});
+// why someone can't come in this week, in words
+function whyWords(res, x, r){
+  const w = r.who ? r.who.n : ""; switch (r.error){
+    case "money": { const d = r.p.price - spendOn(res, x); return d >= 0.05 ? `${money(d)} short` : "the money doesn’t add up"; }
+    case "club": return `you have three from ${T[r.p.t].name}`; case "twice": return "already in your team"; case "ban": return "your rules never buy him"; case "keep": return `your rules keep ${w}`; case "buy": return `your rules need ${w}`;
+    case "sell": return `your rules sell ${w}`; case "defence": return "over your limit of defenders from one club"; case "keeper": return "over your keeper price limit"; case "hits": return `another transfer would cost −4, and your rules allow ${planRules(res).hits === "one" ? "one hit" : "no hits"}`; case "freehit": return "too little left for your Free Hit"; }
+  return "doesn’t fit your other moves";
+}
+const spendOn = (res, x) => { const st = res.steps[0]; return +(st.bank + (st.buys.includes(x) ? x.price : sellPriceOf(x) || x.price)).toFixed(1); };
+// the sale that pays for him, if the money isn't there without it
+function needsSale(res, x, y){
+  const ps = pairsOf(res.steps[0]).filter(([, c]) => c !== x), sale = p => tenths(sellPriceOf(p) || p.price), me = pairsOf(res.steps[0]).find(([, c]) => c === x), gap = tenths(y.price) - tenths(res.bank0) - sale(me ? me[0] : x), nets = ps.map(([o, c]) => [o, sale(o) - tenths(c.price)]).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]);
+  return gap > 0 && nets.length && nets.slice(1).reduce((a, q) => a + q[1], 0) < gap ? nets[0][0] : null;
+}
+function replaceList(res, x, any, q){
+  let rows = rowsFor(res, x); const found = p => !q || nameMatch(p, q) || clubMatch(T[p.t], q);
+  if (q){ const more = replaceRows(res, x, {find: found}).filter(r => !rows.some(o => o.p === r.p)); if (more.length){ rows = rankRows([...rows, ...more]); ROWS_OF.get(res).set(x.id, rows); } }
+  if (!any) return rows.filter(r => found(r.p));
+  const m = ERRS_OF.get(res) || ERRS_OF.set(res, new Map()).get(res); if (!m.has(x.id)) m.set(x.id, replaceRows(res, x, {all: true}).filter(r => r.error));
+  return [...rows, ...m.get(x.id).filter(e => !rows.some(r => r.p === e.p))].filter(r => found(r.p)).sort((a, b) => b.window - a.window);
+}
+function replaceRow(res, x, r){
+  const p = r.p, H = res.H, s = res.start || 0, on = p === x, w = r.error ? esc(whyWords(res, x, r)) : gapWord(r), pay = !r.error && !r.keep && !on ? needsSale(res, x, p) : null, say = r.error ? w : on ? (res.sq0.includes(p.id) ? "In your team" : "In this plan") : r.keep ? "Yours already, so one transfer fewer" : pay ? `Only if you also sell ${esc(pay.n)}` : "", tag = outTag(p);
+  const strip = Array.from({length: Math.min(6, LONG.length - s)}, (_, k) => { const g = GWW(s + k), fs = FX[p.t][g] || []; return `<i class="d${fxGrade(p, g)}">${fs.length ? fs.map(f => f.home ? T[f.opp].short : T[f.opp].short.toLowerCase()).join(" ") : "–"}</i>`; }).join("");
+  const body = `${shirt(p.t, 34)}<span class="nm"><b>${on ? icon("ok") : ""}${esc(p.n)}</b><small>${T[p.t].short}, ${money(p.price)}${tag ? ` <span class="downc">${tag[1]}</span>` : ""}</small></span><span class="pt"><b>${f1(r.now)}</b><small>this week</small></span>${H > 1 ? `<span class="pt"><b>${f1(r.window)}</b><small>${overWks(H)}</small></span>` : ""}<span class="six" aria-hidden="true">${strip}</span>${say || !r.error ? `<span class="gp"><em class="${!r.error && r.gap < LEVEL_PTS ? "lv" : ""}">${r.error ? "" : w}</em>${say ? `<small>${say}</small>` : ""}</span>` : ""}`;
+  return `<li>${r.error || on ? `<div class="pq-rrow ${on ? "on" : "no"}">${body}</div>` : `<button class="pq-rrow" data-pqpick="${x.id}:${p.id}" aria-label="${esc(p.n)}, ${p.price.toFixed(1)} million, ${esc(fxSay(p, GWW(s)))}, ${f1(r.now)} this week${H > 1 ? `, ${f1(r.window)} over ${nWord(H)} weeks` : ""}, ${w.toLowerCase()}${say ? `. ${say}` : ""}">${body}</button>`}</li>`;
+}
+function openReplace(id, mode = ""){
+  const ex = planShown(), x = P[id], st = ex && ex.steps[0], sh = $("#sheet"); if (!x) return;
+  if (!st || !st.squad.includes(x) || st.chip === "wc" || st.chip === "fh"){ if (mode) closeSheet(); return; }
+  if (!mode) Object.assign(state, {rq: "", rqN: 20, rqAny: false}); if (mode === "pick") Object.assign(state, {rq: "", rqN: 20}); state.rqX = id;
+  const s = ex.start || 0, g = GWW(s), pr = pairsOf(st).find(([, c]) => c === x), q = norm(state.rq), rows = replaceList(ex, x, state.rqAny, q), list = rows.slice(0, state.rqN), ok = rowsFor(ex, x).filter(r => !r.error), n = st.buys.length + 1, hit = Math.max(0, n - ex.ft0) > st.hits;
+  const cost = pr ? "" : `This would be your ${n === 1 ? "first" : ord(n)} transfer in GW${g}${hit ? ", and it costs −4" : ""}.`, near = ok.length > 1 && ok[1].gap < LEVEL_PTS && !ok[0].keep && !ok[1].keep ? `${esc(ok[0].p.n)} or ${esc(ok[1].p.n)}: too close to call.` : "", yours = x.pos && st.squad.filter(p => p !== x && p.pos === x.pos && q && nameMatch(p, q))[0];
+  const nobody = yours ? `${esc(yours.n)} is already in this team.` : !q ? "Nobody else fits with the rest of your plan as it is. Tap Any price to see why." : !state.rqAny ? "Nobody by that name can come in. Tap Any price to see why." : "Nobody by that name in this position.";
+  const res = `<ul class="pq-rlist">${list.map(r => replaceRow(ex, x, r)).join("")}${rows.some(r => r.p !== x) ? "" : `<li class="lede">${nobody}</li>`}</ul>${rows.length > list.length ? `<button class="optrow" data-rqmore="1" style="width:100%">Show more (${rows.length - list.length} left)</button>` : ""}`;
+  if (mode === "typing"){ const b = $("#rqres"); if (b){ b.innerHTML = res; return; } }
+  const lock = RULES.lock.includes(id), sc = $(".sheet") ? $(".sheet").scrollTop : 0;
+  $("#sheetBody").innerHTML = `<h2 id="sheetTitle">Replace ${esc(x.n)}</h2><p class="sub pq-rtop">${f1(EPW(x, s))} points in GW${g}. You can spend up to <b>${money(spendOn(ex, x))}</b>${st.buys.length ? " with your other moves made" : ""}.${cost ? ` <b>${cost}</b>` : ""}</p>
+    <div class="pillrow"><button class="pillbtn" data-open="${id}">About ${esc(x.n)}</button>${pr && !(ex.yours || []).includes(id) ? `<button class="pillbtn" data-notmove="${pr[0].id}:${id}">Not him</button>` : ""}${ex.sq0.includes(id) ? `<button class="pillbtn" data-plankeep="${id}" aria-pressed="${lock}">${lock ? "Stop keeping him in plans" : "Always keep him"}</button>` : ""}</div>
+    <div class="segc" role="group" aria-label="Who to show">${[["", "Can buy"], ["1", "Any price"]].map(([k, l]) => `<button data-rqany="${k}" aria-pressed="${String(!!state.rqAny) === String(!!k)}">${l}</button>`).join("")}</div>
+    <input id="rq" class="rsearch" type="search" placeholder="Player or club" value="${esc(state.rq)}" aria-label="Search for a player or club" autocomplete="off">
+    <p class="sub">${near ? `<b>${near}</b> ` : ""}${state.rqAny ? `Most points${ex.H > 1 ? ` over ${nWord(ex.H)} weeks` : ""} first.` : `Best for your whole team${ex.H > 1 ? ` over ${nWord(ex.H)} weeks` : ""} first.`} Home matches are in capitals.</p>
+    <div id="rqres">${res}</div><div class="sheet-foot"><button class="ghost" data-close="1">Keep ${esc(x.n)}</button></div>`;
+  if (mode === "follow"){ $(".sheet").scrollTop = sc; return; }
+  showSheet(); if (mode === "pick"){ $(".sheet").scrollTop = 0; const h = $("#sheetTitle"); h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); }
+}
+function redrawReplace(sel){ const sc = $(".sheet").scrollTop; openReplace(state.rqX, "follow"); $(".sheet").scrollTop = sc; const b = $("#sheet " + sel); if (b) b.focus({preventScroll: true}); }
+// beside the page on a wide screen, it keeps up with the plan on show
+function followReplace(){ const sh = $("#sheet"), a = document.activeElement; if (!sh.open || sh.classList.contains("closing") || !$("#rqres") || !state.rqX || (a && a.id === "rq")) return; const q = sh.contains(a) ? backTo(a) : null; openReplace(state.rqX, "follow"); const t = q && $("#sheet " + q); if (t) t.focus({preventScroll: true}); }
+// a tap on a player in the plan's first week: whoever is going opens his own move, everyone else opens the list of replacements
+function tapPlanPlayer(id){
+  const ex = planShown(), i = state.pitchGw || 0, st = ex && ex.steps[0], first = ex && i === (ex.start || 0) && state.planView !== "if", x = P[id]; if (!first || !x || st.chip === "wc" || st.chip === "fh"){ openPlanPlayer(id); return; }
+  if (!tipSeen("pqtap")) tipDone("pqtap");
+  if (!st.squad.includes(x)){ const k = `pqrow${id}`; state.folds[k] = true; restoreFolds(); const d = $(`[data-fold="${k}"]`); if (d){ d.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block: "center"}); d.querySelector("summary").focus({preventScroll: true}); } return; }
+  if (st.buys.includes(x) && ownMove(st, x)){ changeOwn(id); return; }
+  openReplace(id);
+}
+// a move you drafted yourself is changed where you made it: in the draft's own list
+function changeOwn(id){ const ex = state.exact; state.pitchGw = ex ? ex.start || 0 : state.pitchGw || 0; Object.assign(state, {tq: "", tqWho: "can", tqN: 30, tqOut: id}); openTransferOut(id); }
+
+/* what each extra transfer adds: worked out only when it's asked for */
+const ladderFor = set => { const b = firstTile(set).base, st = b.steps[0]; return !!baseOf(b) && b.ft0 >= 2 && !b.outOfTime && st.chip !== "wc" && st.chip !== "fh"; };
+function ladderHtml(set){
+  const L = set.ladder, rows = L ? L.rows.slice(1) : [], b = firstTile(set).base, end = rows[rows.length - 1], sk = (b.skipped || []).filter(x => !b.steps[0].buys.includes(x.c) && (b.risk || "balanced") === "balanced"), also = sk.length ? `<p class="sub">Also looked at: ${sk.map(x => `${esc(x.o.n)} → ${esc(x.c.n)} (${pqGain(x.gain)})`).join(", ")}. Too small to use a transfer on.</p>` : "";
+  if (!L) return `<p class="sub">We’ll work out your best plan with one transfer in GW${GWW(b.start || 0)}, then two, and so on. It can take a minute on a phone.</p><button class="secbtn" data-pqladder="1">Work it out</button>${also}`;
+  const max = Math.max(0.1, ...rows.map(r => r.add)), k = [0, ...rows.map(r => r.g)].findIndex(g => end && end.g - g < LEVEL_PTS), rest = end ? end.g - (k ? rows[k - 1].g : 0) : 0;
+  const bars = rows.length ? `<div class="pq-lad" role="img" aria-label="${rows.map(r => `${ord(r.n)} transfer adds ${f1(r.add)}`).join(", ")}">${rows.map(r => `<span><b>${pqGain(r.add)}</b><i style="height:${Math.max(2, Math.round(44 * r.add / max))}px"></i><small>${ord(r.n)}</small></span>`).join("")}</div>` : "";
+  if (!L.done) return `${bars}<p class="sub" role="status">Trying ${plural(rows.length + 1, "transfer")}…</p>`;
+  const five = rows.length > 3 && end.g - rows[2].g >= 0.05;
+  return `${bars}${!rows.length ? `<p class="sub">This didn’t finish in time.</p>` : `<p>${!k ? "However many you make, transfers add less than half a point to keeping them." : k === rows.length ? "Every one of them adds something." : `After the ${["", "first", "second", "third", "fourth"][k]}, extra moves add ${rest < 0.05 ? "nothing" : `${f1(rest)} in all`}.`}${five ? " Our plans never make more than three in a week." : ""}</p>`}
+    <p class="sub">Later weeks count a little less here${+b.ftv ? `, and a saved transfer counts as ${f1(b.ftv).replace(".0", "")} points` : ""}, so this won’t match the totals above.${rows.length < ladderTop(b) ? " The rest didn’t finish in time." : ""}</p>${also}`;
+}
+const drawLadder = set => { const b = $("#pqladder"); if (b && state.exact && state.exact.set === set){ const f = b.contains(document.activeElement); b.innerHTML = ladderHtml(set); if (f){ b.setAttribute("tabindex", "-1"); b.focus({preventScroll: true}); } } };
+function askLadder(){
+  const set = state.exact && ensureSet(state.exact); if (!set || !ladderFor(set) || (set.ladder && !set.ladder.lost)) return; const best = firstTile(set).base, L = set.ladder = {rows: [], done: false}; drawLadder(set);
+  const job = async here => { const live = () => here() && !settleDue(set); try { L.rows = await solveLadder(best, live, rows => { L.rows = rows.slice(); drawLadder(set); }, L.rows) || L.rows; L.done = true; }
+      catch(e){ if (!live()){ if (here()) set.jobs.push(job); else L.lost = true; if (L.lost && set.ladder === L) set.ladder = null; return; } set.ladder = null; if (e.message === "DOWNLOAD"){ drawLadder(set); throw e; } }
+    drawLadder(set); if (L.done) announce("Worked out what each extra transfer adds"); };
+  queueJob(job, false);
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest && e.target.closest("[data-pqpick],[data-pqreps],[data-pqundo],[data-pqladder],[data-pqown],[data-rqany],[data-rqmore]"); if (!el) return; const d = el.dataset;
+  if (d.pqpick){ const [x, y] = d.pqpick.split(":").map(Number); pickReplacement(x, y); }
+  else if (d.pqreps) openReplace(+d.pqreps);
+  else if (d.pqundo) undoPick();
+  else if (d.pqladder) askLadder();
+  else if (d.pqown) changeOwn(+d.pqown);
+  else if (d.rqany != null){ state.rqAny = !!d.rqany; state.rqN = 20; redrawReplace(`[data-rqany="${d.rqany}"]`); }
+  else if (d.rqmore){ state.rqN += 20; redrawReplace("[data-rqmore]"); }
+});
+document.addEventListener("input", e => { if (e.target.id === "rq"){ state.rq = e.target.value; state.rqN = 20; openReplace(state.rqX, "typing"); } });
 
 /* ---------- v6.44: set pieces as team cards and a takers list ---------- */
 state.spView = state.spView || "team"; state.spFilter = state.spFilter || "all"; state.spSort = state.spSort || "team";
