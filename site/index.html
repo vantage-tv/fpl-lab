@@ -2957,7 +2957,7 @@ const MIN_MOVE = 2.0, FUND_OK = true, MOVE_ROUNDS = 4;
 function buildLP(opts){
   const {players, squadIds, bank, ft, H, epAt, capAt = epAt, decay = 0.9, benchW = 0.1, ftValue = 1.5, maxTransfersPerGW = 3, weekLimits = [], hitCost = 4, pool = 22,
     banned = [], forced = [], buyBy = [], sellBy = [], maxTransfers = null, maxHits = null,
-    chips = {}, sellPrice = {}, exclude = [], defClub = null, gkMax = null, benchGK = BENCH_GK, benchSlots = BENCH_SLOTS, noBuyAt0 = false, blockAt0 = [], only = null, needOne = null} = opts;
+    chips = {}, sellPrice = {}, exclude = [], defClub = null, gkMax = null, benchGK = BENCH_GK, benchSlots = BENCH_SLOTS, noBuyAt0 = false, blockAt0 = [], squadAt0 = null, keepAt0 = [], only = null, needOne = null} = opts;
   // v6.62: bench value by role. The backup keeper counts BENCH_GK of his points and outfield subs count BENCH_SLOTS
   // in bench order (how often each one came on in season replays), so the dead spot is worth almost nothing.
   // noBuyAt0: no transfers this week (the "save your transfer" plan the main plan is compared with).
@@ -2965,7 +2965,8 @@ function buildLP(opts){
   // buyBy / sellBy: [{id, t}] in the squad, or gone, from week t onwards;
   // chips: {wc|fh|bb|tc: "auto" | week index | {on: [weeks it's fixed in], free: [weeks to choose one from]}};
   // weekLimits: most transfers in each week (maxTransfersPerGW where not given); sellPrice: {id: £m} for players already owned;
-  // exclude: first-week move sets to rule out, for finding alternative plans
+  // exclude: first-week move sets to rule out, for finding alternative plans: [{buys, most}], at most that many of them together (all but one if not given)
+  // squadAt0: the exact squad after the first week's moves; keepAt0: players who stay through the first week, free to go later
   // only: use just these players; needOne: a Set, at least one of whom must appear (both for planSolve's second look)
   const inSquad = new Set(squadIds);
   const val = p => { let s = 0; for (let t = 0; t < H; t++) s += epAt(p, t); return s; };
@@ -2975,7 +2976,7 @@ function buildLP(opts){
   const extra = (chips.wc != null || chips.fh != null) ? 6 : 0;
   for (const pos of [1,2,3,4]) byPos[pos].filter(p => p.st !== "u" && !banned.includes(p.id)).sort((a,b) => val(b) - val(a)).slice(0, only ? 0 : pos === 1 ? 8 : pool + extra).forEach(p => keep.add(p.id));
   if (only) only.forEach(id => keep.add(id));
-  forced.forEach(id => keep.add(id)); buyBy.forEach(r => keep.add(r.id));
+  forced.forEach(id => keep.add(id)); buyBy.forEach(r => keep.add(r.id)); keepAt0.forEach(id => keep.add(id)); if (squadAt0) squadAt0.forEach(id => keep.add(id));
   const P = players.filter(p => keep.has(p.id));
   const teams = [...new Set(P.map(p => p.t))];
   const v = (n, i, t) => `${n}_${i}_${t}`;
@@ -3013,6 +3014,8 @@ function buildLP(opts){
       if (sellBy.some(r => r.id === p.id && t >= r.t)) C(`${v("s", i, t)} = 0`);
       if (p.st === "u") C(`${v("b", i, t)} = 0`);
       if (t === 0 && (noBuyAt0 || blockAt0.includes(p.id))) C(`${v("b", i, t)} = 0`);
+      if (t === 0 && squadAt0) C(`${v("s", i, t)} = ${squadAt0.includes(p.id) ? 1 : 0}`);
+      else if (t === 0 && keepAt0.includes(p.id)) C(`${v("s", i, t)} = 1`);
       // draft limit: no keeper above the draft's price cap, unless he's already in the squad
       if (gkMax != null && p.pos === 1 && p.price > gkMax + 1e-9 && !inSquad.has(p.id)){ C(`${v("s", i, t)} = 0`); if (use("fh")) C(`${v("f", i, t)} = 0`); }
     }
@@ -3064,7 +3067,7 @@ function buildLP(opts){
     bounds.push(`bank_${t} >= 0`);
     // transfers, free transfers, hits and the transfer chips
     C(`n_${t} ${sum(t, "b").replace(/\+ 1 /g, "- ")} = 0`);
-    C(`n_${t} ${use("wc") ? `- 12 wc_${t}` : ""} <= ${weekLimits[t] || maxTransfersPerGW}`);
+    C(`n_${t} ${use("wc") ? `- 12 wc_${t}` : ""} <= ${weekLimits[t] ?? maxTransfersPerGW}`);
     C(`u_${t} - n_${t} <= 0`); C(`u_${t} - ft_${t} <= 0`);
     if (use("wc") || use("fh")) C(`u_${t} ${use("wc") ? `+ 5 wc_${t}` : ""} ${use("fh") ? `+ 5 fh_${t}` : ""} <= 5`);
     C(`h_${t} - n_${t} + u_${t} ${use("wc") ? `+ 15 wc_${t}` : ""} >= 0`);
@@ -3088,8 +3091,8 @@ function buildLP(opts){
   // counted on the squad after week one, so a player can't be bought and sold back to get round it
   exclude.forEach(ex => {
     if (!ex.buys.length) C(`${sum(0, "s", p => !inSquad.has(p.id))} >= 1`);
-    else { const idx = ex.buys.map(id => P.findIndex(p => p.id === id)).filter(i => i >= 0);
-      if (idx.length) C(`${idx.map(i => `+ 1 ${v("s", i, 0)}`).join(" ")} <= ${idx.length - 1}`); }
+    else { const idx = ex.buys.map(id => P.findIndex(p => p.id === id)).filter(i => i >= 0), most = ex.most ?? ex.buys.length - 1;
+      if (idx.length > most) C(`${idx.map(i => `+ 1 ${v("s", i, 0)}`).join(" ")} <= ${most}`); }   // someone who isn't on the list can't be bought, so he already counts as left out
   });
   if (needOne) C(`${P.map((p, i) => needOne.has(p.id) ? Array.from({length: T}, (_, t) => `+ 1 ${v("s", i, t)}${use("fh") ? ` + 1 ${v("f", i, t)}` : ""}`).join(" ") : "").filter(Boolean).join(" ")} >= 1`);
   C(`ft_0 = ${ft}`); bounds.push(`0 <= ft_0 <= 5`); gens.push("ft_0");
@@ -3165,7 +3168,7 @@ function branchBound(h, lp, {gap = 0.05, until = Infinity, bar = -Infinity} = {}
 }
 // Solve on the few players the relaxed problem wants, then look again only at plans using someone else who could still matter
 function planSolve(h, d, {gap = 0.05, time = 15} = {}){
-  const until = Date.now() + 1000 * time, {lp, P} = buildLP(d), own = new Set(d.squadIds), must = new Set([...(d.buyBy || []).map(r => r.id), ...(d.forced || [])]);
+  const until = Date.now() + 1000 * time, {lp, P} = buildLP(d), own = new Set(d.squadIds), must = new Set([...(d.buyBy || []).map(r => r.id), ...(d.forced || []), ...(d.squadAt0 || []), ...(d.keepAt0 || [])]);
   const m = h.createModel({format: "lp", data: lp}); let U, cost;
   try {
     m.options.set("output_flag", false); m.clearIntegrality(); const r = m.run(); if (r.modelStatus === 8 || r.modelStatus === 9) return {infeasible: true}; if (r.modelStatus !== 7) throw new Error("LP failed");
@@ -3605,6 +3608,30 @@ function solveChips(R, s, H){
   }
   return out;
 }
+// what a plan is judged on: points for each profile (Safe and Aggressive also weigh the swing against other managers) and the
+// captain's points. Captaincy this week uses the Lab captain score (the ranking that picked better captains in testing); it
+// exists for the coming week only. Weeks are counted from the plan's first one (s); ep: other projections, by absolute week.
+function planMeasure(risk = "balanced", s = 0, ep = null){
+  const raw = ep || EPW, epAt = (p, t) => risk === "balanced" ? raw(p, t + s) : riskEp(p, t + s, risk, raw(p, t + s));
+  const capRaw = ep ? (p, t) => raw(p, t + s) : (p, t) => (s === 0 && t === 0 && p.cap != null && !p.edited ? p.cap : EPW(p, t + s));
+  return {raw, epAt, capAt: risk === "balanced" ? capRaw : (p, t) => riskCap(p, t + s, risk, raw(p, t + s), capRaw(p, t))};
+}
+// a draft's rules as the solver takes them, with weeks counted from s; dr: its own drafted moves
+function solveRules(R, s, H, owned){
+  const idx = gw => Math.max(0, GWS.indexOf(gw)) - s, dr = draftRules(s, R);   // negative: before the solve starts
+  return {dr, rules: {
+    forced: R.lock.filter(id => owned.has(id)), banned: R.ban.filter(id => !owned.has(id)),
+    buyBy: R.buy.filter(r => !owned.has(r.id) && idx(r.gw) < H).map(r => ({id: r.id, t: Math.max(0, idx(r.gw))})).concat(dr.buys.filter(r => r.t < H)),
+    sellBy: R.sell.filter(r => owned.has(r.id) && idx(r.gw) < H).map(r => ({id: r.id, t: Math.max(0, idx(r.gw))})).concat(dr.sells.filter(r => r.t < H)),
+  }};
+}
+// Options for looking at one particular first week (none of them set: the ordinary solve, unchanged):
+//   limit0: most transfers in it (more only if your own rules force them); keepAt0: players who must stay through it;
+//   squadAt0: the exact squad after it; chip0: the chip it plays (null for none). With any of these, a Wildcard or Free Hit
+//   isn't there to get round the limit unless you've set it for that week.
+//   exclude: first weeks to rule out; roll: a finished plan that waits, to compare with instead of solving it again;
+//   keepBest: give back the plan with moves even if it doesn't beat waiting by MIN_EDGE (the plan that waits isn't changed);
+//   noWhy: don't work out which rule clashes; total: seconds for all of it.
 async function solveExact(squad, bank, ft, opts = {}){
   // everything the solve depends on is read here, before the first wait, so changing the draft meanwhile can't mix two drafts
   const R = opts.rules || RULES;
@@ -3613,30 +3640,24 @@ async function solveExact(squad, bank, ft, opts = {}){
   const s = opts.start || 0;
   const H = Math.min(opts.H || R.H || GWS.length, s ? LONG.length - s : GWS.length);
   const risk = R.risk || "balanced", sig = opts.sig || planSig(R, s), stamp = D.meta.generated;
-  const raw = opts.epAt || EPW, base = risk === "balanced" ? raw : (p, i) => riskEp(p, i, risk, raw(p, i));   // takes absolute week indexes
-  const epAt = (p, t) => base(p, t + s);
-  // captaincy this week uses the Lab captain score (the ranking that picked better captains in testing); it exists for the coming week only
-  const capRaw = opts.epAt ? (p, t) => raw(p, t + s) : (p, t) => (s === 0 && t === 0 && p.cap != null && !p.edited ? p.cap : EPW(p, t + s));
-  const capAt = risk === "balanced" ? capRaw : (p, t) => riskCap(p, t + s, risk, raw(p, t + s), capRaw(p, t));
-  const idx = gw => Math.max(0, GWS.indexOf(gw)) - s;   // week index within this solve (negative: before it)
-  const owned = new Set(squad.map(p => p.id));
-  const chips = opts.noChips ? {} : solveChips(R, s, H), chipKeys = Object.keys(chips), anyFree = chipKeys.some(k => chips[k].free.length > 1);
-  const dr = draftRules(s, R);
-  const rules = {
-    forced: R.lock.filter(id => owned.has(id)), banned: R.ban.filter(id => !owned.has(id)),
-    buyBy: R.buy.filter(r => !owned.has(r.id) && idx(r.gw) < H).map(r => ({id: r.id, t: Math.max(0, idx(r.gw))})).concat(dr.buys.filter(r => r.t < H)),
-    sellBy: R.sell.filter(r => owned.has(r.id) && idx(r.gw) < H).map(r => ({id: r.id, t: Math.max(0, idx(r.gw))})).concat(dr.sells.filter(r => r.t < H)),
-  };
+  const {raw, epAt, capAt} = planMeasure(risk, s, opts.epAt);
+  const owned = new Set(squad.map(p => p.id)), oneWeek = opts.limit0 != null || opts.keepAt0 || opts.squadAt0 || opts.chip0 !== undefined;
+  const chips = opts.noChips ? {} : solveChips(R, s, H);
+  if (oneWeek) CHIP_KEYS.forEach(k => { const c = chips[k]; if (!c || c.on.includes(0)) return;
+    const on = opts.chip0 === k && c.free.includes(0) ? [0, ...c.on] : c.on, free = on !== c.on ? [] : c.free.filter(t => t);
+    if (on.length || free.length) chips[k] = {on, free}; else delete chips[k]; });
+  const chipKeys = Object.keys(chips), anyFree = chipKeys.some(k => chips[k].free.length > 1);
+  const {dr, rules} = solveRules(R, s, H, owned);
   const hitsMode = opts.noHits ? "off" : (opts.hits || R.hits), sell = sellPrices(squad);
   const posN = (list, t) => [1,2,3,4].map(pos => new Set(list.filter(r => r.t === t && P[r.id] && P[r.id].pos === pos).map(r => r.id)).size);
   // three transfers a week keeps solves quick; a week with more than three drafted or forced moves gets room for all of them
   const weekLimits = Array.from({length: H}, (_, t) => { const b = posN(rules.buyBy, t), q = posN(rules.sellBy, t);
-    return Math.max(3, b.reduce((a, n, k) => a + Math.max(n, q[k]), 0), dr.moves.filter(m => m.t === t).length); });
+    return Math.max(t ? 3 : opts.squadAt0 ? opts.squadAt0.filter(id => !owned.has(id)).length : opts.limit0 ?? 3, b.reduce((a, n, k) => a + Math.max(n, q[k]), 0), dr.moves.filter(m => m.t === t).length); });
   const row = (f, p) => Array.from({length: H}, (_, t) => f(p, t));
   const args = {players: D.players.map(p => ({id: p.id, pos: p.pos, t: p.t, price: p.price, st: p.st, e: row(epAt, p), c: row(capAt, p)})), squadIds: squad.map(p => p.id), bank, ft, H, decay: R.decay, ftValue: R.ftv, chips, weekLimits, sellPrice: sell,
-    exclude: opts.exclude || [], defClub: R.defClub || null, gkMax: R.gkMax || null, hitCost: hitsMode === "off" ? 99 : 4, maxHits: hitsMode === "one" ? 1 : null};
+    exclude: opts.exclude || [], squadAt0: opts.squadAt0 || null, keepAt0: opts.keepAt0 || [], defClub: R.defClub || null, gkMax: R.gkMax || null, hitCost: hitsMode === "off" ? 99 : 4, maxHits: hitsMode === "one" ? 1 : null};
   // up to a minute for each solve and two and a half for the lot: a slow phone needs it, and the page stays usable
-  const until = Date.now() + 150000, gone = e => /^(CANCELLED|DOWNLOAD)$/.test(e.message);
+  const until = Date.now() + 1000 * (opts.total || 150), gone = e => /^(CANCELLED|DOWNLOAD)$/.test(e.message);
   if (!WORKERS) await loadHighs();
   // the plan that waits doesn't play a Wildcard or Free Hit this week either, unless you've set it for this week
   const laterOnly = Object.fromEntries(Object.entries(chips).map(([k, c]) => [k, k === "wc" || k === "fh" ? {...c, free: c.free.filter(t => t)} : c]).filter(([, c]) => c.on.length || c.free.length));
@@ -3650,11 +3671,11 @@ async function solveExact(squad, bank, ft, opts = {}){
     if (!/Optimal|limit/i.test(sol.Status)) throw new Error(sol.Status);
     const limit = /limit/i.test(sol.Status), res = Number.isFinite(sol.ObjectiveValue) ? readPlan(sol, pl, H, raw, s, {ft, epAt, capAt}, args.squadIds) : null;
     if (!res || !planOk(res)) throw new Error(limit ? "TIMEOUT" : "No solution");
-    return Object.assign(res, {H, start: s, sq0: squad.map(p => p.id), bank0: bank, ft0: ft, limit, sig, stamp, risk});
+    return Object.assign(res, {H, start: s, sq0: squad.map(p => p.id), bank0: bank, ft0: ft, limit, sig, stamp, risk, decay: R.decay, ftv: R.ftv});
   };
   const onlyChip0 = ["wc", "fh"].some(k => chips[k] && chips[k].on.includes(0)), checks = !opts.noRoll && !onlyChip0;
   const canSave = checks && !rules.buyBy.some(r => r.t === 0) && !rules.sellBy.some(r => r.t === 0);
-  let lastErr = null, roll = null;
+  let lastErr = null, roll = canSave && opts.roll || null;
   for (const pool of (opts.pool ? [opts.pool] : [16, 14, 12])){
     // the plan that saves the transfer comes first: it's quick to solve closely, it's what this week's moves are judged
     // against, and it's what to show if the time runs out
@@ -3666,10 +3687,10 @@ async function solveExact(squad, bank, ft, opts = {}){
     let res;
     try { res = await once(pool); }
     catch(e){ lastErr = e; if (gone(e)) throw e; if (e.message === "INFEASIBLE") break;
-      if (e.message === "TIMEOUT" && roll){ roll.outOfTime = true; return roll; }   // a shorter list of players didn't finish either when tried
+      if (e.message === "TIMEOUT" && roll && !opts.roll){ roll.outOfTime = true; return roll; }   // a shorter list of players didn't finish either when tried
       continue; }
     const first = res, chip0 = () => res.steps[0].chip === "wc" || res.steps[0].chip === "fh";
-    res.rough = res.limit;
+    res.rough = res.limit; res.whole = !res.limit;   // whole: no move was held back for being small, so nothing in this pool scores higher
     // v6.62: moves this week that add under MIN_MOVE on their own are left for later (the solver re-runs without them).
     // Skipped when the solve ran out of time: small gains mean nothing on an unfinished plan.
     if (checks && !res.limit){
@@ -3687,12 +3708,16 @@ async function solveExact(squad, bank, ft, opts = {}){
         try {
           const r2 = await once(pool, {blockAt0: block.concat(small.map(x => x.c.id))});
           if (r2.limit){ res.rough = true; break; }   // unfinished: keep the last plan that finished
-          res = r2; block.push(...small.map(x => x.c.id)); skipped.push(...small);
+          res = r2; res.whole = false; block.push(...small.map(x => x.c.id)); skipped.push(...small);
         } catch(e){ if (gone(e)) throw e; if (e.message === "TIMEOUT") res.rough = true; break; }
       }
       res.skipped = skipped;
     }
     if (!roll) return res;
+    // waitPlan: the plan that makes no transfer this week, always there to compare with; tried: on that plan, the moves it turned down
+    if (res.steps[0].buys.length || chip0()) res.waitPlan = roll;
+    if (opts.keepBest) return Object.assign(res, {edge: res.objective - roll.objective, alt: roll, choice: res.objective - roll.objective >= MIN_EDGE ? "move" : "save"});
+    if (first.steps[0].buys.length && !first.limit){ first.waitPlan = roll; roll.tried = first; if (!res.steps[0].buys.length) res.tried = first; }
     // v6.62: compare with saving the transfer. Moves this week must beat it by MIN_EDGE on the solver's own measure
     // (later weeks discounted, banked transfers valued), or the plan saves the transfer. Replays: +15 points last season.
     const edge = res.objective - roll.objective; roll.skipped = res.skipped;
@@ -3711,7 +3736,7 @@ async function solveExact(squad, bank, ft, opts = {}){
     if (unsure){ res.rough = true; roll.rough = true; return edge >= 0 ? res : roll; }
     return edge < MIN_EDGE ? roll : res;
   }
-  if (lastErr && lastErr.message === "INFEASIBLE" && !opts.noRoll){
+  if (lastErr && lastErr.message === "INFEASIBLE" && !opts.noRoll && !opts.noWhy){
     // name the rule in the way: drop one kind at a time and see whether any plan fits (stops at the first one it finds)
     const own = {buyBy: rules.buyBy.filter(r => !dr.buys.includes(r)), sellBy: rules.sellBy.filter(r => !dr.sells.includes(r))};
     const tries = [["your drafted moves", dr.buys.length + dr.sells.length, own], ["your “Buy by” rules", own.buyBy.length, {buyBy: dr.buys}], ["your “Sell by” rules", own.sellBy.length, {sellBy: dr.sells}],
@@ -3739,6 +3764,7 @@ function startPoint(s, R = RULES){
   return {s, squad: draftSquadAt(s - 1, R), bank: ws[s - 1].bank, ft: ws[s].ftBefore, before: ws.slice(0, s).flatMap(w => w.moves.map(k => ms[k]))};
 }
 function pairsOf(st){
+  if (st.pairs && st.pairs.length === st.buys.length && st.pairs.every(([o, c]) => st.sells.includes(o) && st.buys.includes(c))) return st.pairs;   // the pairing moveGroups chose
   const pairs = [];
   [1,2,3,4].forEach(pos => { const so = st.sells.filter(p => p.pos === pos).sort((a,b) => b.price - a.price), bu = st.buys.filter(p => p.pos === pos).sort((a,b) => b.price - a.price); so.forEach((o, j) => bu[j] && pairs.push([o, bu[j]])); });
   return pairs;
@@ -7596,6 +7622,205 @@ function boughtSold(){
   return `<p class="lede">What other managers are doing before GW${GWS[0]}, with our own projection and verdict beside each player. Popular isn’t the same as good.</p>
     <h3>Most bought</h3><ul class="list">${[...pool].sort((a, b) => b.pc.tin - a.pc.tin).slice(0, 10).map(p => row(p, p.pc.tin, "bought")).join("")}</ul>
     <h3>Most sold</h3><ul class="list">${[...pool].sort((a, b) => b.pc.tout - a.pc.tout).slice(0, 10).map(p => row(p, p.pc.tout, "sold")).join("")}</ul>`;
+}
+
+/* ---------- v6.78: one page of choices: scoring plans, trying other players, which moves go together, the second plan, the ladder ---------- */
+// Everything here works from finished plans and never draws anything. Judgement, not fitted on past seasons: how close a second
+// plan must be to be worth showing (NEAR_*; a −4 beside "no transfer" must at least pay for itself), when two replacements are level, and how far behind is worth solving again for.
+const NEAR_SHARE = 0.5, NEAR_PTS = 1.5, NEAR_HIT = 0, NEAR_MIN = 0.5, CLOSE_PTS = 1.0, LEVEL_PTS = 0.5, BEHIND_MAX = 3, REPL_WEEK = 40, REPL_NOW = 10, NEAR_TIME = 30;
+const tenths = x => Math.round(x * 10), planRules = res => withRisk(RULES, res.risk || "balanced"), idsOf = l => l.map(p => p.id).sort((a, b) => a - b).join();
+// does this plan do anything to the team this week; and the plan that makes no transfer, which everything is compared with
+const planActs = res => res.steps[0].buys.length > 0 || res.steps[0].chip === "wc" || res.steps[0].chip === "fh", baseOf = res => planActs(res) ? res.waitPlan || null : res;
+// The solver's own measure, worked out from the plan's squads: later weeks count less, subs by how often they come on, −4 a hit,
+// and each free transfer left at the end. Use it, not .objective, whenever one of the plans was changed after it was solved.
+function planScore(res){
+  const s = res.start || 0, {epAt, capAt} = planMeasure(res.risk, s), decay = res.decay ?? RULES.decay, ftv = res.ftv ?? RULES.ftv;
+  return res.steps.reduce((sum, st, t) => {
+    const e = p => epAt(p, t), out = st.bench.filter(p => p.pos !== 1).map(e).sort((a, b) => b - a), add = (l, w = 1) => l.reduce((a, p) => a + w * e(p), 0);
+    let v = add(st.xi) + capAt(st.cap, t) + (st.chip === "tc" ? e(st.cap) : 0) - 4 * st.hits;
+    if (st.chip === "bb") v += add(st.bench);
+    // in a Free Hit week the solver counts its keeper at 97% and both of your own at 3%, and no subs
+    else if (st.chip === "fh") v += BENCH_GK * (add(st.squad.filter(p => p.pos === 1)) - add(st.xi.filter(p => p.pos === 1)));
+    else v += add(st.bench.filter(p => p.pos === 1), BENCH_GK) + out.reduce((a, x, k) => a + (BENCH_SLOTS[k] || 0) * Math.max(0, x), 0);
+    return sum + Math.pow(decay, t) * v; }, 0) + ftv * ftLeft(res.steps);
+}
+const planLead = (res, base = baseOf(res)) => base ? planScore(res) - planScore(base) : null;
+// points in the plan's first week, after hits
+const weekPts = res => res.steps[0].pts - 4 * res.steps[0].hits;
+// the best line-up for a squad on a plan's own measure, with its real points
+function lineOn(squad, t, m, s, chip){
+  const L = bestXI(squad, t, m.epAt), cap = L.xi.reduce((a, b) => m.capAt(b, t) > m.capAt(a, t) ? b : a), bench = squad.filter(p => !L.xi.includes(p)), e = p => EPW(p, t + s);
+  return {xi: L.xi, cap, bench, pts: L.xi.reduce((a, p) => a + e(p), 0) + e(cap) * (chip === "tc" ? 2 : 1) + (chip === "bb" ? bench.reduce((a, p) => a + e(p), 0) : 0)};
+}
+// A whole plan from a list of squads, one a week: transfers, money, free transfers, hits, line-ups and points worked out again,
+// with the old plan's chips. A week whose squad hasn't changed keeps its line-up and captain. loose: from this week on your own
+// rules aren't checked, because the plan is waiting to be solved again. {error, at, who} when a week breaks a rule:
+// money | club | twice | keep | ban | buy | sell | defence | keeper | hits | freehit
+function rebuildPlan(res, squads, loose = Infinity){
+  const s = res.start || 0, m = planMeasure(res.risk, s), R = planRules(res), own0 = new Set(res.sq0), {rules} = solveRules(R, s, res.H, own0), held = new Set(res.sq0);
+  let prev = res.sq0.map(id => P[id]), bank = tenths(res.bank0), ft = res.ft0, hitsNow = 0, hitsWas = 0; const steps = [];
+  const count = (l, f) => { const c = {}; l.forEach(p => { if (f(p)) c[p.t] = (c[p.t] || 0) + 1; }); return c; }, any = () => true, back = p => p.pos <= 2, def0 = R.defClub ? count(prev, back) : null;
+  const sale = p => tenths((held.has(p.id) ? sellPriceOf(p) : null) || p.price);
+  for (let t = 0; t < squads.length; t++){
+    const old = res.steps[t], sq = squads[t], fail = (error, who = null) => ({error, at: t, who}), same = idsOf(sq) === idsOf(old.squad); let chip = old.chip;
+    if (new Set(sq).size !== 15) return fail("twice");
+    const buys = sq.filter(p => !prev.includes(p)), sells = prev.filter(p => !sq.includes(p));
+    sells.forEach(p => { bank += sale(p); }); sells.forEach(p => held.delete(p.id)); buys.forEach(p => { bank -= tenths(p.price); });
+    if (bank < 0) return fail("money", buys[0]);
+    const now = count(sq, any), was = count(prev, any), full = buys.find(p => now[p.t] > 3 && now[p.t] > (was[p.t] || 0)); if (full) return fail("club", full);
+    if (t < loose){
+      const has = id => sq.some(p => p.id === id), lost = rules.forced.find(id => !has(id)), banned = buys.find(p => rules.banned.includes(p.id));
+      if (lost) return fail("keep", P[lost]); if (banned) return fail("ban", banned);
+      const buy = rules.buyBy.find(r => t >= r.t && !has(r.id)), sell = rules.sellBy.find(r => t >= r.t && has(r.id));
+      if (buy) return fail("buy", P[buy.id]); if (sell) return fail("sell", P[sell.id]);
+      if (def0){ const d = count(sq, back), over = buys.find(p => back(p) && d[p.t] > Math.max(R.defClub, def0[p.t] || 0)); if (over) return fail("defence", over); }
+      if (R.gkMax){ const gk = buys.find(p => p.pos === 1 && !own0.has(p.id) && p.price > R.gkMax + 1e-9); if (gk) return fail("keeper", gk); }
+    }
+    const free = chip === "wc" || chip === "fh", hits = free ? 0 : Math.max(0, buys.length - ft);
+    hitsNow += hits; hitsWas += old.hits;
+    // a plan forced into a hit by your own moves may keep it, but can't add another
+    if (hits && ((R.hits === "off" && hits > old.hits) || (R.hits === "one" && hitsNow > Math.max(1, hitsWas)))) return fail("hits");
+    let fhSquad = old.fhSquad;
+    if (chip === "fh" && fhSquad.reduce((a, p) => a + tenths(p.price), 0) > sq.reduce((a, p) => a + sale(p), 0) + bank){ if (t < loose) return fail("freehit"); chip = null; fhSquad = null; }   // the one-week team no longer fits the money
+    const L = chip === "fh" || (same && chip === old.chip) ? {xi: old.xi, cap: old.cap, bench: old.bench, pts: old.pts} : lineOn(sq, t, m, s, chip);
+    steps.push({t: old.t, buys, sells, ...L, squad: sq, fhSquad, chip, hits, ft, bank: bank / 10});
+    ft = free ? ft : Math.min(FT_CAP, Math.max(0, ft - buys.length) + 1); prev = sq;
+  }
+  const {H, start, sq0, bank0, ft0, sig, stamp, risk, decay, ftv, set} = res, waitPlan = baseOf(res), out = {H, start, sq0, bank0, ft0, sig, stamp, risk, decay, ftv, waitPlan, alt: waitPlan || res.alt, set, steps, held: true, limit: false, rough: !!res.rough, whole: false, skipped: []};
+  out.objective = planScore(out); if (out.alt){ out.edge = planLead(out, out.alt); out.choice = "move"; }
+  return out;
+}
+// y instead of x from the plan's first week, until the plan sells x or buys y itself. Refused only if this week breaks a rule or
+// can't be paid for. If a later week breaks, the plan's moves come off from there (.cut: that week) until settleLater finds new ones.
+function swapIn(res, x, y){
+  if (!res.steps[0].squad.includes(x) || res.steps[0].squad.includes(y)) return {error: "twice", at: 0, who: y};
+  let end = res.steps.length;
+  for (let k = 0; k < res.steps.length; k++){ const q = res.steps[k].squad; if (!q.includes(x) || q.includes(y)){ end = k; break; } }
+  let squads = res.steps.map((st, k) => k < end ? st.squad.map(p => p === x ? y : p) : st.squad), r = rebuildPlan(res, squads);
+  if (r.error && r.at > 0){ const cut = r.at; squads = squads.map((q, k) => k < cut ? q : squads[cut - 1]); r = rebuildPlan(res, squads, cut); if (!r.error) r.cut = cut; }
+  return r;
+}
+// The later weeks solved again with this week's squad (and its chip) held. Gives back the same plan if nothing better turns up.
+// A plan with .cut must be settled: if that fails (an error here), some rule of yours for a later week no longer fits.
+async function settleLater(res, live = () => true, total = NEAR_TIME){
+  const st = res.steps[0], sq0 = res.sq0.map(id => P[id]);
+  if (st.chip === "wc" || st.chip === "fh") return res;
+  const r = await solveExact(sq0, res.bank0, res.ft0, {rules: planRules(res), start: res.start || 0, H: res.H, sig: res.sig, squadAt0: st.squad.map(p => p.id), chip0: st.chip, noRoll: true, noWhy: true, total, live});
+  if (!res.cut && planScore(r) <= planScore(res) + 0.05) return res;
+  const {waitPlan, alt, set, picked} = res; Object.assign(r, {waitPlan, alt, set, picked, held: false, whole: false, rough: !!r.limit}); r.steps[0] = {...st, bank: st.bank};
+  if (alt){ r.edge = planLead(r, alt); r.choice = "move"; }
+  return r;
+}
+// Everyone who could come in for x, best first: {p, res, score, gap, now, window, moves, hits}. gap: points behind the best on the
+// plan's measure, with the rest of the plan held as it is. The player he'd replace counts too, and so does keeping someone the
+// plan sells (.keep). It looks at the best 40 over the plan and the best 10 this week; find (a test on a player, for a search box) adds
+// everyone it matches. all: also the ones you can't have this week, last, with .error.
+function replaceRows(res, x, {all = false, find = null} = {}){
+  const st = res.steps[0], s = res.start || 0, H = res.H, own = new Set(res.sq0); if (st.chip === "wc" || st.chip === "fh") return [];
+  const now = p => EPW(p, s), window = p => { let v = 0; for (let t = 0; t < H; t++) v += EPW(p, t + s); return v; };
+  const pool = D.players.filter(p => p.pos === x.pos && p !== x && available(p) && !st.squad.includes(p)), tried = new Map(), try1 = p => { if (!tried.has(p.id)) tried.set(p.id, {p, r: swapIn(res, x, p)}); return tried.get(p.id); };
+  const pick = (f, n) => { const l = []; for (const p of pool.slice().sort((a, b) => f(b) - f(a))){ if (l.length >= n) break; const t = try1(p); if (!t.r.error) l.push(t); } return l; };
+  const got = new Map([...pick(window, REPL_WEEK), ...pick(now, REPL_NOW), ...pool.filter(p => own.has(p.id) || (find && find(p))).map(try1).filter(t => !t.r.error)].map(t => [t.p.id, t]));
+  const row = (p, r) => ({p, res: r, score: planScore(r), now: now(p), window: window(p), moves: r.steps[0].buys.length, hits: r.steps[0].hits, held: r !== res, keep: own.has(p.id) && p !== x, cut: r.cut || 0});
+  const rows = rankRows([row(x, res), ...[...got.values()].map(t => row(t.p, t.r))]);
+  if (all) pool.filter(p => !got.has(p.id)).map(try1).filter(t => t.r.error).sort((a, b) => window(b.p) - window(a.p)).forEach(({p, r}) => rows.push({p, res: null, error: r.error, who: r.who, now: now(p), window: window(p), score: -Infinity, gap: Infinity}));
+  return rows;
+}
+// ranked again, for example after exact gaps come in
+function rankRows(rows){ const ok = rows.filter(r => !r.error).sort((a, b) => b.score - a.score || b.window - a.window), top = ok.length ? ok[0].score : 0; ok.forEach(r => { r.gap = top - r.score; }); return [...ok, ...rows.filter(r => r.error)]; }
+// "Best", "Level" or "1.4 behind". A big gap found with the rest of the plan held still is only "about": solving again can shrink it
+const gapWord = r => r.error ? "" : r.gap < 0.005 ? "Best" : r.gap < LEVEL_PTS - 1e-9 ? "Level" : `${r.held && !r.exact ? "about " : ""}${f1(r.gap)} behind`;
+// one replacement's gap with the later weeks solved again: never further behind than the held figure
+async function exactRow(row, live){ if (row.exact || !row.held) return row; const r = await settleLater(row.res, live); return Object.assign(row, {res: r, score: Math.max(row.score, planScore(r)), exact: true}); }
+/* which of a week's moves need each other */
+const splitsOf = n => { const out = []; const go = (i, g) => { if (i === n){ out.push(g.map(x => x.slice())); return; } for (let k = 0; k < g.length; k++){ g[k].push(i); go(i + 1, g); g[k].pop(); } g.push([i]); go(i + 1, g); g.pop(); }; go(0, []); return out; };
+const permsOf = l => l.length < 2 ? [l] : l.flatMap((x, i) => permsOf([...l.slice(0, i), ...l.slice(i + 1)]).map(r => [x, ...r]));
+// Up to five moves are split into as many groups as possible, so that any of the groups could be made without the others: paid for,
+// and no more than three from a club. Where one position has several moves, the pairing that gives most groups is used.
+// {groups: [{pairs, together, frees, saver, why}], list}: together = these moves need each other (why: "money" or "club"); moves
+// that stand alone share one group at the end. list: more than five moves or a Wildcard, so no groups.
+function moveGroups(res, k = 0){
+  const st = res.steps[k]; if (!st || st.chip === "fh" || !st.buys.length) return {groups: [], list: false};
+  const old = pairsOf(st), before = k ? res.steps[k - 1].squad : res.sq0.map(id => P[id]), bank = tenths(k ? res.steps[k - 1].bank : res.bank0), n = old.length;
+  if (n > 5 || st.chip === "wc") return {groups: [{pairs: old, together: false}], list: true};
+  const own = new Set(res.sq0); for (let j = 0; j < k; j++) res.steps[j].sells.forEach(p => own.delete(p.id));
+  const sale = p => tenths((own.has(p.id) ? sellPriceOf(p) : null) || p.price), clubs = {}; before.forEach(p => { clubs[p.t] = (clubs[p.t] || 0) + 1; });
+  let pairings = [[]]; [1,2,3,4].forEach(pos => { const l = old.filter(([o]) => o.pos === pos); if (l.length) pairings = pairings.flatMap(a => permsOf(l.map(x => x[1])).map(q => [...a, ...l.map(([o], i) => [o, q[i]])])); });
+  let best = null;
+  for (const pairs of pairings){
+    const net = pairs.map(([o, c]) => sale(o) - tenths(c.price)), cash = [], club = [], sum = mask => net.reduce((a, x, i) => a + (mask >> i & 1 ? x : 0), 0);
+    for (let mask = 0; mask < 1 << n; mask++){ const c = {}; pairs.forEach(([o, p], i) => { if (mask >> i & 1){ c[o.t] = (c[o.t] || 0) - 1; c[p.t] = (c[p.t] || 0) + 1; } });
+      cash[mask] = bank + sum(mask) >= 0; club[mask] = Object.keys(c).every(t => c[t] <= 0 || (clubs[t] || 0) + c[t] <= 3); }
+    for (const sp of splitsOf(n)){
+      if (best && sp.length < best.masks.length) continue;
+      const masks = sp.map(g => g.reduce((a, i) => a | 1 << i, 0)); let ok = true;
+      for (let c = 1; ok && c < 1 << masks.length; c++){ let m = 0; masks.forEach((x, i) => { if (c >> i & 1) m |= x; }); ok = cash[m] && club[m]; }
+      if (!ok) continue; const over = sp.reduce((a, g, i) => a + (g.length > 1 ? bank + sum(masks[i]) : 0), 0);
+      if (!best || masks.length > best.masks.length || over < best.over) best = {pairs, sp, masks, over, net, cash};
+    }
+  }
+  if (!best) return {groups: [{pairs: old, together: n > 1}], list: false};
+  st.pairs = best.pairs;   // pairsOf uses these from now on, so every list of this week's moves shows the same pairs
+  const {pairs, sp, net} = best, multi = sp.filter(g => g.length > 1).map(g => { const byClub = g.every(i => best.cash[1 << i]), saver = g.reduce((a, i) => net[i] > net[a] ? i : a, g[0]), full = c => clubs[c.t] >= 3 && g.some(i => pairs[i][0].t === c.t);
+    const room = byClub ? g.map(i => pairs[i][1]).find(full) || null : null;
+    return {pairs: g.map(i => pairs[i]).sort((a, b) => (sale(b[0]) - tenths(b[1].price)) - (sale(a[0]) - tenths(a[1].price))), together: true, why: byClub ? "club" : "money", saver: pairs[saver], frees: Math.max(0, net[saver]) / 10, room}; });
+  const alone = sp.filter(g => g.length === 1).map(g => pairs[g[0]]); return {groups: [...multi, ...(alone.length ? [{pairs: alone, together: false}] : [])], list: false};
+}
+// what each group adds this week, by undoing all of it; null unless the groups add up to what the plan adds (within 0.15)
+function groupGains(res, groups){
+  const base = baseOf(res), st = res.steps[0]; if (!base || !groups.length || st.chip === "wc" || st.chip === "fh") return null;
+  const s = res.start || 0, m = planMeasure(res.risk, s), all = weekPts(res) - weekPts(base);
+  const g = groups.map(({pairs}) => { const back = new Map(pairs.map(([o, c]) => [c, o])), n = st.buys.length - pairs.length; return weekPts(res) - lineOn(st.squad.map(p => back.get(p) || p), 0, m, s, st.chip).pts + 4 * Math.max(0, n - st.ft); });
+  return Math.abs(g.reduce((a, b) => a + b, 0) - all) <= 0.15 ? g : null;
+}
+/* the plan beside the best one */
+const samePlan = (a, b) => a && b && idsOf(a.steps[0].buys) === idsOf(b.steps[0].buys) && idsOf(a.steps[0].sells) === idsOf(b.steps[0].sells) && (a.steps[0].chip || "") === (b.steps[0].chip || "");
+// Which second plan to look for (null: there isn't one to look for, or it's already solved: .res)
+function secondAsk(best){
+  const st = best.steps[0], N = st.buys.length, F = best.ft0; if (st.chip === "wc" || st.chip === "fh") return null;   // without the chip is the no-transfer plan
+  if (N && st.hits) return F ? {why: "nohit", opts: {limit0: F}} : null;
+  if (N > 1) return {why: "fewer", opts: {limit0: N - 1}};
+  if (N) return {why: "other", opts: {limit0: 1, keepAt0: [st.sells[0].id]}};
+  if (F) return best.alt || best.tried ? {why: "moves", res: best.alt || best.tried} : null;
+  return planRules(best).hits === "off" ? null : {why: "hit", opts: {limit0: 1, exclude: [{buys: []}]}};
+}
+// is it close enough, and different enough, to show? "" when it is, else why not
+function secondNo(best, r, why){
+  const base = baseOf(best), g1 = base ? planLead(best, base) : null, gap = planScore(best) - planScore(r), hits = l => l.steps.reduce((a, st) => a + st.hits, 0);
+  if (!r.steps[0].buys.length) return "none"; if (r.limit || r.rough) return "time"; if (samePlan(best, r)) return "same";
+  if (base && weekPts(r) <= weekPts(base) + 0.05 && planTotal(r) <= planTotal(base) + 0.05) return "behind";   // no better than waiting on either figure shown
+  if (planActs(best)){ if (hits(r) > hits(best) || r.steps[0].hits > best.steps[0].hits) return "hits"; if (base && g1 - gap < Math.max(NEAR_MIN, NEAR_SHARE * g1)) return "small"; }
+  else if (-gap > CLOSE_PTS) return "held";   // it scores more, but only from moves too small to make: not something to set beside "no transfer"
+  else if (-gap < (why === "hit" ? NEAR_HIT : 0)) return "small";
+  return gap > NEAR_PTS ? "far" : "";
+}
+// {res, why, first} or null. first: it belongs in front, because it's level on the plan's measure and ahead this week and over the plan
+async function secondPlan(best, live = () => true, log = null){
+  const ask = secondAsk(best); if (!ask) return null;
+  const st = best.steps[0], roll = baseOf(best), N = st.buys.length, t0 = Date.now(), sq = best.sq0.map(id => P[id]);
+  const solve = opts => solveExact(sq, best.bank0, best.ft0, {rules: planRules(best), start: best.start || 0, H: best.H, sig: best.sig, chip0: st.chip, roll, keepBest: true, noWhy: true, total: Math.max(5, NEAR_TIME - (Date.now() - t0) / 1000), live, ...opts});
+  const go = async (opts, why, res = null) => { let r = res; if (!r) try { r = await solve(opts); } catch(e){ if (/^(CANCELLED|DOWNLOAD)$/.test(e.message)) throw e; if (log) log.push([why, e.message]); return null; }
+    const no = secondNo(best, r, why); if (log) log.push([why, no || "ok", r]); if (no) return null;
+    const plain = x => [weekPts(x), planTotal(x)], [a, b] = plain(r), [c, d] = plain(best);
+    return {res: r, why, first: planActs(best) && planScore(best) - planScore(r) < LEVEL_PTS && a > c + 0.05 && b > d + 0.05}; };
+  const one = await go(ask.opts, ask.why, ask.res); if (one || N < 2) return one;
+  return go({limit0: N, exclude: [{buys: st.buys.map(p => p.id), most: Math.floor(N / 2)}]}, "mix");
+}
+/* what each extra transfer adds */
+// rows: [{n, g, add, res}], n = 0 to 5 transfers this week, g = the plan's measure against none, never falling. Chips can't be bent to fit, so
+// there's no ladder in a Wildcard or Free Hit week. on(rows) after each one. A plan already solved is used again where it's the same question.
+const ladderTop = res => Math.min(5, res.ft0 + (planRules(res).hits === "off" ? 0 : 1));
+async function solveLadder(best, live = () => true, on = null){
+  const st = best.steps[0], base = baseOf(best); if (!base || st.chip === "wc" || st.chip === "fh") return null;
+  const sq = best.sq0.map(id => P[id]), known = [best, best.alt, best.tried].filter(r => r && r.whole && !r.held && r.steps[0].buys.length && (r.steps[0].chip || "") === (st.chip || "")), rows = [{n: 0, g: 0, add: 0, res: base}], s0 = planScore(base);
+  for (let n = 1; n <= ladderTop(best); n++){
+    let r = known.find(q => q.steps[0].buys.length <= n && n <= 3) || null;
+    if (!r) try { r = await solveExact(sq, best.bank0, best.ft0, {rules: planRules(best), start: best.start || 0, H: best.H, sig: best.sig, chip0: st.chip, limit0: n, noRoll: true, noWhy: true, total: NEAR_TIME, live}); }
+      catch(e){ if (/^(CANCELLED|DOWNLOAD)$/.test(e.message)) throw e; break; }   // out of time: the rungs so far still stand
+    if (r.limit) break;
+    const was = rows[n - 1], g = Math.max(was.g, planScore(r) - s0); rows.push({n, g, add: g - was.g, res: r}); if (on) on(rows);
+  }
+  return rows;
 }
 
 /* ---------- v6.44: set pieces as team cards and a takers list ---------- */
