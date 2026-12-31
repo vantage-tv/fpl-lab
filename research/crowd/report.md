@@ -21,9 +21,9 @@ Their transfer, hold and avoid calls weren’t saved for GW16, so those rows lea
 
 | Group | Players | Our projection | Actual | Actual − ours |
 |---|---|---|---|---|
-| Everyone we projected 2+ (baseline) | 704 | 3.19 | 3.37 | +0.18 |
-| Captain backed | 24 | 4.83 | 4.92 | +0.08 |
-| Transfer in | 23 | 4.56 | 4.26 | -0.30 |
-| Hold | 24 | 4.26 | 3.54 | -0.72 |
-| Transfer out | 22 | 2.95 | 3.45 | +0.51 |
-| Avoid | 23 | 2.60 | 2.43 | -0.17 |
+| Everyone we projected 2+ (baseline) | 871 | 3.16 | 3.35 | +0.18 |
+| Captain backed | 30 | 4.74 | 6.10 | +1.36 |
+| Transfer in | 30 | 4.53 | 5.57 | +1.04 |
+| Hold | 30 | 4.20 | 3.83 | -0.37 |
+| Transfer out | 30 | 3.08 | 3.60 | +0.52 |
+| Avoid | 30 | 2.55 | 2.17 | -0.38 |
