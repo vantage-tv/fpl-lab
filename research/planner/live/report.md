@@ -4,6 +4,8 @@ Written by `record.js` after each gameweek. How it works: [README.md](README.md)
 
 > **Too early to say anything.** Only 2 gameweeks are in, and at least 6 to 8 are needed. All the squads live through the same matches, so one player’s big week can decide everything below.
 
+Recorded and waiting for points: GW19.
+
 ## So far: 2 gameweeks, 24 squads
 
 Points per team in total, chips off, hits taken away. Each comparison is between teams that started with the same 15 players.
