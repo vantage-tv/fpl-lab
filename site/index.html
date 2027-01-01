@@ -82,7 +82,7 @@ button,input,select{font:inherit;color:inherit}
 .wrap{max-width:780px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
 /* masthead */
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
-.nwl{display:inline-block;padding:6px 0;font-size:13px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.nwl{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .brand{margin:0;font-family:var(--cond);font-variation-settings:"wdth" 62;font-weight:900;font-size:40px;line-height:.85}
 .deadline{text-align:right;font-size:13px;color:var(--muted);line-height:1.25}
 .deadline b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:24px;color:var(--ink)}
@@ -3482,7 +3482,7 @@ function mnWeek(p, i){ let k = Math.max(i || 0, firstOpen()); while (k < GWS.len
 const mnHere = () => state.mnW != null ? state.mnW : (location.hash || "").includes("squad") ? state.pitchGw || 0 : 0;
 const mnPts = (p, i, x, y) => { const a = inView(p, i, x), b = inView(p, i, y); return f1(a) === f1(b) ? `<b>${f1(b)}</b> points` : `${f1(a)} → <b>${f1(b)}</b> points`; };
 // the latest on him, in a news search: this week only, and the site it opens isn't told where you came from
-const newsLink = p => `<a class="nwl" href="https://www.google.com/search?tbm=nws&amp;tbs=qdr:w&amp;q=${encodeURIComponent(`${p.fn || p.n} ${T[p.t].name} team news`)}" target="_blank" rel="noopener noreferrer" aria-label="Search this week’s news about ${esc(p.n)}">Find news on ${esc(p.n)} ↗</a>`;
+const newsLink = p => `<a class="nwl" href="https://www.google.com/search?tbm=nws&amp;tbs=qdr:w&amp;q=${encodeURIComponent(`${p.fn || p.n} ${T[p.t].name} team news`)}" target="_blank" rel="noopener noreferrer">Find news on ${esc(p.n)} ↗</a>`;
 function minsBox(p, asked, ctx, open = true){
   const i = mnWeek(p, asked); if (i < 0 || !p.epf || !available(p)) return "";
   const o = oursAt(p, i); if (!o.full) return ""; const g = GWS[i], e = MY_MINS.set[p.id], mine = myMinAt(p, i), on = mine != null, every = on ? e.w[g] == null : !!(state.mn && state.mn.id === p.id && state.mn.every), m = on ? mine : o.m, wk0 = Math.max(asked || 0, firstOpen()), twice = o.n > 1 ? " a match" : "";
