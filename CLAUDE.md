@@ -2070,5 +2070,5 @@ Charles plans by himself and wants the solver as a second opinion, so Squad > Te
 - **Your minutes beyond six weeks** (`oursAt`): a full match is estimated from weeks scaled up by `p.av`; without that, a long-term injured player set to 90 minutes came out as the best Triple Captain at 14 points.
 - **When comparing model versions, give both the same inputs**: an older baseline without bookmaker odds made half the coming-week figures look changed. And never run two engines at once on one `--cache` folder: one read a half-written file and the
   safety net stopped it.
-- REPLAYNOTE
+- **Planner replay** (`decisions.js`, 21 squads, 89 gameweeks, chips off): new minus old -0.01 points a week (se 0.35), so no gain and no harm; neither version ever bought an injured player. Call this better projections, not better plans.
 - Service worker cache fpl-lab-v37.
