@@ -2053,3 +2053,22 @@ Charles plans by himself and wants the solver as a second opinion, so Squad > Te
   be rested, which is most of our doubt (João Pedro). That needs reading press conferences ourselves (version 2: a language model, a few dollars a month, Charles's key and his yes).
 - “Find news on X” (`newsLink`) beside the minutes slider and in Minutes check: a Google News search for the last week, so a person can read it and set the minutes.
 - X: no. Paid by the post (about $60 a month for 40 accounts, our estimate), scraping banned, and leak accounts can't be checked. Press conferences: yes, as facts with a link, never copied quotes (copyright, and this repository and its logs are public).
+
+## Changes in v6.83 (model 2027.01-b: how soon injured players come back)
+
+- **Why**: Charles asked for older seasons (vaastav/Fantasy-Premier-League, linked by a user). Six more seasons with weekly injury flags were rebuilt from that repository's git history. More seasons in the minutes model
+  gained nothing; what they showed was how slowly injured players return. Method and everything rejected: `research/older-seasons/README.md`.
+- **`RETURN_SHARE`** (+ `_NOT_LAST`, `USE_RETURN_SHARE`, passed to `availability` as `back`): weeks two onwards for FPL's "injured" and "doubtful" only. No return date: 18, 34, 50, 64, 75, 82, 92, 100% of his normal chance (was 25, 50, 75, 100).
+  With a date, by days from it to his club's match: 20% in the last fortnight before it, 59% on days 0 to 3, 77% to day 7, 98% to day 14, then 100% (was 0, then 85% for good); a double is judged match by match. The coming week only changes for someone FPL expects back by then: the same shares while the date is ahead, and `due` (30%, was 85%) once it has come and he's still
+  listed as injured, because few of those play (41% over nine seasons, 753 cases; 8% in the last three, 81). Bans, players away and everyone else's coming week are as before, and so is
+  FPL's own figure for the simple average (no `flags` or `back`).
+- It still projects everyone "as if fit" (`USE_AVAIL_DECAY` stays False): the shares are measured against fit players the same number of weeks ahead.
+- **Evidence** (three seasons, settings from the others, weeks 2 to 6, owned by 1%+): squared error -0.0229 (se 0.0046), 66 of 86 weeks, all three seasons; average miss -0.0035 (se 0.0012). The 20% and the 30% are judgement between all nine seasons and the recent ones, so they did see the scored seasons; with the nine-season figure (28%) for the
+  fortnight the gain is -0.019, still all three seasons. The coming week hardly changes (a few rows), so FPL Bench's figures stand.
+- **Rested fix** (`rested_last`): two matches in one gameweek no longer count as a rest. Only matters after a double: 13 coming-week figures in three seasons.
+- **In the app**: `p.av` in a later week can now be any share, not just 0 or 1. To ask whether FPL still has him out that week use `notBack(p, i)` (or `ruledOut` for your own minutes), never `av === 0`.
+- **Your minutes beyond six weeks** (`oursAt`): a full match is estimated from weeks scaled up by `p.av`; without that, a long-term injured player set to 90 minutes came out as the best Triple Captain at 14 points.
+- **When comparing model versions, give both the same inputs**: an older baseline without bookmaker odds made half the coming-week figures look changed. And never run two engines at once on one `--cache` folder: one read a half-written file and the
+  safety net stopped it.
+- REPLAYNOTE
+- Service worker cache fpl-lab-v37.

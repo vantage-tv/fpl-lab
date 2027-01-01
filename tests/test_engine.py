@@ -177,6 +177,38 @@ class Availability(unittest.TestCase):
         self.assertEqual(E.availability(p, jan, [20, 21]), [0, 1])                           # an old date doesn't become next December
         self.assertEqual(self.av("Knee injury - Expected back 2 Jan", "i"), [0, 0, 0.85, 0.85])
 
+    def test_how_soon_they_come_back(self):
+        B, R = {k: E.RETURN_SHARE[k] for k in E.RETURN_SHARE}, E.RETURN_SHARE
+        go = lambda news, st="i", ch=0, club=None: E.availability(dict(status=st, news=news, chance_of_playing_next_round=ch), self.dates, self.gws, club, E.FLAG_CHANCE, B)
+        self.assertEqual(go("Hamstring injury - Unknown return date"), [0, *R["unknown"][:3]])
+        d = dict(R["date"])
+        self.assertEqual(go("Knee injury - Expected back 2 Jan"), [0, d[-14], d[0], d[4]])              # 3 days before, on the day, 7 days after
+        self.assertEqual(go("Knee injury - Expected back 20 Dec"), [R["due"], d[4], d[4], d[8]])        # still listed after the date: counted from the coming match
+        self.assertEqual(go("Knee injury - Expected back 1 May"), [0, 0, 0, 0])
+        c = dt.date; self.assertEqual(go("Knee injury - Expected back 2 Jan", club={19: [c(2027, 1, 6)]})[2], d[4])   # his own club's match day
+        on = lambda day: E.availability(dict(status="i", news="Expected back 20 Dec", chance_of_playing_next_round=0), self.dates, self.gws, None, E.FLAG_CHANCE, B, day)
+        self.assertEqual(on(c(2026, 12, 18)), [d[4], d[8], d[8], d[15]])                               # before his date: counted from it
+        self.assertEqual(on(c(2026, 12, 20)), on(None)); self.assertEqual(on(c(2030, 1, 1)), on(None))  # from the day itself, and in re-runs of old weeks
+        two = E.availability(dict(status="i", news="Expected back 4 Jan", chance_of_playing_next_round=0), self.dates, self.gws, {19: [c(2027, 1, 2), c(2027, 1, 6)]}, E.FLAG_CHANCE, B)
+        self.assertAlmostEqual(two[2], (d[-14] + d[0]) / 2)                                            # a double: each match by itself
+        for a in (75, 50, 25): self.assertEqual(go(f"Knock - {a}% chance of playing", "d", a), [E.FLAG_CHANCE[a], *R[a][:3]])
+        self.assertEqual(go("", "a"), [1] * 4); self.assertEqual(go("Suspended until 2 Jan", "s"), [0, 0, 1, 1])
+        far = E.availability(dict(status="i", news="Unknown return date", chance_of_playing_next_round=0), {}, list(range(20)), None, E.FLAG_CHANCE, B)
+        self.assertEqual(far[-1], 1.0)                                                                  # the last share holds from then on
+
+    def test_a_better_flag_is_never_worse(self):
+        for R in (E.RETURN_SHARE, E.RETURN_SHARE_NOT_LAST):
+            at = lambda k, i: R[k][min(i, len(R[k]) - 1)]
+            for i in range(10): self.assertTrue(at(75, i) >= at(50, i) >= at(25, i) >= at("unknown", i))
+            for k in ("unknown", 75, 50, 25): self.assertEqual(R[k], sorted(R[k])); self.assertEqual(R[k][-1], 1)
+            v = [x for _, x in R["date"]]; self.assertEqual(v, sorted(v))
+
+    def test_two_matches_in_one_gameweek_are_not_a_rest(self):
+        ko = pd.to_datetime(["2027-01-02T15:00Z", "2027-01-05T20:00Z"])
+        for ev, want in ((20, set()), (21, {1})):
+            h = pd.DataFrame(dict(element=1, event=[20, ev], fixture=["a", "b"], minutes=[90, 10], starts=[1, 0]))
+            self.assertEqual(E.rested_last(NS(hist=h, fixtures=pd.DataFrame(dict(id=["a", "b"], kickoff=ko)))), want)
+
     def test_others_unchanged(self):
         self.assertEqual(self.av("", "a", chance=0), [1] * 4)
         self.assertEqual(self.av("Knock - 75% chance of playing", "d", chance=75), [0.75, 1, 1, 1])
@@ -391,8 +423,10 @@ class Wording(unittest.TestCase):
         self.assertEqual(E.news_line("Drameh", "u", "Has joined Genoa permanently", [17]), ("Drameh has joined Genoa permanently, so he can’t be picked.", True))
         line, out_ = E.news_line("Garnacho", "n", "Ineligible to face parent club - Expected back 27 Dec", [17])
         self.assertTrue(out_ and line.startswith("Garnacho isn’t available this week (") and "can’t be picked" not in line, line)
+        line, out_ = E.news_line("Giles", "i", "Calf injury - Expected back 26 Dec", [17], back=True, late=True)
+        self.assertTrue(not out_ and "still lists him as injured" in line, line)
         line, out_ = E.news_line("Giles", "i", "Calf injury - Expected back 26 Dec", [17], back=True)
-        self.assertTrue(not out_ and "should be back in time" in line, line)
+        self.assertTrue(not out_ and "due back in time" in line, line)
         self.assertEqual(E.news_line("Dovin", "u", "not included in squad.", [17])[0], "Dovin isn’t in his club’s squad, so he can’t be picked.")
         self.assertEqual(E.news_line("Ekitiké", "i", "Achilles injury - Unknown return date", [17])[0], "Ekitiké is out (Achilles injury, no return date yet).")
 

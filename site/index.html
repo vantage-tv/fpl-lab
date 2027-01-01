@@ -2592,7 +2592,7 @@ function playerNext(p){
 }
 // the next six gameweeks he can play in, match by match: kind, hard or mixed (the Overview and the Fixtures tab both use this)
 function fixtureRun(p){
-  const m = GWS.map((_, i) => fxWk(p, i)).filter(w => !w.out).flatMap(w => w.fs), n = m.length, good = m.filter(x => x.d <= 2).length, hard = m.filter(x => x.d >= 4).length;
+  const m = GWS.map((_, i) => fxWk(p, i)).filter(w => !notBack(p, w.i)).flatMap(w => w.fs), n = m.length, good = m.filter(x => x.d <= 2).length, hard = m.filter(x => x.d >= 4).length;
   return {n, good, hard, mid: n - good - hard, kind: n < 3 ? "few" : good >= n * 0.6 ? "kind" : hard >= n * 0.6 ? "hard" : "mixed"};
 }
 // What speaks for him and what speaks against, most important first. Facts only, from the same numbers as the rest of the page.
@@ -2748,9 +2748,9 @@ function playerFixtures(p){
   if (p.st === "u") return `<p class="lede">He isn’t at the club now, so these matches aren’t his.</p>`;
   const att = p.pos >= 3, weeks = LONG.slice(0, p.ep_long ? 10 : GWS.length).map((_, i) => fxWk(p, i)), six = weeks.slice(0, GWS.length), far = pzKeep().far, show = far ? weeks : six, on = six.filter(w => w.fs.length && !w.out && w.e >= 0.05), N = show.length;
   const best = [...on].sort((a, b) => b.e - a.e)[0], low = [...on].sort((a, b) => a.e - b.e)[0], mx = Math.max(1, ...weeks.map(w => w.e)), nm = w => w.fs.map(x => `${esc(T[x.f.opp].name)} ${x.f.home ? "H" : "A"}`).join(" and ");
-  const run = fixtureRun(p), said = [[run.good, "good or great"], [run.mid, "average"], [run.hard, "hard"]].filter(x => x[0]), back = weeks.find(w => w.fs.length && !w.out);
+  const run = fixtureRun(p), said = [[run.good, "good or great"], [run.mid, "average"], [run.hard, "hard"]].filter(x => x[0]), back = weeks.find(w => w.fs.length && !notBack(p, w.i));
   let say = !run.n ? "" : said.length === 1 && run.n > 1 ? `${{kind: "A kind run", hard: "A hard run"}[run.kind] || "An even run"}: all ${run.n} are ${said[0][1]}.` : `${{kind: "A kind run", hard: "A hard run", few: "Next up"}[run.kind] || "A mixed run"}: ${andList(said.map(([k, l]) => `${k} ${l}`))}.`;
-  if (weeks[0].out) say = `${!back ? `Not expected back in the next ${weeks.length} gameweeks.` : noDate(p) ? `Misses GW${LONG[0]}, and there’s no return date yet. Later weeks assume he’s on his way back.` : back.g > LONG[0] + 1 ? `Not expected back before GW${back.g}.` : `Misses GW${LONG[0]}.`} ${run.n > 1 && back && !noDate(p) ? `After that: ${say.replace(/^./, c => c.toLowerCase())}` : ""}`;
+  if (weeks[0].out) say = `${!back ? `Not expected back in the next ${weeks.length} gameweeks.` : noDate(p) ? `Misses GW${LONG[0]}, and there’s no return date yet. Players like that come back slowly, so later weeks count him only in part.` : back.g > LONG[0] + 1 ? `Not expected back before GW${back.g}. Dates like that often slip, so his first weeks back count in part.` : `Misses GW${LONG[0]}.`} ${run.n > 1 && back && !noDate(p) ? `After that: ${say.replace(/^./, c => c.toLowerCase())}` : ""}`;
   const four = weeks.slice(0, Math.max(0, weeks.length - 3)).map((w, i) => ({w, end: weeks[i + 3], s: weeks.slice(i, i + 4).reduce((a, x) => a + x.e, 0)})).sort((a, b) => b.s - a.s);
   if (four.length > 1 && four[0].s - four[four.length - 1].s >= 1) say += ` His best four weeks${four[0].end.i > 5 ? " of the next ten" : ""} are GW${four[0].w.g} to GW${four[0].end.g}.`;
   const day = f => f.f && f.f.ko ? `${new Date(f.f.ko).toLocaleDateString("en-GB", {day: "numeric", month: "short"})} · ` : "", ms = show.reduce((a, w) => a + w.fs.length, 0);
@@ -3384,7 +3384,10 @@ function clearMyMins(){
   const g = MY_MINS.gone.filter(x => P[x.id]); if (g.length !== MY_MINS.gone.length){ MY_MINS.gone = g; changed = true; }
   if (changed) saveMyMins();
 }
-const ruledOut = (p, i) => !!i && ((p.mine0 || p).av || [])[i] === 0;   // a later week FPL's news already has him out of
+// a later week FPL's news already has him out of: a ban, or before the date he's expected back (we still give him a small chance in the last
+// fortnight before it, RETURN_SHARE in the engine, because some come back early)
+const notBack = (p, i) => { const a = (p.av || [])[i]; return a === 0 || !!i && p.st === "i" && a <= 0.2 && /xpected back/.test(p.news || ""); };
+const ruledOut = (p, i) => !!i && notBack(p.mine0 ? {...p, av: p.mine0.av} : p, i);
 const weekGames = (p, i) => ((FX[p.t] || {})[LONG[i]] || []).length;
 // An every-week figure set after a deadline starts with the next gameweek (from)
 // the minutes you've set for week i, or null. Someone who can't play this week stays at 0, and so do later weeks he's ruled out of, unless you set that one week yourself
@@ -3408,7 +3411,7 @@ function hourShare(p){
 function oursAt(p, i){
   const o = p.mine0 ? {...p, ...p.mine0} : p, h = i === 0 && o.hand, rot = i === 0 && !h ? (o.next && o.next.rot) || 1 : 1, av = o.av && o.av[i] != null ? Math.min(1, o.av[i]) : 1, six = i < GWS.length;
   const ep0 = o.ep_orig || o.ep_raw || o.ep, e = six ? ep0[i] || 0 : o.ep_long ? o.ep_long[i] || 0 : 0, n = weekGames(p, i); let full = six && o.epf ? o.epf[i] || 0 : 0;
-  if (!six && o.epf && n){ const pr = GWS.map((g, k) => [ep0[k] || 0, o.epf[k] || 0, weekGames(p, k)]).filter(x => x[1] > 0), sum = k => pr.reduce((a, x) => a + x[k], 0), up = sum(0) > 1 ? sum(1) / sum(0) : 0; full = e > 0.05 && up ? e * Math.min(6, up) : sum(2) ? n * sum(1) / sum(2) : 0; }
+  if (!six && o.epf && n){ const fit = k => o.av && o.av[k] != null ? Math.min(1, o.av[k]) : 1, pr = GWS.map((g, k) => [fit(k) >= .1 ? (ep0[k] || 0) / fit(k) : 0, o.epf[k] || 0, weekGames(p, k), fit(k)]).filter(x => x[1] > 0 && x[3] >= .1), sum = k => pr.reduce((a, x) => a + x[k], 0), up = sum(0) > 1 ? sum(1) / sum(0) : 0; full = e > 0.05 && up && av >= .1 ? e / av * Math.min(6, up) : sum(2) ? n * sum(1) / sum(2) : 0; }
   return {m: Math.min(87, h ? h.m : Math.round((o.mins || 0) * av * rot)), e, n, q: h ? h.p60 : Math.min(1, (o.p60 || 0) * av * rot), full: Math.max(full, e), share: hourShare(o)};
 }
 function pointsFor(o, m){
@@ -3495,7 +3498,7 @@ function minsBox(p, asked, ctx, open = true){
     <div class="mn-q" role="group" aria-label="Quick choices">${quick}</div>
     <div class="segc mn-w" role="group" aria-label="Which weeks"><button data-mnscope="week" aria-pressed="${!every}">GW${g} only</button><button data-mnscope="all" aria-pressed="${every}">Every week</button></div>
     ${newsLink(p)}
-    ${i !== wk0 ? every && on && GWS.some((g, k) => k >= wk0 && k < i && ruledOut(p, k)) ? `<p class="sub">He can’t play until GW${g}, so earlier weeks stay at 0.</p>` : `<p class="sub">${cantPlay(p) && !(asked || 0) ? `He can’t play in GW${GWS[0]}, so that stays at 0.` : `He has no match in GW${GWS[asked || 0]}.`} This is for GW${g}.</p>` : ""}${on && e.n !== myMinsNews(p) ? `<p class="sub"><b>His news has changed since you set this.</b> Still right?</p>` : ""}${on ? `<p class="sub">Used everywhere in the app, on this device only. His team-mates’ points don’t change.</p>` : ""}</section>`;
+    ${i !== wk0 ? every && on && GWS.some((g, k) => k >= wk0 && k < i && ruledOut(p, k)) ? `<p class="sub">He isn’t expected back before GW${g}, so earlier weeks keep our figures.</p>` : `<p class="sub">${cantPlay(p) && !(asked || 0) ? `He can’t play in GW${GWS[0]}, so that stays at 0.` : `He has no match in GW${GWS[asked || 0]}.`} This is for GW${g}.</p>` : ""}${on && e.n !== myMinsNews(p) ? `<p class="sub"><b>His news has changed since you set this.</b> Still right?</p>` : ""}${on ? `<p class="sub">Used everywhere in the app, on this device only. His team-mates’ points don’t change.</p>` : ""}</section>`;
 }
 // the words while you drag: nothing is saved until you let go
 function mnDrag(el){
@@ -5377,8 +5380,9 @@ const QUICK = {
 };
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.82";
+const APP_VERSION = "6.83";
 const WHATS_NEW = [
+  "Injured players come back more slowly in our numbers, because that’s what happened over nine seasons. Plans won’t count on them too soon",
   "Squad now has two pages. Plan is yours: make your own moves, undo anything, and see your points against the average team. Solver gives you a second opinion, and “Check my plan” compares the two",
   "Think we’ve got someone’s minutes wrong? Tap him and drag them: his points, your plan, the solver and your captain all follow. It’s yours alone, and one tap puts ours back",
   "Squad > Picks: tap a player and we’ll build a plan around him, and say what choosing him costs or gains you",
@@ -10152,6 +10156,7 @@ function viewAbout(){
     <li><b>football-data.co.uk</b>: referees, cards and past bookmakers’ odds, read at most twice a week.</li>
     <li><b>The Odds API</b>: odds for the coming round.</li>
     <li><b><a href="https://touchlinewire.com" target="_blank" rel="noopener">Touchline Wire</a></b>: predicted line-ups and team news, saved to check against who really starts. They don’t change our projections.</li>
+    <li><b><a href="https://github.com/vaastav/Fantasy-Premier-League" target="_blank" rel="noopener">FPL Historical Dataset</a></b> by Vaastav Anand: older seasons, used to measure how soon injured players really come back.</li>
     <li>The planner uses <b>HiGHS</b> (MIT licence) and the app uses the <b>Archivo</b> typeface (SIL Open Font Licence).</li></ul>
     <p class="sub">The data updates several times a day, and hourly in the 12 hours before a deadline.</p>`)}
   <a class="linkrow" href="https://github.com/vantage-tv/fpl-lab/issues" target="_blank" rel="noopener"><span><b>Problems or ideas</b><small>FPL Lab is open source. Tell us on GitHub.</small></span><i aria-hidden="true">›</i></a>

@@ -1,6 +1,6 @@
 # Older seasons: do they improve the forecasts? (1 Jan 2027)
 
-Source: github.com/vaastav/Fantasy-Premier-League (MIT; credit it if any of this ships). Its files have no weekly injury flags, but its git
+Source: github.com/vaastav/Fantasy-Premier-League (MIT; credited on the About page). Its files have no weekly injury flags, but its git
 history does: `players_raw.csv` was saved after nearly every gameweek from 2018/19. That gives six more seasons (2018/19 to 2023/24),
 90,021 usable player-weeks beside our 43,242. Each file was matched to its gameweek by season minutes, and none is later than the deadline it is
 used for. Rebuilt 2024/25 against our own copy: minutes the same 100%, flags 97%.
@@ -25,6 +25,12 @@ What the engine gets wrong in `availability()`, weeks 2 to 6, as a share of his 
 Version D divides out the fade fit players show too (96/93/90/88/87%), which fits USE_AVAIL_DECAY = False. Before shipping: use about 15-25% for the last
 week before the date (recent seasons 13-23%; old flags are staler), make sure a 75% doubt is never below a 50% one, run the planner replay, and give
 last season's backtest its own table (`later_tables.json`).
+
+**Shipped in v6.83 (model 2027.01-b)**: version D with rounded figures, 20% in the last fortnight before a date, 0 before that, doubts in order, and the shares
+after week six measured too (`ext.py`: 82, 92, then 100%). Against the live model, same inputs, settings without the season scored: squared error, weeks 2 to 6,
+owned by 1%+, -0.0229 (0.0046), better in 66 of 86 weeks and all three seasons (-0.023, -0.020, -0.030); average miss -0.0035 (0.0012); the coming week the same apart
+from a few players. Someone still listed as injured once FPL's date has come now counts 30% for the next match (85% before): over nine seasons it was 41% of his normal chance of an hour (753 cases), in the
+last three 8% (81 cases). The 20% and 30% are judgement between the two, so those two did see the scored seasons.
 
 Also found:
 

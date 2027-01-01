@@ -1254,6 +1254,20 @@ OWN_MINUTES_NOT_LAST = dict(pos={1: 89.9, 2: 87.4, 3: 82.4, 4: 81.6}, games=3.45
 USE_FLAG_CHANCE = True
 FLAG_CHANCE = {75: 0.66, 50: 0.37, 25: 0.09}
 FLAG_CHANCE_NOT_LAST = {75: 0.69, 50: 0.38, 25: 0.12}
+# How soon they come back (1 Jan 2027), weeks two onwards: the share of his normal chance an injured or doubtful player has, against
+# fit players the same number of weeks ahead (everyone is still projected as if fit). Measured on nine seasons of weekly flags
+# (research/older-seasons). "unknown": no return date, by weeks ahead (the last figure holds from then on). "date": by days from
+# FPL's date to his club's match, as (from this many days, share). 75, 50, 25: FPL's doubts, by weeks ahead. The coming week is
+# FLAG_CHANCE's; bans and players away have their own rules. Before: 25 points a week, and 0% then 85% either side of the date.
+# "due": the coming match when FPL's date has come and he's still listed as injured (85% before; it was 41% over nine seasons, 753 cases,
+# and 8% in the last three, 81 cases); the weeks after are then counted from that match. Otherwise the coming week doesn't change. The 20% in the two weeks before a date is nearer recent seasons (15-19%) than all nine (26-30%).
+USE_RETURN_SHARE = True
+RETURN_SHARE = {"due": 0.30, "unknown": [0.18, 0.34, 0.50, 0.64, 0.75, 0.82, 0.92, 1.0],
+                "date": [(-999, 0.0), (-14, 0.20), (0, 0.59), (4, 0.77), (8, 0.98), (15, 1.0)],
+                75: [0.84, 0.91, 0.97, 1.0], 50: [0.67, 0.83, 0.97, 1.0], 25: [0.43, 0.68, 0.83, 0.95, 1.0]}
+RETURN_SHARE_NOT_LAST = {"due": 0.30, "unknown": [0.20, 0.37, 0.53, 0.67, 0.77, 0.84, 0.93, 1.0],
+                         "date": [(-999, 0.0), (-14, 0.20), (0, 0.62), (4, 0.80), (8, 0.99), (15, 1.0)],
+                         75: [0.85, 0.91, 0.97, 1.0], 50: [0.69, 0.83, 0.97, 1.0], 25: [0.46, 0.71, 0.87, 1.0]}
 MINUTES_TEST = dict(rows=dict(last=22230, this=7314),
                     brier_60=dict(rule=[0.1127, 0.1124], model=[0.0991, 0.0958]),        # [this season, last season]
                     brier_no_play=dict(rule=[0.1117, 0.1085], model=[0.0983, 0.0924]),
@@ -1385,14 +1399,15 @@ def price_places(ds):
 
 def rested_last(ds):
     """Outfield players who played an hour or more and then, within REST_GAP days, began on the bench and got 30 minutes or fewer:
-    the two latest finished matches in the player's record. Injured or banned players are taken out by minutes_design."""
+    the two latest finished matches in the player's record, in different gameweeks (the other inputs add a double gameweek together, so
+    after one he already looks like a 90-minute starter and the lift would be wrong). Injured or banned players are taken out by minutes_design."""
     fx = getattr(ds, "fixtures", None)
     if fx is None or "fixture" not in ds.hist:
         return set()
     ko = dict(zip(fx["id"], pd.to_datetime(fx["kickoff"], utc=True)))
-    h = ds.hist[["element", "minutes", "starts"]].assign(ko=ds.hist["fixture"].map(ko)).dropna(subset=["ko"]).sort_values("ko", kind="stable")
+    h = ds.hist[["element", "event", "minutes", "starts"]].assign(ko=ds.hist["fixture"].map(ko)).dropna(subset=["ko"]).sort_values("ko", kind="stable")
     last = h.groupby("element").tail(2)
-    a = last.groupby("element").agg(n=("ko", "size"), m0=("minutes", "first"), s0=("starts", "first"), k0=("ko", "first"),
+    a = last.groupby("element").agg(n=("event", "nunique"), m0=("minutes", "first"), s0=("starts", "first"), k0=("ko", "first"),
                                     m1=("minutes", "last"), s1=("starts", "last"), k1=("ko", "last"))
     a = a[(a.n == 2) & (a.s0 > 0) & (a.m0 >= 60) & (a.s1 == 0) & (a.m1 <= 30) & (a.k1 - a.k0 <= pd.Timedelta(round(REST_GAP * 24 * 60), unit="min"))]
     return {int(i) for i in a.index}
@@ -1653,10 +1668,12 @@ def fpl_chance(p):
     return None if str(p.get("status")) != "d" or c is None or pd.isna(c) else round(float(c) / 100, 2)
 
 
-def availability(p, gw_dates, gws, club_days=None, flags=None):
+def availability(p, gw_dates, gws, club_days=None, flags=None, back=None, today=None):
     """Chance he's available for each gameweek. club_days: {gameweek: [dates of his club's matches]}, so a suspension
     ends on his own club's calendar, not on the gameweek's first kick-off. flags: the chance to use behind each of FPL's
-    doubts (FLAG_CHANCE, for our projections); without it, FPL's own figure."""
+    doubts (FLAG_CHANCE, for our projections); without it, FPL's own figure. back: how soon the injured and
+    doubtful return in the weeks after (RETURN_SHARE); without it, 25 points a week, or 85% from FPL's date.
+    today: the date of the run (without it, the coming match's, as at the deadline), to see whether FPL's date has come."""
     status = str(p.get("status", "a"))
     chance = p.get("chance_of_playing_next_round")
     chance = 1.0 if chance is None or pd.isna(chance) else float(chance) / 100
@@ -1686,6 +1703,20 @@ def availability(p, gw_dates, gws, club_days=None, flags=None):
             out.append(sum(d >= free for d in days) / len(days) if free and days else 1.0)
         return out
     ret = news_date(news, "[Ee]xpected back", min(gw_dates.values())) if gw_dates else None
+    later = (back or {}).get("unknown" if status == "i" else round(100 * fpl_chance(p)) if fpl_chance(p) is not None else None)
+    if back and ret and (status == "i" or not later):
+        first = gw_dates[gws[0]].date() if gw_dates.get(gws[0]) is not None else None
+        late = first is not None and ret <= min(first, today or first)      # the date has come and he's still listed as injured
+        since = first if late else ret                                       # then the weeks after count from the coming match
+        out = [0.0 if first is None or first < ret else back["due"] if late else [v for d, v in back["date"] if (first - ret).days >= d][-1]]
+        for g in gws[1:]:
+            days = (club_days or {}).get(g) or ([gw_dates[g].date()] if gw_dates.get(g) else [])
+            out.append(sum([v for d, v in back["date"] if (x - since).days >= d][-1] for x in days) / len(days) if days else 0.0)
+        return out
+    if later:
+        # never lower than the coming week's own chance
+        return [chance if not ret else 0.0 if gw_dates.get(gws[0]) is None or gw_dates[gws[0]].date() < ret else back["due"]] + [
+            max(chance, later[min(i, len(later) - 1)]) for i in range(len(gws) - 1)]
     if ret:
         return [0.0 if gw_dates.get(g) is None or gw_dates[g].date() < ret else 0.85 for g in gws]
     ramp = [chance]
@@ -1874,7 +1905,7 @@ def default_rates(pos):
                 p60=0.0, p1=0.0, profile=None, np_xg=0.0, pen_xg=0.0, season=None)
 
 
-MODEL_VERSION = "2027.01-a"   # bump when the projection model changes (not for app-only changes)
+MODEL_VERSION = "2027.01-b"   # bump when the projection model changes (not for app-only changes)
 CARD_BANS = True
 # Premier League booking bans (2026/27): five league yellows within a club's first 19 league matches = one-match
 # ban; ten up to and including match 32 = two-match ban. Served in the next league match(es); cup cards don't count.
@@ -1961,7 +1992,8 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
     mu = (tm["mu_h"] + tm["mu_a"]) / 2
     out = []
     squad = ds.players.to_dict("records")
-    avs = {int(p["id"]): availability(p, gw_dates, gws, club_days.get(int(p["team"])), FLAG_CHANCE if USE_FLAG_CHANCE else None) for p in squad}
+    avs = {int(p["id"]): availability(p, gw_dates, gws, club_days.get(int(p["team"])), FLAG_CHANCE if USE_FLAG_CHANCE else None,
+                                          RETURN_SHARE if USE_RETURN_SHARE else None, pd.Timestamp.now().date()) for p in squad}
     pen_w = penalty_shares(squad, rates, avs, len(gws), hand) if PEN_PASS_DOWN else {}
     for p in squad:
         pid, team, pos = int(p["id"]), int(p["team"]), int(p["element_type"])
@@ -2214,9 +2246,9 @@ def news_words(news):
     return s[0].lower() + s[1:] if len(s) > 1 and s[1].islower() and not s.startswith("Achilles") else s
 
 
-def news_line(name, status, news, missed, back=False):
+def news_line(name, status, news, missed, back=False, late=False):
     """The first sentence about a player who isn't fully available. missed: the coming gameweeks a suspension rules him
-    out of. back: injured, but due back in time for the coming gameweek. Returns (sentence, is he out)."""
+    out of. back: injured, but due back in time for the coming gameweek; late: that date has come. Returns (sentence, is he out)."""
     w = news_words(news)
     if status == "n":            # at the club but not available: facing his parent club, or away with his country
         return f"{name} isn’t available this week{f' ({w})' if w else ''}.", True
@@ -2226,8 +2258,10 @@ def news_line(name, status, news, missed, back=False):
     if status == "s":
         until = re.search(r"until (.+)$", w)
         return f"{name} is suspended{f' until {until.group(1)}' if until else ''} and misses {_list_names([f'GW{g}' for g in missed])}.", True
+    if status == "i" and back and not late:
+        return f"{name} is injured{f' ({w})' if w else ''} and due back in time for this gameweek. Dates like that often slip, so we count him only in part.", False
     if status == "i" and back:
-        return f"{name} has been out{f' ({w})' if w else ''} but should be back in time for this gameweek. The projection allows for that.", False
+        return f"{name} has been out{f' ({w})' if w else ''} and was due back by this gameweek, but FPL still lists him as injured. Most players in that position miss out, so we count him only in part.", False
     if status == "i":
         return f"{name} is out{f' ({w})' if w else ''}.", True
     return f"{name} is a doubt{f' ({w})' if w else ''}. This week’s projection allows for that.", False
@@ -2743,7 +2777,7 @@ def backtest(ds, first=4):
 
 
 # Settings fitted on past matches, each with a twin fitted without last season (NAME_NOT_LAST) for its own backtest.
-SETTINGS_NOT_LAST = ("MINUTES_COEF", "OWN_MINUTES", "FLAG_CHANCE", "CROWD_COEF", "DEFCON_FIT", "XG_PER", "BONUS_FROM_SHARES")
+SETTINGS_NOT_LAST = ("MINUTES_COEF", "OWN_MINUTES", "FLAG_CHANCE", "RETURN_SHARE", "CROWD_COEF", "DEFCON_FIT", "XG_PER", "BONUS_FROM_SHARES")
 
 
 def backtest_last_season(prev, cache=None):
@@ -3268,7 +3302,7 @@ def plain_summaries(ds, tm, ttab, rates, gws, proj_by_id):
         bits, out_ = [], False
         if status != "a":
             line, out_ = news_line(name, status, it["p"].get("news"), [g for g, a in zip(gws, it["av"]) if a == 0] or gws[:1],
-                                   back=bool(it["av"] and it["av"][0] > 0))
+                                   back=bool(it["av"] and it["av"][0] > 0), late=bool(it["av"] and it["av"][0] <= RETURN_SHARE["due"]))
             if by_hand:                                    # the answer, not the flag, sets this week's minutes
                 line = re.sub(r" (This week’s projection|The projection) allows for that\.$", "", line)
             bits.append("In plain terms: " + line)
