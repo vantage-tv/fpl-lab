@@ -1162,8 +1162,17 @@ PRICE_PLACES, PRICE_FADE = {1: 1, 2: 4, 3: 4, 4: 1.3}, 4
 #    were given 89%, 92% did), but points didn't (-0.001, se 0.004, this season worse).
 USE_MINUTES_HABIT = True
 MINUTES_HABIT = ["newcomer", "regular_waiting"]
+# 4. Rested in a quick turnaround (1 Jan 2027), used together with the three above. "rested": he played an hour or more, then began on
+#    the bench (30 minutes or fewer, not injured or banned) in a match within REST_GAP days of it. Three seasons, 381 cases: we said 38%
+#    to play an hour next time, 47.5% did. Benched after a normal week, the figures were already about right. Not for keepers.
+#    It wears off: later weeks keep REST_FADE of it, then that much again (rest_later), because only some of these were rests.
+#    Found by looking at the same three seasons it was tested on. Tested and left out: fewer minutes for starters with another match
+#    within REST_GAP days (chances a little better overall, that group's own no better).
+USE_MINUTES_REST = True
+MINUTES_REST = ["rested"]
+REST_GAP, REST_FADE = 4.2, 0.6
 # [1-59 minutes, 60+ minutes] against not playing, one per name in MINUTES_FEATURES, then MINUTES_RETURN, then MINUTES_PRICE. By
-# which new inputs are on ("habit": all three kinds). Fitted on 2024/25, 2025/26 and 2026/27 to GW16, players owned by 1% or more counting three times.
+# which new inputs are on ("habit": the first three kinds, "rest": all four). Fitted on 2024/25, 2025/26 and 2026/27 to GW16, players owned by 1% or more counting three times.
 MINUTES_COEF = {
     "none": [   # model 2026.12-d
         [-1.664, 0.045, -0.121, -0.133, 0.166, -0.398, 2.079, 0.571, -1.773, 0.305, 1.022, 0.477, -2.864, 0.412, 0.573],
@@ -1188,6 +1197,11 @@ MINUTES_COEF = {
          0.791, 0.28, 1.753, -0.923, 0.863, -1.226, 0.715],
         [-2.776, 1.364, -0.163, -1.455, 0.546, 0.818, 1.352, 0.456, -1.374, 0.026, -0.073, 3.209, -0.081, 0.239, 0.516,
          0.624, 1.466, 1.296, -1.472, 0.968, -1.536, 1.012]],
+    "rest": [
+        [-1.948, 1.006, 0.808, -0.154, 0.261, -0.488, 1.634, 0.362, -0.956, -0.256, -0.103, 0.186, -2.498, 0.438, 0.523,
+         0.793, 0.279, 1.747, -0.925, 0.865, -1.229, 0.712, 0.251],
+        [-2.789, 1.349, -0.18, -1.408, 0.503, 0.828, 1.346, 0.484, -1.332, 0.009, -0.059, 3.237, -0.069, 0.241, 0.492,
+         0.645, 1.473, 1.254, -1.473, 0.973, -1.547, 1.008, 0.698]],
 }
 # The same fitted without 2025/26. Last season's backtest always uses these, so its games are never scored with settings
 # that were fitted on them (see backtest_last_season).
@@ -1215,13 +1229,18 @@ MINUTES_COEF_NOT_LAST = {
          0.745, 0.508, 1.526, -0.823, 0.77, -0.955, 0.786],
         [-2.922, 1.764, -0.132, -1.46, 0.25, 0.743, 1.372, 0.473, -1.384, 0.21, -0.08, 3.232, -0.139, 0.188, 0.629,
          0.642, 1.483, 0.979, -1.49, 1.023, -1.244, 1.04]],
+    "rest": [
+        [-1.901, 1.338, 1.086, -0.189, 0.016, -0.577, 1.568, 0.116, -0.979, -0.357, -0.102, 0.227, -2.359, 0.371, 0.541,
+         0.748, 0.509, 1.516, -0.826, 0.773, -0.96, 0.782, 0.36],
+        [-2.939, 1.743, -0.144, -1.419, 0.218, 0.746, 1.372, 0.495, -1.345, 0.194, -0.067, 3.259, -0.126, 0.19, 0.608,
+         0.66, 1.488, 0.947, -1.491, 1.032, -1.254, 1.037, 0.67]],
 }
 # 3. What managers know (crowd_minutes): on top of that chance, players whom more managers own, or have been buying this week,
 #    play an hour more often than we said, because managers act on team news we don't hold. p: our own chance (as log odds); buy: the
 #    log of ownership now over a week ago (at most 0.7 either way); own: the log of the percentage who own him.
 USE_CROWD_MINUTES = True
-CROWD_COEF = {'p': 0.974, 'buy': 0.845, 'own': 0.075, 'const': -0.035}
-CROWD_COEF_NOT_LAST = {'p': 0.959, 'buy': 0.701, 'own': 0.087, 'const': -0.053}
+CROWD_COEF = {'p': 0.973, 'buy': 0.838, 'own': 0.074, 'const': -0.033}
+CROWD_COEF_NOT_LAST = {'p': 0.958, 'buy': 0.695, 'own': 0.087, 'const': -0.051}
 MINS_IF_START, MINS_IF_SUB = 85.5, 22.3       # average minutes when a player gets 60+, and when he gets 1-59 (OWN_MINUTES replaces them)
 # Minutes when he plays (30 Dec 2026): his own average in games of 60+, not 85.5 for everyone. A man who never comes off plays 90,
 # a winger taken off every week 77. pos: where each position starts; games: how many games that counts for; last: what one of
@@ -1364,6 +1383,33 @@ def price_places(ds):
     return dict(zip(p["id"].astype(int), ((rank - k) / k).clip(-1, 2)))
 
 
+def rested_last(ds):
+    """Outfield players who played an hour or more and then, within REST_GAP days, began on the bench and got 30 minutes or fewer:
+    the two latest finished matches in the player's record. Injured or banned players are taken out by minutes_design."""
+    fx = getattr(ds, "fixtures", None)
+    if fx is None or "fixture" not in ds.hist:
+        return set()
+    ko = dict(zip(fx["id"], pd.to_datetime(fx["kickoff"], utc=True)))
+    h = ds.hist[["element", "minutes", "starts"]].assign(ko=ds.hist["fixture"].map(ko)).dropna(subset=["ko"]).sort_values("ko", kind="stable")
+    last = h.groupby("element").tail(2)
+    a = last.groupby("element").agg(n=("ko", "size"), m0=("minutes", "first"), s0=("starts", "first"), k0=("ko", "first"),
+                                    m1=("minutes", "last"), s1=("starts", "last"), k1=("ko", "last"))
+    a = a[(a.n == 2) & (a.s0 > 0) & (a.m0 >= 60) & (a.s1 == 0) & (a.m1 <= 30) & (a.k1 - a.k0 <= pd.Timedelta(round(REST_GAP * 24 * 60), unit="min"))]
+    return {int(i) for i in a.index}
+
+
+def rest_later(r, i):
+    """r as it stands i weeks on, once part of the "rested" input has worn off. The coming week (i = 0) and everyone else: unchanged."""
+    if not r.get("rested") or i < 1:
+        return r
+    off = (1 - REST_FADE ** i) * r["rested"]
+    b1, b60 = (MINUTES_COEF["rest"][k][-1] for k in (0, 1))
+    a, b, c = max(0.0, 1 - r["p1"] - r["p60"]), r["p1"] * math.exp(-b1 * off), r["p60"] * math.exp(-b60 * off)
+    r = dict(r, p1=b / (a + b + c), p60=c / (a + b + c))
+    r["emins"] = expected_minutes(r)
+    return r
+
+
 def minutes_design(ds, last_gw):
     """{player id: feature vector (MINUTES_FEATURES, then whichever extra inputs are switched on)} for the next match."""
     h = ds.hist.groupby(["element", "event"]).agg(mins=("minutes", "sum"), starts=("starts", "sum")).reset_index()
@@ -1379,6 +1425,7 @@ def minutes_design(ds, last_gw):
         s_ = ds.snaps[ds.snaps["gw"].notna() & ds.snaps["id"].notna() & (ds.snaps["gw"] < last_gw)]
         flags = dict(zip(zip(s_["id"].astype(int), s_["gw"].astype(int) + 1), s_["status"].fillna("a").astype(str)))
     habit = USE_MINUTES_HABIT and USE_MINUTES_RETURN and USE_MINUTES_PRICE
+    rested = rested_last(ds) if habit and USE_MINUTES_REST else set()
     was_regular = getattr(ds, "player_prior", None) or {}         # players with 900+ league minutes last season
     places, early = (price_places(ds), math.exp(-(last_gw - 1) / PRICE_FADE)) if USE_MINUTES_PRICE else ({}, 0.0)
     out = {}
@@ -1391,6 +1438,7 @@ def minutes_design(ds, last_gw):
         if USE_MINUTES_RETURN:
             more += minutes_return(g["event"].tolist(), g["mins"].tolist(), g["starts"].tolist(),
                                    lambda e, q=pid, n=now: n if e > last_gw else flags.get((q, e), "a"), last_gw + 1)
+        hurt = bool(more) and more[-3] >= 1             # he missed the latest match injured or banned: not a rest
         new = habit and not (g["mins"] > 0).any()
         if new and pid not in was_regular:
             more = (*more[:-3], 0.0, 0.0, 0.0)
@@ -1398,23 +1446,26 @@ def minutes_design(ds, last_gw):
             more += (places.get(pid, 0.0) * early, early)
         if habit:
             more += (float(new and pid not in was_regular) * min(len(g), 10) / 10, float(new and pid in was_regular and pos[pid] != 1))
+            if USE_MINUTES_REST:
+                more += (float(pid in rested and pos[pid] != 1 and not hurt),)
         x = minutes_features(g, now, prev.get(pid, "a"), pos[pid], more)
         if x is not None:
             out[pid] = x
     return out
 
 
-def minutes_model(ds, last_gw, coef=None):
-    """{player id: (chance of 1-59 minutes, chance of 60+)} for the next match, if he's available."""
+def minutes_model(ds, last_gw, coef=None, design=None):
+    """{player id: (chance of 1-59 minutes, chance of 60+)} for the next match, if he's available. design: minutes_design's
+    answer, if you already have it."""
     if not USE_MINUTES_MODEL or not len(ds.hist):
         return {}
     if USE_MINUTES_EXTRAS and (USE_MINUTES_RETURN or USE_MINUTES_PRICE) and coef is None:
         raise ValueError("MINUTES_COEF_EXTRAS was fitted without the return and price inputs: refit before using them together")
     which = {(0, 0): "none", (1, 0): "return", (0, 1): "price", (1, 1): "both"}[int(USE_MINUTES_RETURN), int(USE_MINUTES_PRICE)]
-    which = "habit" if which == "both" and USE_MINUTES_HABIT else which
+    which = ("rest" if USE_MINUTES_REST else "habit") if which == "both" and USE_MINUTES_HABIT else which
     B = np.array(coef or (MINUTES_COEF_EXTRAS if USE_MINUTES_EXTRAS else MINUTES_COEF[which]))
     out = {}
-    for pid, x in minutes_design(ds, last_gw).items():
+    for pid, x in (minutes_design(ds, last_gw) if design is None else design).items():
         z = np.array([0.0, x @ B[0], x @ B[1]])
         z = np.exp(z - z.max())
         p = z / z.sum()
@@ -1455,7 +1506,9 @@ def player_model(ds, tm):
     pen_pf = shots[shots["pen"]].groupby(["player", "fixture"])["xg"].sum().to_dict()      # penalty xG by player and match
     pen_tf = shots[shots["pen"]].groupby(["fixture", "team"])["xg"].sum().to_dict()        # penalty xG by team and match
 
-    mm = minutes_model(ds, last_gw)
+    mx = minutes_design(ds, last_gw) if USE_MINUTES_MODEL and len(ds.hist) else {}
+    mm = minutes_model(ds, last_gw, design=mx)
+    resting = USE_MINUTES_REST and USE_MINUTES_HABIT and USE_MINUTES_RETURN and USE_MINUTES_PRICE
     has_shots = CALM_GOALS and all(c in hist and hist[c].sum() > 0 for c in ("total_shots", "touches_opposition_box"))
     first_price = starting_prices(ds) if OWN_RECORD_PRICE and (CALM_GOALS or CALM_BONUS) and "now_cost" in players else {}
     rates = {}
@@ -1530,7 +1583,7 @@ def player_model(ds, tm):
         per90 = lambda v: float(v) / m_total * 90 if m_total else 0.0
         last4 = g[mins > 0].tail(4)
         l4m = float(last4.minutes.sum())
-        rates[pid] = dict(
+        rates[pid] = dict(rested=float(mx[pid][-1]) if resting and pid in mx else 0.0,
             pos=pos, share_g=share_g, share_a=share_a, dc_hit=dc_hit, dc90=dc90, dc_hits=hits, dc_games=len(full),
             dc_rate=dc_rate, dc_n=float(g.defensive_contribution.sum()), dc_90s=float(mins.sum()) / 90,
             bonus90=bonus90, bonus_own=bonus_own, share_own=share_own, yc90=yc90, save_ratio=save_ratio, emins=emins, p60=p60, p1=p1, m60=m60, n60=int((mins >= 60).sum()),
@@ -1821,7 +1874,7 @@ def default_rates(pos):
                 p60=0.0, p1=0.0, profile=None, np_xg=0.0, pen_xg=0.0, season=None)
 
 
-MODEL_VERSION = "2026.12-f"   # bump when the projection model changes (not for app-only changes)
+MODEL_VERSION = "2027.01-a"   # bump when the projection model changes (not for app-only changes)
 CARD_BANS = True
 # Premier League booking bans (2026/27): five league yellows within a club's first 19 league matches = one-match
 # ban; ten up to and including match 32 = two-match ban. Served in the next league match(es); cup cards don't count.
@@ -1921,7 +1974,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
         used = [1.0, *av[1:]] if by_hand else av            # the answer already says whether he plays
         if pw:
             r["pen_w"] = pw[0]
-        nxt_r = r
+        nxt_r = r0 = r
         ep, nxt, sims, rot_notes, epf = [], None, [], [], []
         comp6 = {}
         rf = dict(r, p60=1.0, p1=0.0, emins=88.0)      # the same player if he starts and plays 88 minutes
@@ -1932,6 +1985,7 @@ def project(ds, tm, rates, prof, gws, keep_detail=True, rot=None, simulate_gws=F
                                      risk_slots=sum(1 for i, g, k in slots if i < HORIZON))
         ban_av = {(i, k): v for (i, g, k), v in zip(slots, b_av)}
         for i, g in enumerate(gws):
+            r = rest_later(r0, i)
             if pw:
                 r, rf = dict(r, pen_w=pw[i]), dict(rf, pen_w=pw[i])
             fixed = by_hand if i == 0 else None

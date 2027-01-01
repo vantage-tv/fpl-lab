@@ -2031,3 +2031,17 @@ Charles plans by himself and wants the solver as a second opinion, so Squad > Te
 - `planSig` and the chip plan's key include the minutes only when some are set, so plans from before aren't dropped. Verdict changes and outcome checks skip players with his own minutes.
 - **Known limits**: team-mates' points don't move; "why" reasons and the engine's text are still ours; beyond six weeks a full match is estimated; the slider moves in fives. Not tried on a real phone.
 - Test groups "check my plan", "check my plan: chips, rules and the words", "between Plan and Solver", "your minutes: ..." and "your minutes and the owner's check". Service worker cache fpl-lab-v36.
+
+### Model 2027.01-a (rested in a quick turnaround)
+
+- **Why**: Solio had João Pedro at 4.9 for GW19, we had 3.2 (6.2 for a full match): we gave him a 40% chance of an hour. He'd been rested in GW18, three days after starting.
+- `USE_MINUTES_REST`, `rested_last`, `MINUTES_REST`: an outfield player who played an hour, then within `REST_GAP` (4.2) days began on the bench and got 30 minutes or fewer, while fit. Full effect next week, then `REST_FADE` (0.6) of it each week after (`rest_later`).
+- **Evidence** (settings from the other two seasons): 381 cases, we said 38% for an hour, 47.5% happened, now 48%. 2023/24, never used before, agrees (said 34%, did 43%, 242 cases).
+  **Points accuracy didn't measurably change** (owned by 1%+, squared error -0.0011, se 0.0017; this season slightly worse), nor did picked teams: call it a minutes correction, never “more accurate points”. João Pedro 3.21 -> 3.75.
+- `MINUTES_COEF["rest"]` and `CROWD_COEF` were refitted with their NOT_LAST twins. `OWN_MINUTES` and `FLAG_CHANCE` weren't: do them with the end-of-season refit. The planner's season replay wasn't re-run. Check the 29 players it moved in GW19 afterwards.
+- Tested and left out: fewer minutes for starters with another match within 4.2 days; players who started both games of a quick turnaround.
+
+### Team news and X (researched 1 Jan 2027, nothing built)
+
+- X: no. Paid by the post (about $60 a month for 40 accounts, our estimate), scraping banned, and leak accounts can't be checked. Press conferences: yes, as facts with a link, never copied quotes (copyright, and this repository and its logs are public).
+- First step is free: save Touchline Wire's injury notes beside our own chance, and score them against who started. Nothing moves a projection until about 100 cases show it helps. Most of our doubt is about fit players who might be rotated, which an injury list won't cover.

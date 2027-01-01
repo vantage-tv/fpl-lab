@@ -484,7 +484,8 @@ class BackFromInjury(unittest.TestCase):
     def test_settings_match_the_inputs(self):
         n, back, price = len(E.MINUTES_FEATURES), len(E.MINUTES_RETURN), len(E.MINUTES_PRICE)
         for c in (E.MINUTES_COEF, E.MINUTES_COEF_NOT_LAST):
-            for k, m in dict(none=n, price=n + price, both=n + back + price, habit=n + back + price + len(E.MINUTES_HABIT), **{"return": n + back}).items():
+            for k, m in dict(none=n, price=n + price, both=n + back + price, habit=n + back + price + len(E.MINUTES_HABIT),
+                             rest=n + back + price + len(E.MINUTES_HABIT) + len(E.MINUTES_REST), **{"return": n + back}).items():
                 self.assertEqual([len(r) for r in c[k]], [m, m])
 
     def test_each_switch_uses_its_own_settings(self):
@@ -495,7 +496,7 @@ class BackFromInjury(unittest.TestCase):
             for price in (True, False):
                 with mock.patch.object(E, "USE_MINUTES_RETURN", ret), mock.patch.object(E, "USE_MINUTES_PRICE", price):
                     x, (p1, p60) = E.minutes_design(d, 2)[1], E.minutes_model(d, 2)[1]
-                    self.assertEqual(len(x), 15 + 3 * ret + 2 * price + 2 * (ret and price))
+                    self.assertEqual(len(x), 15 + 3 * ret + 2 * price + 3 * (ret and price))
                     p[ret, price] = p60
         self.assertEqual(len(set(p.values())), 4)
         with mock.patch.object(E, "USE_MINUTES_EXTRAS", True), self.assertRaises(ValueError):
@@ -507,6 +508,23 @@ class BackFromInjury(unittest.TestCase):
         ds = NS(hist=pd.DataFrame(h), snaps=snaps, players=pd.DataFrame(dict(id=[1, 2], status="a", element_type=3, team=1, now_cost=5.0)))
         m = E.minutes_model(ds, 7)
         self.assertGreater(m[1][1], m[2][1] + 0.05)
+
+    def test_rested_in_a_quick_turnaround(self):
+        def ds(days, mins=10, pos=4, hurt=False):
+            ko = [pd.Timestamp("2026-12-01T15:00Z") + pd.Timedelta(d, unit="D") for d in (0, 7, 14, 14 + days)]
+            h = pd.DataFrame([dict(element=1, event=e, fixture=e, minutes=m, starts=int(m >= 60)) for e, m in enumerate([80, 85, 65, mins], 1)])
+            snaps = pd.DataFrame([dict(id=1, gw=g, status="i" if hurt and g == 3 else "a") for g in range(5)])
+            return NS(hist=h, snaps=snaps, fixtures=pd.DataFrame(dict(id=[1, 2, 3, 4], kickoff=ko)),
+                      players=pd.DataFrame(dict(id=[1], status="a", element_type=pos, team=1, now_cost=7.8)))
+        rested = lambda *a, **k: E.minutes_design(ds(*a, **k), 4)[1][-1]
+        self.assertEqual([rested(3.3), rested(7), rested(3.3, 90), rested(3.3, 10, 1), rested(3.3, 0), rested(3.3, 0, 4, True)], [1, 0, 0, 0, 1, 0])
+        self.assertGreater(E.minutes_model(ds(3.3), 4)[1][1], E.minutes_model(ds(7), 4)[1][1] + 0.05)
+
+    def test_rest_wears_off(self):
+        r = dict(p60=0.5, p1=0.4, m60=82.0, emins=50.0, rested=1.0)
+        got = [E.rest_later(r, i)["p60"] for i in range(6)]
+        self.assertEqual(got[0], 0.5); self.assertTrue(all(a > b for a, b in zip(got, got[1:])) and got[5] > 0.3)
+        self.assertIs(E.rest_later(dict(r, rested=0.0), 3)["p60"], 0.5)
 
 
 class Defcon(unittest.TestCase):
