@@ -2041,7 +2041,15 @@ Charles plans by himself and wants the solver as a second opinion, so Squad > Te
 - `MINUTES_COEF["rest"]` and `CROWD_COEF` were refitted with their NOT_LAST twins. `OWN_MINUTES` and `FLAG_CHANCE` weren't: do them with the end-of-season refit. The planner's season replay wasn't re-run. Check the 29 players it moved in GW19 afterwards.
 - Tested and left out: fewer minutes for starters with another match within 4.2 days; players who started both games of a quick turnaround.
 
-### Team news and X (researched 1 Jan 2027, nothing built)
+### The name stays FPL Lab (1 Jan 2027)
 
+- Charles looked at other names and decided to keep FPL Lab. Don't rename anything.
+
+### Team news and X (researched 1 Jan 2027)
+
+- **Built, research only**: `engine/news_watch.py` (update.yml, after flag_watch) saves `research/news/gwN.json` and scores it in `report.md`. Touchline Wire's injury list is FPL's own list (its `news` field is FPL's line: never score it), but a few
+  players also have `gemini_intel`: a chance of playing an AI took from a news article. Only those are saved: their chance, FPL's and the article's site. Never save or print the quote, summary or address.
+- **Expect little**: on the first real reply, 6 of 107 players had an article and 3 differed from FPL, so the 100 differing cases we want could take most of a season. It only lists players FPL has flagged, so it can't say whether a fit player will
+  be rested, which is most of our doubt (João Pedro). That needs reading press conferences ourselves (version 2: a language model, a few dollars a month, Charles's key and his yes).
+- “Find news on X” (`newsLink`) beside the minutes slider and in Minutes check: a Google News search for the last week, so a person can read it and set the minutes.
 - X: no. Paid by the post (about $60 a month for 40 accounts, our estimate), scraping banned, and leak accounts can't be checked. Press conferences: yes, as facts with a link, never copied quotes (copyright, and this repository and its logs are public).
-- First step is free: save Touchline Wire's injury notes beside our own chance, and score them against who started. Nothing moves a projection until about 100 cases show it helps. Most of our doubt is about fit players who might be rotated, which an injury list won't cover.

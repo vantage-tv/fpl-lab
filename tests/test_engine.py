@@ -23,6 +23,7 @@ import flag_watch as W  # noqa: E402
 import football_data as F  # noqa: E402
 import fpl_engine as E  # noqa: E402
 import live as V  # noqa: E402
+import news_watch as N  # noqa: E402
 import rank_sample as R  # noqa: E402
 
 NOW = pd.Timestamp("2026-12-23T12:00Z")
@@ -1518,6 +1519,61 @@ class CrowdMinutes(unittest.TestCase):
         self.assertEqual(E.crowd_words({**c, "now": 0.55}, 0.55), "")
         self.assertEqual(E.crowd_words(c, 0.6), "")             # changed again since (a returning rival)
         self.assertEqual(E.crowd_words(None, 0.5), "")
+
+
+class TeamNews(unittest.TestCase):
+    """engine/news_watch.py: chances worked out from news articles, against FPL's flags and ours."""
+    DL, at = WhoStarts.DL, WhoStarts.at
+
+    def setUp(self):
+        WhoStarts.setUp(self)
+
+    def listed(self, k, chance=0, club="Man City", **about):
+        p = self.players[k]
+        return dict(player_id=p["id"], web_name=p["n"], team=club, status_code="d", chance_of_playing=75, news="SECRET Knock - 75% chance of playing",
+                    gemini_intel={**dict(likelihood=chance, status="injured", manager_quote="SECRET he has no chance", tactical_summary="SECRET", source="BBC Sport", link="https://www.bbc.co.uk/sport/SECRET?x=1"), **about})
+
+    def save(self, *people, reply=None, boot=None, **before):
+        return quiet(N.save_news, self.D, self.boot if boot is None else boot, self.at(**(before or dict(hours=5))), lambda: reply or dict(meta={}, data=list(people)), self.dir / "n")
+
+    def test_saves_chances_and_never_the_words(self):
+        fpl_only = {**self.listed(5), "gemini_intel": None}
+        s = self.save(self.listed(3, 0), self.listed(4, 50), fpl_only)
+        self.assertEqual(s, {"103": dict(club=1, theirs=0, fpl=.75, site="bbc.co.uk"), "104": dict(club=1, theirs=.5, fpl=1.0, site="bbc.co.uk")})
+        self.assertIn("3 players listed, 2 with an article behind them, 2 different from FPL, 0 left out", quiet.log)
+        for text in ((self.dir / "n" / "gw17.json").read_text(), quiet.log):
+            self.assertNotIn("SECRET", text); self.assertNotIn(self.players[3]["n"], text)
+
+    def test_what_isnt_safe_is_left_out(self):
+        wrong_name = dict(self.listed(6), web_name="Zed Nobody")
+        bad = [self.listed(3, club="Spurs"), self.listed(3, club=None), wrong_name, dict(self.listed(7), player_id=9999), dict(self.listed(7), player_id="107"),
+               *[self.listed(8, c) for c in (None, "0", True, -1, 101)], self.listed(8, link=None), self.listed(8, link="http://[bad"), self.listed(8, link="not a link"), "SECRET", None]
+        self.assertEqual(self.save(*bad), {})
+        self.assertIn("13 left out", quiet.log); self.assertNotIn("SECRET", quiet.log); self.assertNotIn("Nobody", quiet.log)
+
+    def test_when_it_asks_and_what_an_empty_reply_does(self):
+        for before in (dict(hours=49), dict(hours=0), dict(hours=-2)):
+            self.assertIsNone(self.save(self.listed(3), **before))
+        self.assertIsNone(self.save(self.listed(3), boot={}))                                   # no FPL, nothing to compare with
+        self.assertTrue(self.save(self.listed(3), hours=40)); kept = (self.dir / "n" / "gw17.json").read_text()
+        self.assertIsNone(self.save(reply=dict(data=[], error="SECRET"), hours=2)); self.assertIn("{data: [0 x -], error}", quiet.log); self.assertNotIn("SECRET", quiet.log)
+        self.assertIsNone(self.save(reply=["SECRET"], hours=2))
+        self.assertEqual((self.dir / "n" / "gw17.json").read_text(), kept)
+        clock = iter([self.DL - dt.timedelta(seconds=5), self.DL + dt.timedelta(seconds=5)])
+        self.assertIsNone(quiet(N.save_news, self.D, self.boot, lambda: next(clock), lambda: dict(data=[self.listed(3)]), self.dir / "n"))
+
+    def test_scoring(self):
+        fl, ln = self.dir / "f", self.dir / "l"
+        again = lambda: quiet(N.report, None, None, self.dir / "n", fl, ln)
+        self.assertIsNone(again())
+        quiet(W.save_flags, self.D, self.boot, self.at(hours=5), fl)
+        self.save(self.listed(3, 0), self.listed(4, 100), self.listed(13, 50, club="Spurs"))
+        self.assertIsNone(again())                                                             # not finished yet
+        W.save(ln / "started.json", {"17": {"1": [104, 105]}})                                 # Spurs played twice, so they aren't scored
+        self.assertEqual(again(), [[0, .75, .8, 0], [1, 1, .75, 1]])
+        text = (self.dir / "n" / "report.md").read_text()
+        self.assertIn("differed from FPL (1 of about 100 needed)\n\n1 players, 0% of them started", text)
+        self.assertIn("| Touchline Wire | 0% | 0.000 |", text); self.assertIn("| FPL | 75% | 0.562 |", text); self.assertIn("https://touchlinewire.com", text)
 
 
 if __name__ == "__main__":

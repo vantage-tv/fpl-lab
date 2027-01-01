@@ -272,7 +272,7 @@ These are backtests: the model is re-run as it would have looked before each dea
 | **Official FPL API** | Prices, ownership, injury news, set-piece and penalty takers, fixtures, your team, your leagues, top-500 managers, live scores |
 | **The Odds API** | Bookmaker prices for the coming gameweek |
 | **football-data.co.uk** | Referee records, closing odds for calibration, backup odds. Read at most twice a week, and only worked-out figures are kept |
-| **[Touchline Wire](https://touchlinewire.com)** | Predicted line-ups, saved before each deadline to compare with ours. Not used in the projections |
+| **[Touchline Wire](https://touchlinewire.com)** | Predicted line-ups and team news, saved before each deadline to check against who really starts. Not used in the projections |
 | **Last season's data** | Starting points for teams and players, and the backtests |
 
 Switched off after testing: ClubElo (no accuracy gain) and Understat (it now blocks automated requests, and was only ever a second opinion).

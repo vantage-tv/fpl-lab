@@ -82,6 +82,7 @@ button,input,select{font:inherit;color:inherit}
 .wrap{max-width:780px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
 /* masthead */
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.nwl{display:inline-block;padding:6px 0;font-size:13px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .brand{margin:0;font-family:var(--cond);font-variation-settings:"wdth" 62;font-weight:900;font-size:40px;line-height:.85}
 .deadline{text-align:right;font-size:13px;color:var(--muted);line-height:1.25}
 .deadline b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 70;font-weight:800;font-size:24px;color:var(--ink)}
@@ -3480,6 +3481,8 @@ function mnWeek(p, i){ let k = Math.max(i || 0, firstOpen()); while (k < GWS.len
   return k < GWS.length ? k : -1; }
 const mnHere = () => state.mnW != null ? state.mnW : (location.hash || "").includes("squad") ? state.pitchGw || 0 : 0;
 const mnPts = (p, i, x, y) => { const a = inView(p, i, x), b = inView(p, i, y); return f1(a) === f1(b) ? `<b>${f1(b)}</b> points` : `${f1(a)} → <b>${f1(b)}</b> points`; };
+// the latest on him, in a news search: this week only, and the site it opens isn't told where you came from
+const newsLink = p => `<a class="nwl" href="https://www.google.com/search?tbm=nws&amp;tbs=qdr:w&amp;q=${encodeURIComponent(`${p.fn || p.n} ${T[p.t].name} team news`)}" target="_blank" rel="noopener noreferrer" aria-label="Search this week’s news about ${esc(p.n)}">Find news on ${esc(p.n)} ↗</a>`;
 function minsBox(p, asked, ctx, open = true){
   const i = mnWeek(p, asked); if (i < 0 || !p.epf || !available(p)) return "";
   const o = oursAt(p, i); if (!o.full) return ""; const g = GWS[i], e = MY_MINS.set[p.id], mine = myMinAt(p, i), on = mine != null, every = on ? e.w[g] == null : !!(state.mn && state.mn.id === p.id && state.mn.every), m = on ? mine : o.m, wk0 = Math.max(asked || 0, firstOpen()), twice = o.n > 1 ? " a match" : "";
@@ -3491,6 +3494,7 @@ function minsBox(p, asked, ctx, open = true){
     <div class="mn-s" style="--ours:${(o.m / 90).toFixed(4)}"><input type="range" class="wkrange mn-in" min="0" max="90" step="5" value="${m}" style="--pct:${(100 * m / 90).toFixed(1)}%" aria-label="Minutes you expect ${esc(p.n)} to play in GW${g}" aria-valuetext="${m} minutes, ${f1(inView(p, i, on ? pointsFor(o, m) : o.e))} points"><i aria-hidden="true"></i></div>
     <div class="mn-q" role="group" aria-label="Quick choices">${quick}</div>
     <div class="segc mn-w" role="group" aria-label="Which weeks"><button data-mnscope="week" aria-pressed="${!every}">GW${g} only</button><button data-mnscope="all" aria-pressed="${every}">Every week</button></div>
+    ${newsLink(p)}
     ${i !== wk0 ? every && on && GWS.some((g, k) => k >= wk0 && k < i && ruledOut(p, k)) ? `<p class="sub">He can’t play until GW${g}, so earlier weeks stay at 0.</p>` : `<p class="sub">${cantPlay(p) && !(asked || 0) ? `He can’t play in GW${GWS[0]}, so that stays at 0.` : `He has no match in GW${GWS[asked || 0]}.`} This is for GW${g}.</p>` : ""}${on && e.n !== myMinsNews(p) ? `<p class="sub"><b>His news has changed since you set this.</b> Still right?</p>` : ""}${on ? `<p class="sub">Used everywhere in the app, on this device only. His team-mates’ points don’t change.</p>` : ""}</section>`;
 }
 // the words while you drag: nothing is saved until you let go
@@ -10147,7 +10151,7 @@ function viewAbout(){
     ${PICTURES.badges || PICTURES.photos ? `<li><b>The Premier League</b>: ${picWords()}, loaded from its own website.</li>` : ""}
     <li><b>football-data.co.uk</b>: referees, cards and past bookmakers’ odds, read at most twice a week.</li>
     <li><b>The Odds API</b>: odds for the coming round.</li>
-    <li><b><a href="https://touchlinewire.com" target="_blank" rel="noopener">Touchline Wire</a></b>: predicted line-ups, saved to compare with ours. They don’t change our projections.</li>
+    <li><b><a href="https://touchlinewire.com" target="_blank" rel="noopener">Touchline Wire</a></b>: predicted line-ups and team news, saved to check against who really starts. They don’t change our projections.</li>
     <li>The planner uses <b>HiGHS</b> (MIT licence) and the app uses the <b>Archivo</b> typeface (SIL Open Font Licence).</li></ul>
     <p class="sub">The data updates several times a day, and hourly in the 12 hours before a deadline.</p>`)}
   <a class="linkrow" href="https://github.com/vantage-tv/fpl-lab/issues" target="_blank" rel="noopener"><span><b>Problems or ideas</b><small>FPL Lab is open source. Tell us on GitHub.</small></span><i aria-hidden="true">›</i></a>
@@ -10436,7 +10440,7 @@ function mckRow(x){
     return `<li class="mckr on" data-mckrow="${id}"><div class="mckd"><span>${who}<small>${left ? `Left as is: ${mckWk(p)} minutes` : `${MCK_ANS[a]}: ${plural(x.ans.m, "minute")}`}${pub ? ", on the site now" : ""} · ${left || f1(to) === f1(base) ? "" : `${f1(base)} → `}<b>${f1(to)}</b> pts</small></span><button class="secbtn" data-mckundo="${id}" aria-label="Undo for ${esc(p.n)}">Undo</button></div></li>`; }
   const opts = Object.keys(MCK_ANS).filter(a => a !== "bench" || p.pos !== 1);
   return `<li class="mckr" data-mckrow="${id}"><div class="mckh"><span>${who}</span><span class="mcke"><b>${f1(base)}</b> pts, ${mckWk(p)} mins</span></div>
-    ${x.ans ? `<p class="hitnote">His news has changed since you said “${x.ans.a === "left" ? "Leave as is" : MCK_ANS[x.ans.a]}”${x.ans.a === "left" ? "" : `, which still counts (${plural(x.ans.m, "minute")})`}. Please check him again.</p>` : siteHand(p) ? `<p class="hitnote">The site has him as “${MCK_ANS[siteHand(p).a]}” until you send your list again.</p>` : ""}<p class="sub">${esc(x.why)}</p>
+    ${x.ans ? `<p class="hitnote">His news has changed since you said “${x.ans.a === "left" ? "Leave as is" : MCK_ANS[x.ans.a]}”${x.ans.a === "left" ? "" : `, which still counts (${plural(x.ans.m, "minute")})`}. Please check him again.</p>` : siteHand(p) ? `<p class="hitnote">The site has him as “${MCK_ANS[siteHand(p).a]}” until you send your list again.</p>` : ""}<p class="sub">${esc(x.why)} ${newsLink(p)}</p>
     <div class="mckb" role="group" aria-label="What have you heard about ${esc(p.n)}?" style="--n:${opts.length + 1}">${opts.map(a => `<button data-mckset="${a}" data-mckid="${id}">${MCK_ANS[a]}<small>${f1(mckPts(p, a))} pts</small></button>`).join("")}<button class="lv" data-mckset="left" data-mckid="${id}" aria-label="Leave as is">Leave<small>as is</small></button></div></li>`;
 }
 const MCK_HEAD = {squad: "Your squad", plan: "In your plan or watchlist", rest: "Popular or high-scoring players", site: "Already on the site", added: "Added by you"};
