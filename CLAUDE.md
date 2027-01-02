@@ -110,7 +110,7 @@ Push to main, start update.yml, check both runs and the live site. Current: app 
 - `worker/src/live.js`: the `LiveGame` Durable Object reads FPL once for everyone; `poll` sets the pace and slows down as daily use nears the free plan's 100,000 requests. `site/live.json` is the fallback.
 - Players carry `x`, FPL's points by match as [match, code, value, points, …]. Our provisional bonus is in `pts` and `b`, not in `x`. Without `x` the sheet shows the total only.
 - `scoreTeam` is the only set of scoring rules. Call `attachLiveMine()` after changing `state.live`. Rank comes from the anonymous sample (`rankModel`); show `calc.show`, not `calc.live`. Typically 1 to 4% from FPL's rank.
-- v6.84: team on the pitch (`livePitch`), points line by line (`openLivePlayer`, `livePoints`, rows always add up), a rival's team and net moves (`rivalHtml`, `netMoves`). Classes `.lt-`, `.lp-`, `.lw-`. First check `x` against the FPL app in a real match.
+- v6.84: team on the pitch (`livePitch`), points line by line (`openLivePlayer`, `livePoints`, rows always add up), a rival's team and net moves (`rivalHtml`, `netMoves`). Classes `.lt-`, `.lp-`, `.lw-`..
 
 ## Model 2027.01-b
 
@@ -132,7 +132,7 @@ Push to main, start update.yml, check both runs and the live site. Current: app 
 
 ## Open items
 
-- Never tried: a real iPhone or Android phone, Safari, FPL's real feed for `x`.
+- Never tried: a real iPhone or Android phone, Safari. (The live breakdown added up for all 31 players of the first GW19 match; not yet watched during play.)
 - Review after 4 to 8 gameweeks: planner record, line-ups, crowd, flags, news and minutes reports. Check the 29 players the "rested" input moved after GW19.
 - End of season: refit the minutes, crowd, DEFCON and other settings with their twins, `OWN_MINUTES` and `FLAG_CHANCE` included.
 - Undecided: an AI reading press conferences (paid), notifications, a $30 scorer-odds test, a $5 a month Cloudflare plan. `FPL_TEAM_ID` belongs in a secret; `SGO_API_KEY` is unused. README screenshots are old.
