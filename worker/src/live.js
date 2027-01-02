@@ -40,11 +40,17 @@ export function matchBonus(f, inPoints, min) {
   return f.started && min >= BONUS_FROM ? fromBps(listOf(f, "bps")) : [];
 }
 
+// FPL's own account of a player's points, one list a match: [match, code, value, points, code, value, points, ...]. Only what earned or
+// cost points, and minutes. Bonus we've worked out ourselves isn't in it. The same codes as breakdown() in engine/live.py
+export const CODES = { minutes: "m", goals_scored: "g", assists: "a", clean_sheets: "c", goals_conceded: "gc", own_goals: "og", penalties_saved: "ps", penalties_missed: "pm", yellow_cards: "y", red_cards: "r", saves: "s", bonus: "b", defensive_contribution: "d" };
+export const breakdown = ex => ex.map(x => [x.fixture, ...(x.stats || []).filter(s => s.points || (s.identifier === "minutes" && s.value)).flatMap(s => [CODES[s.identifier] || s.identifier, s.value || 0, s.points || 0])]).filter(r => r.length > 1);
+
 // The reply, from FPL's two pages. teams: every club's id, so a club without a match counts as finished.
 export function build(gw, live, fixtures, teams, now) {
   const inPoints = {}, played = {}, had = {};                     // by match: FPL's own bonus, and the longest anyone has played. had: the bonus already in each player's points
+  const told = {};
   for (const e of live.elements) {
-    const ex = e.explain || [], own = {}; let sum = 0;
+    const ex = told[e.id] = e.explain || [], own = {}; let sum = 0;
     for (const x of ex) for (const s of x.stats || []) {
       if (s.identifier === "bonus" && s.points > 0) { own[x.fixture] = (own[x.fixture] || 0) + s.points; sum += s.points; }
       if (s.identifier === "minutes") played[x.fixture] = Math.max(played[x.fixture] || 0, s.value || 0);
@@ -69,6 +75,7 @@ export function build(gw, live, fixtures, teams, now) {
     const p = { pts: s.total_points + extra, mins: s.minutes };
     const more = { b: had[id] + extra, g: s.goals_scored, a: s.assists, cs: s.clean_sheets, dc: s.defensive_contribution, y: s.yellow_cards, r: s.red_cards, s: s.saves, bps: s.bps };
     for (const k in more) if (more[k]) p[k] = more[k];
+    const x = breakdown(told[id]); if (x.length) p.x = x;
     players[id] = p;
   }
   const out = { v: 2, gw, updated: new Date(now).toISOString(), poll: 0, done: matches.every(m => m.state === "done"), final: matches.every(m => m.final), players, tdone, matches };

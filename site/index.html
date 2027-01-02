@@ -1261,17 +1261,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.livepage #dataNote,body.livepage #pendingNote{display:none}
 .lw-card,.lw-m{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
 .lw-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px;color:var(--muted)}.lw-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g1);margin-right:6px}.lw-dot.off{background:var(--flat)}.lw-p .lw-dot{margin:0 0 0 6px}
-.lw-big{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;margin:10px 0 6px}.lw-big b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 72;font-weight:800;font-size:clamp(38px,11vw,50px);line-height:1;white-space:nowrap}.lw-big small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
-.lw-mv{background:var(--f1);color:var(--t1);font-weight:800;border-radius:8px;padding:4px 9px;font-size:15px;white-space:nowrap}.lw-mv.dn{background:var(--f4);color:var(--t4)}
+.lw-card{overflow:hidden}.lw-card.up{background:linear-gradient(180deg,color-mix(in oklab,var(--up) 17%,var(--surface)),var(--surface) 230px)}.lw-card.dn{background:linear-gradient(180deg,color-mix(in oklab,var(--down) 15%,var(--surface)),var(--surface) 230px)}
+.lw-word{display:flex;align-items:center;gap:13px;margin:12px 0 4px}.lw-word>i{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:23px;background:var(--sunk);color:var(--ink)}.up>.lw-word>i{background:var(--f1);color:var(--t1)}.dn>.lw-word>i{background:var(--f4);color:var(--t4)}.lw-word h3{margin:0;font-size:30px;line-height:1.05}.up>.lw-word h3{color:var(--up)}.dn>.lw-word h3{color:var(--down)}.lw-word p{margin:3px 0 0;font-size:15px}
+.lw-big{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 22px;margin:14px 0 6px}.lw-big b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 72;font-weight:800;font-size:clamp(34px,10vw,46px);line-height:1;white-space:nowrap}.lw-big small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.lw-mv{color:var(--up);font-weight:800;font-size:17px;white-space:nowrap;margin-left:auto;text-align:right;padding-top:clamp(8px,2.4vw,14px)}.lw-mv.dn{color:var(--down)}.lw-mv small{font-weight:400}
+.lw-facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin:10px -16px -14px}.lw-facts div{padding:11px 6px 12px;text-align:center;min-width:0}.lw-facts div+div{border-left:1px solid var(--line)}.lw-facts b{display:block;font-size:16px}.lw-facts small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted);margin-top:2px}
+.lt{--ltc:var(--ink);padding:10px 5px 8px!important;border-radius:18px;color:var(--ltc);overflow:hidden}.lt.night{--ltc:#fff}.lt.night .plines{display:none}.lt.night .pbench{border-color:#ffffff59}.lt-h{position:relative;display:flex;justify-content:space-between;align-items:baseline;padding:2px 9px 8px;font-size:14px}.lt-h h3{margin:0;font-size:19px;color:inherit}.pitch.lt .plines~.prow{align-items:flex-start;gap:3px;margin:0 0 9px}
+.lt-p{flex:1 1 0;min-width:0;max-width:112px;padding:5px 0 4px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}.lt-k{display:inline-block;position:relative}.lt-k>*{display:block;margin:0 auto}.lt-n{display:block;font-family:var(--cond);font-variation-settings:"wdth" 68;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 0}
+.lt-s{display:inline-block;min-width:42px;border-radius:8px;background:#fff;color:#101522;font-size:15.5px;font-weight:800;line-height:1.25;padding:2px 8px;box-shadow:0 0 0 1px #0000001f}.lt-s.on{background:#3DDC97;color:#06281A}.lt-s.w{background:none;color:inherit;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--ltc) 40%,transparent);font-size:12px;font-weight:600;line-height:1.5;padding:3px 5px;white-space:nowrap;letter-spacing:-.02em}
+.lt .lt-p small{display:block;font-size:12px;font-weight:400;color:inherit;opacity:.85;margin-top:3px;white-space:nowrap}.lt-p small b{color:#8A4B00}.lt.night .lt-p small b{color:#FFC629}.lt-k>.lt-c{position:absolute;left:-13px;top:0;min-width:22px;height:22px;border-radius:999px;background:#101522;color:#fff;box-shadow:0 0 0 1.5px #fff;font-size:12px;font-weight:800;font-style:normal;display:grid;place-items:center;padding:0 3px}.lt-k>.lt-c.v{background:#fff;color:#101522;box-shadow:0 0 0 1.5px #101522}.lt-k>.lt-on{position:absolute;right:-13px;top:0;border-radius:999px;background:#3DDC97;color:#06281A;font-size:11.5px;font-weight:800;font-style:normal;padding:2px 7px}
+.lp-t{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:10px}.lp-t h2{margin:0;font-size:22px}.lp-t .sub{margin:2px 0 0}.lp-n{text-align:right}.lp-n b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 72;font-weight:800;font-size:42px;line-height:.95}.lp-n small{font-size:12.5px;color:var(--muted)}
+.lp-r{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15.5px}.lp-r.q{color:var(--muted)}#lpbox h4{margin:16px 0 7px;font-size:15px}.lp-w{border-radius:12px;padding:11px 13px;font-size:15px;line-height:1.45;background:var(--sunk)}.lp-w.up{background:color-mix(in oklab,var(--up) 13%,var(--surface))}.lp-w.dn{background:color-mix(in oklab,var(--down) 11%,var(--surface))}.lp-go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
 .lw-line{display:block;width:100%;height:auto;margin-top:8px}.lw-line polyline{fill:none;stroke:var(--g1);stroke-width:2.5;stroke-linejoin:round}.lw-line .st{stroke:var(--muted);stroke-dasharray:4 5;opacity:.6}.lw-line circle{fill:var(--g1)}.lw-line circle.lo{fill:var(--g4)}.lw-line text{font-size:12px;fill:var(--muted)}.lw-line text.v{font-size:13px;font-weight:700;fill:var(--ink)}
-.lw-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.lw-tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 6px;text-align:center}.lw-tile b{display:block;font-family:var(--cond);font-variation-settings:"wdth" 75;font-size:clamp(20px,6vw,25px);font-weight:800;line-height:1.15}.lw-tile span{display:block;font-size:12.5px;line-height:1.3;color:var(--muted);margin-top:2px}
 .lw-row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.lw-row>span:first-child{flex:1;min-width:0}.lw-row b{font-size:15px}.lw-row small,.lw-l small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px}.lw-row .v{flex:none;text-align:right;font-weight:800;min-width:74px;font-variant-numeric:tabular-nums}
 .lw-meter{flex:none;display:block;width:clamp(56px,20vw,150px);height:9px;border-radius:5px;background:var(--line);overflow:hidden}.lw-meter i{display:block;height:100%;border-radius:5px;background:var(--g1)}.lw-meter i.dn{background:var(--g4)}.lw-meter.s{width:100%;height:6px;margin-top:6px}.lw-meter.s i{background:var(--me)}
 .lw-team{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.lw-p{display:inline-flex;align-items:center;min-height:36px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:4px 9px;font:inherit;font-size:13.5px;cursor:pointer}.lw-p b{margin-left:6px}.lw-p.w{border-style:dashed;color:var(--muted)}.lw-team.off .lw-p{background:var(--sunk)}.lw-lab{font-size:12.5px;font-weight:700;color:var(--muted);margin:10px 0 0}
-.lw-tab{margin:6px 0 10px;border-bottom:1px solid var(--line)}.lw-l{display:grid;grid-template-columns:34px minmax(0,1fr) auto 56px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.lw-l.nw{grid-template-columns:34px minmax(0,1fr) auto}.lw-l:last-child{border-bottom:0}.lw-l.hd{padding:2px 0 6px;font-size:12.5px;color:var(--muted)}.lw-l.hd span:nth-child(n+3){text-align:right}.lw-l.me{background:var(--up-soft);margin:0 -8px;padding:10px 8px;border-radius:10px}
-.lw-l .p{font-family:var(--cond);font-weight:800;font-size:21px;text-align:center}.lw-l .p.s{font-size:16px}.lw-l .p small{font-family:var(--body);font-weight:700}.lw-l b{font-size:15px;overflow-wrap:anywhere}.lw-l .t{text-align:right;font-weight:800;font-size:16.5px;font-variant-numeric:tabular-nums}.lw-l .t small{font-weight:700}.lw-l small.upc,.lw-mv.upc{color:var(--up)}.lw-l small.downc{color:var(--down)}.lw-chip{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--inf);color:var(--inft);white-space:nowrap}.lw-gap{text-align:center;color:var(--muted);padding:4px 0}
+.lw-tab{margin:6px 0 10px}.lw-l{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 8px}.lw-l.me{border-color:var(--up);box-shadow:inset 0 0 0 1px var(--up)}.lw-lr{display:grid;grid-template-columns:34px minmax(0,1fr) auto 14px;gap:10px;align-items:center;width:100%;padding:11px 12px;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;text-align:left}button.lw-lr{cursor:pointer}.lw-lr .v{font-style:normal;color:var(--muted)}
+.lw-l .p{font-family:var(--cond);font-weight:800;font-size:22px;text-align:center}.lw-l .p.s{font-size:16px}.lw-l .p small{font-family:var(--body);font-weight:700}.lw-l .w b{font-size:15.5px;overflow-wrap:anywhere}.lw-l .t{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}.lw-l .t small{font-weight:600;white-space:nowrap}.lw-l small.upc{color:var(--up)}.lw-l small.downc{color:var(--down)}.lw-chip{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--inf);color:var(--inft);white-space:nowrap}.lw-gap{text-align:center;color:var(--muted);padding:0 0 8px}
+.lw-ex{border-top:1px solid var(--line);padding:2px 12px 12px}.lw-ex h4{margin:14px 0 8px;font-size:15px}.lw-ex h4 span{font-weight:400;color:var(--muted)}.lw-x{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 30px;gap:7px;align-items:center;padding:5px 0;font-size:14.5px}.lw-x>i{font-style:normal;text-align:center}.lw-x>b{text-align:right}.lw-who{display:flex;gap:8px;align-items:center;min-width:0}.lw-who>span:last-child{min-width:0}.lw-who b{display:block;overflow-wrap:anywhere}.lw-who b.o{font-weight:500}.lw-bn{margin:0 0 4px}
+.lw-df{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lw-df>div{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:10px 11px;min-width:0}.lw-df h5{margin:0 0 5px;font-size:13px;font-weight:600;color:var(--muted)}.lw-df p{display:flex;justify-content:space-between;gap:8px;margin:4px 0;font-size:14.5px}.lw-df p>span{min-width:0;overflow-wrap:anywhere}.lw-df p>b{white-space:nowrap}.lw-df p.s{border-top:1px solid var(--line);padding-top:7px;margin:auto 0 0;font-weight:800}
 .lw-m{padding:12px 14px}.lw-m .hd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:700;font-size:14.5px}.lw-m .hd .r{text-align:right}.lw-m .hd .tdot{margin:0 6px 0 0}.lw-m .hd .r .tdot{margin:0 0 0 6px}.lw-m .hd>b{font-family:var(--cond);font-variation-settings:"wdth" 75;font-size:22px;font-weight:800;white-space:nowrap}.lw-m .mn{text-align:center;font-size:12.5px;color:var(--muted);margin-top:2px}.lw-m .sub{margin:6px 0 0}
-@media (min-width:700px){.lw-ms{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}.lw-l{grid-template-columns:44px minmax(0,1fr) 80px 110px}.lw-l.nw{grid-template-columns:44px minmax(0,1fr) 80px}}
+@media (min-width:700px){.lw-ms{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}.lw-lr{grid-template-columns:44px minmax(0,1fr) auto 18px}}
 /* v6.78: the Squad page */
 .pq-lnk{font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.pq-lnk{font-weight:700}.pq-lnk i{font-style:normal;color:var(--muted);font-size:12px}
 .ftcheck.pq-ft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);padding:4px 10px 4px 12px;margin:4px 0 8px;font-size:14px}.ftcheck.pq-ft p{margin:0;flex:1 1 auto;color:var(--ink)}.ftcheck.pq-ft>span{display:flex;align-items:center;gap:12px;white-space:nowrap}.ftcheck.pq-ft .secbtn{min-height:44px;padding:0 14px}
@@ -5380,8 +5390,9 @@ const QUICK = {
 };
 
 /* ---------- v6.28: calmer rows, tabs, five-tab nav, status strip, watchlist, search, guide, what's new, accent ---------- */
-const APP_VERSION = "6.83";
+const APP_VERSION = "6.84";
 const WHATS_NEW = [
+  "Live shows your team on the pitch with everyone’s points. Tap a player to see where they came from and what he did for your rank, or a rival in your league to see their team and the changes they made",
   "Injured players come back more slowly in our numbers, because that’s what happened over nine seasons. Plans won’t count on them too soon",
   "Squad now has two pages. Plan is yours: make your own moves, undo anything, and see your points against the average team. Solver gives you a second opinion, and “Check my plan” compares the two",
   "Think we’ve got someone’s minutes wrong? Tap him and drag them: his points, your plan, the solver and your captain all follow. It’s yours alone, and one tap puts ours back",
@@ -10609,7 +10620,7 @@ function takeLive(j){
 }
 // redraw only what shows live scores, keeping the scroll, an open sheet and the focus
 function liveDraw(){
-  if (!D) return;
+  if (!D) return; drawLivePlayer();
   if (!onLive() && !onHome()) return drawStrip();
   const a = document.activeElement, d = a && $("#view").contains(a) ? a.dataset : null, k = d && Object.keys(d)[0];
   const q = k ? `#view [data-${k.replace(/[A-Z]/g, c => "-" + c.toLowerCase())}="${CSS.escape(d[k])}"]` : null, i = q ? [...document.querySelectorAll(q)].indexOf(a) : -1;
@@ -10871,39 +10882,98 @@ function liveNoTeam(L, what = ""){
   return `<div class="empty-state"><p class="name" style="margin:0 0 6px">${D.my.gw < L.gw ? `Waiting for your GW${L.gw} team.` : `We couldn’t read your GW${L.gw} team.`}</p><p class="lede">${D.my.gw < L.gw ? "FPL shows teams a little while after the deadline. We ask again every few minutes while this page is open." : "It may be your first gameweek still to come."} Matches works in the meantime.</p></div>`;
 }
 const arrow = d => `<span class="${d > 0 ? "upc" : "downc"}">${d > 0 ? "▲" : "▼"} ${rk(Math.abs(d))}</span>`;
+// ---------- a live team on the pitch: yours, or a rival's. o: {arm, m, vice, on: who came on, note: the line under each, head}
+function liveCell(L, e, o){
+  const s = L.players[e] || {}, X = liveX(L), p = P[e], k = e === o.arm ? o.m : 1, began = s.mins > 0, wait = !began && !X.over[e], {on} = liveLeft(L), now = on[e] && began, off = !began && X.over[e] && !X.pts[e];
+  if (!p) return "";
+  const nx = wait ? liveMs(L).filter(m => (m.h === p.t || m.a === p.t) && m.state === "to come").sort((a, b) => (a.ko || "z") < (b.ko || "z") ? -1 : 1)[0] : null, v = wait ? nx ? koText(nx.ko) : "not on" : off ? "–" : X.pts[e] * k, sub = off ? "didn’t play" : o.note(e);
+  return `<button class="lt-p" data-lwp="${e}" aria-label="${esc(`${p.n}${k > 1 ? k > 2 ? ", Triple Captain" : ", captain" : e === o.vice ? ", vice-captain" : ""}, ${wait ? nx ? `plays ${v}` : "not on yet" : off ? "didn’t play" : `${plural(v, "point")}${now ? ", playing now" : ""}`}${o.on.includes(e) ? ", came on as a sub" : ""}${o.say ? `, ${o.say(e)}` : ""}`)}">
+    <span class="lt-k">${phKit(p)}${k > 1 ? `<i class="lt-c">${k > 2 ? "TC" : "C"}</i>` : e === o.vice ? `<i class="lt-c v">V</i>` : ""}${o.on.includes(e) ? `<i class="lt-on">On</i>` : ""}</span><span class="lt-n">${esc(p.n)}</span><b class="lt-s ${wait ? "w" : now ? "on" : ""}">${esc(v)}</b><small>${sub}</small></button>`;
+}
+function livePitch(L, xi, bench, o){
+  const row = (l, c = "") => l.length ? `<div class="prow ${c}">${l.map(e => liveCell(L, e, o)).join("")}</div>` : "";
+  return `<div class="pitch ${LOOK.ground} lt">${PITCH_LINES}${o.head ? `<div class="lt-h">${o.head}</div>` : ""}${[1, 2, 3, 4].map(q => row(xi.filter(e => P[e] && P[e].pos === q))).join("")}${row(bench, "pbench")}</div>`;
+}
+// how the gameweek is going for your rank, in two words and one line
+function liveVerdict(L, c, was, show){
+  if (!was.rank || !show || !begun(L)) return null;
+  const clear = c && c.hold != null ? L.my.total - c.hold : null, d = Math.sign(clear != null ? clear : was.rank - show), n = Math.abs(clear);
+  return d > 0 ? {k: "up", i: "▲", h: "Green arrow", t: clear == null ? "Your rank is better than before the gameweek" : `<b>${plural(n, "point")} clear</b> of ${L.done ? "your old rank" : "slipping back"}`}
+    : d < 0 ? {k: "dn", i: "▼", h: "Red arrow", t: clear == null ? "Your rank is worse than before the gameweek" : `<b>${plural(n, "point")} short</b> of ${L.done ? "your old rank" : "holding your rank"}`}
+    : {k: "", i: "=", h: "No change", t: "Level with your old rank"};
+}
 function liveRankView(L){
   const my = L.my; if (!my) return liveNoTeam(L, "live points and rank");
   const c = liveCalc(), was = myBefore(L), X = liveX(L), {F, on} = liveLeft(L), t = my.team, n = my.xi.length, played = my.xi.filter(e => X.mins[e] > 0 || X.over[e]).length;
-  const own = String(OWN_RANK.id) === String(myId()) ? OWN_RANK.r : 0, on0 = begun(L), moved = own && on0 && own !== was.rank, up = c && was.rank ? was.rank - c.show : 0;
+  const own = String(OWN_RANK.id) === String(myId()) ? OWN_RANK.r : 0, on0 = begun(L), moved = own && on0 && own !== was.rank, show = c ? c.show : moved ? own : 0, up = was.rank && show && on0 ? was.rank - show : 0, word = liveVerdict(L, c, was, show);
   const rank = !on0 ? was.rank ? [was.rank.toLocaleString("en-GB"), `overall rank before GW${L.gw}`] : null : c ? [rk(c.show), `${L.done ? "" : "live "}overall rank, about`] : moved ? [own.toLocaleString("en-GB"), "FPL’s own live rank, before auto-subs"] : null;
   const ownLine = c && moved ? `<p class="sub">FPL shows ${own.toLocaleString("en-GB")}${L.final ? ". Ours is an estimate; theirs is the official one once it settles" : ", which leaves out auto-subs until the gameweek ends"}.</p>` : "";
   const late = c ? "" : Date.now() - (Math.min(...liveMs(L).map(m => Date.parse(m.ko)).filter(Number.isFinite)) - 90 * 60000) > 4 * 36e5;
-  const card = `<section class="lw-card"><div class="lw-top"><span>${liveDot(L)}<span>GW${L.gw} · </span><span class="lage">${liveAge(L)}</span></span><span>${was.rank && !on0 ? "" : was.rank ? `was ${was.rank.toLocaleString("en-GB")}` : was.first ? "your first gameweek" : ""}</span></div>
-    <div class="lw-big"><div><b>${my.total}</b><small>points${my.hits ? ` after −${my.hits}` : ""}</small></div>${rank ? `<div><b>${rank[0]}</b><small>${rank[1]}</small></div>` : ""}${up && sig3(Math.abs(up)) >= 1 && Math.abs(up) >= 1 ? `<span class="lw-mv ${up > 0 ? "" : "dn"}" aria-label="${up > 0 ? "Up" : "Down"} ${rk(Math.abs(up))} places">${up > 0 ? "▲" : "▼"} ${rk(Math.abs(up))}</span>` : ""}</div>${ownLine}
-    ${c && !on0 ? `<p class="sub">${was.rank ? "It starts to move" : "Your rank appears"} once the first match kicks off.</p>` : c ? `<div id="lwline">${liveLine(L, c)}</div>` : moved ? "" : `<p class="sub">${late ? "We don’t have a live rank for this gameweek just now. Your points are live as usual." : "Your live rank appears about an hour after the deadline, once we’ve read a sample of teams."}</p>`}</section>`;
-  const first = on0 ? null : liveMs(L).map(m => m.ko).filter(Boolean).sort((a, b) => Date.parse(a) - Date.parse(b))[0], clear = c && on0 && c.hold != null ? my.total - c.hold : null, tile = (b, s, cls = "") => `<div class="lw-tile"><b class="${cls}">${b}</b><span>${s}</span></div>`, cap = my.captain;
-  const tiles = `<div class="lw-tiles">${first ? tile(esc(koText(first)), "first kick-off") : clear != null ? tile(clear > 0 ? `${clear} clear` : clear < 0 ? `${-clear} short` : "Level", `${plural(c.hold, "point")} ${c.hold === 1 ? "holds" : "hold"} your rank`, clear > 0 ? "upc" : clear < 0 ? "downc" : "") : cap ? tile(my.captain_pts * my.mult, `from ${esc(nm(cap))}, captain`) : ""}
-    ${tile(`${played} of ${n}`, "of your team have played")}${c && c.left ? tile(rk(c.head), "where you’re heading") : tile(my.bonus, `bonus points${L.final ? "" : " so far"}`)}</div>`;
+  const first = on0 ? null : liveMs(L).map(m => m.ko).filter(Boolean).sort((a, b) => Date.parse(a) - Date.parse(b))[0], cap = my.captain, fact = (b, s) => `<div><b>${b}</b><small>${s}</small></div>`;
+  const capNext = cap && !(X.mins[cap] > 0) && !X.over[cap] && P[cap] ? liveMs(L).filter(m => (m.h === P[cap].t || m.a === P[cap].t) && m.state === "to come").sort((a, b) => (a.ko || "z") < (b.ko || "z") ? -1 : 1)[0] : null, capIs = my.mult > 2 ? "Triple Captain" : "captain";
+  const facts = `<div class="lw-facts">${first ? fact(esc(koText(first)), "first kick-off") : cap ? capNext ? fact(esc(koText(capNext.ko)), `your ${capIs}, ${esc(nm(cap))}`) : fact(plural(my.captain_pts * my.mult, "point"), `from ${esc(nm(cap))}, ${capIs}`) : ""}${fact(`${played} of ${n}`, "of your team have played")}${c && c.left ? fact(rk(c.head), "where you’re heading") : fact(my.bonus, `bonus points${L.final ? "" : " so far"}`)}</div>`;
+  const card = `<section class="lw-card ${word ? word.k : ""}"><div class="lw-top"><span>${liveDot(L)}<span>GW${L.gw} · </span><span class="lage">${liveAge(L)}</span></span><span>${was.first ? "your first gameweek" : ""}</span></div>
+    ${word ? `<div class="lw-word"><i aria-hidden="true">${word.i}</i><div><h3>${word.h}</h3><p>${word.t}</p></div></div>` : ""}
+    <div class="lw-big"><div><b>${my.total}</b><small>points${my.hits ? ` after −${my.hits}` : ""}</small></div>${rank ? `<div><b>${rank[0]}</b><small>${rank[1]}</small></div>` : ""}${up && word && word.k && Math.abs(up) >= 1 ? `<span class="lw-mv ${up > 0 ? "" : "dn"}" aria-label="${up > 0 ? "Up" : "Down"} ${rk(Math.abs(up))} places">${up > 0 ? "▲" : "▼"} ${rk(Math.abs(up))}<small>from ${was.rank.toLocaleString("en-GB")}</small></span>` : ""}</div>${ownLine}
+    ${c && !on0 ? `<p class="sub">${was.rank ? "It starts to move" : "Your rank appears"} once the first match kicks off.</p>` : c ? `<div id="lwline">${liveLine(L, c)}</div>` : moved ? "" : `<p class="sub">${late ? "We don’t have a live rank for this gameweek just now. Your points are live as usual." : "Your live rank appears about an hour after the deadline, once we’ve read a sample of teams."}</p>`}${facts}</section>`;
+  const inXi = new Set(my.xi), notes = [...my.subs.map(s => `${nm(s.in)} on for ${nm(s.out)}.`), ...my.wait.map(s => `${nm(s.out)} didn’t play. ${nm(s.in)} comes on for him if he plays.`),
+    ...(t.c && my.captain && my.captain !== t.c ? [`${nm(t.c)} didn’t play, so ${nm(my.captain)} is your captain.`] : []), ...(my.chip ? [`${CHIP_FULL[my.chip] || my.chip} played.`] : [])];
+  const pitch = `<section aria-label="Your team">${livePitch(L, my.xi, t.p.filter(e => !inXi.has(e)), {arm: my.captain, m: my.mult, vice: t.v, on: my.subs.map(s => s.in), note: e => c ? `${Math.round(c.near[e])}%` : esc(T[P[e].t].short), say: c ? e => `${Math.round(c.near[e])}% near you` : null,
+      head: `<h3>Your team</h3><span>${my.bonus ? `${my.bonus} bonus${L.final ? "" : " so far"}` : ""}</span>`})}
+    <p class="sub">${esc(notes.join(" "))}${notes.length ? " " : ""}${c ? "The % is how many managers near your rank have him. " : ""}Tap a player to see his points.</p></section>`;
   const row = (a, b, v, w) => `<button class="lw-row" ${a}><span>${b}</span>${w == null ? "" : w}<span class="v">${v}</span></button>`;
   let moves = "", next = "";
   if (c){
     const big = m => Math.abs(m.d) >= Math.max(0.5, c.live * 0.003), ups = c.moves.filter(m => m.d > 0 && big(m)).slice(0, 4), dn = c.moves.filter(m => m.d < 0 && big(m)).slice(-3).reverse(), mx = Math.max(...[...ups, ...dn].map(m => Math.abs(m.d)), 1);
     const say = m => { const x = my.players.find(q => q.id === m.e && q.mult); return `${m.pts} point${m.pts === 1 ? "" : "s"}${x && x.mult > 1 ? ` ×${x.mult}` : ""} · ${x ? x.mult > 1 ? "your captain" : "yours" : "not yours"} · ${Math.round(c.near[m.e])}% near you`; };
-    if (ups.length + dn.length) moves = `<section><h3>What moved your rank</h3>${[...ups, ...dn].map(m => row(`data-open="${m.e}"`, `<b>${esc(nm(m.e))}</b><small>${say(m)}</small>`, arrow(m.d), `<span class="lw-meter"><i class="${m.d > 0 ? "" : "dn"}" style="width:${Math.max(2, 100 * Math.abs(m.d) / mx).toFixed(0)}%"></i></span>`)).join("")}</section>`;
+    if (ups.length + dn.length) moves = `<section><h3>What moved your rank</h3>${[...ups, ...dn].map(m => row(`data-lwp="${m.e}"`, `<b>${esc(nm(m.e))}</b><small>${say(m)}</small>`, arrow(m.d), `<span class="lw-meter"><i class="${m.d > 0 ? "" : "dn"}" style="width:${Math.max(2, 100 * Math.abs(m.d) / mx).toFixed(0)}%"></i></span>`)).join("")}</section>`;
   }
   const mult = Object.fromEntries(my.players.map(x => [x.id, x.mult])); my.xi.forEach(e => { mult[e] = mult[e] || 1; });
   const rest = D.players.filter(p => F[p.id] > 0 && (mult[p.id] || (c && c.near[p.id] >= 5 && projNow(p.id, L.gw) >= 1))).map(p => ({p, m: mult[p.id] || 0, o: c ? c.near[p.id] : 0})).sort((a, b) => b.o - a.o || leftPts(b.p.id, L) - leftPts(a.p.id, L));
-  const others = rest.filter(x => !x.m).slice(0, 6), list = rest.filter(x => x.m || others.includes(x));
-  if (list.length) next = `<section><h3>Still to play</h3>${list.map(({p, m, o}) => { const d = 100 * m - o;
-    return row(`data-open="${p.id}"`, `<b>${esc(p.n)}</b><small>${esc(T[p.t].short)}${c ? ` · ${Math.round(o)}% near you` : ""}${on[p.id] ? on[p.id] > 1 ? " · on the bench" : " · playing now" : ""}</small>`,
-      `<span class="${m ? "upc" : "downc"}">${m > 2 ? "Yours, Triple Captain" : m > 1 ? "Yours, captain" : m ? "Yours" : "Not yours"}</span><small>${!c ? `${f1(leftPts(p.id, L))} projected` : d > 5 ? "you gain if he scores" : d < -5 ? m ? "you drop a little: more captain him" : "you drop if he scores" : "little change if he scores"}</small>`); }).join("")}</section>`;
-  const inXi = new Set(my.xi), sub = new Set(my.subs.map(s => s.in)), chip = e => { const s = L.players[e] || {}, k = e === my.captain ? my.mult : 1, wait = !(s.mins > 0) && !X.over[e];
-    return `<button class="lw-p ${wait ? "w" : ""}" data-open="${e}">${esc(nm(e))}${k > 1 ? ` (${k > 2 ? "TC" : "C"})` : ""} <b>${wait ? "to play" : X.pts[e] * k}</b>${on[e] && s.mins ? `<i class="lw-dot" title="Playing now"></i>` : ""}</button>`; };
-  const off = t.p.filter(e => !inXi.has(e)), notes = [...my.subs.map(s => `${nm(s.in)} on for ${nm(s.out)}.`), ...my.wait.map(s => `${nm(s.out)} didn’t play. ${nm(s.in)} comes on for him if he plays.`),
-    ...(t.c && my.captain && my.captain !== t.c ? [`${nm(t.c)} didn’t play, so ${nm(my.captain)} is your captain.`] : []), ...(my.chip ? [`${CHIP_FULL[my.chip] || my.chip} played.`] : []), ...(my.bonus && !L.final ? [`Includes ${plural(my.bonus, "bonus point")} so far.`] : [])];
-  return `${card}${tiles}${moves}${next}<section><h3>Your team</h3><div class="lw-team">${my.xi.map(chip).join("")}</div>${off.length ? `<p class="lw-lab">Bench</p><div class="lw-team off">${off.map(chip).join("")}</div>` : ""}${notes.length ? `<p class="sub">${esc(notes.join(" "))}</p>` : ""}</section>
+  const others = rest.filter(x => !x.m).slice(0, 6), list = rest.filter(x => x.m || others.includes(x)), ours = list.filter(x => x.m).length;
+  if (list.length) next = fold("lwrest", "Still to play", `${ours} of yours${others.length ? `, and ${others.length} to watch` : ""}`, list.map(({p, m, o}) => { const d = 100 * m - o;
+    return row(`data-lwp="${p.id}"`, `<b>${esc(p.n)}</b><small>${esc(T[p.t].short)}${c ? ` · ${Math.round(o)}% near you` : ""}${on[p.id] ? on[p.id] > 1 ? " · on the bench" : " · playing now" : ""}</small>`,
+      `<span class="${m ? "upc" : "downc"}">${m > 2 ? "Yours, Triple Captain" : m > 1 ? "Yours, captain" : m ? "Yours" : "Not yours"}</span><small>${!c ? `${f1(leftPts(p.id, L))} projected` : d > 5 ? "you gain if he scores" : d < -5 ? m ? "you drop a little: more captain him" : "you drop if he scores" : "little change if he scores"}</small>`); }).join(""));
+  return `${card}${pitch}${moves}${next}
     <p class="sub">${c ? "Ranks here are estimates from a sample of teams. " : ""}<button class="term" data-lwhelp="1">How live rank works</button></p>`;
 }
+
+// ---------- one player's points, line by line, and what he did for your rank
+const LP_ROW = {m: v => plural(v, "minute"), g: v => plural(v, "goal"), a: v => plural(v, "assist"), c: () => "Clean sheet", gc: v => `${plural(v, "goal")} conceded`, og: v => plural(v, "own goal"), ps: v => `${plural(v, "penalty", "penalties")} saved`, pm: v => `${plural(v, "penalty", "penalties")} missed`, y: () => "Yellow card", r: () => "Red card", s: v => plural(v, "save"), d: v => `${plural(v, "defensive action")} (DEFCON)`};
+const lpSign = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0";
+// [{m: his match, rows: [[words, points, quiet]]}]. The rows always add up to s.pts
+function livePoints(L, e){
+  const s = L.players[e] || {}, p = P[e], ms = liveMs(L).filter(m => p && (m.h === p.t || m.a === p.t)).sort((a, b) => (a.ko || "z") < (b.ko || "z") ? -1 : 1), x = Array.isArray(s.x) ? s.x : [], left = new Set(x.map(r => r[0]));
+  const out = ms.map(m => ({m, rows: []})), extra = []; let sum = 0, bonus = 0;
+  x.forEach(r => { const own = out.find(q => q.m.id === r[0]), at = own ? own.rows : extra; left.delete(r[0]);
+    for (let i = 1; i + 2 < r.length; i += 3){ const [k, v, n] = [r[i], +r[i + 1] || 0, +r[i + 2] || 0]; sum += n; if (k === "b"){ bonus += n; at.push([L.final || (own && own.m.final) ? "Bonus" : "Bonus so far", n]); } else at.push([LP_ROW[k] ? LP_ROW[k](v) : String(k).replace(/_/g, " "), n]); } });
+  const last = out.filter(q => q.m.state !== "to come").pop(), more = (s.b || 0) - bonus; if (more > 0){ const q = out.filter(q => (q.m.bonus || []).some(b => +b[0] === e)).pop() || last; (q ? q.rows : extra).push(["Bonus so far", more]); sum += more; }
+  const need = {2: 10, 3: 12, 4: 12}[p && p.pos], live = out.find(q => q.m.state === "live");
+  if (out.length === 1 && live && x.length && need && s.dc >= 4 && s.dc < need) live.rows.push([`${s.dc} of ${need} defensive actions for DEFCON`, 0, true]);
+  const rest = (s.pts || 0) - sum; if (rest && x.length) (last ? last.rows : extra).push(["Just in, not broken down yet", rest]);
+  if (extra.length) out.push({m: null, rows: extra});
+  return {out, told: x.length > 0 || !s.pts};
+}
+let LP_OPEN = 0, LP_HTML = "";
+function livePlayerHtml(L, e){
+  const p = P[e], s = L.players[e] || {}, X = liveX(L), my = L.my, mine = my && my.team.p.includes(e), m = my ? (my.players.find(q => q.id === e) || {}).mult || 0 : 0, began = s.mins > 0 || !!s.pts, {out, told} = livePoints(L, e), c = L.my ? liveCalc() : null;
+  const head = m => `${esc(T[m.h].name)} ${m.state === "to come" || m.hs == null ? "v" : `${+m.hs}–${+m.as}`} ${esc(T[m.a].name)} · ${m.state === "to come" ? esc(koText(m.ko)) : m.state === "live" ? m.min ? `${+m.min} minutes` : "on now" : "full time"}`, one = out.filter(q => q.m).length === 1;
+  const rows = out.map(q => `${q.m && !one ? `<h4>${head(q.m)}</h4>` : ""}${q.rows.map(([w, n, quiet]) => `<div class="lp-r ${quiet ? "q" : ""}"><span>${w}</span><b class="${n < 0 ? "downc" : ""}">${quiet ? "–" : lpSign(n)}</b></div>`).join("")}`).join("");
+  const none = began ? told ? "" : `<p class="sub">We only have his total just now. The breakdown comes back with the next scores.</p>` : X.over[e] ? `<p class="sub">He didn’t play.</p>` : out.some(q => q.m && q.m.state === "live") ? `<p class="sub">His match is on, but he hasn’t come on yet.</p>` : `<p class="sub">Still to play. We had him down for ${f1(projNow(e, L.gw))} points before the deadline.</p>`;
+  let why = "";
+  if (c){
+    const near = c.near[e] || 0, mv = c.moves.find(q => q.e === e), d = (m - near / 100) * (s.pts || 0), have = near > 100 ? `Counting captains twice, ${Math.round(near)}% of managers near you have him` : `${near < 20 ? "Only " : ""}${Math.round(near)}% of managers near you have him`;
+    const you = m > 1 ? `You captain him, so he counts ${m > 2 ? "three times" : "twice"}. ` : m ? "" : mine ? X.over[e] && !began ? "He’s out of your team, because he didn’t play. " : "He’s on your bench, so he doesn’t count for you. " : "He isn’t in your team. ";
+    const pl = mv && Math.abs(mv.d) >= 0.5 ? `, about <b class="${mv.d > 0 ? "upc" : "downc"}">${mv.d > 0 ? "▲" : "▼"} ${rk(Math.abs(mv.d))} places</b>` : "";
+    why = `<h4>What he ${L.done || X.over[e] ? "did" : "means"} for your rank</h4><div class="lp-w ${d > 0.05 ? "up" : d < -0.05 ? "dn" : ""}">${you}${have}${!s.pts ? X.over[e] ? ". He made no difference." : `, so ${100 * m - near > 5 ? "you gain if he scores" : 100 * m - near < -5 ? "you drop if he scores" : "it’s little change if he scores"}.` : Math.abs(d) < 0.05 ? ". He makes little difference." : d > 0 ? `, so he’s worth <b>${plural(+f1(d), "point")}</b> to you against them${pl}.` : `, so he costs you <b>${plural(+f1(-d), "point")}</b> against them${pl}.`}</div>`;
+  }
+  return `<div class="grab" aria-hidden="true"></div><div class="lp-t">${photo(p, 56)}<div><h2 id="sheetTitle">${esc(p.n)}</h2><div class="sub">${one ? head(out.find(q => q.m).m) : esc(T[p.t].name)}</div></div>${began ? `<div class="lp-n"><b>${(s.pts || 0) * (m || 1)}</b><small>${m > 1 ? `points, ${s.pts || 0} × ${m}` : Math.abs(s.pts || 0) === 1 ? "point" : "points"}</small></div>` : ""}</div>
+    ${rows}${none}${why}<div class="lp-go"><button class="secbtn" data-open="${e}">Player page</button><button class="primary" data-close="1">Close</button></div>`;
+}
+function openLivePlayer(e){ const L = state.live; if (!L || !P[e]) return; LP_OPEN = e; SHEET_MINI = true; LP_HTML = livePlayerHtml(L, e); $("#sheetBody").innerHTML = `<div id="lpbox">${LP_HTML}</div>`; showSheet(); }
+// new scores while it's open
+function drawLivePlayer(){ const b = $("#lpbox"), L = state.live; if (!b || !L || !LP_OPEN || !$("#sheet").open) return; const h = livePlayerHtml(L, LP_OPEN); if (h === LP_HTML) return; LP_HTML = h;
+  const a = document.activeElement, q = b.contains(a) ? a.matches("[data-open]") ? "[data-open]" : a.matches("[data-close]") ? "[data-close]" : "#sheetTitle" : null; b.innerHTML = h; const f = q && b.querySelector(q); if (f){ if (q === "#sheetTitle") f.tabIndex = -1; f.focus({preventScroll: true}); } }
 function openLiveHelp(){
   $("#sheetBody").innerHTML = `<h2 id="sheetTitle">How live rank works</h2>
     <p class="lede"><b>It’s an estimate.</b> Soon after each deadline we read about 2,000 teams, spread over every rank, and the overall table as it stood before the gameweek. Your phone scores all of them with the latest points, and works out how many managers have passed you or been passed.</p>
@@ -10990,7 +11060,41 @@ function liveTable(L, R){
   const chance = whole && !h2h && !G.big && rows.length > 1 && rows.length <= WIN_MAX && !L.done; if (chance){ const w = winChances(L, rows); rows.forEach((x, i) => { x.win = w[i]; }); }
   return L.table = {k: lkey(R), n: Object.keys(LT.teams).length, pj: LIVE_PROJ.m, G, rows, whole, chance, h2h, bad: G.rows.filter(r => !LT.teams[r.e] && (LT.bad[r.e] || 0) >= 2).length};
 }
-const lwNames = (l, n = 4) => l.slice(0, n).map(nm).join(", ") + (l.length > n ? ` and ${l.length - n} more` : "");
+// ---------- a team in your league, opened: the changes made this week, where it differs from yours, and everyone in it
+// FPL lists transfers one by one. On a Wildcard someone may go out and come back, so only what changed from start to finish is kept: [[out, in]]
+function netMoves(list, gw){
+  const out = []; list.filter(x => +x.event === gw).sort((a, b) => String(a.time) < String(b.time) ? -1 : 1).forEach(x => { const o = +x.element_out, n = +x.element_in, q = out.find(z => z[1] === o), b = out.find(z => z[0] === n);
+    if (q && b && q !== b){ b[0] = q[0]; out.splice(out.indexOf(q), 1); } else if (q){ q[1] = n; if (q[0] === q[1]) out.splice(out.indexOf(q), 1); } else if (b) b[0] = o; else out.push([o, n]); });
+  // a swap between positions is two half-made moves: pair them up by position
+  const ins = out.map(z => z[1]), pos = e => P[e] ? P[e].pos : 0; return out.map(z => z[0]).sort((a, b) => pos(a) - pos(b)).map(o => { const own = out.find(z => z[0] === o)[1], i = ins.includes(own) && pos(own) === pos(o) ? ins.indexOf(own) : Math.max(0, ins.findIndex(e => pos(e) === pos(o))); return [o, ins.splice(i, 1)[0]]; });
+}
+const moveJobs = new Set();
+function loadMoves(e, gw){
+  const S = LT, tr = S.tr = S.tr || {}; if (tr[e] || moveJobs.has(e)) return; moveJobs.add(e); LT_SENT.push(Date.now()); const k = `entry/${e}/transfers/`;
+  fplBatch([k]).then(o => { tr[e] = Array.isArray(o[k]) ? {l: netMoves(o[k], gw)} : {bad: 1}; }).catch(() => { tr[e] = {bad: 1}; }).then(() => { moveJobs.delete(e); if (LT === S && String(state.lwOpen) === String(e)) liveDrawSoon(20); });
+}
+const lwPts = (L, e) => { const X = liveX(L); return X.mins[e] > 0 || X.pts[e] ? X.pts[e] : null; }, lwSays = (L, e) => { const v = lwPts(L, e); return v != null ? plural(v, "point") : liveX(L).over[e] ? "didn’t play" : "to play"; };
+function rivalMoves(L, x){
+  const e = x.row.e, t = x.t, tr = (LT.tr || {})[e], h = s => `<h4>Changes this week${s ? ` <span>· ${s}</span>` : ""}</h4>`;
+  if (!tr){ setTimeout(() => loadMoves(e, L.gw), 0); return `${h("")}<p class="sub" role="status">Reading the changes…</p>`; }
+  if (tr.bad) return `${h("")}<p class="sub">We couldn’t read the changes just now.</p><button class="secbtn" data-lwtr="${e}">Try again</button>`;
+  if (!tr.l.length) return `${h("")}<p class="sub">${t.x === "w" || t.x === "f" ? `${CHIP_FULL[LETTER_CHIP[t.x]]} played, but FPL doesn’t list any changes.` : "No transfers made."}</p>`;
+  const diff = ([o, n]) => (lwPts(L, n) || 0) - (lwPts(L, o) || 0), all = tr.l.length > 4 && String(state.lwMoves) !== String(e), l = all ? tr.l.slice(0, 3) : tr.l, sum = tr.l.reduce((a, z) => a + diff(z), 0), any = tr.l.some(z => z.some(q => lwPts(L, q) != null)), start = new Set(x.r.xi), who = (q, cls = "") => `<span class="lw-who">${P[q] ? photo(P[q], 36) : ""}<span><b class="${cls}">${esc(nm(q))}</b><small>${lwSays(L, q)}</small></span></span>`;
+  return `${h(`${tr.l.length} made${t.h ? `, cost ${t.h} points` : t.x === "w" || t.x === "f" ? `, ${CHIP_FULL[LETTER_CHIP[t.x]]}` : ""}`)}${l.map(z => { const d = diff(z), seen = z.some(q => lwPts(L, q) != null); return `<div class="lw-x">${who(z[0], "o")}<i aria-label="to">→</i>${who(z[1])}<b class="${d > 0 ? "upc" : d < 0 ? "downc" : ""}">${!seen ? "–" : d ? lpSign(d) : "0"}</b></div>${seen && !start.has(z[1]) ? `<p class="sub lw-bn">${esc(nm(z[1]))} is on the bench, so he doesn’t count.</p>` : ""}`; }).join("")}
+    ${all ? `<button class="secbtn" data-lwmoves="${e}">Show all ${tr.l.length}</button>` : ""}${any ? `<p class="sub">${tr.l.length > 1 || t.h ? `Together ${lpSign(sum)}${t.h ? `, or ${lpSign(sum - t.h)} after the ${t.h}-point cost` : ""}${L.done ? "" : " so far"}.` : ""}</p>` : ""}`;
+}
+// every point between the two teams this week: each column adds up to what that side gains
+function rivalDiff(L, x, me){
+  const mul = r => { const o = {}; r.xi.forEach(e => { o[e] = e === r.arm ? r.m : 1; }); return o; }, a = mul(x.r), b = mul(me.r), th = [], yo = [], X = liveX(L);
+  [...new Set([...x.r.xi, ...me.r.xi])].forEach(e => { const d = (a[e] || 0) - (b[e] || 0); if (d) (d > 0 ? th : yo).push({e, d: Math.abs(d), arm: (d > 0 ? a : b)[e] > 1, both: a[e] && b[e]}); });
+  const col = (h, l, who, hit) => { l.sort((p, q) => (lwPts(L, q.e) != null) - (lwPts(L, p.e) != null) || X.pts[q.e] * q.d - X.pts[p.e] * p.d); const s = l.reduce((z, q) => z + X.pts[q.e] * q.d, 0);
+    return `<div><h5>${h}</h5>${l.map(q => { const v = lwPts(L, q.e); return `<p><span>${esc(nm(q.e))}${q.arm ? ` <small>${q.both ? `${who} captain, extra` : "captain"}</small>` : ""}</span><b>${v != null ? v * q.d : X.over[q.e] ? "–" : "to play"}</b></p>`; }).join("") || `<p><span>Nobody</span></p>`}${hit ? `<p><span>Transfer cost</span><b>−${hit}</b></p>` : ""}<p class="s"><span>${L.done ? "Total" : "So far"}</span><b>${lpSign(s - (hit || 0)).replace("+", "")}</b></p></div>`; };
+  return th.length || yo.length || x.t.h || me.t.h ? `<h4>Where you differ</h4><div class="lw-df">${col("Helps them", th, "their", x.t.h)}${col("Helps you", yo, "your", me.t.h)}</div>` : `<p class="sub">You have the same team this week.</p>`;
+}
+function rivalHtml(L, x, me){
+  const {t, r} = x, own = me && !x.me && !me.t.none ? new Set(me.r.xi) : null, bench = own ? new Set(me.t.p) : null, inn = new Set(r.xi), note = e => !own ? esc(T[P[e].t].short) : own.has(e) ? "you too" : bench.has(e) ? "your bench" : `<b>not yours</b>`;
+  return `${rivalMoves(L, x)}${own ? rivalDiff(L, x, me) : ""}<h4>${x.me ? "Your team" : "Their team"}</h4>${livePitch(L, r.xi, t.p.filter(e => !inn.has(e)), {arm: r.arm, m: r.m, vice: t.v, on: r.subs.map(s => s[1]), note, say: own ? e => own.has(e) ? "yours too" : bench.has(e) ? "on your bench" : "not yours" : null})}`;
+}
 function liveLeaguesView(L){
   if (!D.my) return invite("live league tables");
   if (D.my.gw < L.gw) return liveNoTeam(L);   // nobody's team is open yet
@@ -11001,18 +11105,19 @@ function liveLeaguesView(L){
   const again = `<button class="secbtn" data-lwretry="1">Try again</button>`;
   if (!V || !V.rows.length) return `${pick}<div class="empty-state"><p class="name" style="margin:0 0 6px">${err ? `Couldn’t load ${esc(R.name)} just now.` : `Loading ${esc(R.name)}…`}</p><p class="lede">${err ? esc(err) : "Reading everyone’s team. It’s only needed once a gameweek."}</p>${err ? again : ""}</div>`;
   const {G, rows, chance, h2h} = V, old = G.big && !h2h, X = liveX(L), me = rows.find(x => x.me), F = liveLeft(L), n = rows.length, short = n > 60 && !state.lwAll, mi = rows.indexOf(me), show = short ? rows.filter((x, i) => i < 50 || (mi >= 0 && Math.abs(i - mi) <= 3)) : rows;
-  const line = (x, i) => { const {t, r} = x, xi = r.xi, on = xi.filter(e => F.F[e] > 0 && F.on[e] && X.mins[e] > 0), rest = xi.filter(e => F.F[e] > 0 && !on.includes(e)), done = xi.filter(e => X.mins[e] > 0 || X.over[e]).length, gap = me && !x.me ? (h2h ? x.wk - me.wk : x.tot - me.tot) : null, cap = r.arm && (r.arm === t.c ? `${t.x === "t" ? "Triple Captain" : "captain"} ${nm(r.arm)}` : `vice-captain ${nm(r.arm)}`);
-    return `${i && (show[i - 1] !== rows[rows.indexOf(x) - 1] || (x.far && !show[i - 1].far)) ? `<div class="lw-gap" aria-hidden="true">⋯</div>` : ""}<div class="lw-l ${chance ? "" : "nw"} ${x.me ? "me" : ""}"><div class="p ${x.now > 99 ? "s" : ""}">${x.now > 9999 ? rkShort(x.now) : x.now}${old ? "" : `<small class="${x.mv > 0 ? "upc" : x.mv < 0 ? "downc" : ""}" aria-label="${x.mv ? `${x.mv > 0 ? "up" : "down"} ${Math.abs(x.mv)} this gameweek` : "no change"}">${x.mv > 0 ? `▲${x.mv}` : x.mv < 0 ? `▼${-x.mv}` : "–"}</small>`}</div>
-      <div><b>${esc(x.row.n)}</b>${t.x && t.x !== "t" ? ` <i class="lw-chip">${esc(CHIP_FULL[LETTER_CHIP[t.x]])}</i>` : ""}<small>${esc(x.row.m || "")}</small><small>${t.none ? "No team this gameweek" : `${x.wk} this week${t.h ? ` after −${t.h}` : ""} · ${esc(cap || "no captain")} · ${done} of ${xi.length} played`}</small>${on.length ? `<small>Playing: ${esc(lwNames(on))}</small>` : ""}${rest.length && rest.length < xi.length ? `<small>To play: ${esc(lwNames(rest))}</small>` : ""}</div>
-      <div class="t">${h2h ? x.row.t : x.tot.toLocaleString("en-GB")}<small class="${gap > 0 ? "downc" : gap < 0 ? "upc" : ""}">${x.me ? "you" : gap == null ? "" : gap ? `${gap > 0 ? "+" : "−"}${Math.abs(gap)}` : "level"}</small></div>${chance ? `<div class="t">${x.win >= 0.995 ? ">99%" : x.win < 0.01 ? "<1%" : pct(x.win)}<span class="lw-meter s"><i style="width:${(100 * x.win).toFixed(0)}%"></i></span></div>` : ""}</div>`; };
+  const line = (x, i) => { const {t, r} = x, xi = r.xi, done = xi.filter(e => X.mins[e] > 0 || X.over[e]).length, gap = me && !x.me ? (h2h ? x.wk - me.wk : x.tot - me.tot) : null, cap = r.arm && (r.arm === t.c ? `${t.x === "t" ? "Triple Captain" : "captain"} ${nm(r.arm)}` : `vice-captain ${nm(r.arm)}`), open = !t.none && String(state.lwOpen) === String(x.row.e);
+    const body = `<span class="p ${x.now > 99 ? "s" : ""}">${x.now > 9999 ? rkShort(x.now) : x.now}${old ? "<small>before</small>" : `<small class="${x.mv > 0 ? "upc" : x.mv < 0 ? "downc" : ""}" aria-label="${x.mv ? `${x.mv > 0 ? "up" : "down"} ${Math.abs(x.mv)} this gameweek` : "no change"}">${x.mv > 0 ? `▲${x.mv}` : x.mv < 0 ? `▼${-x.mv}` : "–"}</small>`}</span>
+      <span class="w"><b>${esc(x.row.n)}</b>${t.x ? ` <i class="lw-chip">${esc(CHIP_FULL[LETTER_CHIP[t.x]])}</i>` : ""}<small>${esc(x.row.m || "")}</small><small>${t.none ? "No team this gameweek" : `${x.wk} this week${t.h ? ` after −${t.h}` : ""} · ${esc(cap || "no captain")} · ${done} of ${xi.length} played`}</small></span>
+      <span class="t">${h2h ? x.row.t : x.tot.toLocaleString("en-GB")}<small class="${gap > 0 ? "downc" : gap < 0 ? "upc" : ""}">${x.me ? "you" : gap == null ? "" : gap ? `${gap > 0 ? "+" : "−"}${Math.abs(gap)}` : "level"}</small>${chance ? `<small>${x.win >= 0.995 ? ">99%" : x.win < 0.01 ? "<1%" : pct(x.win)} to win</small>` : ""}</span>`;
+    return `${i && (show[i - 1] !== rows[rows.indexOf(x) - 1] || (x.far && !show[i - 1].far)) ? `<div class="lw-gap" aria-hidden="true">⋯</div>` : ""}<div class="lw-l ${x.me ? "me" : ""}">${t.none ? `<div class="lw-lr">${body}</div>` : `<button class="lw-lr" data-lwteam="${x.row.e}" aria-expanded="${open}">${body}<i class="v" aria-hidden="true">${open ? "⌃" : "⌄"}</i></button>`}${open ? `<div class="lw-ex">${rivalHtml(L, x, me)}</div>` : ""}</div>`; };
   const wait = G.rows.length - n - V.bad, notes = [
     err ? `<p class="hitnote">${esc(err)}</p>${again}` : wait > 0 ? `<p class="sub">Loaded ${n} of ${G.rows.length} teams so far. Positions settle once they’re all in.</p>` : "",
     V.bad ? `<p class="sub">${plural(V.bad, "team")} couldn’t be read just now.</p>${again}` : "",
     h2h ? `<p class="sub">This is the head-to-head table as FPL has it. We can’t see who plays who this week, so the live scores are beside it: the small number is each team’s points against yours this gameweek.</p>` : "",
-    chance ? `<p class="sub">Win chance is for this gameweek’s finish: who is top once everyone has played, from our projections for the players left.</p>` : "",
+    chance ? `<p class="sub">“To win” is the chance of being top of this league once everyone has played this gameweek, from our projections for the players left.</p>` : "",
     G.big ? `<p class="sub">This league has more than ${LEAGUE_ALL} teams, so we read only the top 50${rows.some(x => x.row.r > 50) ? " and the teams closest to you" : ""}. ${h2h ? "" : "The place beside each team is from before the gameweek: a live place would need every team. "}Points and gaps are live.</p>` : ""];
   return `${pick}<div class="lw-top"><span>${liveDot(L)}${esc(R.name)} · ${G.big ? `more than ${LEAGUE_ALL}` : G.rows.length} teams</span><span class="lage">${liveAge(L)}</span></div>
-    <div class="lw-tab"><div class="lw-l hd ${chance ? "" : "nw"}"><span>${old ? "Was" : "Now"}</span><span>Team</span><span>${h2h ? "Table" : "Total"}</span>${chance ? "<span>Win chance</span>" : ""}</div>${show.map(line).join("")}</div>
+    <p class="sub">Tap a team to see who they have and the changes they made.</p><div class="lw-tab">${show.map(line).join("")}</div>
     ${short ? `<button class="secbtn" data-lwall="1">Show all ${n} teams</button>` : ""}${notes.join("")}
     <button class="linkrow" data-goto="squad" data-squadview="rivals"><span><b>Plan against this league</b><small>Who they own that you don’t, and your edge</small></span><i>›</i></button>`;
 }
@@ -11022,8 +11127,8 @@ function liveMatchesView(L){
   const ms = liveMs(L).filter(m => T[m.h] && T[m.a]).sort((a, b) => (a.ko || "z") < (b.ko || "z") ? -1 : 1), my = L.my, X = liveX(L), t = my ? my.team : null, inXi = new Set(my ? my.xi : []);
   const twice = ms.some((m, i) => ms.some((q, k) => k !== i && [q.h, q.a].some(x => x === m.h || x === m.a)));
   const side = (m, id) => t ? t.p.filter(e => P[e] && P[e].t === id).map(e => { const s = L.players[e] || {}, k = my.captain === e ? my.mult : 1, w = m.state === "to come" || (!s.mins && !X.over[e]);
-    return `<button class="lw-p ${w ? "w" : ""}" data-open="${e}">${esc(nm(e))}${k > 1 ? ` (${k > 2 ? "TC" : "C"})` : inXi.has(e) ? "" : " (bench)"} <b>${m.state === "to come" ? "to play" : w ? "not on" : X.pts[e] * k}</b></button>`; }).join("") : "";
-  const bon = m => { const b = (m.bonus || []).slice(0, 5); return b.length ? `<p class="sub"><b>${m.final ? "Bonus" : "Bonus as it stands"}:</b> ${b.map(([e, n]) => `<button class="term" data-open="${+e}">${esc(nm(e))}</button> ${+n}`).join(", ")}</p>` : ""; };
+    return `<button class="lw-p ${w ? "w" : ""}" data-lwp="${e}">${esc(nm(e))}${k > 1 ? ` (${k > 2 ? "TC" : "C"})` : inXi.has(e) ? "" : " (bench)"} <b>${m.state === "to come" ? "to play" : w ? "not on" : X.pts[e] * k}</b></button>`; }).join("") : "";
+  const bon = m => { const b = (m.bonus || []).slice(0, 5); return b.length ? `<p class="sub"><b>${m.final ? "Bonus" : "Bonus as it stands"}:</b> ${b.map(([e, n]) => `<button class="term" data-lwp="${+e}">${esc(nm(e))}</button> ${+n}`).join(", ")}</p>` : ""; };
   const card = m => { const h = side(m, m.h), a = side(m, m.a), sc = m.hs != null && m.as != null && m.state !== "to come";
     return `<section class="lw-m"><div class="hd"><span>${dot(m.h)}${esc(T[m.h].name)}</span><b>${sc ? `${+m.hs}–${+m.as}` : m.state === "to come" ? esc(koText(m.ko)) : "–"}</b><span class="r">${esc(T[m.a].name)}${dot(m.a)}</span></div>
       ${m.state === "to come" ? "" : `<div class="mn">${m.state === "live" ? `${liveDot({})}${m.min ? `${+m.min} minutes` : "On now"}` : m.final ? "Full time" : "Full time, bonus being confirmed"}</div>`}
@@ -11033,10 +11138,14 @@ function liveMatchesView(L){
     ${L.msAt ? `<p class="hitnote">Match scores are from ${liveAgo(L.msAt)}. Players’ points are newer.</p>` : ""}${D.my ? "" : invite("players in each match, live rank and leagues")}
     ${ms.length ? grp("live", "On now") + grp("to come", "To come") + grp("done", "Finished") : `<p class="lede">The match list isn’t available just now.</p>`}${twice && t ? `<p class="sub">Some clubs play twice this gameweek. Points beside a player are for both matches together.</p>` : ""}`;
 }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lwview],[data-lwplan],[data-lwhelp],[data-lwretry],[data-lwall]"); if (!b) return; const d = b.dataset;
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lwview],[data-lwplan],[data-lwhelp],[data-lwretry],[data-lwall],[data-lwp],[data-lwteam],[data-lwtr],[data-lwmoves]"); if (!b) return; const d = b.dataset;
   if (d.lwview){ state.lwView = d.lwview; softScroll(render); const q = $(`[data-lwview="${d.lwview}"]`); if (q) q.focus({preventScroll: true}); }
   else if (d.lwplan){ state.homePlan = +d.lwplan; if (hashTab() === "week") render(); else location.hash = "#week"; window.scrollTo(0, 0); }
   else if (d.lwhelp) openLiveHelp();
+  else if (d.lwp) openLivePlayer(+d.lwp);
+  else if (d.lwteam || d.lwtr || d.lwmoves){ const e = d.lwteam || d.lwtr || d.lwmoves, q = () => $(`[data-lwteam="${CSS.escape(e)}"]`), y = q() ? q().getBoundingClientRect().top : 0;
+    if (d.lwteam){ state.lwOpen = String(state.lwOpen) === e ? null : e; state.lwMoves = null; } else if (d.lwtr) delete (LT.tr || {})[e]; else state.lwMoves = e;
+    softScroll(render); const a = q(); if (a){ window.scrollBy(0, a.getBoundingClientRect().top - y); a.focus({preventScroll: true}); } }   // an open team above closes: keep the one you tapped under your finger
   else if (d.lwretry){ state.lwErr = null; LT.bad = {}; if (state.live) delete state.live.table; softScroll(render); }
   else if (d.lwall){ state.lwAll = true; softScroll(render); } });
 let RESIZE_T = null; window.addEventListener("resize", () => { clearTimeout(RESIZE_T); RESIZE_T = setTimeout(() => { const l = $("#lwline"), c = state.live && state.live.calc; if (l && c) l.innerHTML = liveLine(state.live, c); }, 250); });

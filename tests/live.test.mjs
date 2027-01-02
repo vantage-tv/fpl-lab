@@ -40,7 +40,7 @@ same("level third", L.fromBps([[1, 30], [2, 25], [3, 20], [4, 20]]), [[1, 3], [2
 {
   const els = [el(1, { minutes: 50, total_points: 7, goals_scored: 1, bps: 30 }, [part(1, 50)]), el(2, { minutes: 50, total_points: 2, bps: 12 }, [part(1, 50)]), el(3, { minutes: 50, total_points: 1, bps: 9 }, [part(1, 50)]), el(4, { minutes: 50, total_points: 1, bps: 3 }, [part(1, 50)])];
   const s = [bps([[1, 30], [4, 3]], [[2, 12], [3, 9]])], d = make(els, [match(1, 1, 2, on(50, s)), match(2, 3, 4, { kickoff_time: "2026-12-26T17:30:00Z" })]);
-  same("ours are added and counted in his points", d.players[1], { pts: 10, mins: 50, b: 3, g: 1, bps: 30 });
+  same("ours are added and counted in his points", d.players[1], { pts: 10, mins: 50, b: 3, g: 1, bps: 30, x: [[1, "m", 50, 2]] });
   ok("nobody who hasn't played is listed", Object.keys(d.players).length === 4); same("top of the match", d.matches[0].bonus, [[1, 3], [2, 2], [3, 1]]); same("and the bonus table", d.matches[0].bps, [[1, 30], [2, 12], [3, 9], [4, 3]]);
   same("the match", { ...d.matches[0], bonus: 0, bps: 0 }, { id: 1, h: 1, a: 2, ko: "2026-12-26T15:00:00Z", state: "live", min: 50, hs: 1, as: 0, final: false, bonus: 0, bps: 0 });
   same("no club is finished, except one without a match", d.tdone, { 1: false, 2: false, 3: false, 4: false, 5: true }); same("contract", [d.v, d.gw, d.poll, d.done, d.final, d.matches[1].state], [2, 17, 30, false, false, "to come"]);
@@ -48,12 +48,17 @@ same("level third", L.fromBps([[1, 30], [2, 25], [3, 20], [4, 20]]), [[1, 3], [2
   same("from 20 minutes", make(els.map(e => ({ ...e, explain: [part(1, 20)] })), [match(1, 1, 2, on(20, s))]).players[1].b, 3);
   // FPL adds its own: in the players' points first, or in the match's list
   const theirs = els.map((e, i) => i < 2 ? el(e.id, { ...e.stats, total_points: e.stats.total_points + 3 - i, bonus: 3 - i }, [part(1, 90, 3 - i)]) : e);
-  const f = make(theirs, [match(1, 1, 2, on(90, s, { finished_provisional: true }))]); same("FPL's own bonus isn't added twice", [f.players[1], f.players[3].b, f.matches[0].bonus], [{ pts: 10, mins: 50, b: 3, g: 1, bps: 30 }, undefined, [[1, 3], [2, 2]]]);
+  const f = make(theirs, [match(1, 1, 2, on(90, s, { finished_provisional: true }))]); same("FPL's own bonus isn't added twice", [f.players[1], f.players[3].b, f.matches[0].bonus], [{ pts: 10, mins: 50, b: 3, g: 1, bps: 30, x: [[1, "m", 90, 2, "b", 3, 3]] }, undefined, [[1, 3], [2, 2]]]);
   const list = make(els, [match(1, 1, 2, on(90, [...s, { identifier: "bonus", h: [{ element: 1, value: 3 }], a: [{ element: 2, value: 2 }] }], { finished_provisional: true }))]);
   same("in the match's list but not in his points yet: added", [list.players[1].pts, list.players[1].b, list.players[3].b, list.matches[0].bonus], [10, 3, undefined, [[1, 3], [2, 2]]]);
   const quiet = make(els.map((e, i) => i < 2 ? el(e.id, { ...e.stats, total_points: e.stats.total_points + 3 - i, bonus: 3 - i }, [part(1, 90)]) : e), [match(1, 1, 2, on(90, s, { finished_provisional: true }))]);
   same("in his points and his bonus, but not broken down: not added again", [quiet.players[1].pts, quiet.players[1].b, quiet.players[3].b, quiet.matches[0].bonus], [10, 3, undefined, [[1, 3], [2, 2]]]);
   ok("over but not final", list.done && !list.final && list.poll === 600);
+}
+{ // FPL's own account of his points, for the breakdown on the live page
+  const st = (identifier, value, points) => ({ identifier, value, points });
+  same("the breakdown: what earned or cost points, and minutes", L.breakdown([{ fixture: 1, stats: [st("minutes", 90, 2), st("goals_scored", 1, 6), st("goals_conceded", 3, -1), st("saves", 2, 0), st("defensive_contribution", 11, 2), st("something_new", 1, 1)] }]), [[1, "m", 90, 2, "g", 1, 6, "gc", 3, -1, "d", 11, 2, "something_new", 1, 1]]);
+  same("a double is two lists, and a match he wasn't in isn't listed", L.breakdown([{ fixture: 1, stats: [st("minutes", 0, 0)] }, { fixture: 2, stats: [st("minutes", 30, 1)] }, { fixture: 3 }]), [[2, "m", 30, 1]]);
 }
 { // a double: the first match has FPL's bonus, the second is being played
   const e = el(1, { minutes: 150, total_points: 12, bonus: 3, bps: 70 }, [part(1, 90, 3), part(2, 60)]), o = [el(2, { minutes: 90, total_points: 4, bonus: 2 }, [part(1, 90, 2)]), el(3, { minutes: 60, total_points: 2 }, [part(2, 60)])];

@@ -66,6 +66,23 @@ def bonus_to_add(fixtures, elements):
     return {e: b - had.get(e, 0) for e, b in due.items() if b > had.get(e, 0)}
 
 
+CODES = {"minutes": "m", "goals_scored": "g", "assists": "a", "clean_sheets": "c", "goals_conceded": "gc", "own_goals": "og", "penalties_saved": "ps",
+         "penalties_missed": "pm", "yellow_cards": "y", "red_cards": "r", "saves": "s", "bonus": "b", "defensive_contribution": "d"}
+
+
+def breakdown(explain):
+    """FPL's own account of a player's points, one list a match: [match, code, value, points, ...]. The same as breakdown() in worker/src/live.js."""
+    out = []
+    for x in explain or []:
+        row = [x["fixture"]]
+        for s in x.get("stats") or []:
+            if s.get("points") or (s["identifier"] == "minutes" and s.get("value")):
+                row += [CODES.get(s["identifier"], s["identifier"]), s.get("value") or 0, s.get("points") or 0]
+        if len(row) > 1:
+            out.append(row)
+    return out
+
+
 def valid_xi(xi, pos_of):
     count = {1: 0, 2: 0, 3: 0, 4: 0}
     for e in xi:
@@ -138,6 +155,7 @@ def main():
     fixtures = s.get(f"{API}/fixtures/?event={gw}", timeout=20).json()
     stats = {e["id"]: e["stats"] for e in live.get("elements", [])}
     bonus = bonus_to_add(fixtures, live.get("elements", []))
+    told = {e["id"]: breakdown(e.get("explain")) for e in live.get("elements", [])}
     finished_team = {t["id"]: True for t in boot.get("teams", [])}      # a club without a match has nothing left to play
     for f in fixtures:
         done = f.get("finished") or f.get("finished_provisional")
@@ -146,7 +164,7 @@ def main():
     out = dict(gw=gw, updated=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                done=all(f.get("finished") or f.get("finished_provisional") for f in fixtures),   # every match over
                final=all(f.get("finished") for f in fixtures),                                    # bonus confirmed too
-               players={e: dict(pts=st["total_points"] + bonus.get(e, 0), mins=st["minutes"], **({"b": bonus.get(e, 0) + (st.get("bonus") or 0)} if bonus.get(e) or st.get("bonus") else {}))
+               players={e: dict(pts=st["total_points"] + bonus.get(e, 0), mins=st["minutes"], **({"b": bonus.get(e, 0) + (st.get("bonus") or 0)} if bonus.get(e) or st.get("bonus") else {}), **({"x": told[e]} if told.get(e) else {}))
                         for e, st in stats.items() if st["minutes"] or st["total_points"]},
                # v6.49: which teams' matches are over, so each device can apply auto-subs to its own team
                tdone={t: bool(v) for t, v in finished_team.items()})

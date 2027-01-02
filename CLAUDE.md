@@ -2072,3 +2072,16 @@ Charles plans by himself and wants the solver as a second opinion, so Squad > Te
   safety net stopped it.
 - **Planner replay** (`decisions.js`, 21 squads, 89 gameweeks, chips off): new minus old -0.01 points a week (se 0.35), so no gain and no harm; neither version ever bought an injured player. Call this better projections, not better plans.
 - Service worker cache fpl-lab-v37.
+
+## Changes in v6.84 (the live page, closer to LiveFPL)
+
+Charles sent LiveFPL screenshots and chose all three of our own mock-ups. Scoring and the live rank are unchanged.
+
+- **Breakdown in the feed**: each player has `x`, FPL's own account by match: [match, code, value, points, ...], codes in `CODES` (`breakdown()` in worker/src/live.js and engine/live.py: change both together, a test compares them).
+  Our own bonus isn't in `x`. Feeds without `x` still work: the sheet shows his total and says the breakdown is missing.
+- **My rank** (`liveRankView`): `liveVerdict` gives Green arrow / Red arrow / No change from the points you're clear of your old rank (`c.hold`); nothing before the first kick-off. Then the team on the pitch (`livePitch`, `liveCell`, classes `.lt-`),
+  what moved your rank, and "Still to play" in a fold.
+- **Tap a player** (`data-lwp`, `openLivePlayer`, `livePlayerHtml`, `livePoints`, classes `.lp-`): the rows always add up to his points; anything FPL hasn't explained yet is its own row. `drawLivePlayer()` refreshes the open sheet when scores change.
+- **Leagues** (`data-lwteam`, `state.lwOpen`, one open at a time, `rivalHtml`): `rivalMoves` (read from `entry/{id}/transfers/` only when opened, kept in `LT.tr`; `netMoves` joins chains, so a Wildcard shows only what changed),
+  `rivalDiff` (the two columns differ by exactly this week's gap, captains and hits counted), and their team. In a league over 500 the place is from before the gameweek and says "before".
+- Test groups "live points, line by line" and "live, a rival's team". Service worker cache fpl-lab-v38.

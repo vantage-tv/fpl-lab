@@ -1227,6 +1227,16 @@ class LiveBonus(unittest.TestCase):
         return dict(id=i, started=started, minutes=minutes, stats=[dict(identifier="bps", h=[dict(element=e, value=v) for e, v in bps], a=[]),
                                                                    dict(identifier="bonus", h=[dict(element=e, value=v) for e, v in bonus], a=[])])
 
+    def test_breakdown(self):
+        import live
+        st = lambda i, v, p: dict(identifier=i, value=v, points=p)
+        self.assertEqual(live.breakdown([dict(fixture=1, stats=[st("minutes", 90, 2), st("goals_conceded", 3, -1), st("saves", 2, 0), st("defensive_contribution", 11, 2)]), dict(fixture=2, stats=[st("minutes", 0, 0)])]),
+                         [[1, "m", 90, 2, "gc", 3, -1, "d", 11, 2]])
+        self.assertEqual(live.breakdown(None), [])
+        relay = (Path(live.__file__).resolve().parents[1] / "worker/src/live.js").read_text(encoding="utf-8")
+        for name, code in live.CODES.items():                     # the relay and the backup must use the same codes
+            self.assertIn(f'{name}: "{code}"', relay)
+
     def test_rules(self):
         top = [(1, 30), (2, 20), (3, 20), (4, 5)]
         self.assertEqual(V.bonus_to_add([self.match(1, top)], []), {1: 3, 2: 2, 3: 2})
