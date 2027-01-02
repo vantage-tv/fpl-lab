@@ -1,6 +1,6 @@
 # Who starts? Our likeliest elevens against Touchline Wire’s
 
-Updated 01 Jan 2027. 2 gameweeks scored, right players out of 11 a club. Both were saved before the deadline. Nothing here moves a projection, and a few weeks prove little.
+Updated 02 Jan 2027. 2 gameweeks scored, right players out of 11 a club. Both were saved before the deadline. Nothing here moves a projection, and a few weeks prove little.
 
 Ours, every club: **8.75 (80%)** over 40 line-ups.
 The same line-ups for both: ours **8.75 (80%)**, theirs **8.45 (77%)** over 40.

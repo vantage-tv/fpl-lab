@@ -1,6 +1,6 @@
 # Crowd check: creators' calls against FPL Lab
 
-Updated 01 Jan 2027. 4 gameweeks scored. Small samples: treat as a watch, not a verdict.
+Updated 02 Jan 2027. 4 gameweeks scored. Small samples: treat as a watch, not a verdict.
 
 ## Captain
 
