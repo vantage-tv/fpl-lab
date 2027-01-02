@@ -1,5 +1,5 @@
 # The versions every data run used on 22 Dec 2026. Change them on purpose, between gameweeks: a new numpy or pandas
-# can stop the runs (see "v6.57" in CLAUDE.md). After a change, run the engine once by hand before the deadline.
+# can stop the runs (see "v6.57" in docs/HISTORY.md). After a change, run the engine once by hand before the deadline.
 numpy==2.5.5
 pandas==2.3.3
 scipy==1.18.1
